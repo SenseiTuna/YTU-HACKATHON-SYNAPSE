@@ -2,7 +2,6 @@ import { useEffect, useRef, useState } from 'react';
 import type { ReactNode } from 'react';
 import { Activity, BookOpen, Check, Download, ExternalLink, FileUp, FolderOpen, Layers3, ShieldCheck, X } from 'lucide-react';
 import { cases } from '../atlas/data';
-import { generalLessons } from '../lessons/systems';
 import { RecordFeedback, type PulseState } from './RecordPanel';
 
 function Dialog({ title, onClose, children }: { title: string; onClose: () => void; children: ReactNode }) {
@@ -75,17 +74,17 @@ export function ImportDialog({ pulse, onClose }: { pulse: PulseState; onClose: (
 export function GuideDialog({ onClose }: { onClose: () => void }) {
   return (
     <Dialog title="Ders rehberi" onClose={onClose}>
-      <div className="guide-section"><Layers3 /><div><h3>Bir organ veya ders seç</h3>
-        <p>Modeldeki organ etiketleri ilgili dersi açar. Hastalık Atlası’nda sistemleri filtreleyebilir, hastalık veya yapı adıyla arayabilirsin.</p>
+      <div className="guide-section"><Layers3 /><div><h3>Kalbi içeriden incele</h3>
+        <p>Tam vücut hologramındaki kalbi seç. Saydam modelde odacıkları incele. Tekerlekle yaklaşabilir, sürükleyerek kalbi döndürebilirsin.</p>
       </div></div>
       <div className="guide-section"><Activity /><div><h3>Nabzı modelde izle</h3>
         <p>Grafikte bir ana dokun veya bir kayıt bölümü seç. Kalp, o ölçümün BPM değerinde atar. Modelin altındaki Atım düğmesi hareketi duraklatır.</p>
       </div></div>
       <div className="guide-section"><Layers3 /><div><h3>Bir evrede tahmin yap</h3>
-        <p>Hastalık Atlası’nda bir vaka ve evre seç. Tahminini işaretleyince kesitteki akışları ve Muse Glimmer’ın kaynaklı ders açıklamasını inceleyebilirsin.</p>
+        <p>Atlasta bir vaka ve evre seç. Tahminini işaretleyince kanın yolunu 3B hologramda izleyebilir, şematik kesitte normal kalple karşılaştırabilirsin.</p>
       </div></div>
       <div className="guide-section"><BookOpen /><div><h3>Ders kaynakları</h3>
-        <ul className="source-list">{[...generalLessons, ...cases].map((item) => <li key={item.id}><a href={item.source.url}
+        <ul className="source-list">{cases.map((item) => <li key={item.id}><a href={item.source.url}
           target="_blank" rel="noreferrer">{item.source.label}<ExternalLink size={13} /></a></li>)}
           <li><a href="https://openstax.org/books/anatomy-and-physiology-2e/pages/19-1-heart-anatomy" target="_blank" rel="noreferrer">OpenStax · Kalp anatomisi<ExternalLink size={13} /></a></li>
         </ul>

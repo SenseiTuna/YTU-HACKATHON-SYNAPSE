@@ -61,10 +61,11 @@ test('tekerlek modelin kamerasını ölçekler ve model dışında sayfa kayar',
   await page.goto('/');
   const host = page.locator('.model-host');
   const scale = page.locator('.camera-scale');
-  await expect(page.getByRole('button', { name: 'Böbrekleri incele' })).toBeVisible();
-  const organGap = () => host.evaluate((element) => {
-    const y = (system: string) => element.querySelector(`[data-system="${system}"]`)!.getBoundingClientRect().top;
-    return y('urinary') - y('respiratory');
+  await expect(page.getByRole('button', { name: 'Kalbi incele' })).toBeVisible();
+  const heartOffset = () => host.evaluate((element) => {
+    const viewport = element.getBoundingClientRect();
+    const marker = element.querySelector('.anatomy-marker')!.getBoundingClientRect();
+    return viewport.top + viewport.height / 2 - (marker.top + marker.height / 2);
   });
   const dispatchWheel = (options: WheelEventInit) => host.evaluate((element, init) => {
     const event = new WheelEvent('wheel', { bubbles: true, cancelable: true, ...init });
@@ -74,19 +75,19 @@ test('tekerlek modelin kamerasını ölçekler ve model dışında sayfa kayar',
 
   await host.hover({ position: { x: 22, y: 70 } });
   const initialScroll = await page.evaluate(() => scrollY);
-  const initialGap = await organGap();
+  const initialGap = await heartOffset();
   await page.mouse.wheel(0, -100);
-  await expect.poll(organGap).toBeGreaterThan(initialGap * 1.025);
+  await expect.poll(heartOffset).toBeGreaterThan(initialGap * 1.025);
   await page.mouse.wheel(0, 100);
   await expect(scale).toContainText('%100');
-  await expect.poll(organGap).toBeCloseTo(initialGap, 0);
+  await expect.poll(heartOffset).toBeCloseTo(initialGap, 0);
   expect(await page.evaluate(() => scrollY)).toBe(initialScroll);
   expect(await dispatchWheel({ deltaY: -32, ctrlKey: true })).toBe(false);
   expect(await dispatchWheel({ deltaX: 50, deltaY: 2 })).toBe(false);
   await expect(scale).toContainText('%100');
 
   expect(await dispatchWheel({ deltaY: -3, deltaMode: 1 })).toBe(true);
-  await expect.poll(organGap).toBeGreaterThan(initialGap * 1.04);
+  await expect.poll(heartOffset).toBeGreaterThan(initialGap * 1.04);
   for (let i = 0; i < 4; i++) await dispatchWheel({ deltaY: -1, deltaMode: 2 });
   await expect(page.getByRole('button', { name: 'Yakınlaştır', exact: true })).toBeDisabled();
   await expect(scale).toContainText('%180');
@@ -98,7 +99,7 @@ test('tekerlek modelin kamerasını ölçekler ve model dışında sayfa kayar',
   await page.getByRole('button', { name: 'Ön görünüme dön' }).click();
   await expect(scale).toContainText('%100');
 
-  await page.getByRole('heading', { name: 'Anatomi laboratuvarı' }).hover();
+  await page.getByRole('heading', { name: 'Dolaşım laboratuvarı' }).hover();
   const outsideScroll = await page.evaluate(() => scrollY);
   await page.mouse.wheel(0, 160);
   await expect.poll(() => page.evaluate(() => scrollY)).toBeGreaterThan(outsideScroll);
@@ -149,6 +150,7 @@ test('CSV ve JSON tarayıcıda işlenir, hatalı dosya mevcut kaydı korur', asy
 
 test('altı vaka ve evrede tahmin, karşılaştırma ve kaynaklı ders', async ({ page, isMobile }, info) => {
   await page.goto('/#atlas/mitral');
+  await page.getByRole('button', { name: 'Şematik kesit', exact: true }).click();
   const caseSelect = page.getByLabel('Vaka seç');
   const muse = page.getByRole('button', { name: 'Açıklamayı göster' });
   for (const id of ['normal', 'aortic', 'mitral']) {
@@ -186,54 +188,50 @@ test('altı vaka ve evrede tahmin, karşılaştırma ve kaynaklı ders', async (
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBeTruthy();
 });
 
-test('organ seçimi ve sistem kataloğu dört kalp dışı derse bağlanır', async ({ page, isMobile }, info) => {
-  await page.goto('/');
-  await expect(page.getByLabel('Anatomi katmanı')).toHaveValue('all');
-  const organs = [
-    { system: 'respiratory', organ: 'Akciğerleri incele', title: 'Astım', answer: 0 },
-    { system: 'nervous', organ: 'Beyni incele', title: 'Multipl skleroz', answer: 1 },
-    { system: 'urinary', organ: 'Böbrekleri incele', title: 'Böbrek taşı', answer: 1 },
-    { system: 'digestive', organ: 'Mideyi incele', title: 'Gastroözofageal reflü', answer: 0 },
-  ];
-  for (const { system, organ, title, answer } of organs) {
-    await page.getByLabel('Anatomi katmanı').selectOption(system);
-    const organMarker = page.getByRole('button', { name: organ, exact: true });
-    if (isMobile) await organMarker.tap();
-    else await organMarker.click();
-    await expect(page.getByRole('heading', { level: 1 })).toHaveText(title);
-    await expect(page.getByRole('button', { name: 'Açıklamayı göster' })).toBeDisabled();
-    await expect(page.locator('path.system-arrow')).toHaveCount(0);
-    await expect(page.locator('.system-result')).toHaveCount(0);
-    await page.locator('.system-options button').nth(answer).click();
-    await expect(page.getByText('Doğru tahmin!')).toBeVisible();
-    await page.getByRole('button', { name: 'Açıklamayı göster' }).click();
-    await expect(page.locator('.muse-explanation')).toBeVisible();
-    if (isMobile) {
-      await page.getByRole('button', { name: 'Normal', exact: true }).click();
-      await expect(page.locator('.system-diagram:visible')).toHaveCount(1);
-      await page.getByRole('button', { name: 'Vaka', exact: true }).click();
-    }
-    if (system === 'respiratory') {
-      await expect(page.getByText('Dar lümen çapı')).toBeVisible();
-      await expect(page.locator('path.system-arrow')).toHaveCount(0);
-    } else if (system === 'digestive') {
-      await expect(page.locator('path.system-arrow-back')).toHaveAttribute('marker-end', /-back\)/);
-    }
-    await page.getByRole('button', { name: 'Tekrar dene' }).click();
-    await expect(page.locator('.system-result')).toHaveCount(0);
-    await page.getByRole('link', { name: 'Benim Nabzım', exact: true }).click();
-  }
-  await page.getByRole('link', { name: 'Hastalık Atlası', exact: true }).click();
-  await expect(page.locator('.directory-card')).toHaveCount(7);
-  await page.screenshot({ path: info.outputPath('katalog.png'), fullPage: true });
-  await page.getByRole('link', { name: 'Sinir sistemi', exact: true }).click();
-  await expect(page.locator('.directory-card')).toHaveCount(1);
-  await page.getByRole('searchbox').fill('MS');
-  await expect(page.locator('.directory-card')).toContainText('Multipl skleroz');
-  await page.getByRole('searchbox').fill('xxxxx');
+test('dolaşım kataloğundan cam kalbe geçilir, cevap ve evre her iki görünümde korunur', async ({ page, isMobile }, info) => {
+  await page.goto('/#atlas/ms');
+  await expect(page.locator('.directory-card')).toHaveCount(3);
+  await page.getByRole('searchbox').fill('aort');
+  await expect(page.locator('.directory-card')).toHaveCount(2);
+  await page.getByRole('searchbox').fill('astım');
   await expect(page.getByText('Eşleşen ders bulunamadı')).toBeVisible();
-  await page.getByRole('button', { name: 'Aramayı temizle' }).click();
-  await expect(page.locator('.directory-card')).toHaveCount(7);
+  await page.getByRole('button', {name: 'Aramayı temizle'}).click();
+  await page.locator('a[href="#atlas/mitral"]').click();
+  const stage = page.locator('.stage-space');
+  await expect(stage).toHaveAttribute('data-view', 'heart');
+  await expect(stage.locator('canvas')).toBeVisible();
+  await expect(stage.getByText('Sol karıncık', { exact: true })).toBeVisible();
+  const controls = await stage.getByRole('group', { name: 'Kamera araçları' }).boundingBox();
+  for (const label of await stage.locator('.anatomy-marker-label').all()) {
+    const box = await label.boundingBox();
+    const overlapX = Math.min(controls!.x + controls!.width, box!.x + box!.width) - Math.max(controls!.x, box!.x);
+    const overlapY = Math.min(controls!.y + controls!.height, box!.y + box!.height) - Math.max(controls!.y, box!.y);
+    expect(Math.min(overlapX, overlapY)).toBeLessThanOrEqual(0);
+  }
+  await expect(stage).toHaveAttribute('data-bpm', '');
+  await expect(page.getByLabel('Modeldeki akış yolları')).toHaveCount(0);
+  await expect(page.getByRole('button', {name:'Akışı duraklat'})).toHaveCount(0);
+  await page.locator('.atlas-options button').nth(1).click();
+  await expect(page.getByLabel('Modeldeki akış yolları').locator('li')).toHaveCount(2);
+  await expect(page.locator('[data-flow="ventricle-to-atrium"]')).toContainText('Geri kaçış');
+  await page.getByRole('button', {name:'Akışı duraklat'}).click();
+  await expect(stage).toHaveAttribute('data-animated','false');
+  await page.screenshot({path:info.outputPath('saydam-kalp.png'), fullPage:true});
+  await page.getByRole('button', {name:'Şematik kesit',exact:true}).click();
+  await expect(page.locator('path.atlas-flow-back')).toHaveCount(1);
+  await page.getByRole('button', {name:'3B hologram'}).click();
+  await page.getByRole('button', {name:'Dolum',exact:true}).click();
+  await expect(page.getByLabel('Modeldeki akış yolları')).toHaveCount(0);
+  await page.locator('.atlas-options button').first().click();
+  await expect(page.getByLabel('Modeldeki akış yolları').locator('li')).toHaveText(['Sol kulakçık → Sol karıncık']);
+  await page.getByLabel('Vaka seç').selectOption('aortic');
+  await expect(page.getByLabel('Modeldeki akış yolları')).toHaveCount(0);
+  await page.getByRole('link', {name:'Benim Nabzım',exact:true}).click();
+  await expect(page.getByLabel('Anatomi katmanı').locator('option')).toHaveCount(2);
+  const heart = page.getByRole('button',{name:'Kalbi incele'});
+  if (isMobile) await heart.tap(); else await heart.click();
+  await expect(stage).toHaveAttribute('data-view','heart');
+  await expect(page.getByLabel('Modeldeki akış yolları')).toHaveCount(0);
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBeTruthy();
 });
 

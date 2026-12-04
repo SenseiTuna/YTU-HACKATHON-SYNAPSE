@@ -1,6 +1,7 @@
-import { useEffect, useId, useRef, useState } from 'react';
+import { useEffect, useId, useLayoutEffect, useRef, useState } from 'react';
 import { Check, ChevronDown, CircleHelp, Pause, Play, RotateCcw } from 'lucide-react';
 import { MuseLesson } from '../components/MuseLesson';
+import { AnatomyStage } from '../components/AnatomyStage';
 import {
   answerOptions,
   cardiacCycleSource,
@@ -13,6 +14,7 @@ import {
   type AnswerId,
   type CaseId,
   type Phase,
+  type Flow,
 } from './data';
 import { SectionDiagram } from './SectionDiagram';
 import './atlas.css';
@@ -21,6 +23,7 @@ export type { CaseId } from './data';
 
 interface AtlasPanelProps {
   initialCase?: CaseId;
+  showModel: boolean;
   onCaseChange?: (id: CaseId) => void;
 }
 
@@ -34,12 +37,17 @@ interface LessonState {
 }
 
 const phases: Phase[] = ['filling', 'pumping'];
+const flowLabels: Record<Flow, string> = {
+  'atrium-to-ventricle': 'Sol kulakçık → Sol karıncık',
+  'ventricle-to-aorta': 'Sol karıncık → Aort',
+  'ventricle-to-atrium': 'Geri kaçış · Sol karıncık → Sol kulakçık',
+};
 
 function changeCase(state: LessonState, caseId: CaseId): LessonState {
   return { ...state, caseId, playing: false, answers: {}, mobileView: 'case', museOpen: false };
 }
 
-export default function AtlasPanel({ initialCase = 'aortic', onCaseChange }: AtlasPanelProps) {
+export default function AtlasPanel({ initialCase = 'aortic', showModel, onCaseChange }: AtlasPanelProps) {
   const [lesson, setLesson] = useState<LessonState>({
     caseId: initialCase,
     phase: 'pumping',
@@ -58,7 +66,7 @@ export default function AtlasPanel({ initialCase = 'aortic', onCaseChange }: Atl
   const compare = caseId !== 'normal';
   const request = lessonRequest(item, phase, questions[phase]);
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     setLesson((current) => current.caseId === initialCase ? current : changeCase(current, initialCase));
   }, [initialCase]);
 
@@ -127,7 +135,7 @@ export default function AtlasPanel({ initialCase = 'aortic', onCaseChange }: Atl
             </div>
           </div>
 
-          {compare && (
+          {!showModel && compare && (
             <div className="atlas-mobile-toggle" role="group" aria-label="Karşılaştırma görünümü">
               <button type="button" aria-pressed={mobileView === 'reference'} onClick={() => setLesson((current) => ({ ...current, mobileView: 'reference' }))}>
                 Normal
@@ -138,7 +146,8 @@ export default function AtlasPanel({ initialCase = 'aortic', onCaseChange }: Atl
             </div>
           )}
 
-          <div className={`atlas-diagrams${compare ? '' : ' atlas-single'}`}>
+          {showModel ? <AnatomyStage bpm={null} lessonFlow={{ caseId, phase, revealed }} />
+          : <div className={`atlas-diagrams${compare ? '' : ' atlas-single'}`}>
             <div className={!compare || mobileView === 'reference' ? 'atlas-visible' : undefined}>
               <SectionDiagram item={cases[0]} focusValves={item.focusValves} phase={phase} revealed={revealed} />
             </div>
@@ -147,8 +156,11 @@ export default function AtlasPanel({ initialCase = 'aortic', onCaseChange }: Atl
                 <SectionDiagram item={item} focusValves={item.focusValves} phase={phase} revealed={revealed} />
               </div>
             )}
-          </div>
+          </div>}
           {!revealed && <p className="atlas-caption">Akış ve kapak hareketi tahminden sonra görünür.</p>}
+          {showModel && revealed && <ul className="flow-key" aria-label="Modeldeki akış yolları">
+            {item.flows[phase].map((flow) => <li key={flow} data-flow={flow}>{flowLabels[flow]}</li>)}
+          </ul>}
         </div>
 
         <aside className="atlas-side" aria-label="Dolaşım dersi">

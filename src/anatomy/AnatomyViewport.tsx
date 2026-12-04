@@ -1,12 +1,22 @@
 import { Canvas, useFrame, useThree } from '@react-three/fiber'
-import { Component, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
+import { Component, lazy, Suspense, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import type { CSSProperties, MouseEvent, PointerEvent, ReactNode } from 'react'
-import { DoubleSide, Group, MathUtils, Matrix4, Mesh, OrthographicCamera, Raycaster, Vector2, Vector3 } from 'three'
+import { BufferGeometry, Color, CylinderGeometry, DoubleSide, Group, InstancedMesh, MathUtils, Matrix4, Mesh, OrthographicCamera, Quaternion, Raycaster, Vector2, Vector3 } from 'three'
 import AnatomyFallback from './AnatomyFallback'
-import { advanceBeat, beatScale, BODY_HEART_CENTER, BODY_HEART_SCALE, buildBody, buildHeartBase, frameAnatomy } from './geometry'
+import type { HeartLessonFlow } from './HeartInterior'
+const HeartInterior = lazy(() => import('./HeartInterior'))
+import { heartInteriorAnchors } from './heartInteriorGeometry'
+import { advanceBeat, beatScale, BODY_HEART_CENTER, BODY_HEART_SCALE, HEART_MARKER, buildBody, buildHeartBase, frameAnatomy } from './geometry'
 import type { AnatomySurface, BeatClock } from './geometry'
-import { organLayers, organMarkers, systems } from './organGeometry'
-import type { AnatomySystem, OrganLayer, OrganSystem, SecondarySystem } from './organGeometry'
+type OrganSystem = 'circulatory' | 'aorta' | 'left-atrium' | 'left-ventricle'
+const heartMarker = { anchor: HEART_MARKER, accessibleName: 'Kalbi incele', label: 'Kalp', color: '#79e4dd' }
+const detailMarkers = heartInteriorAnchors.filter((anchor) =>
+  anchor.id === 'aorta' || anchor.id === 'left-atrium' || anchor.id === 'left-ventricle',
+)
+const markerData = (id: OrganSystem) => id === 'circulatory'
+  ? heartMarker
+  : { ...detailMarkers.find((marker) => marker.id === id)!, color: '#9ae0dd' }
+
 import './anatomy.css'
 
 export interface AnatomyViewportProps {
@@ -16,18 +26,16 @@ export interface AnatomyViewportProps {
   azimuth: number
   zoom: number
   resetKey: number
-  system?: AnatomySystem
+  lessonFlow?: HeartLessonFlow
   onSelectHeart: () => void
-  onSelectOrgan?: (system: SecondarySystem) => void
   onRotate?: (azimuth: number) => void
 }
 
 type MarkerUpdate = (system: OrganSystem, x: number, y: number, width: number, height: number) => void
 
-interface SceneProps extends Pick<AnatomyViewportProps, 'view' | 'bpm' | 'azimuth' | 'zoom' | 'animated'> {
+interface SceneProps extends Pick<AnatomyViewportProps, 'view' | 'bpm' | 'azimuth' | 'zoom' | 'animated' | 'lessonFlow'> {
   heart: AnatomySurface[]
   visible: OrganSystem[]
-  organs: OrganLayer[]
   beat: BeatClock
   onMark: MarkerUpdate
   onSelect: (system: OrganSystem) => void
@@ -35,12 +43,57 @@ interface SceneProps extends Pick<AnatomyViewportProps, 'view' | 'bpm' | 'azimut
 
 const body = buildBody()
 const preview = buildHeartBase(false)
-const opposingMarkers: Partial<Record<OrganSystem, OrganSystem>> = {
-  circulatory: 'respiratory',
-  respiratory: 'circulatory',
-  digestive: 'urinary',
-  urinary: 'digestive',
+
+
+const tubeGeometry = new CylinderGeometry(1, 1, 1, 5)
+const tubeUp = new Vector3(0, 1, 0)
+
+function BodyVessels({ geometry, color }: { geometry: BufferGeometry; color: string }) {
+  const mesh = useRef<InstancedMesh>(null)
+  const positions = geometry.getAttribute('position')
+  const count = positions.count / 2
+  useLayoutEffect(() => {
+    if (!mesh.current) return
+    const start = new Vector3()
+    const end = new Vector3()
+    const direction = new Vector3()
+    const rotation = new Quaternion()
+    const matrix = new Matrix4()
+    const scale = new Vector3()
+    for (let index = 0; index < count; index += 1) {
+      start.fromBufferAttribute(positions, index * 2)
+      end.fromBufferAttribute(positions, index * 2 + 1)
+      direction.subVectors(end, start)
+      rotation.setFromUnitVectors(tubeUp, direction.clone().normalize())
+      scale.set(0.018, direction.length(), 0.018)
+      matrix.compose(start.add(end).multiplyScalar(0.5), rotation, scale)
+      mesh.current.setMatrixAt(index, matrix)
+    }
+    mesh.current.instanceMatrix.needsUpdate = true
+  }, [count, positions])
+  return <instancedMesh ref={mesh} args={[tubeGeometry, undefined, count]} renderOrder={6}>
+    <meshBasicMaterial color={color} transparent opacity={0.86} depthWrite={false} depthTest={false} toneMapped={false} />
+  </instancedMesh>
 }
+
+const heartGlassVertex = `varying vec3 vNormal; varying vec3 vView;
+  void main() {
+    vec4 p = modelViewMatrix * vec4(position, 1.0);
+    vNormal = normalize(normalMatrix * normal);
+    vView = normalize(-p.xyz);
+    gl_Position = projectionMatrix * p;
+  }`
+const heartGlassFragment = `varying vec3 vNormal; varying vec3 vView;
+  uniform vec3 tint;
+  void main() {
+    vec3 n = normalize(vNormal);
+    float facing = abs(dot(n, normalize(vView)));
+    float edge = pow(1.0 - facing, 2.7);
+    float highlight = pow(max(dot(n, normalize(vec3(-0.45, 0.72, 0.52))), 0.0), 18.0);
+    vec3 color = tint * 0.40 + edge * tint * 0.68 + highlight * vec3(0.40, 0.52, 0.60);
+    gl_FragColor = vec4(color, 0.017 + edge * 0.26 + highlight * 0.08);
+    #include <colorspace_fragment>
+  }`
 
 class CanvasBoundary extends Component<{ children: ReactNode; onFailure: () => void }, { failed: boolean }> {
   state = { failed: false }
@@ -58,7 +111,7 @@ class CanvasBoundary extends Component<{ children: ReactNode; onFailure: () => v
   }
 }
 
-function AnatomyScene({ view, bpm, azimuth, zoom, animated, heart, visible, organs, beat, onMark, onSelect }: SceneProps) {
+function AnatomyScene({ view, bpm, azimuth, zoom, animated, heart, visible, beat, onMark, onSelect, lessonFlow }: SceneProps) {
   const rig = useRef<Group>(null)
   const muscle = useRef<Group>(null)
   const anchor = useRef(new Vector3())
@@ -76,8 +129,10 @@ function AnatomyScene({ view, bpm, azimuth, zoom, animated, heart, visible, orga
 
     if (rig.current) {
       for (const system of visible) {
-        const point = anchor.current.set(...organMarkers[system].anchor)
-        rig.current.localToWorld(point).project(camera)
+        const point = anchor.current.set(...markerData(system).anchor)
+        if (view === 'heart' && muscle.current) muscle.current.localToWorld(point)
+        else rig.current.localToWorld(point)
+        point.project(camera)
         onMark(system, (point.x * 0.5 + 0.5) * size.width, (0.5 - point.y * 0.5) * size.height, size.width, size.height)
       }
     }
@@ -88,37 +143,38 @@ function AnatomyScene({ view, bpm, azimuth, zoom, animated, heart, visible, orga
   return (
     <>
       <ambientLight intensity={0.95} />
-      <hemisphereLight args={['#fff0e4', '#71557c', 1.12]} />
-      <directionalLight position={[-3.6, 4.3, 6.1]} intensity={2} color="#ffe0ce" />
-      <directionalLight position={[4.8, 1.1, -3.5]} intensity={1.32} color="#ed9aa4" />
+      <hemisphereLight args={['#b8fff4', '#40346f', 1.05]} />
+      <directionalLight position={[-3.6, 4.3, 6.1]} intensity={1.8} color="#8fffee" />
+      <directionalLight position={[4.8, 1.1, -3.5]} intensity={1.2} color="#a8a4ff" />
       <group ref={rig} rotation-y={MathUtils.degToRad(azimuth)}>
         {fullBody && (
           <>
             {body.surfaces.map((geometry) => (
               <mesh key={geometry.uuid} geometry={geometry} renderOrder={3}>
-                <meshBasicMaterial color="#146d76" opacity={0.072} transparent depthWrite={false} side={DoubleSide} />
+                <shaderMaterial transparent depthWrite={false} side={DoubleSide}
+                  vertexShader={`varying vec3 vNormal; varying vec3 vView;
+                    void main() {
+                      vec4 positionInView = modelViewMatrix * vec4(position, 1.0);
+                      vNormal = normalize(normalMatrix * normal);
+                      vView = normalize(-positionInView.xyz);
+                      gl_Position = projectionMatrix * positionInView;
+                    }`}
+                  fragmentShader={`varying vec3 vNormal; varying vec3 vView;
+                    void main() {
+                      float edge = pow(1.0 - abs(dot(normalize(vNormal), normalize(vView))), 2.4);
+                      gl_FragColor = vec4(mix(vec3(0.025, 0.32, 0.34), vec3(0.22, 0.78, 0.74), edge), 0.045 + edge * 0.12);
+                    }`} />
               </mesh>
             ))}
+            <BodyVessels geometry={body.arteries} color="#76e3b3" />
+            <BodyVessels geometry={body.veins} color="#b398ed" />
             <lineSegments geometry={body.wire} renderOrder={4}>
-              <lineBasicMaterial transparent depthWrite={false} vertexColors toneMapped={false} />
+              <lineBasicMaterial transparent opacity={0.23} depthWrite={false} vertexColors toneMapped={false} />
             </lineSegments>
             <lineSegments geometry={body.contours} renderOrder={5}>
-              <lineBasicMaterial transparent depthWrite={false} vertexColors toneMapped={false} />
+              <lineBasicMaterial transparent opacity={0.42} depthWrite={false} vertexColors toneMapped={false} />
             </lineSegments>
-            {organs.map(({ system, parts }) => (
-              <group key={system} onClick={(event) => {
-                if (event.delta > 5) return
-                event.stopPropagation()
-                onSelect(system)
-              }}>
-                {parts.map(({ geometry, color, opacity }) => (
-                  <mesh key={geometry.uuid} geometry={geometry} renderOrder={2}>
-                    <meshStandardMaterial color={color} roughness={0.79} metalness={0.01}
-                      transparent depthWrite={false} opacity={visible.length === 1 ? Math.min(0.96, opacity + 0.19) : opacity} />
-                  </mesh>
-                ))}
-              </group>
-            ))}
+
           </>
         )}
         <group position={fullBody ? BODY_HEART_CENTER : [0, 0, 0]} scale={fullBody ? BODY_HEART_SCALE : 1}
@@ -128,11 +184,15 @@ function AnatomyScene({ view, bpm, azimuth, zoom, animated, heart, visible, orga
             onSelect('circulatory')
           } : undefined}>
           <group ref={muscle}>
-            {heart.map(({ geometry, color }) => (
-              <mesh key={geometry.uuid} geometry={geometry}>
-                <meshStandardMaterial color={color} roughness={0.52} metalness={0.03} vertexColors={geometry.hasAttribute('color')} />
+            {!fullBody && <Suspense fallback={null}><HeartInterior lesson={lessonFlow} animated={animated} /></Suspense>}
+            {heart.map(({ geometry, color, coronary, glassTint = '#70cdd2' }) => {
+              return <mesh key={geometry.uuid} geometry={geometry} renderOrder={coronary ? 3 : 2}>
+                {fullBody ? <meshStandardMaterial color="#69d9c6" emissive="#157f79" emissiveIntensity={0.5} roughness={0.3} />
+                  : coronary ? <meshBasicMaterial color={color} transparent opacity={lessonFlow?.revealed ? 0.30 : 0.62} depthWrite={false} />
+                    : <shaderMaterial transparent depthWrite={false} side={DoubleSide}
+                        uniforms={{ tint: { value: new Color(glassTint) } }} vertexShader={heartGlassVertex} fragmentShader={heartGlassFragment} />}
               </mesh>
-            ))}
+            })}
           </group>
         </group>
       </group>
@@ -140,18 +200,17 @@ function AnatomyScene({ view, bpm, azimuth, zoom, animated, heart, visible, orga
   )
 }
 
-export default function AnatomyViewport({ view, bpm, animated, azimuth, zoom, resetKey, system = 'circulatory', onSelectHeart, onSelectOrgan, onRotate }: AnatomyViewportProps) {
+export default function AnatomyViewport({ view, bpm, animated, azimuth, zoom, resetKey, onSelectHeart, onRotate, lessonFlow }: AnatomyViewportProps) {
   const [failed, setFailed] = useState(() => typeof window.WebGL2RenderingContext === 'undefined')
   const [detail, setDetail] = useState<AnatomySurface[] | null>(null)
   const markers = useRef<Partial<Record<OrganSystem, HTMLButtonElement>>>({})
+  const markerPositions = useRef<Partial<Record<OrganSystem, { x: number; y: number; width: number; height: number }>>>({})
   const beat = useRef<BeatClock>({ phase: 0, previousTime: null, previousBpm: null }).current
   const activePointer = useRef<{ id: number; origin: number; azimuth: number; moved: boolean } | null>(null)
   const suppressClickUntil = useRef(0)
   const validBpm = bpm !== null && Number.isFinite(bpm) && bpm > 0 ? bpm : null
-  const visible = useMemo<OrganSystem[]>(() => view === 'heart' ? [] : system === 'all' ? systems : [system], [view, system])
-  const organs = useMemo(() => organLayers(visible), [visible])
-  const hasHeart = view === 'heart' || visible.includes('circulatory')
-  const moving = hasHeart && animated && validBpm !== null
+  const visible = useMemo<OrganSystem[]>(() => view === 'heart' ? ['aorta', 'left-atrium', 'left-ventricle'] : ['circulatory'], [view])
+  const moving = animated && (validBpm !== null || (view === 'heart' && Boolean(lessonFlow?.revealed)))
 
   useEffect(() => {
     if (view !== 'heart') return
@@ -181,36 +240,56 @@ export default function AnatomyViewport({ view, bpm, animated, azimuth, zoom, re
   }, [beat])
 
   const mark = useCallback<MarkerUpdate>((system, x, y, width, height) => {
-    const label = markers.current[system]
-    if (!label) return
-
-    const left = Math.max(8, Math.min(width - 8, x))
-    const top = Math.max(15, Math.min(height - 15, y))
-    const longLabel = system === 'respiratory' || system === 'urinary'
-    const needed = (longLabel ? 76 : 50) + MathUtils.clamp(window.innerWidth * 0.032, 20, 42) + 3
-    const angle = MathUtils.degToRad(azimuth)
-    const other = opposingMarkers[system]
-    let preferred = organMarkers[system].side
-    if (other) {
-      const [ax, , az] = organMarkers[system].anchor
-      const [bx, , bz] = organMarkers[other].anchor
-      const delta = (ax - bx) * Math.cos(angle) + (az - bz) * Math.sin(angle)
-      preferred = delta >= 0 ? 'right' : 'left'
+    markerPositions.current[system] = { x, y, width, height }
+    // Lay labels out as a group so a narrow screen or a zoomed view cannot
+    // place two touch targets on top of one another.
+    const entries = visible.flatMap((id) => {
+      const point = markerPositions.current[id]
+      return point && markers.current[id] ? [{ id, ...point }] : []
+    }).sort((a, b) => a.y - b.y)
+    const gap = 44
+    const tops: number[] = []
+    entries.forEach((point, index) => {
+      tops[index] = Math.max(22, point.y, index ? tops[index - 1] + gap : 22)
+    })
+    if (tops.length && tops[tops.length - 1] > height - 22) {
+      tops[tops.length - 1] = height - 22
+      for (let index = tops.length - 2; index >= 0; index -= 1) {
+        tops[index] = Math.min(tops[index], tops[index + 1] - gap)
+      }
     }
-    const direction = left < needed ? 'right' : width - left < needed ? 'left' : preferred
-    const position = `translate3d(${left.toFixed(1)}px, ${top.toFixed(1)}px, 0)`
-    if (label.style.transform !== position) label.style.transform = position
-    if (label.dataset.direction !== direction) label.dataset.direction = direction
-    if (label.dataset.positioned !== 'true') label.dataset.positioned = 'true'
-  }, [azimuth])
+    entries.forEach((point, index) => {
+      const label = markers.current[point.id]!
+      const left = Math.max(8, Math.min(width - 8, point.x))
+      const top = Math.max(22, tops[index])
+      const detail = point.id !== 'circulatory'
+      const labelWidth = point.id === 'left-atrium' || point.id === 'left-ventricle' ? 96 : 50
+      const preferredLeft = point.id === 'aorta' || point.id === 'left-ventricle'
+      const direction = detail
+        ? (preferredLeft ? 'left' : 'right')
+        : (width - left < labelWidth + 45 ? 'left' : 'right')
+      // Anchor the detail labels at the scene edges; their thin leaders reach
+      // inward to the projected anatomy without covering the heart itself.
+      const edge = direction === 'left' ? 8 + labelWidth : width - 8 - labelWidth
+      const anchoredX = detail
+        ? (direction === 'left' ? Math.max(edge + 5, left) : Math.min(edge - 5, left))
+        : left
+      const leader = detail ? Math.max(5, Math.abs(edge - anchoredX)) : MathUtils.clamp(window.innerWidth * 0.032, 20, 42)
+      label.style.setProperty('--anatomy-marker-leader', `${leader.toFixed(1)}px`)
+      label.style.transform = `translate3d(${anchoredX.toFixed(1)}px, ${top.toFixed(1)}px, 0)`
+      const projectedY = Math.max(8, Math.min(height - 8, point.y))
+      const offset = projectedY - top
+      label.style.setProperty('--anatomy-line-length', `${Math.hypot(leader, offset).toFixed(1)}px`)
+      label.style.setProperty('--anatomy-line-angle', `${Math.atan2(direction === 'left' ? offset : -offset, leader)}rad`)
+      label.dataset.direction = direction
+      label.dataset.positioned = 'true'
+    })
+  }, [visible])
 
-  const select = (system: OrganSystem) => {
-    if (system === 'circulatory') onSelectHeart()
-    else onSelectOrgan?.(system)
-  }
+  const select = () => onSelectHeart()
 
   const selectFromCanvas = (system: OrganSystem) => {
-    if (performance.now() >= suppressClickUntil.current) select(system)
+    if (system === 'circulatory' && performance.now() >= suppressClickUntil.current) select()
   }
 
   const handlePointerDown = (event: PointerEvent<HTMLDivElement>) => {
@@ -242,7 +321,7 @@ export default function AnatomyViewport({ view, bpm, animated, azimuth, zoom, re
     delete event.currentTarget.dataset.dragging
   }
 
-  const heart = view === 'heart' ? detail ?? preview : hasHeart ? preview : []
+  const heart = view === 'heart' ? detail ?? preview : preview
 
   const handleFallbackSelection = (event: MouseEvent<HTMLDivElement>) => {
     if (!failed || view !== 'body' || !(event.target instanceof HTMLCanvasElement)) return
@@ -269,12 +348,11 @@ export default function AnatomyViewport({ view, bpm, animated, azimuth, zoom, re
         picked = system
       }
     }
-    for (const layer of organs) intersect(layer.system, layer.parts, rotation)
     intersect('circulatory', heart, heartPosition)
     if (picked) selectFromCanvas(picked)
   }
 
-  const sceneProps = { view, bpm: validBpm, azimuth, zoom, animated: moving, heart, visible, organs, beat, onMark: mark }
+  const sceneProps = { view, bpm: validBpm, azimuth, zoom, animated: moving, heart, visible, beat, lessonFlow, onMark: mark }
 
   return (
     <div className="anatomy-viewport" data-atlas-renderer={failed ? 'canvas' : 'webgl'}
@@ -294,17 +372,18 @@ export default function AnatomyViewport({ view, bpm, animated, azimuth, zoom, re
         </CanvasBoundary>
       )}
       {visible.map((system) => {
-        const marker = organMarkers[system]
+        const marker = markerData(system)
+        const Tag = system === 'circulatory' ? 'button' : 'span'
         return (
-          <button key={system} ref={(element) => {
+          <Tag key={system} ref={(element) => {
             if (element) markers.current[system] = element
             else delete markers.current[system]
-          }} className="anatomy-marker" type="button" aria-label={marker.accessibleName} data-system={system}
+          }} className="anatomy-marker" aria-label={system === 'circulatory' ? heartMarker.accessibleName : marker.label} data-system={system}
             style={{ '--anatomy-marker-tone': marker.color } as CSSProperties}
-            onPointerDown={(event) => event.stopPropagation()} onClick={() => select(system)}>
+            onPointerDown={(event) => event.stopPropagation()} onClick={() => { if (system === 'circulatory') select() }}>
             <span className="anatomy-marker-line" aria-hidden="true" />
             <span className="anatomy-marker-label">{marker.label}</span>
-          </button>
+          </Tag>
         )
       })}
     </div>

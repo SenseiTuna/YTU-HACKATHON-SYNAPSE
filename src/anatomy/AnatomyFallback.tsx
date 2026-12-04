@@ -1,26 +1,81 @@
 import { useEffect, useRef } from 'react'
 import type { BufferGeometry } from 'three'
 import { Color, MathUtils } from 'three'
-import { advanceBeat, anatomyCamera, beatScale, BODY_HEART_CENTER, BODY_HEART_SCALE } from './geometry'
+import { advanceBeat, anatomyCamera, beatScale, BODY_HEART_CENTER, BODY_HEART_SCALE, HEART_MARKER } from './geometry'
 import type { AnatomySurface, BeatClock, Point } from './geometry'
-import { organMarkers } from './organGeometry'
-import type { OrganLayer, OrganSystem } from './organGeometry'
+import type { HeartLessonFlow } from './HeartInterior'
+import { getHeartInteriorSurfaces, getHeartLessonGeometry, heartInteriorAnchors, heartInteriorFibers, sampleHeartFlow } from './heartInteriorGeometry'
+type OrganSystem = 'circulatory' | 'aorta' | 'left-atrium' | 'left-ventricle'
 
 interface FallbackProps {
-  body: { surfaces: BufferGeometry[]; wire: BufferGeometry; contours: BufferGeometry }
+  body: { surfaces: BufferGeometry[]; wire: BufferGeometry; contours: BufferGeometry; arteries: BufferGeometry; veins: BufferGeometry }
   heart: AnatomySurface[]
   visible: OrganSystem[]
-  organs: OrganLayer[]
   view: 'body' | 'heart'
   azimuth: number
   zoom: number
   animated: boolean
   bpm: number | null
   beat: BeatClock
+  lessonFlow?: HeartLessonFlow
   onMark: (system: OrganSystem, x: number, y: number, width: number, height: number) => void
 }
 
 type Project = (x: number, y: number, z: number) => Point
+
+function drawInterior(context: CanvasRenderingContext2D, project: Project, angle: number, lesson: HeartLessonFlow | undefined, unit: number, time: number, animated: boolean) {
+  drawAnatomy(context, getHeartInteriorSurfaces(true), project, angle)
+  const geometry = getHeartLessonGeometry(lesson)
+  const line = (points: Point[], color: string, width: number, dashed = false) => {
+    if (!points.length) return
+    context.beginPath()
+    const first = project(...points[0])
+    context.moveTo(first[0], first[1])
+    for (const point of points.slice(1)) {
+      const projected = project(...point)
+      context.lineTo(projected[0], projected[1])
+    }
+    context.strokeStyle = color
+    context.lineWidth = width
+    context.setLineDash(dashed ? [5, 4] : [])
+    context.stroke()
+    context.setLineDash([])
+  }
+  for (const fiber of heartInteriorFibers) {
+    context.globalAlpha = fiber.opacity
+    line(fiber.points, fiber.color, 1)
+  }
+  context.globalAlpha = 1
+  for (const valve of geometry.valves) {
+    line(valve.ring, valve.color, 2)
+    for (const leaflet of valve.leaflets) line(leaflet, valve.color, 2)
+  }
+  for (const flow of geometry.flows) {
+    line(flow.samples, flow.color, Math.max(2, flow.width * unit), flow.dashed)
+    for (const progress of [0.36, 0.61, 0.85]) {
+      const sample = sampleHeartFlow(flow, progress)
+      const point = project(...sample.point)
+      const ahead = project(sample.point[0] + sample.direction[0] * 0.06, sample.point[1] + sample.direction[1] * 0.06, sample.point[2] + sample.direction[2] * 0.06)
+      const direction = Math.atan2(ahead[1] - point[1], ahead[0] - point[0])
+      context.beginPath()
+      context.moveTo(point[0], point[1])
+      context.lineTo(point[0] - 8 * Math.cos(direction - 0.55), point[1] - 8 * Math.sin(direction - 0.55))
+      context.lineTo(point[0] - 8 * Math.cos(direction + 0.55), point[1] - 8 * Math.sin(direction + 0.55))
+      context.closePath()
+      context.fillStyle = flow.color
+      context.fill()
+    }
+    if (animated) {
+      const sample = sampleHeartFlow(flow, (time / 1800) % 1)
+      const point = project(...sample.point)
+      context.beginPath()
+      context.arc(point[0], point[1], 3, 0, Math.PI * 2)
+      context.fillStyle = flow.color
+      context.fill()
+    }
+  }
+}
+
 
 function projectVertices(geometry: BufferGeometry, project: Project) {
   const attribute = geometry.getAttribute('position')
@@ -58,6 +113,7 @@ function drawWire(
   points: Float32Array,
   color: string,
   foreground: boolean,
+  strength = 1,
 ) {
   const opacity = mesh.getAttribute('color')
   const opacityLevels = 9
@@ -68,6 +124,7 @@ function drawWire(
     const b = a + 3
     if (((points[a + 2] + points[b + 2]) / 2 > 0.29) !== foreground) continue
     const alpha = (opacity.getW(index) + opacity.getW(index + 1)) / 2
+    if (alpha <= 0.001) continue
     const level = Math.max(1, Math.min(opacityLevels, Math.round(alpha * opacityLevels)))
     paths[level].moveTo(points[a], points[a + 1])
     paths[level].lineTo(points[b], points[b + 1])
@@ -75,7 +132,7 @@ function drawWire(
 
   context.strokeStyle = color
   for (let level = 1; level <= opacityLevels; level += 1) {
-    context.globalAlpha = level / opacityLevels * (foreground ? 0.8 : 0.79)
+    context.globalAlpha = level / opacityLevels * (foreground ? 0.8 : 0.79) * strength
     context.stroke(paths[level])
   }
   context.globalAlpha = 1
@@ -97,16 +154,17 @@ function drawAnatomy(
   project: Project,
   angle: number,
   emphasis = 0,
+  glass = false,
 ) {
   const faces: ShadedFace[] = []
-  for (const { geometry, color, opacity } of meshes) {
+  for (const { geometry, color, opacity, glassTint } of meshes) {
     const points = projectVertices(geometry, project)
     const indices = geometry.getIndex()
     if (!indices) continue
 
     const normals = geometry.getAttribute('normal')
-    const colors = geometry.getAttribute('color')
-    const base = new Color(color)
+    const colors = glass ? undefined : geometry.getAttribute('color')
+    const base = new Color(glass ? glassTint ?? '#8bcbd0' : color)
     const shade = new Color()
     const sine = Math.sin(angle)
     const cosine = Math.cos(angle)
@@ -207,7 +265,7 @@ export default function AnatomyFallback(props: FallbackProps) {
     const render = (time: number) => {
       const props = latest.current
       const interval = time - previousTime
-      const moving = props.animated && props.bpm !== null && !document.hidden
+      const moving = props.animated && (props.bpm !== null || Boolean(props.lessonFlow?.revealed)) && !document.hidden
       frame = requestAnimationFrame(render)
       if (!width || !height || (previousProps === props && (!moving || interval < 31))) return
 
@@ -215,7 +273,7 @@ export default function AnatomyFallback(props: FallbackProps) {
       previousTime = time
       previousProps = props
 
-      const { view, azimuth, zoom, body, heart, organs, visible } = props
+      const { view, azimuth, zoom, body, heart, visible } = props
       const camera = anatomyCamera(width, height, view, zoom)
       const angle = MathUtils.degToRad(azimuth)
       const horizontal = Math.sin(angle)
@@ -238,7 +296,18 @@ export default function AnatomyFallback(props: FallbackProps) {
 
       context.clearRect(0, 0, width, height)
       if (view === 'heart') {
-        drawAnatomy(context, heart, heartProject, angle)
+        const shell = heart.filter((part) => !part.coronary).map((part) => ({ ...part, opacity: 0.06 }))
+        const coronaries = heart.filter((part) => part.coronary).map((part) => ({ ...part, opacity: props.lessonFlow?.revealed ? 0.34 : 0.7 }))
+        drawAnatomy(context, shell, heartProject, angle, 0, true)
+        drawAnatomy(context, coronaries, heartProject, angle)
+        drawInterior(context, heartProject, angle, props.lessonFlow, unit, time, moving)
+        for (const system of visible) {
+          const anchor = heartInteriorAnchors.find((item) => item.id === system)
+          if (anchor) {
+            const [x, y] = heartProject(...anchor.anchor)
+            props.onMark(system, x, y, width, height)
+          }
+        }
         return
       }
 
@@ -250,20 +319,26 @@ export default function AnatomyFallback(props: FallbackProps) {
         for (const surface of body.surfaces) drawShell(backContext, surface, projectVertices(surface, project))
         const wire = projectVertices(body.wire, project)
         const contours = projectVertices(body.contours, project)
+        const arteries = projectVertices(body.arteries, project)
+        const veins = projectVertices(body.veins, project)
         backContext.lineWidth = 0.76
-        drawWire(backContext, body.wire, wire, '#4bd9cd', false)
-        drawWire(backContext, body.contours, contours, '#66efe1', false)
-        drawAnatomy(backContext, organs.flatMap((layer) => layer.parts), project, angle, visible.length === 1 ? 0.19 : 0)
+        drawWire(backContext, body.wire, wire, '#4bd9cd', false, 0.23)
+        drawWire(backContext, body.contours, contours, '#66efe1', false, 0.42)
+        backContext.lineWidth = 1.6
+        drawWire(backContext, body.arteries, arteries, '#76e3b3', false)
+        drawWire(backContext, body.veins, veins, '#b398ed', false)
+        drawWire(backContext, body.arteries, arteries, '#76e3b3', true)
+        drawWire(backContext, body.veins, veins, '#b398ed', true)
         frontContext.lineWidth = 0.77
-        drawWire(frontContext, body.wire, wire, '#4bd9cd', true)
+        drawWire(frontContext, body.wire, wire, '#4bd9cd', true, 0.23)
         frontContext.lineWidth = 0.89
-        drawWire(frontContext, body.contours, contours, '#66efe1', true)
+        drawWire(frontContext, body.contours, contours, '#66efe1', true, 0.42)
       }
       context.drawImage(backCanvas, 0, 0, width, height)
-      drawAnatomy(context, heart, heartProject, angle)
+      drawAnatomy(context, heart.map((part) => ({ ...part, opacity: 0.75 })), heartProject, angle, 0, true)
       context.drawImage(frontCanvas, 0, 0, width, height)
       for (const system of visible) {
-        const [x, y] = project(...organMarkers[system].anchor)
+        const [x, y] = project(...HEART_MARKER)
         props.onMark(system, x, y, width, height)
       }
     }

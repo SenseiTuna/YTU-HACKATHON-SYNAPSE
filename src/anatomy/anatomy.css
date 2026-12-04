@@ -66,8 +66,10 @@
   position: absolute;
   top: 21px;
   right: 100%;
-  width: var(--anatomy-marker-leader);
+  width: var(--anatomy-line-length, var(--anatomy-marker-leader));
   height: 1px;
+  transform: rotate(var(--anatomy-line-angle, 0rad));
+  transform-origin: right center;
   background: var(--anatomy-marker-tone);
   opacity: 0.92;
   pointer-events: none;
@@ -106,6 +108,7 @@
 .anatomy-marker[data-direction='left'] .anatomy-marker-line {
   right: auto;
   left: 100%;
+  transform-origin: left center;
 }
 
 .anatomy-marker[data-direction='left'] .anatomy-marker-line::before {
@@ -126,4 +129,14 @@
 .anatomy-marker:focus-visible .anatomy-marker-label {
   outline: 2px solid var(--anatomy-marker-tone);
   outline-offset: 3px;
+}
+
+.anatomy-marker[data-system='left-atrium'],
+.anatomy-marker[data-system='left-ventricle'] {
+  --anatomy-marker-width: 96px;
+}
+
+.anatomy-marker:not([data-system='circulatory']) {
+  cursor: default;
+  pointer-events: none;
 }

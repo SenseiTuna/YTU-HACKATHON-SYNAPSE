@@ -14,6 +14,8 @@ type Surface = (height: number, angle: number) => Point
 export interface AnatomySurface {
   geometry: BufferGeometry
   color: string
+  coronary?: boolean
+  glassTint?: string
 }
 
 const TAU = Math.PI * 2
@@ -667,9 +669,9 @@ export function buildHeartBase(detail: boolean): AnatomySurface[] {
     return { geometry: surfaceGeometry(shape, -Math.PI / 2, Math.PI / 2, detail ? 20 : 12, detail ? 32 : 19), color }
   }
 
-  const vessel = (points: Point[], radii: number[], color: string, complexity = 1) => ({
+  const vessel = (points: Point[], radii: number[], color: string, complexity = 1, glassTint?: string) => ({
     geometry: makeVessel(points, radii, Math.max(8, Math.round((detail ? 34 : 19) * complexity)), detail ? 20 : 10, detail),
-    color,
+    color, glassTint,
   })
 
   return [
@@ -682,9 +684,9 @@ export function buildHeartBase(detail: boolean): AnatomySurface[] {
       [0.149, 1.411, -0.238], [0.435, 1.421, -0.359], [0.617, 1.175, -0.47], [0.59, 0.843, -0.54]],
     [0.162, 0.183, 0.17, 0.15, 0.131], '#f47965'),
     vessel([[-0.481, 0.417, -0.246], [-0.633, 0.70, -0.304], [-0.674, 0.998, -0.306], [-0.665, 1.27, -0.322]],
-      [0.161, 0.128, 0.109], '#a44965', 0.70),
+      [0.161, 0.128, 0.109], '#a44965', 0.70, '#968bdf'),
     vessel([[-0.534, 0.527, -0.368], [-0.54, 0.252, -0.50], [-0.467, -0.06, -0.518], [-0.413, -0.376, -0.481]],
-      [0.13, 0.15, 0.127], '#a04861', 0.58),
+      [0.13, 0.15, 0.127], '#a04861', 0.58, '#968bdf'),
     vessel([[0.033, 0.353, 0.345], [0.027, 0.644, 0.372], [0.192, 0.87, 0.28],
       [0.438, 1.012, 0.12], [0.704, 0.981, -0.085], [0.857, 0.951, -0.208]],
     [0.208, 0.184, 0.154, 0.116], '#e3605e', 0.93),
