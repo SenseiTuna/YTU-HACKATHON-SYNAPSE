@@ -1,3 +1,5 @@
+import type { LessonRequest } from '../lessons/teacher.ts';
+
 export type CaseId = 'normal' | 'aortic' | 'mitral';
 export type Phase = 'filling' | 'pumping';
 export type AnswerId = 'fill' | 'forward' | 'both';
@@ -114,13 +116,6 @@ export const cases: AtlasCase[] = [{
     pumping: ['ventricle-to-aorta', 'ventricle-to-atrium']
   }
 }];
-export type LessonRequest = {
-  vaka: string;
-  evre: string;
-  yapı: string;
-  soru: string;
-  kaynaklıDersÖzeti: string;
-};
 
 export function getMechanismSource(item: AtlasCase, phase: Phase) {
   return phase === 'filling' || item.id === 'normal' ? cardiacCycleSource : item.source;
@@ -133,7 +128,7 @@ export function lessonRequest(item: AtlasCase, phase: Phase, question: string): 
     evre: phaseLabels[phase],
     yapı: item.structure,
     soru: question,
-    kaynaklıDersÖzeti: `${item.mechanisms[phase]} Kaynak: ${source.url}`,
+    kaynaklıDersÖzeti: { metin: item.mechanisms[phase], kaynak: source },
   };
 }
 

@@ -1,11 +1,12 @@
 import { useEffect, useId, useRef, useState } from 'react';
-import { ArrowUpRight, Check, ChevronDown, CircleHelp, Pause, Play, RotateCcw } from 'lucide-react';
+import { Check, ChevronDown, CircleHelp, Pause, Play, RotateCcw } from 'lucide-react';
+import { MuseLesson } from '../components/MuseLesson';
 import {
   answerOptions,
   cardiacCycleSource,
   cases,
   correctAnswer,
-  getMechanismSource,
+  lessonRequest,
   heartAnatomySource,
   phaseLabels,
   questions,
@@ -55,7 +56,7 @@ export default function AtlasPanel({ initialCase = 'aortic', onCaseChange }: Atl
   const revealed = answer !== undefined;
   const correct = answer === correctAnswer(item, phase);
   const compare = caseId !== 'normal';
-  const mechanismSource = getMechanismSource(item, phase);
+  const request = lessonRequest(item, phase, questions[phase]);
 
   useEffect(() => {
     setLesson((current) => current.caseId === initialCase ? current : changeCase(current, initialCase));
@@ -197,36 +198,15 @@ export default function AtlasPanel({ initialCase = 'aortic', onCaseChange }: Atl
             )}
           </div>
 
-          <div className="atlas-card atlas-muse">
-            <div className="atlas-muse-heading">
-              <h3>Muse Glimmer</h3>
-              <span>Hazır ders açıklaması</span>
-            </div>
-            <button
-              type="button"
-              disabled={!revealed}
-              className="atlas-muse-button"
-              aria-expanded={museOpen && revealed}
-              aria-controls={explanationId}
-              onClick={() => setLesson((current) => ({ ...current, museOpen: !current.museOpen }))}
-            >
-              {museOpen && revealed ? 'Açıklamayı gizle' : 'Açıklamayı göster'}
-              <ChevronDown size={15} aria-hidden="true" />
-            </button>
-            <div id={explanationId}>
-              {museOpen && revealed && (
-                <div className="atlas-muse-content">
-                  <p>{item.mechanisms[phase]}</p>
-                  <a href={mechanismSource.url} target="_blank" rel="noreferrer">{mechanismSource.label}<ArrowUpRight size={14} aria-hidden="true" /></a>
-                </div>
-              )}
-            </div>
-          </div>
+          <MuseLesson request={request} revealed={revealed} open={museOpen}
+            onToggle={() => setLesson((current) => ({ ...current, museOpen: !current.museOpen }))} />
 
           <nav className="atlas-sources" aria-label="Dolaşım dersi kaynakları">
-            <a href={heartAnatomySource.url} target="_blank" rel="noreferrer">{heartAnatomySource.label}</a>
-            <a href={cardiacCycleSource.url} target="_blank" rel="noreferrer">{cardiacCycleSource.label}</a>
-            <a href={item.source.url} target="_blank" rel="noreferrer">{item.source.label}</a>
+            {[heartAnatomySource, cardiacCycleSource, item.source]
+              .filter((source) => !museOpen || !revealed || source.url !== mechanismSource.url)
+              .map((source) => (
+                <a key={source.url} href={source.url} target="_blank" rel="noreferrer">{source.label}</a>
+              ))}
           </nav>
         </aside>
       </div>

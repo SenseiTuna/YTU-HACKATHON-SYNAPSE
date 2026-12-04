@@ -13,7 +13,7 @@ test('six case and phase combinations have correct flow paths', () => {
 test('lesson request contains only the intended teaching context', () => {
   const request = lessonRequest(cases[1], 'pumping', 'Soru');
   assert.deepEqual(Object.keys(request), ['vaka', 'evre', 'yapı', 'soru', 'kaynaklıDersÖzeti']);
-  assert.match(request.kaynaklıDersÖzeti, /heart\.org/);
+  assert.match(request.kaynaklıDersÖzeti.kaynak.url, /heart\.org/);
 });
 
 test('valves stay neutral before each prediction and show their case-specific mechanics after it', () => {
@@ -37,8 +37,8 @@ test('the prepared explanations cover pressure or mechanics beyond the quiz feed
       const explanation = item.mechanisms[phase];
       const request = lessonRequest(item, phase, 'Soru');
       assert.notEqual(explanation, item.lessons[phase]);
-      assert.ok(request.kaynaklıDersÖzeti.includes(explanation));
-      assert.ok(request.kaynaklıDersÖzeti.includes(getMechanismSource(item, phase).url));
+      assert.equal(request.kaynaklıDersÖzeti.metin, explanation);
+      assert.equal(request.kaynaklıDersÖzeti.kaynak.url, getMechanismSource(item, phase).url);
       summaries.add(explanation);
     }
   }

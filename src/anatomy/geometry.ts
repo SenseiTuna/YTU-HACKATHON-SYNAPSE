@@ -3,6 +3,7 @@ import {
   CatmullRomCurve3,
   Color,
   Float32BufferAttribute,
+  OrthographicCamera,
   Vector3,
 } from 'three'
 
@@ -529,9 +530,39 @@ export function anatomyCamera(width: number, height: number, view: 'body' | 'hea
   }
 }
 
+export function frameAnatomy(camera: OrthographicCamera, width: number, height: number, view: 'body' | 'heart', zoom: number) {
+  const framing = anatomyCamera(width, height, view, zoom)
+  const halfWidth = framing.halfHeight * framing.aspect
+  camera.left = -halfWidth
+  camera.right = halfWidth
+  camera.top = framing.halfHeight
+  camera.bottom = -framing.halfHeight
+  camera.position.copy(framing.position)
+  camera.lookAt(framing.target)
+  camera.updateMatrixWorld()
+  camera.updateProjectionMatrix()
+}
+
 export function beatScale(phase: number) {
   const contraction = 0.058 * gaussian(phase, 0.32, 0.12)
   const atrialWave = 0.019 * gaussian(phase, 0.13, 0.07)
   return [1 - contraction + atrialWave, 1 - 0.60 * contraction + 0.70 * atrialWave, 1 - contraction + atrialWave] as const
+}
+
+export interface BeatClock {
+  phase: number
+  previousTime: number | null
+  previousBpm: number | null
+}
+
+export function advanceBeat(clock: BeatClock, time: number, bpm: number | null, moving: boolean) {
+  if (bpm === null) clock.phase = 0
+  if (bpm !== null && moving && clock.previousTime !== null && clock.previousBpm !== null) {
+    const interval = Math.max(0, time - clock.previousTime)
+    clock.phase = (clock.phase + interval * clock.previousBpm / 60000) % 1
+  }
+  clock.previousTime = moving && bpm !== null ? time : null
+  clock.previousBpm = bpm
+  return clock.phase
 }
 

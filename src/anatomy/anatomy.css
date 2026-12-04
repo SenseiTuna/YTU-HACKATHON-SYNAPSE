@@ -1,3 +1,9 @@
+/* Hallmark · shape: app screen · theme: Coral · application: Vitruvian */
+:root {
+  --marker-default: #ffa28e;
+  --marker-surface: #101c2a;
+}
+
 .anatomy-viewport {
   position: absolute;
   inset: 0;
@@ -23,22 +29,33 @@
 
 .anatomy-marker {
   --anatomy-marker-leader: clamp(20px, 3.2vw, 42px);
+  --anatomy-marker-width: 44px;
+  --anatomy-marker-tone: var(--marker-default);
   position: absolute;
   top: -22px;
   left: var(--anatomy-marker-leader);
   z-index: 1;
   display: grid;
   place-items: center;
-  width: 44px;
+  width: var(--anatomy-marker-width);
   height: 44px;
   margin: 0;
   padding: 0;
   border: 0;
   background: transparent;
-  color: #ffe2da;
+  color: color-mix(in srgb, var(--anatomy-marker-tone) 48%, white);
   cursor: pointer;
   visibility: hidden;
   -webkit-tap-highlight-color: transparent;
+}
+
+.anatomy-marker[data-system='nervous'] {
+  --anatomy-marker-width: 50px;
+}
+
+.anatomy-marker[data-system='respiratory'],
+.anatomy-marker[data-system='urinary'] {
+  --anatomy-marker-width: 76px;
 }
 
 .anatomy-marker[data-positioned='true'] {
@@ -51,7 +68,7 @@
   right: 100%;
   width: var(--anatomy-marker-leader);
   height: 1px;
-  background: #ffa28e;
+  background: var(--anatomy-marker-tone);
   opacity: 0.92;
   pointer-events: none;
 }
@@ -63,8 +80,8 @@
   width: 5px;
   height: 5px;
   border-radius: 50%;
-  background: #ffd4bc;
-  box-shadow: 0 0 10px #ff8a69;
+  background: color-mix(in srgb, var(--anatomy-marker-tone) 62%, white);
+  box-shadow: 0 0 10px var(--anatomy-marker-tone);
   content: '';
 }
 
@@ -73,9 +90,9 @@
   place-items: center;
   width: 100%;
   min-height: 26px;
-  border: 1px solid rgb(255 150 125 / 42%);
+  border: 1px solid color-mix(in srgb, var(--anatomy-marker-tone) 45%, transparent);
   border-radius: 4px;
-  background: #101c2a;
+  background: var(--marker-surface);
   font-size: 12px;
   font-weight: 700;
   line-height: 1;
@@ -83,7 +100,7 @@
 }
 
 .anatomy-marker[data-direction='left'] {
-  left: calc(-1 * var(--anatomy-marker-leader) - 44px);
+  left: calc(-1 * var(--anatomy-marker-leader) - var(--anatomy-marker-width));
 }
 
 .anatomy-marker[data-direction='left'] .anatomy-marker-line {
@@ -98,8 +115,8 @@
 
 .anatomy-marker:hover .anatomy-marker-label,
 .anatomy-marker:focus-visible .anatomy-marker-label {
-  border-color: #ffab95;
-  background: #30232d;
+  border-color: var(--anatomy-marker-tone);
+  background: color-mix(in srgb, var(--anatomy-marker-tone) 14%, var(--marker-surface));
 }
 
 .anatomy-marker:focus-visible {
@@ -107,6 +124,6 @@
 }
 
 .anatomy-marker:focus-visible .anatomy-marker-label {
-  outline: 2px solid #ffab95;
+  outline: 2px solid var(--anatomy-marker-tone);
   outline-offset: 3px;
 }

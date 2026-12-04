@@ -1,4 +1,5 @@
-.atlas-root {
+/* Hallmark · shape: app screen · theme: Coral · application: Vitruvian */
+:root {
   --atlas-tissue: #523440;
   --atlas-tissue-edge: #b77982;
   --atlas-lumen-inlet: #263d4b;
@@ -6,8 +7,9 @@
   --atlas-valve: #f0b2a6;
   --atlas-focus-valve: #ffd69c;
   --atlas-backflow: #ffb385;
-  color: var(--ink);
 }
+
+.atlas-root { color: var(--ink); }
 
 .atlas-layout {
   display: grid;
@@ -373,8 +375,7 @@
 .atlas-result[data-correct='false'] { background: var(--sky-pale); }
 
 .atlas-result strong,
-.atlas-retry,
-.atlas-muse-content a {
+.atlas-retry {
   display: inline-flex;
   align-items: center;
   gap: 5px;
@@ -383,8 +384,7 @@
   font-weight: 680;
 }
 
-.atlas-result p,
-.atlas-muse-content p {
+.atlas-result p {
   margin: 4px 0 0;
   color: var(--ink);
   font-size: 0.9rem;
@@ -400,50 +400,6 @@
 }
 
 .atlas-retry:hover { text-decoration: underline; }
-.atlas-muse { background: var(--mint-light); }
-
-.atlas-muse-heading {
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  flex-wrap: wrap;
-  gap: 2px 9px;
-}
-
-.atlas-muse-heading span {
-  color: var(--ink-soft);
-  font-size: 0.82rem;
-  font-weight: 590;
-}
-
-.atlas-muse-button {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  width: 100%;
-  min-height: 40px;
-  margin-top: 9px;
-  border: 1px solid var(--teal);
-  border-radius: 8px;
-  padding: 7px 10px;
-  background: var(--white);
-  color: var(--teal-deep);
-  font-size: 0.9rem;
-  font-weight: 660;
-}
-
-.atlas-muse-button:hover:not(:disabled) { background: var(--mint); }
-.atlas-muse-button[aria-expanded='true'] svg { transform: rotate(180deg); }
-
-.atlas-muse-button:disabled {
-  border-color: var(--line);
-  color: var(--muted);
-  background: var(--page);
-}
-
-.atlas-muse-content { padding-top: 6px; }
-.atlas-muse-content a { margin-top: 8px; }
-
 .atlas-sources {
   display: flex;
   flex-wrap: wrap;
@@ -453,7 +409,6 @@
   font-size: 0.84rem;
 }
 
-.atlas-muse-content a,
 .atlas-sources a { text-underline-offset: 2px; text-decoration: underline; }
 .atlas-sources a:hover { color: var(--teal-deep); }
 

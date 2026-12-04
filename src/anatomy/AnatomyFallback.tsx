@@ -1,19 +1,23 @@
 import { useEffect, useRef } from 'react'
 import type { BufferGeometry } from 'three'
 import { Color, MathUtils } from 'three'
-import { anatomyCamera, beatScale, BODY_HEART_CENTER, BODY_HEART_SCALE, HEART_MARKER } from './geometry'
-import type { AnatomySurface, Point } from './geometry'
+import { advanceBeat, anatomyCamera, beatScale, BODY_HEART_CENTER, BODY_HEART_SCALE } from './geometry'
+import type { AnatomySurface, BeatClock, Point } from './geometry'
+import { organMarkers } from './organGeometry'
+import type { OrganLayer, OrganSystem } from './organGeometry'
 
 interface FallbackProps {
   body: { surfaces: BufferGeometry[]; wire: BufferGeometry; contours: BufferGeometry }
   heart: AnatomySurface[]
+  visible: OrganSystem[]
+  organs: OrganLayer[]
   view: 'body' | 'heart'
   azimuth: number
   zoom: number
   animated: boolean
   bpm: number | null
-  phase: { current: number }
-  onMark: (x: number, y: number, width: number, height: number) => void
+  beat: BeatClock
+  onMark: (system: OrganSystem, x: number, y: number, width: number, height: number) => void
 }
 
 type Project = (x: number, y: number, z: number) => Point
@@ -77,23 +81,25 @@ function drawWire(
   context.globalAlpha = 1
 }
 
-interface HeartFace {
+interface ShadedFace {
   a: number
   b: number
   c: number
   depth: number
   color: string
+  opacity: number
   vertices: Float32Array
 }
 
-function drawHeart(
+function drawAnatomy(
   context: CanvasRenderingContext2D,
-  meshes: AnatomySurface[],
+  meshes: Array<AnatomySurface & { opacity?: number }>,
   project: Project,
   angle: number,
+  emphasis = 0,
 ) {
-  const faces: HeartFace[] = []
-  for (const { geometry, color } of meshes) {
+  const faces: ShadedFace[] = []
+  for (const { geometry, color, opacity } of meshes) {
     const points = projectVertices(geometry, project)
     const indices = geometry.getIndex()
     if (!indices) continue
@@ -134,24 +140,29 @@ function drawHeart(
         color = `#${shade.multiplyScalar(level / 30).getHexString()}`
         material.set(key, color)
       }
-      faces.push({ a, b, c, depth: (points[a + 2] + points[b + 2] + points[c + 2]) / 3, color, vertices: points })
+      faces.push({ a, b, c, depth: (points[a + 2] + points[b + 2] + points[c + 2]) / 3, color,
+        opacity: opacity === undefined ? 1 : Math.min(0.96, opacity + emphasis), vertices: points })
     }
   }
 
   faces.sort((first, second) => first.depth - second.depth)
   context.lineWidth = 0.52
   context.lineJoin = 'round'
-  for (const { a, b, c, color, vertices } of faces) {
+  for (const { a, b, c, color, opacity, vertices } of faces) {
     context.beginPath()
     context.moveTo(vertices[a], vertices[a + 1])
     context.lineTo(vertices[b], vertices[b + 1])
     context.lineTo(vertices[c], vertices[c + 1])
     context.closePath()
     context.fillStyle = color
-    context.strokeStyle = color
+    context.globalAlpha = opacity
     context.fill()
-    context.stroke()
+    if (opacity === 1) {
+      context.strokeStyle = color
+      context.stroke()
+    }
   }
+  context.globalAlpha = 1
 }
 
 export default function AnatomyFallback(props: FallbackProps) {
@@ -164,11 +175,18 @@ export default function AnatomyFallback(props: FallbackProps) {
     const context = canvas?.getContext('2d')
     if (!canvas || !context) return
 
+    const backCanvas = document.createElement('canvas')
+    const frontCanvas = document.createElement('canvas')
+    const backContext = backCanvas.getContext('2d')
+    const frontContext = frontCanvas.getContext('2d')
+    if (!backContext || !frontContext) return
+
     let frame = 0
     let width = 0
     let height = 0
     let previousTime = 0
     let previousProps: FallbackProps | null = null
+    let layerKey = ''
     const resize = () => {
       const rect = canvas.getBoundingClientRect()
       width = rect.width
@@ -177,35 +195,39 @@ export default function AnatomyFallback(props: FallbackProps) {
       canvas.width = Math.max(1, Math.round(width * ratio))
       canvas.height = Math.max(1, Math.round(height * ratio))
       context.setTransform(ratio, 0, 0, ratio, 0, 0)
+      for (const layer of [backContext, frontContext]) {
+        layer.canvas.width = canvas.width
+        layer.canvas.height = canvas.height
+        layer.setTransform(ratio, 0, 0, ratio, 0, 0)
+      }
       previousProps = null
+      layerKey = ''
     }
 
     const render = (time: number) => {
       const props = latest.current
       const interval = time - previousTime
-      const moving = props.animated && props.bpm !== null
+      const moving = props.animated && props.bpm !== null && !document.hidden
       frame = requestAnimationFrame(render)
       if (!width || !height || (previousProps === props && (!moving || interval < 31))) return
 
-      if (moving && props.bpm !== null && previousTime > 0 && interval < 200) {
-        props.phase.current = (props.phase.current + interval * props.bpm / 60000) % 1
-      }
-      if (props.bpm === null) props.phase.current = 0
+      const phase = advanceBeat(props.beat, time, props.bpm, moving)
       previousTime = time
       previousProps = props
 
-      const { view, azimuth, zoom, phase, body, heart } = props
+      const { view, azimuth, zoom, body, heart, organs, visible } = props
       const camera = anatomyCamera(width, height, view, zoom)
       const angle = MathUtils.degToRad(azimuth)
       const horizontal = Math.sin(angle)
       const forward = Math.cos(angle)
       const unit = height / (2 * camera.halfHeight)
+      const tilt = (camera.position.y - camera.target.y) / camera.position.z
       const project: Project = (x, y, z) => {
         const depth = z * forward - x * horizontal
         return [width / 2 + (x * forward + z * horizontal) * unit,
-          height / 2 - (y - camera.target.y - depth * 0.009) * unit, depth]
+          height / 2 - (y - camera.target.y - depth * tilt) * unit, depth]
       }
-      const scale = beatScale(phase.current)
+      const scale = beatScale(phase)
       const heartProject: Project = view === 'heart'
         ? (x, y, z) => project(x * scale[0], y * scale[1], z * scale[2])
         : (x, y, z) => project(
@@ -216,23 +238,34 @@ export default function AnatomyFallback(props: FallbackProps) {
 
       context.clearRect(0, 0, width, height)
       if (view === 'heart') {
-        drawHeart(context, heart, heartProject, angle)
+        drawAnatomy(context, heart, heartProject, angle)
         return
       }
 
-      for (const surface of body.surfaces) drawShell(context, surface, projectVertices(surface, project))
-      const wire = projectVertices(body.wire, project)
-      const contours = projectVertices(body.contours, project)
-      context.lineWidth = 0.76
-      drawWire(context, body.wire, wire, '#4bd9cd', false)
-      drawWire(context, body.contours, contours, '#66efe1', false)
-      drawHeart(context, heart, heartProject, angle)
-      context.lineWidth = 0.77
-      drawWire(context, body.wire, wire, '#4bd9cd', true)
-      context.lineWidth = 0.89
-      drawWire(context, body.contours, contours, '#66efe1', true)
-      const [x, y] = project(...HEART_MARKER)
-      props.onMark(x, y, width, height)
+      const key = `${azimuth}/${zoom}/${visible.join(',')}`
+      if (key !== layerKey) {
+        layerKey = key
+        backContext.clearRect(0, 0, width, height)
+        frontContext.clearRect(0, 0, width, height)
+        for (const surface of body.surfaces) drawShell(backContext, surface, projectVertices(surface, project))
+        const wire = projectVertices(body.wire, project)
+        const contours = projectVertices(body.contours, project)
+        backContext.lineWidth = 0.76
+        drawWire(backContext, body.wire, wire, '#4bd9cd', false)
+        drawWire(backContext, body.contours, contours, '#66efe1', false)
+        drawAnatomy(backContext, organs.flatMap((layer) => layer.parts), project, angle, visible.length === 1 ? 0.19 : 0)
+        frontContext.lineWidth = 0.77
+        drawWire(frontContext, body.wire, wire, '#4bd9cd', true)
+        frontContext.lineWidth = 0.89
+        drawWire(frontContext, body.contours, contours, '#66efe1', true)
+      }
+      context.drawImage(backCanvas, 0, 0, width, height)
+      drawAnatomy(context, heart, heartProject, angle)
+      context.drawImage(frontCanvas, 0, 0, width, height)
+      for (const system of visible) {
+        const [x, y] = project(...organMarkers[system].anchor)
+        props.onMark(system, x, y, width, height)
+      }
     }
 
     const observer = new ResizeObserver(resize)
