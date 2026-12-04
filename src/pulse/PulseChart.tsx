@@ -179,6 +179,10 @@ export function PulseChart({ record, selectedTime, onSeek }: PulseChartProps) {
         ))}
 
         <line className="pulse-chart__cursor" x1={markerX} x2={markerX} y1={plotTop} y2={plotBottom} />
+        {record.phases.map((phase, index) => (
+          <line key={phase.start} className={`pulse-chart__phase phase-${index}`} x1={layout.x(phase.start)}
+            x2={layout.x(phase.end)} y1={plotBottom + 3} y2={plotBottom + 3} />
+        ))}
         {selectionBpm !== undefined && (
           <circle className="pulse-chart__selection" cx={markerX} cy={layout.y(selectionBpm)} r="5" />
         )}
@@ -189,7 +193,7 @@ export function PulseChart({ record, selectedTime, onSeek }: PulseChartProps) {
           </text>
         ))}
         <text className="pulse-chart__unit" x={layout.right} y={chartHeight - 1} textAnchor="end">
-          {durationInSeconds ? 'SANİYE' : 'DAKİKA'}
+          {durationInSeconds ? 'saniye' : 'dakika'}
         </text>
       </svg>
 
