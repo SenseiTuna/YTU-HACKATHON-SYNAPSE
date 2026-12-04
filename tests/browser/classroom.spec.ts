@@ -56,6 +56,55 @@ test('örnek kayıtta grafik, saat ve model temposu aynı ölçümü izler', asy
   expect(errors).toEqual([]);
 });
 
+test('tekerlek modelin kamerasını ölçekler ve model dışında sayfa kayar', async ({ page, isMobile }) => {
+  if (isMobile) await page.addInitScript(() => Object.defineProperty(window, 'WebGL2RenderingContext', { value: undefined }));
+  await page.goto('/');
+  const host = page.locator('.model-host');
+  const scale = page.locator('.camera-scale');
+  await expect(page.getByRole('button', { name: 'Böbrekleri incele' })).toBeVisible();
+  const organGap = () => host.evaluate((element) => {
+    const y = (system: string) => element.querySelector(`[data-system="${system}"]`)!.getBoundingClientRect().top;
+    return y('urinary') - y('respiratory');
+  });
+  const dispatchWheel = (options: WheelEventInit) => host.evaluate((element, init) => {
+    const event = new WheelEvent('wheel', { bubbles: true, cancelable: true, ...init });
+    element.dispatchEvent(event);
+    return event.defaultPrevented;
+  }, options);
+
+  await host.hover({ position: { x: 22, y: 70 } });
+  const initialScroll = await page.evaluate(() => scrollY);
+  const initialGap = await organGap();
+  await page.mouse.wheel(0, -100);
+  await expect.poll(organGap).toBeGreaterThan(initialGap * 1.025);
+  await page.mouse.wheel(0, 100);
+  await expect(scale).toContainText('%100');
+  await expect.poll(organGap).toBeCloseTo(initialGap, 0);
+  expect(await page.evaluate(() => scrollY)).toBe(initialScroll);
+  expect(await dispatchWheel({ deltaY: -32, ctrlKey: true })).toBe(false);
+  expect(await dispatchWheel({ deltaX: 50, deltaY: 2 })).toBe(false);
+  await expect(scale).toContainText('%100');
+
+  expect(await dispatchWheel({ deltaY: -3, deltaMode: 1 })).toBe(true);
+  await expect.poll(organGap).toBeGreaterThan(initialGap * 1.04);
+  for (let i = 0; i < 4; i++) await dispatchWheel({ deltaY: -1, deltaMode: 2 });
+  await expect(page.getByRole('button', { name: 'Yakınlaştır', exact: true })).toBeDisabled();
+  await expect(scale).toContainText('%180');
+  expect(await dispatchWheel({ deltaY: -100 })).toBe(false);
+  for (let i = 0; i < 5; i++) await dispatchWheel({ deltaY: 1, deltaMode: 2 });
+  await expect(page.getByRole('button', { name: 'Uzaklaştır', exact: true })).toBeDisabled();
+  await expect(scale).toContainText('%70');
+  expect(await dispatchWheel({ deltaY: 100 })).toBe(false);
+  await page.getByRole('button', { name: 'Ön görünüme dön' }).click();
+  await expect(scale).toContainText('%100');
+
+  await page.getByRole('heading', { name: 'Anatomi laboratuvarı' }).hover();
+  const outsideScroll = await page.evaluate(() => scrollY);
+  await page.mouse.wheel(0, 160);
+  await expect.poll(() => page.evaluate(() => scrollY)).toBeGreaterThan(outsideScroll);
+  await expect(scale).toContainText('%100');
+});
+
 test('CSV ve JSON tarayıcıda işlenir, hatalı dosya mevcut kaydı korur', async ({ page }) => {
   const transmitted: string[] = [];
   page.on('request', request => { if (request.method() !== 'GET') transmitted.push(request.url()); });

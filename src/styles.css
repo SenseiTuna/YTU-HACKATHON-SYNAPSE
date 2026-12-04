@@ -133,6 +133,7 @@ h1 { font-size: clamp(2.05rem, 3.1vw, 2.75rem); line-height: 1.14; font-weight: 
 .model-loading { position: absolute; inset: 0; display: grid; place-content: center; color: var(--stage-muted); font-size: .9rem; }
 .camera-note { position: absolute; z-index: 1; top: 13px; left: 22px; display: inline-flex; align-items: center; gap: 6px; pointer-events: none; color: var(--stage-muted); font-size: .78rem; }
 .camera-note i { width: 10px; height: 8px; border: 1px solid var(--stage-muted); border-radius: 2px; }
+.camera-scale { padding-inline-start: 6px; border-inline-start: 1px solid var(--navy-rule); font-variant-numeric: tabular-nums; }
 .orientation { position: absolute; z-index: 1; bottom: 10px; left: 14px; pointer-events: none; }
 .camera-tools { position: absolute; z-index: 1; bottom: 18px; right: 19px; display: flex; flex-direction: column; padding: 2px; border: 1px solid var(--navy-rule); background: var(--navy-deep); border-radius: 8px; }
 .camera-tools button { display: grid; place-items: center; width: 33px; height: 33px; border: 0; border-radius: 5px; background: var(--transparent); color: var(--stage-muted); }
@@ -142,6 +143,10 @@ h1 { font-size: clamp(2.05rem, 3.1vw, 2.75rem); line-height: 1.14; font-weight: 
 .heart-lessons { position: absolute; top: 11px; right: 20px; color: var(--stage-teal); text-decoration: underline; text-underline-offset: 3px; font-size: .82rem; }
 .stage-foot { position: relative; z-index: 1; display: flex; align-items: center; justify-content: space-between; gap: 4px; min-height: 50px; padding: 6px 18px 6px 21px; border-top: 1px solid var(--navy-rule); color: var(--stage-muted); background: var(--navy-deep); }
 .drag-hint, .stage-actions, .stage-actions button { display: inline-flex; align-items: center; gap: 7px; font-size: .8rem; }
+.wheel-hint { display: none; }
+@media (hover: hover) and (pointer: fine) {
+  .wheel-hint { display: inline; }
+}
 .stage-actions { gap: 4px; }
 .stage-actions button { color: var(--stage-muted); border: 0; border-radius: 5px; background: var(--transparent); padding: 6px 7px; min-height: 32px; }
 .anatomy-stage.is-expanded { position: fixed; inset: 0; z-index: 10; border-radius: 0; min-height: 0; }

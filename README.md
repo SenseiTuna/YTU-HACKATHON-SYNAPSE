@@ -14,6 +14,8 @@ Vitruvian, fizyoloji ve hastalık mekanizmaları için Türkçe bir öğrenci la
 
 **Sınıfta kullanım.** Öğrenci cevabını seçince normal yapı ve vaka şemaları mekanizmayı gösterir. Kapak derslerinde döngüyü oynatabilir, istediğin evrede durdurabilirsin. Telefonda karşılaştırma düğmesi, seçili evreyi koruyarak iki kesit arasında geçer.
 
+3B modelin üzerinde fare tekerleğini yukarı çevirerek yaklaş, aşağı çevirerek uzaklaş. Dokunmatik yüzeyde iki parmakla dikey kaydırabilirsin. Modelin köşesindeki yüzde ölçeği gösterir. Telefonda **+** ve **−** düğmelerini kullan. **Ön görünüme dön** düğmesi açıyı ve ölçeği sıfırlar.
+
 ## Çalıştırma
 
 Node.js 22.12 veya üstü ve npm gerekir. İlk kurulum ve geliştirme sunucusu için proje klasöründe çalıştır.
