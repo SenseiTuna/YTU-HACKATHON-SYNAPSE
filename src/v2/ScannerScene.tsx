@@ -1,17 +1,21 @@
 import { Canvas, useFrame, useThree } from '@react-three/fiber';
-import { Component, lazy, Suspense, useEffect, useMemo, useRef, type ReactNode } from 'react';
+import { Component, lazy, Suspense, useEffect, useEffectEvent, useMemo, useRef, useState, type ReactNode } from 'react';
 import {
-  BufferGeometry, CatmullRomCurve3, Color, Float32BufferAttribute,
+  BufferGeometry, CatmullRomCurve3, Color, DoubleSide, Float32BufferAttribute,
   MathUtils, OrthographicCamera, TubeGeometry, Vector3, type Group, type Mesh, type MeshBasicMaterial, type ShaderMaterial,
 } from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
-import { buildBody, buildHeartBase, beatScale, BODY_HEART_CENTER, BODY_HEART_SCALE, type BeatClock } from '../anatomy/geometry';
+import { buildBody, beatScale, BODY_HEART_CENTER, BODY_HEART_SCALE, type BeatClock } from '../anatomy/geometry';
+import { getDetailedHeart } from '../anatomy/heartDetailGeometry';
 import type { CardiacCycleClock } from '../atlas/cardiacCycle';
 import type { SubscribeCardiacCycle } from '../atlas/useCardiacCycle';
 import { caseHeartScale } from '../atlas/cardiacCycle';
 import type { HeartCaseFlow } from '../anatomy/HeartInterior';
 import AnatomyFallback from '../anatomy/AnatomyFallback';
 import { regions, type Pathology } from './pathologies';
+import type { OrganId } from './organCatalog';
+import { organColors, organFocus, organPieces } from './organGeometry';
+import { canvasProjection, makePickGroup, pickOrgan, positionBodyCamera, watchOrganGesture } from './scannerPicking';
 
 const HeartInterior = lazy(() => import('../anatomy/HeartInterior'));
 
@@ -34,10 +38,25 @@ interface ScannerProps {
   subscribeCycle?: SubscribeCardiacCycle;
   heartFlow: HeartCaseFlow;
   onFallback?: (fallback: boolean) => void;
+  organMap?: boolean;
+  selectedOrgan?: OrganId;
+  relatedOrgans?: readonly OrganId[];
+  visibleOrgans?: readonly OrganId[];
+  onSelectOrgan?: (id:OrganId) => void;
 }
 
 const body = buildBody();
-const heart = buildHeartBase(true);
+const heart = getDetailedHeart(false);
+const canvasHeart = getDetailedHeart(true);
+const pickGeometry = makePickGroup(heart);
+const detailColors = Object.fromEntries(Object.entries(organColors).map(([id,color]) =>
+  [id, new Color(color).lerp(new Color('#d8fffb'),.35).getStyle()]));
+function organOpacity(id: OrganId, detail: boolean, selected?: OrganId, related?: readonly OrganId[]) {
+  if (id === selected) return detail ? .99 : .83;
+  if (related?.includes(id)) return detail ? .86 : .61;
+  if (selected) return detail ? .20 : .09;
+  return detail ? .73 : .46;
+}
 const stops = { mint: new Color('#38dfff'), amber: new Color('#ff8a00'), red: new Color('#ff2a4b') };
 
 function geometryFrom(positions: number[]) {
@@ -138,8 +157,8 @@ function thermalFragment(points: boolean) {
 const pointFragment = thermalFragment(true);
 const lineFragment = thermalFragment(false);
 
-function Scanner({ angle, zoom, focused, layers, bpm, thermalLevel, moving, pathology, cycleClock, subscribeCycle, heartFlow }: ScannerProps) {
-  const { camera, size, invalidate } = useThree();
+function Scanner({ angle, zoom, focused, layers, bpm, thermalLevel, moving, pathology, cycleClock, subscribeCycle, heartFlow, selectedOrgan, relatedOrgans, visibleOrgans, onSelectOrgan, organMap }: ScannerProps) {
+  const { camera, size, invalidate, gl } = useThree();
   const platform = useRef<Group>(null);
   const heartbeat = useRef<Group>(null);
   const riskPulse = useRef<Mesh>(null);
@@ -147,8 +166,8 @@ function Scanner({ angle, zoom, focused, layers, bpm, thermalLevel, moving, path
   const thermalMaterials = useRef<(ShaderMaterial | null)[]>([]);
   const time = useRef(0);
   const pulsePhase = useRef(0);
-  const hasHeartFocus = focused && (!pathology || pathology.category === 0);
-  const focus = pathology ? regions[pathology.region].point : BODY_HEART_CENTER;
+  const hasHeartFocus = focused && (selectedOrgan ? selectedOrgan === 'heart' : !pathology || pathology.category === 0);
+  const focus = selectedOrgan ? organFocus[selectedOrgan] : pathology ? regions[pathology.region].point : BODY_HEART_CENTER;
   const attachMaterial = (index: number) => (material: ShaderMaterial | null) => { thermalMaterials.current[index] = material; };
   const uniforms = useMemo(() => [0.21, 0.31, 0.65, 0.42].map((opacity) => ({
     cool: { value: stops.mint }, amber: { value: stops.amber }, red: { value: stops.red },
@@ -156,25 +175,23 @@ function Scanner({ angle, zoom, focused, layers, bpm, thermalLevel, moving, path
     opacity: { value: opacity }, pulse: { value: 1 }, pointSize: { value: 2 },
   })), []);
   useEffect(() => subscribeCycle?.(() => invalidate()), [subscribeCycle, invalidate]);
+  // Uniforms change in useFrame. In reduced-motion mode schedule a frame for each user change.
+  useEffect(() => {
+    invalidate();
+  }, [invalidate,layers.thermal,layers.vessels,layers.skeleton,thermalLevel,selectedOrgan,visibleOrgans,relatedOrgans,organMap,pathology,bpm]);
 
   useEffect(() => {
-    const lens = camera as OrthographicCamera;
-    const aspect = size.width / Math.max(1, size.height);
-    const height = (focused ? Math.max(3.6, 3.0 / aspect) : Math.max(12.75, 11.3 / aspect)) / zoom;
-    const center = focused ? focus : [0, -2.25, 0];
-    lens.left = -height * aspect / 2;
-    lens.right = height * aspect / 2;
-    lens.top = height / 2;
-    lens.bottom = -height / 2;
-    // The body rotates around its own axis. Move the focus point into camera space too.
-    const radians = MathUtils.degToRad(angle);
-    const x = center[0] * Math.cos(radians) + center[2] * Math.sin(radians);
-    const z = center[2] * Math.cos(radians) - center[0] * Math.sin(radians);
-    lens.position.set(x, center[1] + (focused ? 0.8 : 3.1), z + 19);
-    lens.lookAt(x, center[1], z);
-    lens.updateProjectionMatrix();
+    positionBodyCamera(camera as OrthographicCamera, size.width, size.height, {angle,zoom,focused,focus});
     invalidate();
   }, [angle, camera, focus, focused, invalidate, size.height, size.width, zoom]);
+  const pickAt = useEffectEvent((x:number,y:number)=>{
+    if(!onSelectOrgan)return;
+    pickGeometry.rotation.y=MathUtils.degToRad(angle);
+    for(const mesh of pickGeometry.children) if(mesh.userData.organ==='heart' && heartbeat.current)mesh.scale.copy(heartbeat.current.scale);
+    return pickOrgan(pickGeometry,camera as OrthographicCamera,x,y,visibleOrgans);
+  });
+  const select = useEffectEvent((id:OrganId)=>onSelectOrgan?.(id));
+  useEffect(() => watchOrganGesture(gl.domElement,pickAt,select),[gl]);
 
   useFrame((_, delta) => {
     if (moving && !document.hidden) {
@@ -197,13 +214,19 @@ function Scanner({ angle, zoom, focused, layers, bpm, thermalLevel, moving, path
       shader.radius.value = pathology?.region === 'arterial' ? 4.5 : pathology ? .88 : thermalLevel > .7 ? 2.9 : 1.7;
       shader.level.value = layers.thermal ? pathology ? 1.21 : thermalLevel : 0;
       shader.pulse.value = .84 + .26 * Math.pow(Math.sin(Math.PI * phase), 2);
-      shader.opacity.value = hasHeartFocus ? .085 : uniforms[index].opacity.value;
+      shader.opacity.value = focused ? .060 : ([0.21, 0.31, 0.65, 0.42][index] * (organMap ? .3 : 1));
+      if(organMap) shader.level.value=0;
     }
   });
 
   const riskVisible = layers.thermal && pathology?.id === 'dvt';
   return (
     <>
+      {onSelectOrgan && <>
+        <ambientLight intensity={.55}/>
+        <directionalLight position={[-3,5,7]} intensity={1.65}/>
+        <directionalLight position={[4,1,-2]} color="#a5b8ff" intensity={.85}/>
+      </>}
       {!focused && (
         <group position={[0, -7.65, 0]}>
           <mesh rotation={[-Math.PI / 2, 0, 0]}>
@@ -217,21 +240,33 @@ function Scanner({ angle, zoom, focused, layers, bpm, thermalLevel, moving, path
         </group>
       )}
       <group rotation={[0, MathUtils.degToRad(angle), 0]}>
+        {onSelectOrgan && <>
+          {organPieces.filter(({id})=>!visibleOrgans || visibleOrgans.includes(id)).map(({id,geometry,detail})=>
+            <mesh key={id+detail} geometry={geometry} dispose={null}>
+              <meshPhongMaterial color={detail ? detailColors[id] : organColors[id]} emissive={organColors[id]}
+                emissiveIntensity={selectedOrgan===id ? .12 : .06} specular="#b7e1de" shininess={42}
+                opacity={organOpacity(id,detail,selectedOrgan,relatedOrgans)} transparent depthWrite={false} side={DoubleSide}/>
+            </mesh>)}
+        </>}
         <points geometry={cloud}>
           <shaderMaterial ref={attachMaterial(1)} uniforms={uniforms[1]} vertexShader={thermalVertex} fragmentShader={pointFragment} transparent depthWrite={false} />
         </points>
         <lineSegments geometry={body.wire}>
           <shaderMaterial ref={attachMaterial(0)} uniforms={uniforms[0]} vertexShader={thermalVertex} fragmentShader={lineFragment} transparent depthWrite={false} />
         </lineSegments>
-        {layers.skeleton && <lineSegments geometry={body.contours}><lineBasicMaterial color="#9dc6e6" transparent opacity={hasHeartFocus ? .15 : .43} depthWrite={false} /></lineSegments>}
+        {layers.skeleton && <lineSegments geometry={body.contours}><lineBasicMaterial color="#9dc6e6" transparent opacity={organMap || hasHeartFocus ? .14 : .43} depthWrite={false} /></lineSegments>}
         {layers.vessels && <>
           <lineSegments geometry={body.arteries}><shaderMaterial ref={attachMaterial(2)} uniforms={uniforms[2]} vertexShader={thermalVertex} fragmentShader={lineFragment} transparent depthWrite={false} /></lineSegments>
           <lineSegments geometry={body.veins}><shaderMaterial ref={attachMaterial(3)} uniforms={uniforms[3]} vertexShader={thermalVertex} fragmentShader={lineFragment} transparent depthWrite={false} /></lineSegments>
         </>}
-        {(layers.vessels || hasHeartFocus) && <group ref={heartbeat} position={BODY_HEART_CENTER} scale={BODY_HEART_SCALE}>
-          {heart.map(({ geometry, coronary }, index) => <mesh key={index} geometry={geometry}>
-            <meshBasicMaterial color={coronary && pathology?.region === 'coronary' && layers.thermal ? '#ff8742' : coronary ? '#a4f9ff' : '#1594b4'}
-              opacity={coronary ? .85 : hasHeartFocus ? .13 : .22} transparent depthWrite={false} />
+        {(!visibleOrgans || visibleOrgans.includes('heart')) && (onSelectOrgan || layers.vessels || hasHeartFocus) && <group ref={heartbeat} position={BODY_HEART_CENTER} scale={BODY_HEART_SCALE}>
+          {heart.map(({ geometry, coronary }, index) => <mesh key={index} geometry={geometry} renderOrder={coronary && organMap ? 2 : 0}>
+            {organMap ? <meshPhongMaterial color={coronary ? '#ffe3cc' : '#e97988'}
+              emissive={coronary ? '#fdc8a9' : '#9f4257'} emissiveIntensity={.12} specular="#ffccc0" shininess={37}
+              opacity={hasHeartFocus ? (coronary ? .65 : .13) : selectedOrgan && selectedOrgan!=='heart' && !relatedOrgans?.includes('heart') ? .13 : coronary ? .99 : .88}
+              transparent depthWrite={false} /> :
+            <meshBasicMaterial color={coronary && pathology?.region === 'coronary' && layers.thermal ? '#ff8742' : coronary ? '#c5fff8' : '#1594b4'}
+              opacity={coronary ? .85 : hasHeartFocus ? .13 : .22} transparent depthWrite={false} />}
           </mesh>)}
           {hasHeartFocus && <Suspense fallback={null}><HeartInterior heartCase={pathology ? heartFlow : undefined} cycleClock={pathology ? cycleClock : undefined} /></Suspense>}
         </group>}
@@ -256,8 +291,31 @@ class ScanBoundary extends Component<{ children: ReactNode; fallback: ReactNode 
 
 function FallbackView(props: ScannerProps) {
   const beat = useRef<BeatClock>({ phase: 0, previousTime: null, previousBpm: null });
+  const [canvas,setCanvas]=useState<HTMLCanvasElement|null>(null);
+  const {selectedOrgan,relatedOrgans,visibleOrgans,angle,zoom,focused}=props;
+  const focus=selectedOrgan ? organFocus[selectedOrgan] : props.pathology ? regions[props.pathology.region].point : BODY_HEART_CENTER;
+  const cameraSettings={angle,zoom,focused,focus};
+  const pickAt=useEffectEvent((x:number,y:number)=>{
+    if(!props.onSelectOrgan || !canvas)return;
+    const camera=new OrthographicCamera(-1,1,1,-1,.1,75);
+    const rect=canvas.getBoundingClientRect();
+    positionBodyCamera(camera,rect.width,rect.height,cameraSettings);
+    pickGeometry.rotation.y=MathUtils.degToRad(angle);
+    const scale=beatScale(beat.current.phase);
+    for(const mesh of pickGeometry.children) if(mesh.userData.organ==='heart')mesh.scale.set(scale[0]*BODY_HEART_SCALE,scale[1]*BODY_HEART_SCALE,scale[2]*BODY_HEART_SCALE);
+    return pickOrgan(pickGeometry,camera,x,y,visibleOrgans);
+  });
+  const select=useEffectEvent((id:OrganId)=>props.onSelectOrgan?.(id));
+  useEffect(()=>canvas ? watchOrganGesture(canvas,pickAt,select) : undefined,[canvas]);
   useEffect(() => props.onFallback?.(true), [props.onFallback]);
-  return <AnatomyFallback {...props} body={body} heart={heart} view={props.focused && (!props.pathology || props.pathology.category === 0) ? 'heart' : 'body'}
+  const surfaces=useMemo(()=>organPieces.filter(({id})=>!visibleOrgans||visibleOrgans.includes(id)).map(({id,geometry,detail})=>({
+    geometry,color:detail ? detailColors[id] : organColors[id],opacity:organOpacity(id,detail,selectedOrgan,relatedOrgans),
+  })),[visibleOrgans,selectedOrgan,relatedOrgans]);
+  return <AnatomyFallback {...props} body={body} heart={canvasHeart} view="body"
+    onCanvas={setCanvas} bodyProjection={(w,h)=>canvasProjection(w,h,cameraSettings)}
+    showHeart={!visibleOrgans || visibleOrgans.includes('heart')} heartFocus={focused && (!selectedOrgan || selectedOrgan==='heart')}
+    heartDimmed={Boolean(selectedOrgan && selectedOrgan!=='heart' && !relatedOrgans?.includes('heart'))} organSurfaces={props.onSelectOrgan ? surfaces : undefined}
+    organLayerKey={[props.organMap,focused,selectedOrgan,visibleOrgans?.join(','),relatedOrgans?.join(',')].join('/')}
     visible={[]} azimuth={props.angle} animated={props.moving} beat={beat.current} heartCaseFlow={props.pathology ? props.heartFlow : undefined}
     onMark={() => {}} />;
 }

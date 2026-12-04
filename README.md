@@ -3,7 +3,8 @@
 Vitruvian, dolaşım anatomisini taranabilir 3B model ve patoloji kesitleriyle gösteren bir telemetri konsoludur. [v2 önizlemesi](https://senseituna.github.io/YTU-HACKATHON-SYNAPSE/v2/) · [İlk Vitruvian sürümü](https://senseituna.github.io/YTU-HACKATHON-SYNAPSE/)
 
 - **Canlı telemetri ve saat** dinlenme (68 BPM), yüksek efor (148 BPM) ve stres ve uykusuzluk profillerini sentetik ölçümlerle gösterir. Dosya modunda konsol kayıtlı kanalları ve ölçüm özetini gösterir. Kan basıncının iki bileşeni de kayıtlıysa nabız basıncı hesaplanır.
-- **Patoloji ve Hastalık Atlası** üç kategoride 15 vaka içerir. Vaka seçildiğinde etkileşimli model hologram alanında açılır. Aynı alanda sessiz kayda geçilebilir. Derin ven trombozunda yerel trombüs ve olası pulmoner emboli rotası ayrı ayrı izlenebilir. Her modelin altında nedenler, patofizyoloji, belirti ve muayene bulguları, tanısal yaklaşım, komplikasyonlar ve klinik kaynaklar bulunur.
+- **Organ haritası** atlasın girişidir. Hologramdaki organa tıklanınca ilişkili hastalıklar ve anatomik yapılar açılır. Sistem filtresi üst üste gelen organları ayırır. Kalp ve mevcut dolaşım vakalarına ek olarak solunum, sindirim, boşaltım ve sinir sistemleri seçilebilir. Bu dört sistemin 20 modelleme görevi [SİSTEM MODELLERİ](SISTEM_MODELLERI.md) dosyasındadır.
+- **Dolaşım modelleri** üç kategoride 15 vaka içerir. Vaka seçildiğinde etkileşimli model hologram alanında açılır. Aynı alanda sessiz kayda geçilebilir. Derin ven trombozunda yerel trombüs ve olası pulmoner emboli rotası ayrı ayrı izlenebilir. Her modelin altında nedenler, patofizyoloji, belirti ve muayene bulguları, tanısal yaklaşım, komplikasyonlar ve klinik kaynaklar bulunur.
 - **Tarama modeli** fareyle veya dokunarak döner. Tekerlek, artı/eksi ve dikey yön tuşları ölçeği değiştirir. WebGL kullanılamadığında Canvas modeli ve şematik kesit açılır. Azaltılmış hareket tercihinde görünümler durağan açılır.
 
 ## Yerel kullanım

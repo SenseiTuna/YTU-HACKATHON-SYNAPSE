@@ -33,6 +33,14 @@ interface FallbackProps {
   beat: BeatClock
   heartCaseFlow?: HeartCaseFlow
   cycleClock?: CardiacCycleClock
+  bodyProjection?: (width: number, height: number) => { project: Project; unit: number }
+  organSurfaces?: (AnatomySurface & { opacity: number })[]
+  organLayerKey?: string
+  organMap?: boolean
+  showHeart?: boolean
+  heartFocus?: boolean
+  heartDimmed?: boolean
+  onCanvas?: (canvas: HTMLCanvasElement | null) => void
   onMark: (system: OrganSystem, x: number, y: number, width: number, height: number) => void
 }
 
@@ -261,6 +269,10 @@ export default function AnatomyFallback(props: FallbackProps) {
   const canvasRef = useRef<HTMLCanvasElement>(null)
   const latest = useRef(props)
   latest.current = props
+  useEffect(() => {
+    props.onCanvas?.(canvasRef.current)
+    return () => props.onCanvas?.(null)
+  }, [props.onCanvas])
 
   useEffect(() => {
     const canvas = canvasRef.current
@@ -320,13 +332,14 @@ export default function AnatomyFallback(props: FallbackProps) {
       const angle = MathUtils.degToRad(azimuth)
       const horizontal = Math.sin(angle)
       const forward = Math.cos(angle)
-      const unit = height / (2 * camera.halfHeight)
+      const bodyProjection = props.bodyProjection?.(width, height)
+      const unit = bodyProjection?.unit ?? height / (2 * camera.halfHeight)
       const tilt = (camera.position.y - camera.target.y) / camera.position.z
-      const project: Project = (x, y, z) => {
+      const project: Project = bodyProjection?.project ?? ((x, y, z) => {
         const depth = z * forward - x * horizontal
         return [width / 2 + (x * forward + z * horizontal) * unit,
           height / 2 - (y - camera.target.y - depth * tilt) * unit, depth]
-      }
+      })
       const heartProject: Project = view === 'heart'
         ? (x, y, z) => project(x * scale[0], y * scale[1], z * scale[2])
         : (x, y, z) => project(
@@ -352,7 +365,7 @@ export default function AnatomyFallback(props: FallbackProps) {
         return
       }
 
-      const key = `${azimuth}/${zoom}/${visible.join(',')}`
+      const key = `${azimuth}/${zoom}/${visible.join(',')}/${props.organLayerKey ?? ''}`
       if (key !== layerKey) {
         layerKey = key
         backContext.clearRect(0, 0, width, height)
@@ -363,20 +376,26 @@ export default function AnatomyFallback(props: FallbackProps) {
         const arteries = projectVertices(body.arteries, project)
         const veins = projectVertices(body.veins, project)
         backContext.lineWidth = 0.76
-        drawWire(backContext, body.wire, wire, '#4bd9cd', false, 0.23)
-        drawWire(backContext, body.contours, contours, '#66efe1', false, 0.42)
+        const bodyStrength = props.organMap ? .47 : 1
+        drawWire(backContext, body.wire, wire, '#4bd9cd', false, 0.23 * bodyStrength)
+        drawWire(backContext, body.contours, contours, '#66efe1', false, 0.42 * bodyStrength)
         backContext.lineWidth = 1.6
-        drawWire(backContext, body.arteries, arteries, '#76e3b3', false)
-        drawWire(backContext, body.veins, veins, '#b398ed', false)
-        drawWire(backContext, body.arteries, arteries, '#76e3b3', true)
-        drawWire(backContext, body.veins, veins, '#b398ed', true)
+        drawWire(backContext, body.arteries, arteries, '#76e3b3', false, bodyStrength)
+        drawWire(backContext, body.veins, veins, '#b398ed', false, bodyStrength)
+        drawWire(backContext, body.arteries, arteries, '#76e3b3', true, bodyStrength)
+        drawWire(backContext, body.veins, veins, '#b398ed', true, bodyStrength)
+        if (props.organSurfaces?.length) drawAnatomy(backContext, props.organSurfaces, project, angle)
         frontContext.lineWidth = 0.77
-        drawWire(frontContext, body.wire, wire, '#4bd9cd', true, 0.23)
+        drawWire(frontContext, body.wire, wire, '#4bd9cd', true, 0.23 * bodyStrength)
         frontContext.lineWidth = 0.89
-        drawWire(frontContext, body.contours, contours, '#66efe1', true, 0.42)
+        drawWire(frontContext, body.contours, contours, '#66efe1', true, 0.42 * bodyStrength)
       }
       context.drawImage(backCanvas, 0, 0, width, height)
-      drawAnatomy(context, heart.map((part) => ({ ...part, opacity: 0.75 })), heartProject, angle, 0, true)
+      if (props.showHeart !== false) {
+        const opacity = props.heartFocus || props.heartDimmed ? .12 : props.organMap ? .9 : .75
+        drawAnatomy(context, heart.map((part) => ({ ...part, opacity: part.coronary && !props.heartDimmed ? .9 : opacity, glassTint: props.organMap ? (part.coronary ? '#ffe3cc' : '#ec7888') : part.glassTint })), heartProject, angle, 0, true)
+        if (props.heartFocus) drawInterior(context, heartProject, angle, heartCaseFlow, unit * BODY_HEART_SCALE, cycleClock)
+      }
       context.drawImage(frontCanvas, 0, 0, width, height)
       for (const system of visible) {
         const [x, y] = project(...HEART_MARKER)

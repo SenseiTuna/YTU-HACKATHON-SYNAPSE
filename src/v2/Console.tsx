@@ -1,5 +1,5 @@
 import {
-  lazy, Suspense, useEffect, useEffectEvent, useRef, useState, useSyncExternalStore,
+  lazy, Suspense, useCallback, useEffect, useEffectEvent, useMemo, useRef, useState, useSyncExternalStore,
   type KeyboardEvent, type PointerEvent,
 } from 'react';
 import {
@@ -12,6 +12,8 @@ import { PathologySection } from './PathologySection';
 import { CaseReading } from './CaseReading';
 import { InlineModel, modelPages } from './InlineModel';
 import { caseGuides } from './caseGuides';
+import { OrganControls, OrganDetails, OrganMapLink, organRoute, readOrganRoute } from './OrganExplorer';
+import { organs, type OrganId } from './organCatalog';
 import { TelemetryPanel, number } from './TelemetryPanel';
 import { parseTelemetry, profiles, type TelemetrySample } from './telemetry';
 import type { ScanLayers } from './ScannerScene';
@@ -19,10 +21,10 @@ import './hud.css';
 
 const ScannerScene = lazy(() => import('./ScannerScene'));
 const angleSteps = [
-  { label: 'Front', name: 'Ön görünüm', angle: 0, Icon: ArrowUp },
-  { label: 'Back', name: 'Arka görünüm', angle: 180, Icon: ArrowDown },
-  { label: 'Left', name: 'Sol görünüm', angle: 270, Icon: ArrowLeft },
-  { label: 'Right', name: 'Sağ görünüm', angle: 90, Icon: ArrowRight },
+  { label: 'Ön', name: 'Ön görünüm', angle: 0, Icon: ArrowUp },
+  { label: 'Arka', name: 'Arka görünüm', angle: 180, Icon: ArrowDown },
+  { label: 'Sol', name: 'Sol görünüm', angle: 270, Icon: ArrowLeft },
+  { label: 'Sağ', name: 'Sağ görünüm', angle: 90, Icon: ArrowRight },
 ];
 
 function watchRoute(update: () => void) {
@@ -39,6 +41,7 @@ function AtlasIndex({ active }: { active: Pathology }) {
   const [category, setCategory] = useState(active.category);
   useEffect(() => setCategory(active.category), [active.category]);
   return <section className="hud-panel case-index">
+    <OrganMapLink />
     <div className="panel-strip"><h2><Layers3 size={15} /> Patoloji matrisi</h2><span>{pathologyCount} vaka</span></div>
     <select className="case-picker" aria-label="Vaka seç" value={active.id}
       onChange={event => { window.location.hash = 'atlas/' + event.currentTarget.value; }}>
@@ -150,8 +153,17 @@ function PathologyPanel({ pathology, cycle }: { pathology: Pathology; cycle: Ret
 export default function Console() {
   const route = useSyncExternalStore(watchRoute, getRoute);
   const atlas = route.startsWith('#atlas');
-  const pathology = atlas ? pathologies.find((item) => route === '#atlas/' + item.id) ?? pathologies[0] : undefined;
-  const modelPage = pathology && modelPages[pathology.id];
+  const [routePath, query] = route.split('?');
+  const pathology = atlas ? pathologies.find((item) => routePath === '#atlas/' + item.id) : undefined;
+  const embolismView = pathology?.id === 'dvt' && new URLSearchParams(query).get('mode') === 'route';
+  const { organ, selection, system } = readOrganRoute(route);
+  const modelId = pathology?.id ?? selection?.id;
+  const modelPage = modelId && modelPages[modelId];
+  const organMap = atlas && !pathology;
+  const visibleOrgans = useMemo(() => system ? organs.filter(item => item.system === system || selection?.organs.includes(item.id)).map(item => item.id) : undefined, [system, selection]);
+  const selectOrgan = useCallback((id: OrganId) => {
+    window.location.hash = organRoute(id, undefined, organs.some(item => item.id === id && item.system === system) ? system : '');
+  }, [system]);
   const [profile, setProfile] = useState(0);
   const [samples, setSamples] = useState<TelemetrySample[]>([]);
   const [useRecord, setUseRecord] = useState(false);
@@ -164,7 +176,7 @@ export default function Console() {
   const [noWebGL, setNoWebGL] = useState(false);
   const [moving, setMoving] = useState(() => !window.matchMedia(motionPreference).matches);
   const [layers, setLayers] = useState<ScanLayers>({ vessels: true, thermal: true, skeleton: true });
-  const cycle = useCardiacCycle(atlas, pathology?.id === 'arrhythmia' ? irregularCycle : undefined);
+  const cycle = useCardiacCycle(Boolean(pathology), pathology?.id === 'arrhythmia' ? irregularCycle : undefined);
   const stage = useRef<HTMLDivElement>(null);
   const drag = useRef<{ x: number; id: number } | null>(null);
   const current = useRecord ? samples[cursor] : profiles[profile];
@@ -181,7 +193,7 @@ export default function Console() {
     cycle.reset();
     setFocus(false);
     setZoom(1);
-  }, [route, cycle.reset]);
+  }, [modelPage, atlas, system, cycle.reset]);
 
   const wheel = useEffectEvent((event: WheelEvent) => {
     if (event.ctrlKey || event.metaKey || Math.abs(event.deltaY) <= Math.abs(event.deltaX)) return;
@@ -231,7 +243,7 @@ export default function Console() {
   const compass = (Math.round(angle) % 360 + 360) % 360;
   const setLayer = (key: keyof ScanLayers) => setLayers((previous) => ({ ...previous, [key]: !previous[key] }));
   const caseId = pathology?.id === 'aortic' || pathology?.id === 'mitral' ? pathology.id : 'normal';
-  const liveMotion = atlas ? cycle.playing : moving;
+  const liveMotion = pathology ? cycle.playing : moving;
   const uploaded = useRecord;
 
   return <>
@@ -240,7 +252,7 @@ export default function Console() {
       <div className="command-inner">
         <a className="hud-brand" href="#telemetri" aria-label="Vitruvian ana ekran">
           <span className="brand-icon"><Crosshair size={28} strokeWidth={1.3} /></span>
-          <span><strong>VITRUVIAN</strong><small>Vascular Telemetry <b>v2.4</b></small></span>
+          <span><strong>VITRUVIAN</strong><small>Anatomi ve telemetri <b>v2.4</b></small></span>
         </a>
         <nav className="command-tabs" aria-label="Çalışma modu">
           <a href="#telemetri" aria-current={!atlas ? 'page' : undefined}><Activity size={17} /> <span>Canlı telemetri ve saat</span></a>
@@ -255,12 +267,12 @@ export default function Console() {
 
     <main id="main" className="console" tabIndex={-1}>
       <div className="console-head">
-        <div><span className="mode-path"><Radio size={13} />{atlas ? 'Pathology matrix' : 'Vascular scan'}</span>
+        <div><span className="mode-path"><Radio size={13} />{atlas ? 'Anatomi / ' + (pathology ? 'Dolaşım' : organ?.system ?? (system || 'Tüm sistemler')) : 'Dolaşım / Canlı tarama'}</span>
           <h1>{atlas ? 'Patoloji ve Hastalık Atlası' : 'Dolaşım telemetrisi'}</h1></div>
-        <div className="source-state"><Wifi size={16} /><div><strong>{uploaded ? 'Dosya kaydı etkin' : 'Saat bağlantısı yok'}</strong>
-          <span title={file}>{uploaded ? file : 'Yerel tarama konsolu'}</span></div></div>
+        {!atlas && <div className="source-state"><Wifi size={16} /><div><strong>{uploaded ? 'Dosya kaydı etkin' : 'Saat bağlantısı yok'}</strong>
+          <span title={file}>{uploaded ? file : 'Yerel tarama konsolu'}</span></div></div>}
       </div>
-      <div className="hud-layout">
+      <div className={'hud-layout' + (organMap ? ' organ-map-layout' : '')}>
         <aside className="hud-side hud-controls">
           {pathology && <AtlasIndex active={pathology} />}
           {!modelPage && <><section className="hud-panel camera-panel">
@@ -268,8 +280,8 @@ export default function Console() {
             <div className="camera-preset">
               {angleSteps.map(({ label, name, angle, Icon }) => <button key={label} title={name} aria-label={name} aria-pressed={!focus && compass === angle}
                 onClick={() => { setAngle(angle); setFocus(false); setZoom(1); }}><Icon size={15} />{label}</button>)}
-              <button className="organ-camera" aria-pressed={focus} onClick={() => { setFocus(!focus); setZoom(1); }}>
-                <Focus size={16} />{focus ? 'Tam vücuda dön' : 'Organ Zoom'}
+              <button className="organ-camera" disabled={organMap && !organ} aria-pressed={focus} onClick={() => { setFocus(!focus); setZoom(1); }}>
+                <Focus size={16} />{focus ? 'Tam vücuda dön' : organMap ? 'Seçili organa yaklaş' : 'Organ Zoom'}
               </button>
             </div>
           </section>
@@ -278,16 +290,18 @@ export default function Console() {
             <div className="layer-list">
               {([
                 ['vessels', 'Damar ağı'], ['thermal', 'Termal ısı haritası'], ['skeleton', 'İskelet ve anatomik çizgiler'],
-              ] as const).map(([key, label]) => <label key={key}><input type="checkbox" checked={layers[key]} disabled={noWebGL} onChange={() => setLayer(key)} />
+              ] as const).filter(([key]) => !organMap || key !== 'thermal').map(([key, label]) => <label key={key}><input type="checkbox" checked={layers[key]} disabled={noWebGL} onChange={() => setLayer(key)} />
                 <span>{label}</span></label>)}
             </div>
           </section>
           <section className="hud-panel target-panel">
             <div className="panel-strip"><h2><Focus size={16} /> Anatomik odak</h2></div>
             <div className="target-body">
-              <strong>{target.name}</strong>
+              <strong>{organ?.name ?? (organMap ? 'Tam vücut' : target.name)}</strong>
+              {organ ? <span lang="la">{organ.latin}</span> : !organMap && <>
               <dl className="coordinates">{target.point.map((value, index) => <div key={index}><dt>{'XYZ'[index]}</dt><dd>{value >= 0 ? '+' : ''}{value.toFixed(2)}</dd></div>)}</dl>
               <span>Model koordinatları</span>
+              </>}
               {!atlas && current.systolic !== undefined && current.diastolic !== undefined &&
                 <div className="target-pressure"><span>Sistemik ölçüm</span><strong>{number.format(current.systolic)}/{number.format(current.diastolic)} <small>mmHg</small></strong></div>}
             </div>
@@ -296,14 +310,17 @@ export default function Console() {
         </aside>
 
         <section className="hud-panel scanner">
-          {modelPage && pathology
-            ? <InlineModel key={'model-' + pathology.id} id={pathology.id} page={modelPage} title={caseGuides[pathology.id]?.title ?? pathology.name} />
+          {modelPage && modelId
+            ? <><InlineModel key={modelId + (embolismView ? '-route' : '')} id={modelId} page={modelPage} embolismView={embolismView}
+                title={caseGuides[modelId]?.title ?? selection?.name ?? pathology!.name} />
+                {organ && <a className="organ-map-link" href={organRoute(organ.id, undefined, system)}>Organ görünümüne dön</a>}</>
             : <><div className="panel-strip">
-            <h2><ScanLine size={17} /> {focus ? target.name : 'Tam vücut taraması'}</h2>
+            <h2><ScanLine size={17} /> {organ?.name ?? (focus ? target.name : 'Tam vücut taraması')}</h2>
             <span>{noWebGL ? 'Canvas görünümü' : '3B hologram'}</span>
           </div>
+          {organMap && <OrganControls organ={organ} system={system} />}
           <div className="lens" ref={stage} tabIndex={0} data-angle={compass} data-focus={focus} data-zoom={zoom}
-            aria-label="Tarama modeli. Sürükleyerek döndür. Tekerlek veya yukarı ve aşağı tuşlarıyla ölçeği değiştir."
+            aria-label="Tarama modeli. Bir organı tıklayarak seç. Sürükleyerek döndür. Tekerlek veya yukarı ve aşağı tuşlarıyla ölçeği değiştir."
             onKeyDown={keyCamera} onPointerDown={startDrag} onPointerMove={rotate}
             onPointerUp={() => { drag.current = null; }} onPointerCancel={() => { drag.current = null; }} onLostPointerCapture={() => { drag.current = null; }}>
             <div className="scan-reticle" aria-hidden="true" />
@@ -311,11 +328,16 @@ export default function Console() {
             <div className="lens-coordinates" aria-hidden="true"><span>0°</span><span>90°</span><span>180°</span><span>270°</span></div>
             <Suspense fallback={<span className="scanner-loading">Model hazırlanıyor…</span>}>
               <ScannerScene angle={angle} zoom={zoom} focused={focus} layers={layers} bpm={bpm}
-                moving={liveMotion} thermalLevel={uploaded ? 0 : profiles[profile].level}
-                pathology={pathology} cycleClock={cycle.clock} subscribeCycle={atlas ? cycle.subscribe : undefined}
+              moving={liveMotion} thermalLevel={uploaded || organMap ? 0 : profiles[profile].level}
+                organMap={organMap} selectedOrgan={organ?.id} relatedOrgans={selection?.organs}
+                visibleOrgans={visibleOrgans} onSelectOrgan={selectOrgan}
+                pathology={pathology} cycleClock={cycle.clock} subscribeCycle={pathology ? cycle.subscribe : undefined}
                 heartFlow={{ caseId, phase: cycle.phase, revealed: true }} onFallback={setNoWebGL} />
             </Suspense>
             <div className="zoom-toolbar">
+              {organ && <button className="icon-button" aria-label={focus ? 'Tüm vücudu göster' : organ.name + ' odağına yaklaş'}
+                title={focus ? 'Tüm vücudu göster' : organ.name + ' odağına yaklaş'} aria-pressed={focus}
+                onClick={() => { setFocus(!focus); setZoom(1); }}><Focus size={17} /></button>}
               <button className="icon-button" aria-label="Yakınlaştır" disabled={zoom >= 2.65} onClick={() => setZoom(clampZoom(zoom + .18))}><Plus size={18} /></button>
               <button className="icon-button" aria-label="Uzaklaştır" disabled={zoom <= .83} onClick={() => setZoom(clampZoom(zoom - .18))}><Minus size={18} /></button>
               <button className="icon-button" aria-label="Kamerayı sıfırla" onClick={resetCamera}><RotateCcw size={16} /></button>
@@ -323,13 +345,16 @@ export default function Console() {
             <span className="lens-scale mono">%{Math.round(zoom * 100)}</span>
           </div>
           <div className="scanner-footer">
-            <div className="heat-legend"><i aria-hidden="true" /><span>{pathology ? (pathology.id === 'dvt' ? 'Termal odak ve olası emboli rotası' : 'Patoloji odağı') : uploaded ? 'Nabızla senkronize tarama' : 'Simülasyon yükü'}</span></div>
+            {organMap ? <span className="organ-hint">{selection ? 'Vaka anatomisi · ' + selection.name : 'Organı seçmek için dokun, döndürmek için sürükle.'}</span> :
+              <div className="heat-legend"><i aria-hidden="true" /><span>{pathology ? (pathology.id === 'dvt' ? 'Termal odak ve olası emboli rotası' : 'Patoloji odağı') : uploaded ? 'Nabızla senkronize tarama' : 'Simülasyon yükü'}</span></div>}
+            {organ && <button className="motion-button" onClick={() => document.getElementById('organ-diseases')?.focus()}>Hastalıkları göster <ArrowRight size={15} /></button>}
             {!atlas && <button className="motion-button" onClick={() => setMoving(!moving)}>{moving ? <Pause size={15} /> : <Play size={15} />}{moving ? 'Duraklat' : 'Oynat'}</button>}
           </div>
           </>}
           {pathology && <CaseReading key={pathology.id} pathology={pathology} />}
         </section>
-        {pathology ? <PathologyPanel pathology={pathology} cycle={cycle} /> : <TelemetryPanel profile={profile} samples={useRecord ? samples : []}
+        {organMap ? <OrganDetails organ={organ} selection={selection} system={system} /> :
+          pathology ? <PathologyPanel pathology={pathology} cycle={cycle} /> : <TelemetryPanel profile={profile} samples={useRecord ? samples : []}
           setProfile={(value) => { setUseRecord(false); setProfile(value); }} cursor={cursor} setCursor={setCursor} moving={moving}
           restoreRecord={!useRecord && samples.length > 0 ? () => setUseRecord(true) : undefined} />}
       </div>

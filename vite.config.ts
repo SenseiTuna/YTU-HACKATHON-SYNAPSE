@@ -3,9 +3,11 @@ import react from '@vitejs/plugin-react';
 import { existsSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { pathologies } from './src/v2/pathologies';
+import { organCases } from './src/v2/organCatalog';
 
 // Each delivered model may provide its own standalone Vite entry.
-const modelPages = Object.fromEntries(pathologies.flatMap(({ id }) => {
+const caseIds = new Set([...pathologies, ...organCases].map(({ id }) => id));
+const modelPages = Object.fromEntries([...caseIds].flatMap(id => {
   const page = [id + '.html', 'models/' + id + '/index.html']
     .find((entry) => existsSync(fileURLToPath(new URL(entry, import.meta.url))));
   return page ? [[id, page]] : [];

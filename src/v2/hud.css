@@ -300,6 +300,33 @@ h1 { font-size: clamp(1.8rem, 3.1vw, 2.72rem); font-weight: 600; letter-spacing:
 .case-model-frame { display: block; width: 100%; height: 520px; border: 0; background: var(--background); }
 .case-picker { display: none; }
 .case-model-video { display: block; width: 100%; max-height: 70svh; background: var(--background); }
+.organ-controls { display: grid; grid-template-columns: minmax(0, .8fr) minmax(0, 1.2fr); gap: 12px; padding: 10px 12px; border-bottom: 1px solid var(--line); }
+.organ-controls label, .circulation-picker { display: grid; gap: 5px; font-size: .75rem; color: var(--muted); }
+.organ-controls select, .circulation-picker select { width: 100%; min-width: 0; min-height: 42px; padding: 6px 8px; font: inherit; font-size: .84rem; border: 1px solid var(--line); background: var(--surface-raised); color: var(--text); }
+.organ-controls select:focus-visible, .circulation-picker select:focus-visible { outline: 2px solid var(--focus); }
+.circulation-picker, .organ-reading { padding: 14px; }
+.organ-reading h3 { color: var(--cyan-soft); font-size: .92rem; font-weight: 550; }
+.organ-reading p, .organ-structures { font-size: .86rem; line-height: 1.55; color: var(--muted); }
+.organ-reading p { margin-top: 8px; }
+.organ-case-list { display: grid; margin: 8px 0 18px; }
+.organ-case-list a, .organ-map-link { display: flex; align-items: center; gap: 8px; padding: 9px 4px; min-height: 40px; border-bottom: 1px solid var(--line-dim); }
+.organ-case-list a { justify-content: space-between; font-size: .85rem; }
+.organ-case-list a svg, .organ-map-link { color: var(--cyan-soft); }
+.organ-case-list a[aria-current], .organ-case-list a:hover { background: var(--cyan-wash); color: var(--cyan-soft); }
+.organ-map-link { padding-inline: 12px; font-size: .82rem; }
+.organ-structures { margin: 8px 0 0; padding-inline-start: 18px; }
+.organ-structures li + li { margin-top: 5px; }
+.organ-reading .organ-case-title { font-size: 1.1rem; color: var(--text); margin-bottom: 9px; }
+.organ-related { display: flex; align-items: baseline; flex-wrap: wrap; gap: 6px; margin-top: 18px; }
+.organ-related h3 { flex-basis: 100%; }
+.organ-related a { padding: 8px; border: 1px solid var(--line); font-size: .8rem; }
+.organ-related a[aria-current] { color: var(--cyan-soft); border-color: var(--blue); }
+.organ-hint { color: var(--muted); line-height: 1.4; font-size: .77rem; }
+@media (max-width: 600px) {
+  .organ-map-layout .scanner { grid-row: 1; }
+  .organ-map-layout .organ-sidebar { grid-row: 2; }
+  .organ-map-layout .camera-panel { grid-row: 3; }
+}
 @media (max-width: 600px) {
   .case-index .category-switch, .case-index .pathology-list { display: none; }
   .case-picker { display: block; width: calc(100% - 16px); margin: 8px; padding: 8px; min-height: 42px; border: 1px solid var(--line); color: var(--text); background: var(--surface-raised); font: inherit; }

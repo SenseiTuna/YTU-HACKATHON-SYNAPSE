@@ -52,11 +52,11 @@ function ModelFrame({ src, title }: { src: string; title: string }) {
     }} />;
 }
 
-export function InlineModel({ id, page, title }: { id: string; page: string; title: string }) {
+export function InlineModel({ id, page, title, embolismView = false }: { id: string; page: string; title: string; embolismView?: boolean }) {
   const recording = recordings[id];
   const available = typeof window.WebGL2RenderingContext !== 'undefined';
   const [video, setVideo] = useState(!available && Boolean(recording));
-  const [embolicRoute, setEmbolicRoute] = useState(false);
+  const [embolicRoute, setEmbolicRoute] = useState(embolismView);
   return <>
     <div className="panel-strip">
       <h2><Box size={16} /> {title}</h2>
@@ -71,6 +71,6 @@ export function InlineModel({ id, page, title }: { id: string; page: string; tit
         </div>}
         <video className="case-model-video" aria-label={title + ' sessiz kaydı'} controls playsInline muted preload="metadata"
           src={embolicRoute ? './models/dvt/media/route.mp4' : recording} /></>
-      : <ModelFrame src={page + '?inline=1' + (openingViews[id] ?? '')} title={title} />}
+      : <ModelFrame src={page + '?inline=1' + (embolismView ? '&mode=route' : openingViews[id] ?? '')} title={title} />}
   </>;
 }
