@@ -1,5 +1,7 @@
-import { useId } from 'react';
+import { useId, useLayoutEffect, useRef } from 'react';
+import { caseContraction, phaseProgress, type CardiacCycleClock } from './cardiacCycle.ts';
 import { getValveStates, phaseLabels, type AtlasCase, type Flow, type Phase, type Valve } from './data';
+import type { SubscribeCardiacCycle } from './useCardiacCycle';
 
 const leftHeartInletAndAorta = `
   M 89,48 L 111,54
@@ -14,15 +16,42 @@ const leftHeartInletClosure = `
   L 85,63 Z
 `;
 
-const ventriclePath: Record<Phase, string> = {
-  filling: 'C 247,119 240,142 226,167 C 211,194 191,214 174,219 C 151,209 125,189 116,166 C 109,149 113,133 125,120',
-  pumping: 'C 247,119 237,141 223,162 C 208,183 190,203 174,209 C 155,200 132,185 121,163 C 114,147 117,133 125,120',
-};
+const relaxedChamber = [
+  [247, 119, 240, 142, 226, 167], [211, 194, 191, 214, 174, 219],
+  [151, 209, 125, 189, 116, 166], [109, 149, 113, 133, 125, 120],
+];
 
-const ventricleWall: Record<Phase, string> = {
-  filling: 'M 119,133 C 108,156 129,203 173,225 C 196,217 221,192 235,163 C 243,146 249,127 251,108',
-  pumping: 'M 121,133 C 112,155 135,196 173,215 C 195,207 219,186 232,158 C 240,144 247,127 251,108',
-};
+const contractedChamber = [
+  [247, 119, 236, 140, 220, 160], [206, 181, 189, 201, 174, 205],
+  [157, 198, 133, 183, 124, 162], [117, 145, 118, 133, 125, 120],
+];
+
+const relaxedWall = [
+  [119, 133], [108, 156, 129, 203, 173, 225],
+  [196, 217, 221, 192, 235, 163], [243, 146, 249, 127, 251, 108],
+];
+
+const contractedWall = [
+  [122, 133], [115, 154, 136, 193, 173, 211],
+  [195, 205, 217, 182, 230, 156], [239, 143, 247, 127, 251, 108],
+];
+
+function interpolatePath(relaxed: number[][], contracted: number[][], contraction: number) {
+  return relaxed.map((segment, index) => {
+    const coordinates = segment.map((start, axis) => (start + (contracted[index][axis] - start) * contraction).toFixed(2));
+    const command = segment.length === 2 ? 'M' : 'C';
+    return `${command} ${coordinates.join(' ')}`;
+  }).join(' ');
+}
+
+function ventricleShape(contraction: number) {
+  return {
+    chamber: leftHeartInletAndAorta + interpolatePath(relaxedChamber, contractedChamber, contraction) + leftHeartInletClosure,
+    wall: interpolatePath(relaxedWall, contractedWall, contraction),
+  };
+}
+
+const initialVentricle = ventricleShape(0);
 
 const valvePaths = {
   mitral: {
@@ -60,17 +89,102 @@ interface SectionDiagramProps {
   focusValves: Valve[];
   phase: Phase;
   revealed: boolean;
+  clock: CardiacCycleClock;
+  subscribeCycle: SubscribeCardiacCycle;
 }
 
-export function SectionDiagram({ item, focusValves, phase, revealed }: SectionDiagramProps) {
+const particles = [
+  { offset: 0, radius: 4.1 },
+  { offset: 0.14, radius: 3.15 },
+  { offset: 0.27, radius: 2.3 },
+];
+
+function SectionFlow({ flow, phase, clock, subscribeCycle, narrow, markerId }: {
+  flow: Flow;
+  phase: Phase;
+  clock: CardiacCycleClock;
+  subscribeCycle: SubscribeCardiacCycle;
+  narrow: boolean;
+  markerId: string;
+}) {
+  const trace = useRef<SVGPathElement>(null);
+  const particleGroup = useRef<SVGGElement>(null);
+  const backward = flow === 'ventricle-to-atrium';
+
+  useLayoutEffect(() => {
+    const route = trace.current;
+    const group = particleGroup.current;
+    if (!route || !group) return;
+    const dots = Array.from(group.querySelectorAll('circle'));
+    let length = route.getTotalLength();
+
+    const draw = (position: number) => {
+      if (!length) length = route.getTotalLength();
+      if (!length) return;
+
+      const progress = phaseProgress(position, phase);
+      for (const [index, dot] of dots.entries()) {
+        const along = progress - particles[index].offset;
+        const visible = along >= 0;
+        dot.style.visibility = visible ? 'visible' : 'hidden';
+        if (!visible) continue;
+
+        const point = route.getPointAtLength(length * (0.04 + along * 0.90));
+        dot.setAttribute('cx', point.x.toFixed(2));
+        dot.setAttribute('cy', point.y.toFixed(2));
+      }
+    };
+
+    draw(clock.position);
+    return subscribeCycle(draw);
+  }, [clock, phase, subscribeCycle]);
+
+  return (
+    <g>
+      <path
+        ref={trace}
+        d={flowPaths[flow]}
+        className={backward ? 'atlas-flow atlas-flow-back' : 'atlas-flow'}
+        data-narrow={narrow}
+        markerEnd={`url(#${markerId})`}
+      />
+      <g ref={particleGroup} className="atlas-flow-particles" data-backward={backward} aria-hidden="true">
+        {particles.map(({ offset, radius }) => (
+          <circle className="atlas-flow-particle" key={offset} r={narrow ? radius * 0.8 : radius} />
+        ))}
+      </g>
+    </g>
+  );
+}
+
+export function SectionDiagram({ item, focusValves, phase, revealed, clock, subscribeCycle }: SectionDiagramProps) {
   const id = useId();
+  const diagram = useRef<SVGSVGElement>(null);
+  const chamber = useRef<SVGPathElement>(null);
+  const ventricleWall = useRef<SVGPathElement>(null);
   const valves = getValveStates(item, phase, revealed);
   const flows = revealed ? item.flows[phase] : [];
-  const chamberPath = leftHeartInletAndAorta + ventriclePath[phase] + leftHeartInletClosure;
   const hasBackflow = flows.includes('ventricle-to-atrium');
   const diagramLabel = revealed
-    ? `${item.name}, ${phaseLabels[phase]}. ${item.lessons[phase]}`
-    : `${item.name}, sol kalbin şematik kesiti. Akış ve kapak hareketi tahminden sonra görünür.`;
+    ? `${item.name}, ${phaseLabels[phase]}. ${item.phaseFindings[phase]}`
+    : `${item.name}, ${phaseLabels[phase]}. Akış yönü gizli.`;
+
+  useLayoutEffect(() => {
+    const svg = diagram.current;
+    const chamberPath = chamber.current;
+    const wallPath = ventricleWall.current;
+    if (!svg || !chamberPath || !wallPath) return;
+
+    const update = (position: number) => {
+      const shape = ventricleShape(caseContraction(position));
+      chamberPath.setAttribute('d', shape.chamber);
+      wallPath.setAttribute('d', shape.wall);
+      svg.dataset.cyclePosition = position.toFixed(5);
+    };
+
+    update(clock.position);
+    return subscribeCycle(update);
+  }, [clock, subscribeCycle]);
 
   return (
     <div className="atlas-diagram">
@@ -78,9 +192,9 @@ export function SectionDiagram({ item, focusValves, phase, revealed }: SectionDi
         <h3>{item.name}</h3>
         <span>Şematik kesit</span>
       </div>
-      <svg viewBox="0 0 366 234" role="img" aria-label={diagramLabel}>
+      <svg ref={diagram} viewBox="0 0 366 234" role="img" aria-label={diagramLabel}>
         <defs>
-          <path id={`${id}-chambers`} d={chamberPath} />
+          <path ref={chamber} id={`${id}-chambers`} d={initialVentricle.chamber} />
           <linearGradient id={`${id}-lumen`} x1="0" y1="0" x2="1" y2="1">
             <stop className="atlas-lumen-inlet" offset="0" />
             <stop className="atlas-lumen-outlet" offset="1" />
@@ -93,7 +207,7 @@ export function SectionDiagram({ item, focusValves, phase, revealed }: SectionDi
           </marker>
         </defs>
         <use href={`#${id}-chambers`} className="atlas-heart-wall" />
-        <path className="atlas-ventricular-wall" d={ventricleWall[phase]} />
+        <path ref={ventricleWall} className="atlas-ventricular-wall" d={initialVentricle.wall} />
         <use href={`#${id}-chambers`} className="atlas-heart-lumen" fill={`url(#${id}-lumen)`} />
         <path className="atlas-wall-detail" d="M 119,152 C 130,146 136,152 138,161 M 133,178 C 144,174 146,181 148,187 M 194,187 C 197,178 203,176 209,177" />
 
@@ -113,18 +227,17 @@ export function SectionDiagram({ item, focusValves, phase, revealed }: SectionDi
           </g>
         ))}
 
-        {flows.map((flow) => {
-          const backward = flow === 'ventricle-to-atrium';
-          return (
-            <path
-              key={flow}
-              d={flowPaths[flow]}
-              className={backward ? 'atlas-flow atlas-flow-back' : 'atlas-flow'}
-              data-narrow={flow === 'ventricle-to-aorta' && valves.aortic === 'narrow'}
-              markerEnd={`url(#${id}-${backward ? 'back' : 'forward'})`}
-            />
-          );
-        })}
+        {flows.map((flow) => (
+          <SectionFlow
+            key={flow}
+            flow={flow}
+            phase={phase}
+            clock={clock}
+            subscribeCycle={subscribeCycle}
+            narrow={flow === 'ventricle-to-aorta' && valves.aortic === 'narrow'}
+            markerId={`${id}-${flow === 'ventricle-to-atrium' ? 'back' : 'forward'}`}
+          />
+        ))}
       </svg>
       <div className="atlas-diagram-foot" aria-hidden={!revealed}>
         {revealed && <span><i className="atlas-key-forward" />İleri akış</span>}

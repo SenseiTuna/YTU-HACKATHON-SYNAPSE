@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import type { ReactNode } from 'react';
 import { Activity, BookOpen, Check, Download, ExternalLink, FileUp, FolderOpen, Layers3, ShieldCheck, X } from 'lucide-react';
-import { cases } from '../atlas/data';
+import { cardiacCycleSource, cases, heartAnatomySource } from '../atlas/data';
 import { RecordFeedback, type PulseState } from './RecordPanel';
 
 function Dialog({ title, onClose, children }: { title: string; onClose: () => void; children: ReactNode }) {
@@ -71,23 +71,33 @@ export function ImportDialog({ pulse, onClose }: { pulse: PulseState; onClose: (
   );
 }
 
+function AnatomySources() {
+  const references = [heartAnatomySource, cardiacCycleSource, ...cases.map((item) => item.source)];
+  return (
+    <ul className="source-list">{references.map((source) => <li key={source.url}>
+      <a href={source.url} target="_blank" rel="noreferrer">{source.label}<ExternalLink size={13} /></a>
+    </li>)}</ul>
+  );
+}
+
+export function SourcesDialog({ onClose }: { onClose: () => void }) {
+  return <Dialog title="Anatomi kaynakları" onClose={onClose}><AnatomySources /></Dialog>;
+}
+
 export function GuideDialog({ onClose }: { onClose: () => void }) {
   return (
-    <Dialog title="Ders rehberi" onClose={onClose}>
+    <Dialog title="Görüntüleme rehberi" onClose={onClose}>
       <div className="guide-section"><Layers3 /><div><h3>Kalbi içeriden incele</h3>
         <p>Tam vücut hologramındaki kalbi seç. Saydam modelde odacıkları incele. Tekerlekle yaklaşabilir, sürükleyerek kalbi döndürebilirsin.</p>
       </div></div>
       <div className="guide-section"><Activity /><div><h3>Nabzı modelde izle</h3>
         <p>Grafikte bir ana dokun veya bir kayıt bölümü seç. Kalp, o ölçümün BPM değerinde atar. Modelin altındaki Atım düğmesi hareketi duraklatır.</p>
       </div></div>
-      <div className="guide-section"><Layers3 /><div><h3>Bir evrede tahmin yap</h3>
-        <p>Atlasta bir vaka ve evre seç. Tahminini işaretleyince kanın yolunu 3B hologramda izleyebilir, şematik kesitte normal kalple karşılaştırabilirsin.</p>
+      <div className="guide-section"><Layers3 /><div><h3>Vaka ve evreyi karşılaştır</h3>
+        <p>Hastalık Atlası’nda bir vaka aç. Dolum veya Pompalama düğmesi o evreyi sabitler. Şematik kesitte aynı evredeki normal kalple karşılaştırabilir, oynat düğmesiyle döngüyü sürdürebilirsin.</p>
       </div></div>
-      <div className="guide-section"><BookOpen /><div><h3>Ders kaynakları</h3>
-        <ul className="source-list">{cases.map((item) => <li key={item.id}><a href={item.source.url}
-          target="_blank" rel="noreferrer">{item.source.label}<ExternalLink size={13} /></a></li>)}
-          <li><a href="https://openstax.org/books/anatomy-and-physiology-2e/pages/19-1-heart-anatomy" target="_blank" rel="noreferrer">OpenStax · Kalp anatomisi<ExternalLink size={13} /></a></li>
-        </ul>
+      <div className="guide-section"><BookOpen /><div><h3>Anatomi kaynakları</h3>
+        <AnatomySources />
       </div></div>
       <p className="guide-keys">Klavyede Tab ile aracı seç. Modelde yön tuşları kamerayı, grafikte yön tuşları zamanı değiştirir.</p>
       <p>Üç boyutlu anatomi modelleri ve şematik kesitler Vitruvian için özgün olarak çizildi.</p>

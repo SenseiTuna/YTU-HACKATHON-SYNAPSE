@@ -132,7 +132,7 @@ h1 { font-size: clamp(2.05rem, 3.1vw, 2.75rem); line-height: 1.14; font-weight: 
 .camera-tools svg { width: 16px; height: 16px; }
 .camera-tools button:hover, .stage-actions button:hover { color: var(--ink); background: var(--navy-control); }
 .camera-tools button:disabled, .stage-actions button:disabled { background: var(--navy-deep); color: var(--stage-inactive); cursor: default; }
-.heart-lessons { position: absolute; top: 11px; right: 20px; color: var(--stage-teal); text-decoration: underline; text-underline-offset: 3px; font-size: .82rem; }
+.heart-atlas-link { position: absolute; top: 11px; right: 20px; color: var(--stage-teal); text-decoration: underline; text-underline-offset: 3px; font-size: .82rem; }
 .stage-foot { position: relative; z-index: 1; display: flex; align-items: center; justify-content: space-between; gap: 4px; min-height: 50px; padding: 6px 18px 6px 21px; border-top: 1px solid var(--navy-rule); color: var(--stage-muted); background: var(--navy-deep); }
 .drag-hint, .stage-actions, .stage-actions button { display: inline-flex; align-items: center; gap: 7px; font-size: .8rem; }
 .wheel-hint { display: none; }
@@ -230,23 +230,11 @@ h1 { font-size: clamp(2.05rem, 3.1vw, 2.75rem); line-height: 1.14; font-weight: 
 .guide-section p { margin: 5px 0 0; }
 .source-list { list-style: none; display: grid; gap: 4px; margin: 5px 0 0; padding: 0; font-size: .86rem; }
 .guide-keys { border-top: 1px solid var(--line); padding: 12px 0 8px; }
-.muse-lesson { padding: 16px; color: var(--ink); border: 1px solid var(--line); background: var(--mint-light); border-radius: 13px; }
-.muse-heading, .muse-heading h3, .muse-action, .muse-explanation a { display: flex; align-items: center; gap: 6px; }
-.muse-heading { justify-content: space-between; flex-wrap: wrap; gap: 4px 8px; }
-.muse-heading h3 { font-size: 1rem; line-height: 1.4; font-weight: 650; }
-.muse-heading h3 svg { color: var(--teal); }
-.muse-heading > span { color: var(--ink-soft); font-size: .8rem; }
-.muse-action { margin-top: 10px; width: 100%; padding: 9px 11px; border: 1px solid var(--teal); border-radius: 7px; color: var(--teal-deep); background: var(--transparent); justify-content: space-between; font-size: .89rem; font-weight: 600; }
-.muse-action:disabled { background: var(--page); border-color: var(--line); color: var(--muted); cursor: default; }
-.muse-action:not(:disabled):hover { background: var(--mint); }
-.muse-action[aria-expanded=true] svg { transform: rotate(180deg); }
-.muse-explanation p { margin-top: 10px; font-size: .92rem; line-height: 1.5; }
-.muse-explanation a { width: fit-content; margin-top: 8px; color: var(--teal-deep); text-decoration: underline; text-underline-offset: 2px; font-size: .85rem; }
 .back-link { display: inline-flex; align-items: center; gap: 3px; color: var(--teal-deep); font-size: .88rem; font-weight: 590; margin-top: 22px; }
 .back-link:hover { text-decoration: underline; }
-.page-heading.lesson-heading { margin-top: 12px; }
-.lesson-heading p { display: flex; align-items: center; gap: 9px; }
-.lesson-divider { width: 1px; height: 13px; background: var(--line); }
+.page-heading.case-heading { margin-top: 12px; }
+.case-heading p { display: flex; align-items: center; gap: 9px; }
+.case-divider { width: 1px; height: 13px; background: var(--line); }
 .catalog-search { min-width: 234px; display: flex; align-items: center; gap: 9px; padding: 9px 12px; background: var(--panel); border: 1px solid var(--line); border-radius: 8px; color: var(--muted); }
 .catalog-search:focus-within { outline: 2px solid var(--focus); }
 .catalog-search input { width: 100%; min-width: 0; color: var(--ink); outline: none; border: 0; font-size: .9rem; background: var(--transparent); }
@@ -340,7 +328,7 @@ h1 { font-size: clamp(2.05rem, 3.1vw, 2.75rem); line-height: 1.14; font-weight: 
   .catalog-search { width: 100%; }
   .directory-grid { grid-template-columns: minmax(0,1fr); }
   .directory-card { min-height: 92px; }
-  .lesson-heading p { flex-wrap: wrap; }
+  .case-heading p { flex-wrap: wrap; }
 }
 @media (max-width: 355px) {
   :root { --gutter: 10px; }

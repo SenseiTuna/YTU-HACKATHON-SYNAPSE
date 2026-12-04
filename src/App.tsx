@@ -4,8 +4,8 @@ import { cases, type AtlasCase } from './atlas/data';
 import { usePulseRecord } from './pulse/usePulseRecord';
 import { formatMeasurementTime } from './pulse/pulseData';
 import { AnatomyStage } from './components/AnatomyStage';
-import { CaseLibrary, LessonDirectory } from './components/CaseLibrary';
-import { GuideDialog, ImportDialog } from './components/Dialogs';
+import { CaseLibrary, CaseDirectory } from './components/CaseLibrary';
+import { GuideDialog, ImportDialog, SourcesDialog } from './components/Dialogs';
 import { RecordFeedback, RecordPanel } from './components/RecordPanel';
 import { SiteHeader } from './components/SiteHeader';
 
@@ -22,8 +22,8 @@ function AtlasWorkspace({ entry }: { entry: AtlasCase }) {
   return (
     <>
       <a className="back-link" href="#atlas"><ChevronLeft size={16} />Hastalık Atlası</a>
-      <div className="page-heading lesson-heading">
-        <div><h1>{entry.name}</h1><p>Dolaşım sistemi <span className="lesson-divider" aria-hidden="true" /> {entry.structure}</p></div>
+      <div className="page-heading case-heading">
+        <div><h1>{entry.name}</h1><p>Dolaşım sistemi <span className="case-divider" aria-hidden="true" /> {entry.structure}</p></div>
         <div className="atlas-view-switch" role="group" aria-label="Atlas görünümü">
           <button aria-pressed={showModel} onClick={() => setShowModel(true)}><Box size={16} />3B hologram</button>
           <button aria-pressed={!showModel} onClick={() => setShowModel(false)}><Layers3 size={16} />Şematik kesit</button>
@@ -39,14 +39,14 @@ function AtlasWorkspace({ entry }: { entry: AtlasCase }) {
 
 export default function App() {
   const hash = useSyncExternalStore(subscribeRoute, getHash);
-  const [page, lessonParam] = hash.slice(1).split('/');
+  const [page, caseParam] = hash.slice(1).split('/');
   const screen = page === 'atlas' ? 'atlas' : 'pulse';
-  const entry = cases.find((item) => item.id === lessonParam);
-  const [dialog, setDialog] = useState<'guide' | 'import' | null>(null);
+  const entry = cases.find((item) => item.id === caseParam);
+  const [dialog, setDialog] = useState<'guide' | 'import' | 'sources' | null>(null);
   const pulse = usePulseRecord();
 
   useEffect(() => {
-    document.title = `${screen === 'pulse' ? 'Dolaşım laboratuvarı' : entry?.name ?? 'Hastalık Atlası'} | Vitruvian`;
+    document.title = `${screen === 'pulse' ? 'Dolaşım görünümü' : entry?.name ?? 'Hastalık Atlası'} | Vitruvian`;
     window.scrollTo({ top: 0, behavior: 'instant' });
   }, [screen, entry]);
 
@@ -59,7 +59,7 @@ export default function App() {
       <main id="main" tabIndex={-1} className="page">
         {screen === 'pulse' ? <>
           <div className="page-heading">
-            <div><h1>Dolaşım laboratuvarı</h1><p>Vücuttaki damarları incele. Saydam kalpte odacıkları ve kapakları keşfet.</p></div>
+            <div><h1>Dolaşım görünümü</h1><p>Nabız kaydını izle veya kalbi seçerek odacıkları ve kapakları incele.</p></div>
             <div className="heading-actions">
               <div className="watch-status"><Watch size={17} /><span>{pulse.live.connected ? 'Saat bağlı'
                 : pulse.live.lastMeasurement ? 'Saat bağlantısı kesildi' : 'Saat bağlı değil'}</span>
@@ -79,12 +79,14 @@ export default function App() {
             <RecordPanel pulse={pulse} />
           </div>
           <CaseLibrary />
-        </> : entry ? <AtlasWorkspace entry={entry} /> : <LessonDirectory />}
-        <footer className="page-footer"><span><ShieldCheck size={15} />Eğitim amaçlı dolaşım modeli</span>
-          <button onClick={() => setDialog('guide')}><BookOpen size={15} />Ders kaynakları</button>
+        </> : entry ? <AtlasWorkspace entry={entry} /> : <CaseDirectory />}
+        <footer className="page-footer">
+          {screen === 'pulse' && <span><ShieldCheck size={15} />Nabız dosyaları bu cihazda işlenir.</span>}
+          <button onClick={() => setDialog('sources')}><BookOpen size={15} />Anatomi kaynakları</button>
         </footer>
       </main>
       {dialog === 'guide' && <GuideDialog onClose={() => setDialog(null)} />}
+      {dialog === 'sources' && <SourcesDialog onClose={() => setDialog(null)} />}
       {dialog === 'import' && <ImportDialog pulse={pulse} onClose={() => setDialog(null)} />}
     </>
   );

@@ -1,5 +1,3 @@
-import type { LessonRequest } from '../lessons/teacher.ts';
-
 export type CaseId = 'normal' | 'aortic' | 'mitral';
 export type Phase = 'filling' | 'pumping';
 export type AnswerId = 'fill' | 'forward' | 'both';
@@ -45,8 +43,7 @@ export type AtlasCase = {
     label: string;
     url: string;
   };
-  lessons: Record<Phase, string>;
-  mechanisms: Record<Phase, string>;
+  phaseFindings: Record<Phase, string>;
   flows: Record<Phase, Flow[]>;
 };
 export const cases: AtlasCase[] = [{
@@ -59,13 +56,9 @@ export const cases: AtlasCase[] = [{
     label: 'NHLBI · Kalpte kan akışı',
     url: 'https://www.nhlbi.nih.gov/health/heart/blood-flow'
   },
-  lessons: {
+  phaseFindings: {
     filling: 'Dolumda mitral kapak açılır ve kan sol kulakçıktan sol karıncığa geçer.',
     pumping: 'Mitral kapak kapanır. Kan sol karıncıktan aort kapağı üzerinden aortaya ilerler.'
-  },
-  mechanisms: {
-    filling: 'Sol karıncık gevşeyince basıncı düşer. Kulakçık basıncı karıncık basıncını aştığında mitral yaprakçıklar açılır ve dolumun büyük bölümü kulakçık kasılmadan gerçekleşir.',
-    pumping: 'Artan karıncık basıncı önce mitral kapağı kapatır. Sol karıncık basıncı aort basıncını aştığında aort kapağı açılır ve kan aortaya atılır.',
   },
   flows: {
     filling: ['atrium-to-ventricle'],
@@ -81,13 +74,9 @@ export const cases: AtlasCase[] = [{
     label: 'AHA · Aort darlığı',
     url: 'https://www.heart.org/en/health-topics/heart-valve-problems-and-disease/heart-valve-problems-and-causes/problem-aortic-valve-stenosis'
   },
-  lessons: {
-    filling: 'Dolumda kan mitral kapaktan sol kulakçıktan sol karıncığa geçer.',
+  phaseFindings: {
+    filling: 'Dolumda kan sol kulakçıktan açık mitral kapak yoluyla sol karıncığa geçer.',
     pumping: 'Aort kapağı açıklığı daralmıştır. Kan yine sol karıncıktan aortaya ilerler, ancak dar açıklık akışı sınırlar.'
-  },
-  mechanisms: {
-    filling: 'Bu evrede aort kapağının iki tarafındaki basınç farkı kapağı kapalı tutar. Gevşeyen sol karıncığın basıncı düşünce mitral kapak açılır ve karıncık dolar.',
-    pumping: 'Dar açıklık kanın çıkışına direnç oluşturur. Sol karıncık, kanı bu açıklıktan aortaya itmek için daha fazla çalışır.',
   },
   flows: {
     filling: ['atrium-to-ventricle'],
@@ -103,34 +92,15 @@ export const cases: AtlasCase[] = [{
     label: 'AHA · Mitral yetersizliği',
     url: 'https://www.heart.org/en/health-topics/heart-valve-problems-and-disease/heart-valve-problems-and-causes/problem-mitral-valve-regurgitation'
   },
-  lessons: {
-    filling: 'Dolumda kan mitral kapaktan sol kulakçıktan sol karıncığa geçer.',
+  phaseFindings: {
+    filling: 'Dolumda kan sol kulakçıktan açık mitral kapak yoluyla sol karıncığa geçer.',
     pumping: 'Pompalamada kan aortaya ilerlerken tam kapanmayan mitral kapaktan bir bölümü sol kulakçığa geri kaçar.'
-  },
-  mechanisms: {
-    filling: 'Gevşeyen sol karıncığın basıncı kulakçık basıncının altına iner. Bu basınç farkı, kanı açık mitral kapaktan karıncığa taşır.',
-    pumping: 'Sol karıncık kasıldığında içindeki basınç sol kulakçık basıncını aşar. Mitral yaprakçıklar tam birleşmediğinde bu basınç farkı sol kulakçığa doğru ikinci bir akış yolu oluşturur.',
   },
   flows: {
     filling: ['atrium-to-ventricle'],
     pumping: ['ventricle-to-aorta', 'ventricle-to-atrium']
   }
 }];
-
-export function getMechanismSource(item: AtlasCase, phase: Phase) {
-  return phase === 'filling' || item.id === 'normal' ? cardiacCycleSource : item.source;
-}
-
-export function lessonRequest(item: AtlasCase, phase: Phase, question: string): LessonRequest {
-  const source = getMechanismSource(item, phase);
-  return {
-    vaka: item.name,
-    evre: phaseLabels[phase],
-    yapı: item.structure,
-    soru: question,
-    kaynaklıDersÖzeti: { metin: item.mechanisms[phase], kaynak: source },
-  };
-}
 
 export function correctAnswer(item: AtlasCase, phase: Phase): AnswerId {
   const flows = item.flows[phase];

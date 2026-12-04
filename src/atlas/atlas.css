@@ -92,7 +92,8 @@
   background: var(--panel);
 }
 
-.atlas-play:hover { background: var(--mint-light); }
+.atlas-play:hover:not(:disabled) { background: var(--mint-light); }
+.atlas-play:disabled { color: var(--muted); opacity: 0.68; }
 .atlas-mobile-toggle { display: none; }
 
 .atlas-diagrams {
@@ -235,6 +236,20 @@
 .atlas-marker-forward { fill: var(--stage-teal); }
 .atlas-marker-back { fill: var(--atlas-backflow); }
 
+.atlas-flow-particles {
+  pointer-events: none;
+  fill: var(--stage-teal);
+  filter: drop-shadow(0 0 3px var(--stage-teal));
+}
+
+.atlas-flow-particles[data-backward='true'] {
+  fill: var(--atlas-backflow);
+  filter: drop-shadow(0 0 3px var(--atlas-backflow));
+}
+
+.atlas-flow-particle:first-child { fill: var(--stage-copy); }
+.atlas-flow-particle:last-child { opacity: 0.72; }
+
 .atlas-diagram-foot {
   display: flex;
   flex-wrap: wrap;
@@ -322,11 +337,69 @@
 
 .atlas-focus strong { color: var(--ink); }
 
-.atlas-quiz > p {
-  margin: 4px 0 10px;
+.atlas-observation-head,
+.atlas-valve-status {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 8px;
+}
+
+.atlas-observation-head span { color: var(--teal-deep); font-size: 0.85rem; font-weight: 650; }
+
+.atlas-valves {
+  display: grid;
+  gap: 5px;
+  margin: 10px 0;
+}
+
+.atlas-valve-status {
+  padding: 6px 9px;
+  border: 1px solid var(--line-soft);
+  border-radius: 7px;
+  background: var(--page);
+  color: var(--ink-soft);
+  font-size: 0.875rem;
+}
+
+.atlas-valve-status dd { margin: 0; text-align: right; font-weight: 680; }
+.atlas-valve-status[data-state='open'] dd { color: var(--teal-deep); }
+.atlas-valve-status[data-state='narrow'] dd,
+.atlas-valve-status[data-state='leak'] dd { color: var(--violet); }
+
+.atlas-observation p,
+.atlas-quiz p {
+  margin: 9px 0;
   color: var(--ink-soft);
   font-size: 0.95rem;
 }
+
+.atlas-observation-source,
+.atlas-quiz-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  color: var(--teal-deep);
+  font-size: 0.875rem;
+  font-weight: 650;
+}
+
+.atlas-observation-source { text-decoration: underline; text-underline-offset: 2px; }
+.atlas-observation-source:hover { color: var(--teal-hover); }
+
+.atlas-quiz-toggle {
+  justify-content: center;
+  min-height: 42px;
+  width: 100%;
+  padding: 7px 10px;
+  color: var(--ink-soft);
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+}
+
+.atlas-quiz-toggle:hover,
+.atlas-quiz-toggle[aria-expanded='true'] { color: var(--teal-deep); background: var(--mint-light); }
 
 .atlas-options { display: grid; gap: 5px; }
 
@@ -386,13 +459,6 @@
   color: var(--teal-deep);
   font-size: 0.875rem;
   font-weight: 680;
-}
-
-.atlas-result p {
-  margin: 4px 0 0;
-  color: var(--ink);
-  font-size: 0.9rem;
-  line-height: 1.5;
 }
 
 .atlas-retry {

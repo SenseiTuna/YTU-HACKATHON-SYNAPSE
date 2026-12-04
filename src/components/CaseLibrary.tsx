@@ -1,8 +1,8 @@
 import { useState } from 'react';
-import { BookOpen, ChevronRight, Search, X } from 'lucide-react';
+import { ChevronRight, Layers3, Search, X } from 'lucide-react';
 import { cases, type CaseId } from '../atlas/data';
 
-// Original en-face valve sketches. They identify a lesson without revealing a flow direction.
+// En-face views show the outline and leaflets of each valve.
 function ValveStudy({ kind }: { kind: CaseId }) {
   const isMitral = kind === 'mitral';
   const tight = kind === 'aortic';
@@ -35,7 +35,7 @@ export function CaseLibrary() {
   return (
     <section className="case-library" aria-labelledby="cases-heading">
       <div className="library-heading">
-        <div><BookOpen size={21} /><h2 id="cases-heading">Dolaşım dersleri</h2></div>
+        <div><Layers3 size={21} /><h2 id="cases-heading">Dolaşım vakaları</h2></div>
         <a className="text-link" href="#atlas">Atlası aç<ChevronRight size={16} /></a>
       </div>
       <div className="case-grid">
@@ -53,21 +53,21 @@ function normalizeSearch(text: string) {
   return text.toLocaleLowerCase('tr-TR').normalize('NFD').replace(/\p{M}/gu, '').replaceAll('ı', 'i');
 }
 
-export function LessonDirectory() {
+export function CaseDirectory() {
   const [search, setSearch] = useState('');
   const query = normalizeSearch(search.trim());
   const entries = cases.filter((item) => normalizeSearch([item.name, item.structure, item.short].join(' ')).includes(query));
   return (
-    <section className="directory" aria-label="Dolaşım ders kataloğu">
+    <section className="directory" aria-label="Dolaşım vakaları">
       <div className="page-heading">
-        <div><h1>Hastalık Atlası</h1><p>Kalbin dolumunu ve pompalamasını incelemek için bir dolaşım dersi seç.</p></div>
+        <div><h1>Hastalık Atlası</h1><p>Bir vaka seçerek kan akışını ve kapak hareketlerini normal dolaşımla karşılaştır.</p></div>
         <label className="catalog-search"><Search size={17} />
           <input type="search" value={search} onChange={(event) => setSearch(event.target.value)}
             placeholder="Hastalık veya kapak ara" aria-label="Hastalık veya kapak ara" />
         </label>
       </div>
       <div className="directory-heading"><h2>Dolaşım sistemi</h2>
-        <span aria-live="polite">{entries.length} ders</span></div>
+        <span aria-live="polite">{entries.length} vaka</span></div>
       <div className="directory-grid">
         {entries.map((item) => <a key={item.id} className="directory-card" href={`#atlas/${item.id}`}>
           <StudyArt id={item.id} />
@@ -76,7 +76,7 @@ export function LessonDirectory() {
         </a>)}
       </div>
       {entries.length === 0 && <div className="empty-search"><Search size={23} />
-        <h3>Eşleşen ders bulunamadı</h3>
+        <h3>Eşleşen vaka bulunamadı</h3>
         <button className="secondary-btn" onClick={() => setSearch('')}><X size={15} />Aramayı temizle</button>
       </div>}
     </section>

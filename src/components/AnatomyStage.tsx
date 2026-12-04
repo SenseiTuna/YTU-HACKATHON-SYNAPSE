@@ -2,6 +2,8 @@ import { lazy, Suspense, useEffect, useEffectEvent, useRef, useState } from 'rea
 import type { KeyboardEvent } from 'react';
 import { Box, ChevronDown, Expand, Hand, Layers3, Minimize, Minus, Pause, Play, Plus, RotateCcw } from 'lucide-react';
 import type { HeartLessonFlow } from '../anatomy/HeartInterior';
+import type { CardiacCycleClock } from '../atlas/cardiacCycle';
+import type { SubscribeCardiacCycle } from '../atlas/useCardiacCycle';
 
 const AnatomyViewport = lazy(() => import('../anatomy/AnatomyViewport'));
 type View = 'body' | 'heart';
@@ -41,9 +43,11 @@ function viewDirection(degrees: number) {
   return 'Serbest görünüm';
 }
 
-export function AnatomyStage({ bpm, lessonFlow }: {
-  bpm: number | null; lessonFlow?: HeartLessonFlow;
-}) {
+type StageProps =
+  | { bpm: number | null; lessonFlow?: undefined; cycleClock?: never; subscribeCycle?: never; casePlaying?: never; onToggleCase?: never }
+  | { bpm: null; lessonFlow: HeartLessonFlow; cycleClock: CardiacCycleClock; subscribeCycle: SubscribeCardiacCycle; casePlaying: boolean; onToggleCase?: () => void };
+
+export function AnatomyStage({ bpm, lessonFlow, cycleClock, subscribeCycle, casePlaying, onToggleCase }: StageProps) {
   const [view, setView] = useState<View>(lessonFlow ? 'heart' : 'body');
   const [angle, setAngle] = useState(0);
   const [zoom, setZoom] = useState(1);
@@ -53,17 +57,19 @@ export function AnatomyStage({ bpm, lessonFlow }: {
   const expandButton = useRef<HTMLButtonElement>(null);
   const shell = useRef<HTMLElement>(null);
   const modelHost = useRef<HTMLDivElement>(null);
-  const canAnimate = bpm !== null || Boolean(lessonFlow?.revealed);
+  const inAtlas = Boolean(lessonFlow);
+  const animated = lessonFlow ? casePlaying && lessonFlow.revealed : moving && bpm !== null;
   const motionLabel = lessonFlow
-    ? (moving ? 'Akışı duraklat' : 'Akışı başlat')
+    ? (casePlaying ? 'Animasyonu duraklat' : 'Animasyonu oynat')
     : (moving ? 'Kalp atımını duraklat' : 'Kalp atımını başlat');
 
   useEffect(() => {
+    if (inAtlas) return;
     const query = window.matchMedia('(prefers-reduced-motion: reduce)');
     const onPreference = () => setMoving(!query.matches);
     query.addEventListener('change', onPreference);
     return () => query.removeEventListener('change', onPreference);
-  }, []);
+  }, [inAtlas]);
 
   function resetCamera() {
     setAngle(0);
@@ -159,7 +165,7 @@ export function AnatomyStage({ bpm, lessonFlow }: {
       </div>
       <div className="stage-space" tabIndex={0} onKeyDown={handleCameraKey}
         aria-label="3B model. Tekerlekle yakınlaştır veya uzaklaştır. Yön tuşları ile döndür ve yakınlaştır. Home ile ön görünüme dön."
-        data-bpm={bpm ?? ''} data-animated={moving && canAnimate} data-view={view}>
+        data-bpm={bpm ?? ''} data-animated={animated} data-view={view}>
         <div className="stage-grid" aria-hidden="true" />
         <div className="stage-reticle" aria-hidden="true" />
         <span className="camera-note"><i aria-hidden="true" /><span>{viewDirection(angle)}</span>
@@ -168,12 +174,12 @@ export function AnatomyStage({ bpm, lessonFlow }: {
         {view === 'body' && <div className="vessel-key"><span>Atardamar</span><span>Toplardamar</span></div>}
         <div ref={modelHost} className="model-host">
           <Suspense fallback={<div className="model-loading">Model yükleniyor…</div>}>
-            <AnatomyViewport view={view} bpm={bpm} animated={moving && canAnimate} azimuth={angle}
+            <AnatomyViewport view={view} bpm={bpm} animated={animated} azimuth={angle}
               zoom={zoom} resetKey={resetKey} onSelectHeart={() => changeView('heart')} onRotate={setAngle}
-              lessonFlow={lessonFlow} />
+              lessonFlow={lessonFlow} cycleClock={cycleClock} subscribeCycle={subscribeCycle} />
           </Suspense>
         </div>
-        {view === 'heart' && !lessonFlow && <a className="heart-lessons" href="#atlas/normal"
+        {view === 'heart' && !lessonFlow && <a className="heart-atlas-link" href="#atlas/normal"
           onClick={() => setExpanded(false)}>Kalp döngüsünü incele</a>}
         <Orientation angle={angle} />
         <div className="camera-tools" role="group" aria-label="Kamera araçları">
@@ -185,9 +191,9 @@ export function AnatomyStage({ bpm, lessonFlow }: {
       <div className="stage-foot">
         <span className="drag-hint"><Hand size={16} /><span>Sürükleyerek döndür<span className="wheel-hint">, tekerlekle yakınlaştır</span></span></span>
         <div className="stage-actions">
-          {(!lessonFlow || lessonFlow.revealed) && <button title={motionLabel} aria-label={motionLabel}
-            disabled={!canAnimate} onClick={() => setMoving(!moving)}>
-            {moving ? <Pause size={16} /> : <Play size={16} />}<span>{lessonFlow ? 'Akış' : 'Atım'}</span>
+          {(!lessonFlow || (expanded && onToggleCase && lessonFlow.revealed)) && <button title={motionLabel} aria-label={motionLabel}
+            disabled={!lessonFlow && bpm === null} onClick={onToggleCase ?? (() => setMoving((previous) => !previous))}>
+            {animated ? <Pause size={16} /> : <Play size={16} />}<span>{lessonFlow ? 'Döngü' : 'Atım'}</span>
           </button>}
           <button ref={expandButton} title={expanded ? 'Küçült' : 'Modeli büyüt'}
             aria-label={expanded ? 'Küçült' : 'Modeli büyüt'} onClick={() => setExpanded(!expanded)}>

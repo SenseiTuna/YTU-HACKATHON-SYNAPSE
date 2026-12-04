@@ -24,10 +24,10 @@ export function SiteHeader({ screen, openGuide }: { screen: Screen; openGuide: (
             <Layers3 size={18} />Hastalık Atlası
           </a>
         </nav>
-        <button className="guide-button" onClick={openGuide} aria-label="Ders rehberi">
+        <button className="guide-button" onClick={openGuide} aria-label="Görüntüleme rehberi">
           <BookOpen className="guide-book" size={18} />
           <CircleHelp className="guide-help" size={21} />
-          <span>Ders rehberi</span>
+          <span>Görüntüleme rehberi</span>
         </button>
       </div>
     </header>
