@@ -1,16 +1,18 @@
 # Vitruvian
 
-Vitruvian, dolaşımı öğrenmek için Türkçe bir öğrenci laboratuvarıdır. T-pozundaki tam boy hologramda başlıca damar yollarını inceleyebilir, kalbi seçip saydam duvarın içindeki odacıkları ve kapakları görebilirsin.
+Vitruvian, dolaşım anatomisini ve kalp kapak hastalıklarını görüntüleyen Türkçe bir web uygulamasıdır. Tam vücut modelinde damarları izleyebilir, saydam kalpte odacıkları, kapakları ve akış yönlerini inceleyebilirsin.
 
-[Vitruvian’ı aç](https://senseituna.github.io/YTU-HACKATHON-SYNAPSE/) · [Dolaşım derslerine git](https://senseituna.github.io/YTU-HACKATHON-SYNAPSE/#atlas)
+[Vitruvian’ı aç](https://senseituna.github.io/YTU-HACKATHON-SYNAPSE/) · [Hastalık Atlası](https://senseituna.github.io/YTU-HACKATHON-SYNAPSE/#atlas)
 
-| Ders | Tahminden sonra 3B kalpte ve şematik kesitte görülen mekanizma |
+| Vaka | 3B kalpte ve şematik kesitte görülen mekanizma |
 | --- | --- |
 | Normal dolaşım | Dolumda kan sol kulakçıktan sol karıncığa, pompalamada sol karıncıktan aortaya ilerler. |
 | Aort darlığı | Pompalamada ileri akış daha dar bir aort kapağı açıklığından geçer. |
 | Mitral yetersizliği | Pompalamada ileri akışa ek olarak sol kulakçığa geri kaçış görülür. |
 
-**Sınıfta kullanım.** Bir vaka ve evre seçip soruyu yanıtla. Kalbi döndürerek akışın yolunu incele. Parçacıkları duraklattığında sabit yön işaretleri görünür. **Şematik kesit** düğmesi aynı evrede normal ve seçili vakayı karşılaştırır. Telefonda iki kesit arasında geçiş yapabilirsin. Modelin renkleri anatomik yapıları ve öğretim akışlarını ayırt etmek için kullanılır.
+Vaka açıldığında kasılma, gevşeme, kapak hareketleri ve kan akışı ortak bir döngüde oynar. Ayrıntıların görülebilmesi için referans döngü 4,8 saniyeye yavaşlatılmıştır. **Dolum** veya **Pompalama** düğmesi seçili evreyi sabitler. **Şematik kesit** ile aynı evredeki normal kalbi ve seçili vakayı karşılaştırabilirsin. Azaltılmış hareket tercihinde model durağan açılır, oynatma düğmesiyle başlatılabilir.
+
+**Akış yönünü tahmin et** seçeneği döngüyü durdurur ve bir yön seçilene kadar okları ve bulguları gizler.
 
 3B modelin üzerinde fare tekerleğini yukarı çevirerek yaklaş, aşağı çevirerek uzaklaş. Dokunmatik yüzeyde iki parmakla dikey kaydırabilirsin. Modelin köşesindeki yüzde ölçeği gösterir. Telefonda **+** ve **−** düğmelerini kullan. **Ön görünüme dön** düğmesi açıyı ve ölçeği sıfırlar.
 
@@ -30,7 +32,7 @@ npm run build
 npm run preview
 ```
 
-Veri ve ders kurallarını `npm test` ile çalıştır. Tarayıcı testleri üretim paketi üzerinden yürür.
+Veri, akış ve animasyon kontrollerini `npm test` ile çalıştır. Tarayıcı testleri üretim paketini kullanır.
 
 ```sh
 npm run build
@@ -40,7 +42,7 @@ npm run test:e2e
 
 Kurulu bir Chrome kullanılacaksa `PLAYWRIGHT_CHROMIUM_EXECUTABLE` değişkenine yürütülebilir dosyanın tam yolunu ver. Testler 1440 × 900 masaüstü ve 390 × 844 dokunmatik telefon profillerini açar. GitHub Pages yayını için depo yazma yetkisiyle `npm run deploy` son üretim paketini `gh-pages` dalına gönderir.
 
-GitHub’dan alınan temiz kopyada üretim derlemesi, 11 birim testi ve 14 tarayıcı senaryosu geçti. Kontroller nabız dosyalarını, tekerlekle yakınlaştırmayı, üç vaka × iki evreyi, tahminden sonra açılan akışları, mobil etiket yerleşimini ve WebGL kullanılamadığında Canvas görünümünü kapsar.
+11 birim testi ve 18 tarayıcı senaryosu geçti. Tarayıcı testleri üç vakanın iki evresini, kalp hareketini durdurup sürdürmeyi, WebGL ve Canvas görünümlerini, mobil kamera kontrollerini ve nabız dosyalarını kapsar. Animasyon, çizilen kareler ve karıncığın konumu karşılaştırılarak doğrulanır.
 
 ## Nabız dosyası
 
@@ -67,10 +69,10 @@ Zaman damgası saat dilimi içermeli. BPM sayısal olmalı. Dosya doğrulayıcı
 - T-pozu gövdesi, damar ağı, cam kalp, iç odacıklar, akışlar ve kesitler Vitruvian için kodla üretildi. [OpenStax, kalp anatomisi](https://openstax.org/books/anatomy-and-physiology-2e/pages/19-1-heart-anatomy) · [OpenStax, dolaşım yolları](https://openstax.org/books/anatomy-and-physiology-2e/pages/20-5-circulatory-pathways)
 - Three.js ve React Three Fiber MIT, Lucide ISC, DM Sans SIL Open Font License ile dağıtılır. Üretim paketindeki `bagimlilik-lisanslari.txt` ve `DM-Sans-LICENSE.txt` lisans metinlerini içerir.
 
-## Dersleri genişletme ve gerçek bağlantılar
+## Vaka verileri ve saat bağlantısı
 
-Dolaşım derslerinin evreleri, akışları ve mekanizma açıklamaları `src/atlas/data.ts` içindedir. Üç boyutlu model ve şematik kesit aynı vaka ve evre verisini kullanır. İç odacıkların ve akış yollarının geometrisi `src/anatomy/heartInteriorGeometry.ts` içindedir.
+Vakalardaki evreler, akış yolları ve kapak durumları `src/atlas/data.ts` içindedir. 3B model ve şematik kesit aynı vaka verisini ve animasyon saatini kullanır. İç odacıklar ve akışların geometrisi `src/anatomy/heartInteriorGeometry.ts` içindedir.
 
-Muse Glimmer kartı **Hazır ders açıklaması** ile çalışır. Canlı servis için organizatörün doğruladığı uç nokta ve sunucuda saklanan anahtar gerekir. `LessonRequest` yalnız vaka, evre, yapı, soru ve kaynaklı ders özeti taşır. Saat için `LivePulseSource` arayüzü ayrı tutulur. Bir cihaz bağdaştırıcısı kesildiğinde arayüz son ölçümü zamanı ile korur.
+Kişisel nabız kaydı yalnızca **Benim Nabzım** ekranındaki kalp temposunu belirler. Saat bağlantısı için `LivePulseSource` arayüzü vardır. Bir bağdaştırıcı kesildiğinde arayüz son ölçümü zamanı ile korur.
 
-Gerçek Muse çağrısı, fiziksel saat bağlantısı, fiziksel iOS/Android cihazlar ve bağımsız bir alan uzmanının ders incelemesi ilk sürümün doğrulamasına dahil edilmedi.
+Tarayıcı doğrulaması masaüstü Chrome ve dokunmatik telefon emülasyonunda yapılmıştır. Fiziksel saat entegrasyonu ve bağımsız klinik doğrulama açık işlerdir.
