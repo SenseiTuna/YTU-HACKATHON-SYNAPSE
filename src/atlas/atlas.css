@@ -1,13 +1,11 @@
-/* Hallmark · shape: app screen · theme: Coral · application: Vitruvian */
-/* Hallmark · waive 24b · app screen with paired SVG diagrams · The tablet toolbar keeps both phase controls and the cycle switch adjacent to the cardiac diagram. */
 :root {
-  --atlas-tissue: #523440;
-  --atlas-tissue-edge: #b77982;
-  --atlas-lumen-inlet: #263d4b;
-  --atlas-lumen-outlet: #482d3c;
-  --atlas-valve: #f0b2a6;
-  --atlas-focus-valve: #ffd69c;
-  --atlas-backflow: #ffb385;
+  --atlas-tissue: #2b3758;
+  --atlas-tissue-edge: #a2accf;
+  --atlas-lumen-inlet: #193e53;
+  --atlas-lumen-outlet: #38355b;
+  --atlas-valve: #c4c6f5;
+  --atlas-focus-valve: #9af6dc;
+  --atlas-backflow: #c4a6ff;
 }
 
 .atlas-root { color: var(--ink); }
@@ -22,7 +20,7 @@
 .atlas-visual-col,
 .atlas-card {
   min-width: 0;
-  background: var(--white);
+  background: var(--panel);
   border: 1px solid var(--line);
   border-radius: var(--curve);
   box-shadow: var(--shadow);
@@ -75,7 +73,7 @@
 .atlas-phase button[aria-pressed='true'],
 .atlas-mobile-toggle button[aria-pressed='true'] {
   color: var(--teal-deep);
-  background: var(--white);
+  background: var(--panel);
   box-shadow: 0 0 0 1px var(--line);
 }
 
@@ -91,7 +89,7 @@
   min-height: 44px;
   border: 1px solid var(--line);
   border-radius: 8px;
-  background: var(--white);
+  background: var(--panel);
 }
 
 .atlas-play:hover { background: var(--mint-light); }
@@ -265,6 +263,11 @@
   font-size: 0.9rem;
 }
 
+.atlas-visual-col .anatomy-stage { min-height: 420px; }
+.flow-key { display: flex; flex-wrap: wrap; gap: 5px 18px; list-style: none; margin: 12px 0 0; padding: 0; }
+.flow-key li { display: inline-flex; align-items: center; gap: 7px; color: var(--ink-soft); font-size: .84rem; }
+.flow-key li::before { content: ''; width: 20px; border-top: 2px solid var(--stage-teal); }
+.flow-key li[data-flow='ventricle-to-atrium']::before { border-top: 2px dashed var(--atlas-backflow); }
 .atlas-side { display: grid; gap: 10px; }
 .atlas-card { padding: 14px 16px; }
 
@@ -338,7 +341,7 @@
   padding: 7px 10px;
   text-align: left;
   color: var(--ink);
-  background: var(--white);
+  background: var(--panel);
   font-size: 0.9rem;
   font-weight: 610;
   line-height: 1.3;
@@ -361,7 +364,7 @@
 .atlas-options button[aria-pressed='true']::before {
   background: var(--teal);
   border-color: var(--teal);
-  box-shadow: inset 0 0 0 2px var(--white);
+  box-shadow: inset 0 0 0 2px var(--panel);
 }
 
 .atlas-options button[aria-disabled='true'] { cursor: default; }

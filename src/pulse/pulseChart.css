@@ -1,8 +1,7 @@
-/* Hallmark · shape: app screen · theme: Coral · application: Vitruvian */
 :root {
-  --chart-coral: #ff7779;
-  --chart-cursor: #c15e66;
-  --chart-shadow: rgb(162 48 59 / 27%);
+  --chart-trace: #80efd3;
+  --chart-cursor: #82b8de;
+  --chart-shadow: rgb(89 234 206 / 32%);
 }
 
 .pulse-chart {
@@ -42,14 +41,14 @@
 
 .pulse-chart__trace {
   fill: none;
-  stroke: var(--chart-coral);
+  stroke: var(--chart-trace);
   stroke-linecap: round;
   stroke-linejoin: round;
   stroke-width: 2;
 }
 
 .pulse-chart__point {
-  fill: var(--chart-coral);
+  fill: var(--chart-trace);
 }
 
 .pulse-chart__cursor {
@@ -60,8 +59,8 @@
 }
 
 .pulse-chart__selection {
-  fill: var(--chart-coral);
-  stroke: var(--white);
+  fill: var(--chart-trace);
+  stroke: var(--panel);
   stroke-width: 2;
   filter: drop-shadow(0 1px 3px var(--chart-shadow));
 }
@@ -74,7 +73,7 @@
 
 .pulse-chart__scrubber:focus-visible {
   border-radius: 4px;
-  outline: 2px solid var(--coral-dark);
+  outline: 2px solid var(--teal);
   outline-offset: 4px;
 }
 

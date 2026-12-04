@@ -155,8 +155,8 @@ export function PulseChart({ record, selectedTime, onSeek }: PulseChartProps) {
       <svg className="pulse-chart__plot" viewBox={`0 0 ${width} ${chartHeight}`} width="100%" height={chartHeight} aria-hidden="true">
         <defs>
           <linearGradient id={gradientId} x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0" stopColor="#ff7779" stopOpacity="0.23" />
-            <stop offset="1" stopColor="#ff7779" stopOpacity="0.025" />
+            <stop offset="0" stopColor="var(--chart-trace)" stopOpacity="0.25" />
+            <stop offset="1" stopColor="var(--chart-trace)" stopOpacity="0.025" />
           </linearGradient>
         </defs>
 
