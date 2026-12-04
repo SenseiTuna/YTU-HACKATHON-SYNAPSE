@@ -1,4 +1,4 @@
-import{j as s,r as l}from"./index-PxJr3GP9.js";import{D as F,C as G,g as x,B,F as S,Q as P,V as j,i as R,S as z,T as A,e as N}from"./react-three-fiber.esm-BzOMZJT8.js";import{m as C}from"./BufferGeometryUtils-B0rFbHTa.js";import{d as T,g as H,e as I,b as M,f as L,c as V,j as y,s as h,i as U,k as b}from"./heartInteriorGeometry-B04DoGS2.js";import"./cardiacCycle-Cj02Od_a.js";import"./data-DMfPTZ_C.js";import"./geometry-CC1H0851.js";const X=`
+import{j as s,r as l}from"./index-PxJr3GP9.js";import{D as F,C as G,g as x,B,F as S,Q as P,V as j,i as R,S as z,T as A,e as N}from"./react-three-fiber.esm-DsfCun0v.js";import{m as C}from"./BufferGeometryUtils-CTdTaUbD.js";import{d as T,g as H,e as I,b as M,f as L,c as V,j as y,s as h,i as U,k as b}from"./heartInteriorGeometry-C_YTgjvb.js";import"./cardiacCycle-Cj02Od_a.js";import"./data-DMfPTZ_C.js";import"./geometry-DDdMp1MU.js";const X=`
   varying vec3 vNormal;
   varying vec3 vView;
 
