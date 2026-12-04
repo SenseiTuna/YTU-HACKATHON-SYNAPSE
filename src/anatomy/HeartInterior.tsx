@@ -1,4 +1,4 @@
-import { useFrame, useThree } from '@react-three/fiber'
+import { useFrame } from '@react-three/fiber'
 import { useEffect, useMemo, useRef } from 'react'
 import {
   BufferGeometry,
@@ -12,13 +12,21 @@ import {
   TubeGeometry,
   Vector3,
 } from 'three'
-import type { Group } from 'three'
+import type { Group, MeshBasicMaterial } from 'three'
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js'
+import type { CardiacCycleClock } from '../atlas/cardiacCycle.ts'
+import type { Phase } from '../atlas/data.ts'
 import type { Point } from './geometry.ts'
 import {
   getHeartInteriorSurfaces,
   getHeartLessonGeometry,
+  heartFlowArrowMarks,
+  heartFlowMotion,
+  heartFlowParticleMarks,
   heartInteriorFibers,
+  heartValveLeaflets,
+  lessonPhase,
+  lessonPhaseProgress,
   sampleHeartFlow,
 } from './heartInteriorGeometry.ts'
 import type { HeartFlowPath, HeartLessonFlow, HeartValveGeometry } from './heartInteriorGeometry.ts'
@@ -27,7 +35,7 @@ export type { HeartLessonFlow } from './heartInteriorGeometry.ts'
 
 interface HeartInteriorProps {
   lesson?: HeartLessonFlow
-  animated?: boolean
+  cycleClock?: CardiacCycleClock
 }
 
 const chamberVertex = `
@@ -93,15 +101,33 @@ const fibers = heartInteriorFibers.map(({ points, color, opacity }) => ({ geomet
 const upward = new Vector3(0, 1, 0)
 const arrowGeometry = new ConeGeometry(0.029, 0.067, 12)
 const dropGeometry = new SphereGeometry(1, 12, 8)
-const particleMarks = [0.03, 0.19, 0.35, 0.51, 0.67, 0.83]
-const arrowMarks = [0.28, 0.55, 0.82]
-
-function ValveShape({ valve }: { valve: HeartValveGeometry }) {
+function ValveShape({ valve, phase, cycleClock }: { valve: HeartValveGeometry; phase: Phase; cycleClock?: CardiacCycleClock }) {
+  const previousLeaflets = useRef<Point[][] | null>(null)
   const geometries = useMemo(() => ({
     ring: lineFrom(valve.ring),
     surfaces: valve.leaflets.map(leafletSurface),
     margins: valve.leaflets.map((leaflet) => lineFrom(leaflet.slice(leaflet.length / 2))),
   }), [valve])
+
+  useFrame(() => {
+    if (valve.state !== 'open' && valve.state !== 'narrow') return
+    const next = heartValveLeaflets(valve, lessonPhaseProgress(phase, cycleClock))
+    if (next === previousLeaflets.current) return
+    previousLeaflets.current = next
+
+    next.forEach((leaflet, leafletIndex) => {
+      const surface = geometries.surfaces[leafletIndex].getAttribute('position')
+      const margin = geometries.margins[leafletIndex].getAttribute('position')
+      leaflet.forEach((point, index) => surface.setXYZ(index, ...point))
+      for (let index = 0; index < margin.count; index += 2) {
+        const base = leaflet.length / 2 + index / 2
+        margin.setXYZ(index, ...leaflet[base])
+        margin.setXYZ(index + 1, ...leaflet[base + 1])
+      }
+      surface.needsUpdate = true
+      margin.needsUpdate = true
+    })
+  })
 
   useEffect(() => () => {
     geometries.ring.dispose()
@@ -150,13 +176,14 @@ function buildFlowTube(flow: HeartFlowPath, radius: number) {
   return tube
 }
 
-function FlowGuide({ flow, animated }: { flow: HeartFlowPath; animated: boolean }) {
+function FlowGuide({ flow, phase, cycleClock }: { flow: HeartFlowPath; phase: Phase; cycleClock?: CardiacCycleClock }) {
   const particles = useRef<Group>(null)
-  const clock = useRef<{ lastTime: number | null; elapsed: number }>({ lastTime: null, elapsed: 0 })
-  const invalidate = useThree((state) => state.invalidate)
+  const arrowheads = useRef<Group>(null)
+  const strokeMaterial = useRef<MeshBasicMaterial>(null)
+  const glowMaterial = useRef<MeshBasicMaterial>(null)
   const stroke = useMemo(() => buildFlowTube(flow, flow.width / 2), [flow])
   const glow = useMemo(() => buildFlowTube(flow, flow.width / 2 + 0.024), [flow])
-  const arrows = useMemo(() => arrowMarks.map((mark) => {
+  const arrows = useMemo(() => heartFlowArrowMarks.map((mark) => {
     const { point, direction } = sampleHeartFlow(flow, mark)
     return { point, quaternion: new Quaternion().setFromUnitVectors(upward, new Vector3(...direction)) }
   }), [flow])
@@ -166,54 +193,42 @@ function FlowGuide({ flow, animated }: { flow: HeartFlowPath; animated: boolean 
     glow.dispose()
   }, [stroke, glow])
 
-  useEffect(() => {
-    function resetFrame() {
-      clock.current.lastTime = null
-      invalidate()
-    }
-
-    resetFrame()
-    document.addEventListener('visibilitychange', resetFrame)
-    return () => document.removeEventListener('visibilitychange', resetFrame)
-  }, [animated, flow, invalidate])
-
   useFrame(() => {
-    if (!animated || document.hidden || !particles.current) return
-    const now = performance.now()
-    const time = clock.current
-    if (time.lastTime !== null) time.elapsed += (now - time.lastTime) / 1000
-    time.lastTime = now
-    const ticks = time.elapsed / (flow.dashed ? 3 : 3.6)
-
+    const { activity, travel } = heartFlowMotion(flow.id, lessonPhaseProgress(phase, cycleClock))
+    if (strokeMaterial.current) strokeMaterial.current.opacity = 0.12 + 0.66 * activity
+    if (glowMaterial.current) glowMaterial.current.opacity = 0.15 * activity
+    if (arrowheads.current) arrowheads.current.visible = activity > 0.13
+    if (!particles.current) return
+    particles.current.visible = activity > 0.075
     particles.current.children.forEach((particle, index) => {
-      const progress = (ticks + particleMarks[index]) % 1
-      const { point } = sampleHeartFlow(flow, progress)
+      const { point } = sampleHeartFlow(flow, (travel + heartFlowParticleMarks[index]) % 1)
       particle.position.set(...point)
+      particle.scale.setScalar(0.68 + activity * 0.32)
     })
-
-    invalidate()
   })
 
   return (
     <group name={flow.id}>
       <mesh geometry={glow} renderOrder={4}>
-        <meshBasicMaterial color={flow.color} opacity={0.12} transparent depthWrite={false} depthTest={false} toneMapped={false} />
+        <meshBasicMaterial ref={glowMaterial} color={flow.color} opacity={0.12} transparent depthWrite={false} depthTest={false} toneMapped={false} />
       </mesh>
       <mesh geometry={stroke} renderOrder={4}>
-        <meshBasicMaterial color={flow.color} opacity={0.78} transparent depthWrite={false} depthTest={false} toneMapped={false} />
+        <meshBasicMaterial ref={strokeMaterial} color={flow.color} opacity={0.78} transparent depthWrite={false} depthTest={false} toneMapped={false} />
       </mesh>
-      {arrows.map(({ point, quaternion }, index) => (
-        <mesh geometry={arrowGeometry} key={arrowMarks[index]} position={point} quaternion={quaternion} renderOrder={5}>
-          <meshBasicMaterial color={flow.color} transparent depthWrite={false} depthTest={false} toneMapped={false} />
-        </mesh>
-      ))}
-      <group ref={particles} visible={animated}>
-        {particleMarks.map((mark) => (
+      <group ref={arrowheads}>
+        {arrows.map(({ point, quaternion }, index) => (
+          <mesh geometry={arrowGeometry} key={heartFlowArrowMarks[index]} position={point} quaternion={quaternion} renderOrder={5}>
+            <meshBasicMaterial color={flow.color} transparent depthWrite={false} depthTest={false} toneMapped={false} />
+          </mesh>
+        ))}
+      </group>
+      <group ref={particles}>
+        {heartFlowParticleMarks.map((mark) => (
           <group key={mark} position={sampleHeartFlow(flow, mark).point}>
-            <mesh geometry={dropGeometry} renderOrder={5} scale={0.041}>
-              <meshBasicMaterial color={flow.color} opacity={0.28} transparent depthWrite={false} depthTest={false} toneMapped={false} />
+            <mesh geometry={dropGeometry} renderOrder={5} scale={0.043}>
+              <meshBasicMaterial color={flow.color} opacity={0.36} transparent depthWrite={false} depthTest={false} toneMapped={false} />
             </mesh>
-            <mesh geometry={dropGeometry} renderOrder={6} scale={0.017}>
+            <mesh geometry={dropGeometry} renderOrder={6} scale={0.020}>
               <meshBasicMaterial color="#edffff" transparent depthWrite={false} depthTest={false} toneMapped={false} />
             </mesh>
           </group>
@@ -223,8 +238,21 @@ function FlowGuide({ flow, animated }: { flow: HeartFlowPath; animated: boolean 
   )
 }
 
-export default function HeartInterior({ lesson, animated = false }: HeartInteriorProps) {
-  const { valves, flows } = getHeartLessonGeometry(lesson)
+function LessonLayer({ lesson, phase, cycleClock }: { lesson: HeartLessonFlow; phase: Phase; cycleClock?: CardiacCycleClock }) {
+  const group = useRef<Group>(null)
+  const { valves, flows } = getHeartLessonGeometry({ ...lesson, phase })
+  useFrame(() => {
+    if (group.current) group.current.visible = lessonPhase(lesson, cycleClock) === phase
+  })
+
+  return <group ref={group} name={phase} visible={lessonPhase(lesson, cycleClock) === phase}>
+    {valves.map((valve) => <ValveShape key={valve.id} valve={valve} phase={phase} cycleClock={cycleClock} />)}
+    {flows.map((flow) => <FlowGuide key={flow.id} flow={flow} phase={phase} cycleClock={cycleClock} />)}
+  </group>
+}
+
+export default function HeartInterior({ lesson, cycleClock }: HeartInteriorProps) {
+  const neutral = getHeartLessonGeometry()
 
   return (
     <group name="heart-interior">
@@ -239,8 +267,9 @@ export default function HeartInterior({ lesson, animated = false }: HeartInterio
           <lineBasicMaterial color={color} opacity={opacity} transparent depthWrite={false} toneMapped={false} />
         </lineSegments>
       ))}
-      {valves.map((valve) => <ValveShape key={valve.id} valve={valve} />)}
-      {flows.map((flow) => <FlowGuide key={flow.id} flow={flow} animated={animated} />)}
+      {lesson?.revealed
+        ? (['filling', 'pumping'] as const).map((phase) => <LessonLayer key={phase} lesson={lesson} phase={phase} cycleClock={cycleClock} />)
+        : neutral.valves.map((valve) => <ValveShape key={valve.id} valve={valve} phase="filling" />)}
     </group>
   )
 }

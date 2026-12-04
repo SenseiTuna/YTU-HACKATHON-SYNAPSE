@@ -2,10 +2,12 @@ import { Canvas, useFrame, useThree } from '@react-three/fiber'
 import { Component, lazy, Suspense, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import type { CSSProperties, MouseEvent, PointerEvent, ReactNode } from 'react'
 import { BufferGeometry, Color, CylinderGeometry, DoubleSide, Group, InstancedMesh, MathUtils, Matrix4, Mesh, OrthographicCamera, Quaternion, Raycaster, Vector2, Vector3 } from 'three'
+import type { CardiacCycleClock } from '../atlas/cardiacCycle'
+import type { SubscribeCardiacCycle } from '../atlas/useCardiacCycle'
 import AnatomyFallback from './AnatomyFallback'
 import type { HeartLessonFlow } from './HeartInterior'
 const HeartInterior = lazy(() => import('./HeartInterior'))
-import { heartInteriorAnchors } from './heartInteriorGeometry'
+import { heartInteriorAnchors, lessonHeartScale } from './heartInteriorGeometry'
 import { advanceBeat, beatScale, BODY_HEART_CENTER, BODY_HEART_SCALE, HEART_MARKER, buildBody, buildHeartBase, frameAnatomy } from './geometry'
 import type { AnatomySurface, BeatClock } from './geometry'
 type OrganSystem = 'circulatory' | 'aorta' | 'left-atrium' | 'left-ventricle'
@@ -27,13 +29,15 @@ export interface AnatomyViewportProps {
   zoom: number
   resetKey: number
   lessonFlow?: HeartLessonFlow
+  cycleClock?: CardiacCycleClock
+  subscribeCycle?: SubscribeCardiacCycle
   onSelectHeart: () => void
   onRotate?: (azimuth: number) => void
 }
 
 type MarkerUpdate = (system: OrganSystem, x: number, y: number, width: number, height: number) => void
 
-interface SceneProps extends Pick<AnatomyViewportProps, 'view' | 'bpm' | 'azimuth' | 'zoom' | 'animated' | 'lessonFlow'> {
+interface SceneProps extends Pick<AnatomyViewportProps, 'view' | 'bpm' | 'azimuth' | 'zoom' | 'animated' | 'lessonFlow' | 'cycleClock' | 'subscribeCycle'> {
   heart: AnatomySurface[]
   visible: OrganSystem[]
   beat: BeatClock
@@ -111,7 +115,7 @@ class CanvasBoundary extends Component<{ children: ReactNode; onFailure: () => v
   }
 }
 
-function AnatomyScene({ view, bpm, azimuth, zoom, animated, heart, visible, beat, onMark, onSelect, lessonFlow }: SceneProps) {
+function AnatomyScene({ view, bpm, azimuth, zoom, animated, heart, visible, beat, onMark, onSelect, lessonFlow, cycleClock, subscribeCycle }: SceneProps) {
   const rig = useRef<Group>(null)
   const muscle = useRef<Group>(null)
   const anchor = useRef(new Vector3())
@@ -123,9 +127,13 @@ function AnatomyScene({ view, bpm, azimuth, zoom, animated, heart, visible, beat
     invalidate()
   }, [camera, invalidate, size.width, size.height, view, zoom])
 
+  useEffect(() => subscribeCycle?.(() => invalidate()), [subscribeCycle, invalidate])
+
   useFrame(() => {
-    const phase = advanceBeat(beat, performance.now(), bpm, animated && !document.hidden)
-    muscle.current?.scale.set(...beatScale(phase))
+    const scale = lessonFlow
+      ? lessonHeartScale(lessonFlow, cycleClock)
+      : beatScale(advanceBeat(beat, performance.now(), bpm, animated && !document.hidden))
+    muscle.current?.scale.set(...scale)
 
     if (rig.current) {
       for (const system of visible) {
@@ -184,7 +192,7 @@ function AnatomyScene({ view, bpm, azimuth, zoom, animated, heart, visible, beat
             onSelect('circulatory')
           } : undefined}>
           <group ref={muscle}>
-            {!fullBody && <Suspense fallback={null}><HeartInterior lesson={lessonFlow} animated={animated} /></Suspense>}
+            {!fullBody && <Suspense fallback={null}><HeartInterior lesson={lessonFlow} cycleClock={cycleClock} /></Suspense>}
             {heart.map(({ geometry, color, coronary, glassTint = '#70cdd2' }) => {
               return <mesh key={geometry.uuid} geometry={geometry} renderOrder={coronary ? 3 : 2}>
                 {fullBody ? <meshStandardMaterial color="#69d9c6" emissive="#157f79" emissiveIntensity={0.5} roughness={0.3} />
@@ -200,7 +208,7 @@ function AnatomyScene({ view, bpm, azimuth, zoom, animated, heart, visible, beat
   )
 }
 
-export default function AnatomyViewport({ view, bpm, animated, azimuth, zoom, resetKey, onSelectHeart, onRotate, lessonFlow }: AnatomyViewportProps) {
+export default function AnatomyViewport({ view, bpm, animated, azimuth, zoom, resetKey, onSelectHeart, onRotate, lessonFlow, cycleClock, subscribeCycle }: AnatomyViewportProps) {
   const [failed, setFailed] = useState(() => typeof window.WebGL2RenderingContext === 'undefined')
   const [detail, setDetail] = useState<AnatomySurface[] | null>(null)
   const markers = useRef<Partial<Record<OrganSystem, HTMLButtonElement>>>({})
@@ -210,7 +218,7 @@ export default function AnatomyViewport({ view, bpm, animated, azimuth, zoom, re
   const suppressClickUntil = useRef(0)
   const validBpm = bpm !== null && Number.isFinite(bpm) && bpm > 0 ? bpm : null
   const visible = useMemo<OrganSystem[]>(() => view === 'heart' ? ['aorta', 'left-atrium', 'left-ventricle'] : ['circulatory'], [view])
-  const moving = animated && (validBpm !== null || (view === 'heart' && Boolean(lessonFlow?.revealed)))
+  const moving = animated && (lessonFlow ? view === 'heart' && lessonFlow.revealed && Boolean(cycleClock) : validBpm !== null)
 
   useEffect(() => {
     if (view !== 'heart') return
@@ -352,7 +360,7 @@ export default function AnatomyViewport({ view, bpm, animated, azimuth, zoom, re
     if (picked) selectFromCanvas(picked)
   }
 
-  const sceneProps = { view, bpm: validBpm, azimuth, zoom, animated: moving, heart, visible, beat, lessonFlow, onMark: mark }
+  const sceneProps = { view, bpm: validBpm, azimuth, zoom, animated: moving, heart, visible, beat, lessonFlow, cycleClock, subscribeCycle, onMark: mark }
 
   return (
     <div className="anatomy-viewport" data-atlas-renderer={failed ? 'canvas' : 'webgl'}

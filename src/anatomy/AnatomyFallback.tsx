@@ -1,10 +1,24 @@
 import { useEffect, useRef } from 'react'
 import type { BufferGeometry } from 'three'
 import { Color, MathUtils } from 'three'
+import type { CardiacCycleClock } from '../atlas/cardiacCycle'
 import { advanceBeat, anatomyCamera, beatScale, BODY_HEART_CENTER, BODY_HEART_SCALE, HEART_MARKER } from './geometry'
 import type { AnatomySurface, BeatClock, Point } from './geometry'
 import type { HeartLessonFlow } from './HeartInterior'
-import { getHeartInteriorSurfaces, getHeartLessonGeometry, heartInteriorAnchors, heartInteriorFibers, sampleHeartFlow } from './heartInteriorGeometry'
+import {
+  getHeartInteriorSurfaces,
+  getHeartLessonGeometry,
+  heartFlowArrowMarks,
+  heartFlowMotion,
+  heartFlowParticleMarks,
+  heartInteriorAnchors,
+  heartInteriorFibers,
+  heartValveLeaflets,
+  lessonHeartScale,
+  lessonPhase,
+  lessonPhaseProgress,
+  sampleHeartFlow,
+} from './heartInteriorGeometry'
 type OrganSystem = 'circulatory' | 'aorta' | 'left-atrium' | 'left-ventricle'
 
 interface FallbackProps {
@@ -18,14 +32,17 @@ interface FallbackProps {
   bpm: number | null
   beat: BeatClock
   lessonFlow?: HeartLessonFlow
+  cycleClock?: CardiacCycleClock
   onMark: (system: OrganSystem, x: number, y: number, width: number, height: number) => void
 }
 
 type Project = (x: number, y: number, z: number) => Point
 
-function drawInterior(context: CanvasRenderingContext2D, project: Project, angle: number, lesson: HeartLessonFlow | undefined, unit: number, time: number, animated: boolean) {
+function drawInterior(context: CanvasRenderingContext2D, project: Project, angle: number, lesson: HeartLessonFlow | undefined, unit: number, cycleClock?: CardiacCycleClock) {
   drawAnatomy(context, getHeartInteriorSurfaces(true), project, angle)
-  const geometry = getHeartLessonGeometry(lesson)
+  const phase = lesson ? lessonPhase(lesson, cycleClock) : 'filling'
+  const progress = lessonPhaseProgress(phase, cycleClock)
+  const geometry = getHeartLessonGeometry(lesson ? { ...lesson, phase } : undefined)
   const line = (points: Point[], color: string, width: number, dashed = false) => {
     if (!points.length) return
     context.beginPath()
@@ -48,32 +65,49 @@ function drawInterior(context: CanvasRenderingContext2D, project: Project, angle
   context.globalAlpha = 1
   for (const valve of geometry.valves) {
     line(valve.ring, valve.color, 2)
-    for (const leaflet of valve.leaflets) line(leaflet, valve.color, 2)
+    for (const leaflet of heartValveLeaflets(valve, progress)) {
+      line(leaflet, valve.color, 1.7)
+    }
   }
   for (const flow of geometry.flows) {
-    line(flow.samples, flow.color, Math.max(2, flow.width * unit), flow.dashed)
-    for (const progress of [0.36, 0.61, 0.85]) {
-      const sample = sampleHeartFlow(flow, progress)
-      const point = project(...sample.point)
-      const ahead = project(sample.point[0] + sample.direction[0] * 0.06, sample.point[1] + sample.direction[1] * 0.06, sample.point[2] + sample.direction[2] * 0.06)
-      const direction = Math.atan2(ahead[1] - point[1], ahead[0] - point[0])
-      context.beginPath()
-      context.moveTo(point[0], point[1])
-      context.lineTo(point[0] - 8 * Math.cos(direction - 0.55), point[1] - 8 * Math.sin(direction - 0.55))
-      context.lineTo(point[0] - 8 * Math.cos(direction + 0.55), point[1] - 8 * Math.sin(direction + 0.55))
-      context.closePath()
-      context.fillStyle = flow.color
-      context.fill()
+    const { activity, travel } = heartFlowMotion(flow.id, progress)
+    context.globalAlpha = 0.12 + 0.66 * activity
+    line(flow.samples, flow.color, Math.max(1.3, flow.width * unit), flow.dashed)
+    if (activity > 0.13) {
+      context.globalAlpha = 1
+      for (const mark of heartFlowArrowMarks) {
+        const sample = sampleHeartFlow(flow, mark)
+        const point = project(...sample.point)
+        const ahead = project(sample.point[0] + sample.direction[0] * 0.06, sample.point[1] + sample.direction[1] * 0.06, sample.point[2] + sample.direction[2] * 0.06)
+        const direction = Math.atan2(ahead[1] - point[1], ahead[0] - point[0])
+        context.beginPath()
+        context.moveTo(point[0], point[1])
+        context.lineTo(point[0] - 8 * Math.cos(direction - 0.55), point[1] - 8 * Math.sin(direction - 0.55))
+        context.lineTo(point[0] - 8 * Math.cos(direction + 0.55), point[1] - 8 * Math.sin(direction + 0.55))
+        context.closePath()
+        context.fillStyle = flow.color
+        context.fill()
+      }
     }
-    if (animated) {
-      const sample = sampleHeartFlow(flow, (time / 1800) % 1)
-      const point = project(...sample.point)
-      context.beginPath()
-      context.arc(point[0], point[1], 3, 0, Math.PI * 2)
-      context.fillStyle = flow.color
-      context.fill()
+    if (activity > 0.075) {
+      const radius = 0.68 + activity * 0.32
+      for (const mark of heartFlowParticleMarks) {
+        const { point } = sampleHeartFlow(flow, (travel + mark) % 1)
+        const [x, y] = project(...point)
+        context.globalAlpha = 0.36
+        context.beginPath()
+        context.arc(x, y, Math.max(3, unit * 0.043) * radius, 0, Math.PI * 2)
+        context.fillStyle = flow.color
+        context.fill()
+        context.globalAlpha = 1
+        context.beginPath()
+        context.arc(x, y, Math.max(1.5, unit * 0.020) * radius, 0, Math.PI * 2)
+        context.fillStyle = '#edffff'
+        context.fill()
+      }
     }
   }
+  context.globalAlpha = 1
 }
 
 
@@ -244,6 +278,7 @@ export default function AnatomyFallback(props: FallbackProps) {
     let height = 0
     let previousTime = 0
     let previousProps: FallbackProps | null = null
+    let previousCyclePosition: number | undefined
     let layerKey = ''
     const resize = () => {
       const rect = canvas.getBoundingClientRect()
@@ -265,13 +300,20 @@ export default function AnatomyFallback(props: FallbackProps) {
     const render = (time: number) => {
       const props = latest.current
       const interval = time - previousTime
-      const moving = props.animated && (props.bpm !== null || Boolean(props.lessonFlow?.revealed)) && !document.hidden
+      const { lessonFlow, cycleClock } = props
+      const cyclePosition = lessonFlow?.revealed ? cycleClock?.position : undefined
+      const moving = props.animated && (props.bpm !== null || cyclePosition !== undefined) && !document.hidden
       frame = requestAnimationFrame(render)
-      if (!width || !height || (previousProps === props && (!moving || interval < 31))) return
+      if (!width || !height) return
+      if (previousProps === props) {
+        if ((lessonFlow || !moving) && cyclePosition === previousCyclePosition) return
+        if (moving && interval < 31) return
+      }
 
-      const phase = advanceBeat(props.beat, time, props.bpm, moving)
+      const scale = lessonFlow ? lessonHeartScale(lessonFlow, cycleClock) : beatScale(advanceBeat(props.beat, time, props.bpm, moving))
       previousTime = time
       previousProps = props
+      previousCyclePosition = cyclePosition
 
       const { view, azimuth, zoom, body, heart, visible } = props
       const camera = anatomyCamera(width, height, view, zoom)
@@ -285,7 +327,6 @@ export default function AnatomyFallback(props: FallbackProps) {
         return [width / 2 + (x * forward + z * horizontal) * unit,
           height / 2 - (y - camera.target.y - depth * tilt) * unit, depth]
       }
-      const scale = beatScale(phase)
       const heartProject: Project = view === 'heart'
         ? (x, y, z) => project(x * scale[0], y * scale[1], z * scale[2])
         : (x, y, z) => project(
@@ -300,7 +341,7 @@ export default function AnatomyFallback(props: FallbackProps) {
         const coronaries = heart.filter((part) => part.coronary).map((part) => ({ ...part, opacity: props.lessonFlow?.revealed ? 0.34 : 0.7 }))
         drawAnatomy(context, shell, heartProject, angle, 0, true)
         drawAnatomy(context, coronaries, heartProject, angle)
-        drawInterior(context, heartProject, angle, props.lessonFlow, unit, time, moving)
+        drawInterior(context, heartProject, angle, lessonFlow, unit, cycleClock)
         for (const system of visible) {
           const anchor = heartInteriorAnchors.find((item) => item.id === system)
           if (anchor) {

@@ -22,10 +22,14 @@ export function phaseProgress(position: number, phase: Phase) {
   return Math.min(1, Math.max(0, fraction));
 }
 
-export function caseHeartScale(position: number): readonly [number, number, number] {
+export function caseContraction(position: number) {
   const phase = phaseAt(position);
   const progress = phaseProgress(position, phase);
   const eased = progress * progress * (3 - 2 * progress);
-  const contraction = phase === 'pumping' ? eased : 1 - eased;
+  return phase === 'pumping' ? eased : 1 - eased;
+}
+
+export function caseHeartScale(position: number): readonly [number, number, number] {
+  const contraction = caseContraction(position);
   return [1 - contraction * 0.14, 1 - contraction * 0.10, 1 - contraction * 0.13];
 }

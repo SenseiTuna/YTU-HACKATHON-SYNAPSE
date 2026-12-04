@@ -1,4 +1,6 @@
 import { CatmullRomCurve3, Vector3 } from 'three'
+import { caseHeartScale, phaseAt, phaseProgress } from '../atlas/cardiacCycle.ts'
+import type { CardiacCycleClock } from '../atlas/cardiacCycle.ts'
 import { cases, getValveStates } from '../atlas/data.ts'
 import type { CaseId, Flow, Phase, Valve, ValveState } from '../atlas/data.ts'
 import { makeVessel, surfaceGeometry } from './geometry.ts'
@@ -23,8 +25,24 @@ export interface HeartValveGeometry {
   state: ValveState
   ring: Point[]
   leaflets: Point[][]
+  closedLeaflets: Point[][]
   color: string
   opening: number
+}
+
+export const heartFlowParticleMarks = [0.03, 0.19, 0.35, 0.51, 0.67, 0.83]
+export const heartFlowArrowMarks = [0.36, 0.61, 0.85]
+
+export function lessonHeartScale(lesson: HeartLessonFlow, clock?: CardiacCycleClock) {
+  return lesson.revealed && clock ? caseHeartScale(clock.position) : [1, 1, 1] as const
+}
+
+export function lessonPhase(lesson: HeartLessonFlow, clock?: CardiacCycleClock) {
+  return clock ? phaseAt(clock.position) : lesson.phase
+}
+
+export function lessonPhaseProgress(phase: Phase, clock?: CardiacCycleClock) {
+  return clock ? phaseProgress(clock.position, phase) : 0.5
 }
 
 type ChamberLevel = [y: number, radiusX: number, radiusZ: number, x: number, z: number]
@@ -187,6 +205,25 @@ export function sampleHeartFlow(flow: HeartFlowPath, progress: number): { point:
   }
 }
 
+const flowWindows: Record<Flow, readonly [number, number, number, number]> = {
+  'atrium-to-ventricle': [0.06, 0.20, 0.79, 0.98],
+  'ventricle-to-aorta': [0.10, 0.25, 0.79, 0.97],
+  'ventricle-to-atrium': [0.025, 0.13, 0.84, 0.99],
+}
+
+function easeBetween(value: number, start: number, end: number) {
+  const amount = Math.max(0, Math.min(1, (value - start) / (end - start)))
+  return amount * amount * (3 - 2 * amount)
+}
+
+export function heartFlowMotion(id: Flow, phaseProgress: number) {
+  const [start, established, declining, end] = flowWindows[id]
+  return {
+    activity: easeBetween(phaseProgress, start, established) * (1 - easeBetween(phaseProgress, declining, end)),
+    travel: Math.max(0, Math.min(1, (phaseProgress - start) / (end - start))) * (id === 'ventricle-to-atrium' ? 1.03 : 1.32),
+  }
+}
+
 const valveFrames = {
   mitral: { center: mitralCenter, normal: new Vector3(0.12, 0.85, -0.49), radius: [0.157, 0.116], segments: 2 },
   aortic: { center: aorticCenter, normal: new Vector3(-0.21, 0.91, -0.34), radius: [0.125, 0.119], segments: 3 },
@@ -213,7 +250,7 @@ function buildValve(id: Valve, state: ValveState): HeartValveGeometry {
     .toArray()
 
   const ring = Array.from({ length: 49 }, (_, index) => shape(index / 48 * Math.PI * 2, 1, 0))
-  const leaflets = state === 'neutral' ? [] : Array.from({ length: segments }, (_, segment) => {
+  const makeLeaflets = (opening: number, openDepth: number) => Array.from({ length: segments }, (_, segment) => {
     const hinge: Point[] = []
     const free: Point[] = []
 
@@ -222,23 +259,37 @@ function buildValve(id: Valve, state: ValveState): HeartValveGeometry {
       const angle = (segment + unit) / segments * Math.PI * 2
       const curve = Math.sin(unit * Math.PI)
       const freeRadius = opening * (1 - 0.10 * curve)
-      const openDepth = id === 'mitral' ? -0.092 : 0.075
-      const height = state === 'open' ? openDepth * curve : 0.025 * curve
       hinge.push(shape(angle, 1, 0))
-      free.push(shape(angle, freeRadius, height))
+      free.push(shape(angle, freeRadius, openDepth * curve))
     }
 
     return [...hinge, ...free.reverse()]
   })
+  const depth = state === 'open' ? (id === 'mitral' ? -0.092 : 0.075) : state === 'narrow' ? 0.035 : 0.025
+  const leaflets = state === 'neutral' ? [] : makeLeaflets(opening, depth)
 
   return {
     id,
     state,
     ring,
     leaflets,
+    closedLeaflets: state === 'open' || state === 'narrow' ? makeLeaflets(0, 0.025) : leaflets,
     color: state === 'neutral' ? '#d0def3' : state === 'narrow' || state === 'leak' ? '#c4a6ff' : '#c0f7e4',
     opening,
   }
+}
+
+export function heartValveLeaflets(valve: HeartValveGeometry, progress: number) {
+  if (valve.state !== 'open' && valve.state !== 'narrow') return valve.leaflets
+  const flow = valve.id === 'mitral' ? 'atrium-to-ventricle' : 'ventricle-to-aorta'
+  const { activity } = heartFlowMotion(flow, progress)
+  if (activity === 1) return valve.leaflets
+  if (activity === 0) return valve.closedLeaflets
+
+  return valve.leaflets.map((leaflet, index) => leaflet.map((point, vertex): Point => {
+    const [x, y, z] = valve.closedLeaflets[index][vertex]
+    return [x + (point[0] - x) * activity, y + (point[1] - y) * activity, z + (point[2] - z) * activity]
+  }))
 }
 
 interface HeartLessonGeometry {
