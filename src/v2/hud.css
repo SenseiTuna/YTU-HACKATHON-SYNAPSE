@@ -278,6 +278,8 @@ h1 { font-size: clamp(1.8rem, 3.1vw, 2.72rem); font-weight: 600; letter-spacing:
 
 .case-reading { border-top: 1px solid var(--line); padding: clamp(14px, 2vw, 24px); }
 .case-reading header { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+.case-model-actions { display: flex; align-items: center; gap: 12px; }
+.case-model-actions .source-link { margin: 0; }
 .case-reading h2 { font-size: clamp(1.15rem, 2vw, 1.55rem); line-height: 1.2; font-weight: 550; }
 .case-reading > p { color: var(--muted); margin: 6px 0 16px; line-height: 1.5; }
 .case-compare { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }

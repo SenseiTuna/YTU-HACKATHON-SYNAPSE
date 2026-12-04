@@ -55,7 +55,9 @@ Dosyalar tarayıcı belleğinde işlenir. Canlı saat bağlantısı için cihaz 
 
 ## Kaynaklar ve lisanslar
 
-On beş vakanın karşılaştırmaları, Latince–Türkçe yapı adları ve kaynakları `src/v2/caseGuides.ts` içinde yer alır. Her model paketi, V2 kaynaklarına alındığında proje kökünde katalog kimliğiyle adlandırılmış bir HTML girişi sunabilir (örneğin `mitral.html`). Bu giriş kendi modeli ve kontrollerini yükler. Vite geliştirme sunucusu başlatılırken veya üretim derlemesi alınırken mevcut girişleri bulur. Atlas ilgili vaka sayfasında **Modeli incele** düğmesini gösterir. Modeli V2 alt dizininde de açabilmek için varlık yollarını göreli kullanın.
+On beş vakanın karşılaştırmaları, Latince–Türkçe yapı adları ve kaynakları `src/v2/caseGuides.ts` içinde yer alır. Mitral yetersizliği, aort darlığı, koroner darlık, akut enfarktüs, düşük ejeksiyon fraksiyonlu kalp yetersizliği, atriyal fibrilasyon, ventriküler septal defekt ve hipertansiyon sayfalarında **Modeli incele** etkileşimli 3B modeli açar. **Sessiz kayıt** aynı modele ait çekimi açar.
+
+Bir model paketi proje kökünde `<kimlik>.html` veya `models/<kimlik>/index.html` girişi sunabilir. Vite mevcut girişleri geliştirme sunucusu başlarken ve üretim derlemesinde bulur. Her giriş kendi kontrollerini yükler. GitHub Pages üzerindeki V2 alt dizini için varlık yollarını göreli kullanın.
 
 Patoloji tanımları ve başvuru adresleri `src/v2/pathologies.ts` içindedir. Anatomik model, termal shader ve şematik kesitler proje kodundan üretilir.
 

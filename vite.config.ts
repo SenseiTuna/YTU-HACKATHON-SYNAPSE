@@ -6,8 +6,9 @@ import { pathologies } from './src/v2/pathologies';
 
 // Each delivered model may provide its own standalone Vite entry.
 const modelPages = Object.fromEntries(pathologies.flatMap(({ id }) => {
-  const page = id + '.html';
-  return existsSync(fileURLToPath(new URL(page, import.meta.url))) ? [[id, page]] : [];
+  const page = [id + '.html', 'models/' + id + '/index.html']
+    .find((entry) => existsSync(fileURLToPath(new URL(entry, import.meta.url))));
+  return page ? [[id, page]] : [];
 }));
 
 export default defineConfig({

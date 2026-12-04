@@ -1,0 +1,88 @@
+/* Hallmark · v2.0.0 · shape: app screen · scope: app · theme: Vitruvian · genre: modern-minimal · signature: paired chamber cutaway and aligned ventricular beat strips · nav: specimen controls · footer: timing strip */
+/* Hallmark · pre-emit critique: P5 H4 E5 S4 R4 V4 · weakest: H, shared contrast put the electrical layer ahead of the wall; restrained the controls and kept the myocardium in the largest field. */
+:root{
+  --ar-ink:#e8efed;--ar-sub:#aac0bd;--ar-line:#344944;--ar-paper:#0d1515;--ar-panel:#13201f;--ar-stage:#0c171a;--ar-mint:#a8e5c3;--ar-mint-ink:#142c23;--ar-violet:#c5b3fa;--ar-hover:#253a34;--ar-quiet:#70978c;--ar-focus:#e5f5ab;--ar-empty:transparent;
+  --ar-font:'Space Grotesk Variable','Segoe UI',sans-serif;--ar-reading:Georgia,serif
+}
+html,body{overflow-x:clip}
+body:has(.workbench){margin:0;background:var(--ar-paper);color:var(--ar-ink);font-family:var(--ar-font);color-scheme:dark}
+.workbench,.workbench *{box-sizing:border-box}
+.workbench{width:min(1280px,94%);margin:0 auto 36px;color:var(--ar-ink);font:16px/1.5 var(--ar-font);caret-color:var(--ar-mint);scrollbar-color:var(--ar-quiet) var(--ar-paper)}
+.workbench ::selection{background:var(--ar-mint);color:var(--ar-mint-ink)}
+.workbench :is(h1,h2,p){margin:0}
+.workbench h1,.workbench h2{min-width:0;overflow-wrap:break-word;text-wrap:balance}
+.workbench button,.workbench summary{font:inherit;cursor:pointer;color:inherit}
+.workbench button{border:1px solid var(--ar-line);background:var(--ar-empty);border-radius:5px;min-height:40px;padding:8px 12px;display:inline-flex;align-items:center;justify-content:center;gap:8px}
+.workbench button:hover,.workbench summary:hover{background:var(--ar-hover)}
+.workbench button:active{transform:translateY(1px)}
+.workbench :focus-visible{outline:2px solid var(--ar-focus);outline-offset:3px}
+.workbench button svg{width:17px;height:17px}
+.workbench .topbar{height:55px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--ar-line);color:var(--ar-sub);font-size:14px}
+.workbench .topbar a,.workbench details a{color:var(--ar-mint)}
+.workbench .brand{display:flex;align-items:center;gap:12px;font-weight:650;font-size:20px;color:var(--ar-ink)}
+.workbench .brand svg{color:var(--ar-mint)}
+.workbench .heading{display:flex;align-items:baseline;gap:20px;margin-top:20px;flex-wrap:wrap}
+.workbench h1{font-size:clamp(31px,3.6vw,49px);line-height:1.15;font-weight:550;letter-spacing:-.04em}
+.workbench .heading span{font:italic 20px/1.3 var(--ar-reading);color:var(--ar-sub)}
+.workbench .question{margin:8px 0 16px;color:var(--ar-sub);font-size:17px}
+.workbench .desk{border-block:1px solid var(--ar-line);display:grid;grid-template-columns:minmax(0,1fr) minmax(245px,290px);background:var(--ar-panel)}
+.workbench .specimen{min-width:0}
+.workbench .modebar,.workbench .viewbar{display:flex;align-items:center;gap:4px;flex-wrap:wrap;padding:8px 12px}
+.workbench .modebar button,.workbench .viewbar button{font-size:14px;border-color:var(--ar-empty);color:var(--ar-sub)}
+.workbench .modebar button[aria-pressed=true]{background:var(--ar-mint);color:var(--ar-mint-ink)}
+.workbench .stage{display:flex;touch-action:none;cursor:grab;background:var(--ar-stage);height:clamp(360px,48vh,540px);min-width:0}
+.workbench .stage:active{cursor:grabbing}
+.workbench .pane{flex:1 1 0;position:relative;min-width:0}
+.workbench .pane+.pane{border-left:1px solid var(--ar-line)}
+.workbench .scene{width:100%;height:100%;position:relative;overflow:clip}
+.workbench .scene canvas{display:block}
+.workbench .pin{position:absolute;left:0;top:0;display:grid;place-items:center;background:var(--ar-mint);color:var(--ar-mint-ink);border:2px solid var(--ar-mint-ink);border-radius:50%;width:22px;height:22px;font-weight:bold;pointer-events:none}
+.workbench .pane-name{position:absolute;bottom:8px;left:10px;color:var(--ar-sub);font-size:13px;pointer-events:none}
+.workbench .viewbar{justify-content:space-between;border-top:1px solid var(--ar-line);padding-block:4px}
+.workbench .iconrow{display:flex;align-items:center}
+.workbench .settings{border-left:1px solid var(--ar-line);padding:4px 16px}
+.workbench .settings section,.workbench details{padding:12px 0}
+.workbench .settings section+section,.workbench details{border-top:1px solid var(--ar-line)}
+.workbench h2{font-size:17px;font-weight:600;letter-spacing:0}
+.workbench .settings h2{margin-bottom:8px}
+.workbench .settings .action,.workbench .settings .toggle{width:100%;justify-content:flex-start;font-size:14px;text-align:left;min-height:42px;margin:1px 0;border-color:var(--ar-empty);padding-left:0}
+.workbench .toggle svg,.workbench .action svg{color:var(--ar-sub);flex-shrink:0}
+.workbench .switch{width:31px;height:18px;border-radius:12px;margin-left:auto;border:1px solid var(--ar-quiet);padding:2px}
+.workbench .switch:before{content:'';background:var(--ar-sub);display:block;width:10px;height:10px;border-radius:50%}
+.workbench [aria-pressed=true] .switch{background:var(--ar-mint);border-color:var(--ar-mint)}
+.workbench [aria-pressed=true] .switch:before{background:var(--ar-mint-ink);transform:translateX(12px)}
+.workbench .phases{display:flex;gap:8px;margin-top:8px}
+.workbench .phases button,.workbench .anatomy-list button{font-size:14px}
+.workbench .anatomy-list{display:grid;gap:4px;margin:4px 0 12px}
+.workbench .anatomy-list button{text-align:left;justify-content:flex-start}
+.workbench .anatomy-list button[aria-pressed=true]{border-color:var(--ar-mint);color:var(--ar-mint)}
+.workbench summary{font-size:14px;color:var(--ar-sub);padding:8px 0}
+.workbench details p,.workbench details a{font-size:14px;margin:8px 0}
+.workbench .transport{padding:16px 0 0}
+.workbench .transport-head,.workbench .scrub{display:flex;align-items:center;gap:8px}
+.workbench .transport-head{justify-content:space-between}
+.workbench output{font-variant-numeric:tabular-nums;color:var(--ar-sub);font-size:14px}
+.workbench .scrub{margin:8px 0}
+.workbench .scrub .play{background:var(--ar-mint);color:var(--ar-mint-ink)}
+.workbench input[type=range]{flex:1;min-width:0;accent-color:var(--ar-mint);height:32px;cursor:pointer}
+.workbench .beats{display:grid;grid-template-columns:117px minmax(0,1fr);align-items:center;font-size:13px;color:var(--ar-sub);gap:8px}
+.workbench .beat-axis{position:relative;height:15px;display:flex;align-items:center}
+.workbench .beat-axis:before{content:'';width:100%;height:1px;background:var(--ar-line)}
+.workbench .beat-axis i{position:absolute;width:3px;height:12px;background:var(--ar-mint)}
+.workbench .affected i{background:var(--ar-violet)}
+.workbench .static-view img{width:100%;height:80%;object-fit:contain}
+.workbench .static-view p{padding:8px;font-size:14px}
+@media(max-width:760px){
+  .workbench{width:94%}
+  .workbench .desk{grid-template-columns:minmax(0,1fr)}
+  .workbench .settings{border-left:0;border-top:1px solid var(--ar-line);padding:0 12px}
+  .workbench .heading{gap:4px 12px;margin-top:12px}
+  .workbench .heading span{font-size:16px}
+  .workbench .question{font-size:15px;margin-bottom:12px}
+  .workbench .stage{height:360px}
+  .workbench .stage.paired{height:290px}
+  .workbench .modebar{gap:1px;padding-inline:4px}
+  .workbench .modebar button{padding-inline:8px}
+  .workbench .topbar{height:44px}
+}
+@media(prefers-reduced-motion:reduce){.workbench *{scroll-behavior:auto;animation:none;transition:none}}
