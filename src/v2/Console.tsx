@@ -9,6 +9,8 @@ import {
 import { useCardiacCycle } from '../atlas/useCardiacCycle';
 import { categories, pathologies, pathologyCount, regions, type Pathology } from './pathologies';
 import { PathologySection } from './PathologySection';
+import { CaseReading } from './CaseReading';
+import { caseGuides } from './caseGuides';
 import { TelemetryPanel, number } from './TelemetryPanel';
 import { parseTelemetry, profiles, type TelemetrySample } from './telemetry';
 import type { ScanLayers } from './ScannerScene';
@@ -108,6 +110,8 @@ function DataDialog({ close, onLoad }: { close: () => void; onLoad: (samples: Te
 }
 
 function PathologyPanel({ pathology, cycle }: { pathology: Pathology; cycle: ReturnType<typeof useCardiacCycle> }) {
+  const guide = caseGuides[pathology.id];
+  const sources = guide?.sources ?? [['Klinik kaynak', pathology.source]];
   return <aside className="hud-side hud-data">
     <section className="hud-panel">
       <div className="panel-strip"><h2><ScanLine size={16} /> Organ ve damar kesiti</h2><span>Şematik</span></div>
@@ -123,12 +127,12 @@ function PathologyPanel({ pathology, cycle }: { pathology: Pathology; cycle: Ret
     <section className="hud-panel report report-warm">
       <div className="panel-strip"><h2><Activity size={16} /> Hemodinamik etki</h2></div>
       <div className="report-body">
-        <h3>{pathology.name}</h3><p>{pathology.effect}</p>
+        <h3>{guide?.title ?? pathology.name}</h3><p>{guide?.description ?? pathology.effect}</p>
         <dl className="case-findings">
           <div><dt>Olası belirtiler</dt><dd>{pathology.signs}</dd></div>
           <div data-urgent={Boolean(pathology.urgent)}><dt><ShieldAlert size={14} /> Klinik risk</dt><dd>{pathology.risk}</dd></div>
         </dl>
-        <a className="source-link" href={pathology.source} target="_blank" rel="noreferrer">Klinik kaynak <ArrowUpRight size={14} /></a>
+        <div className="case-sources">{sources.map(([label, href]) => <a key={href} className="source-link" href={href} target="_blank" rel="noreferrer">{label} <ArrowUpRight size={14} /></a>)}</div>
       </div>
     </section>
   </aside>;
@@ -309,6 +313,7 @@ export default function Console() {
             <div className="heat-legend"><i aria-hidden="true" /><span>{pathology ? (pathology.id === 'dvt' ? 'Termal odak ve olası emboli rotası' : 'Patoloji odağı') : uploaded ? 'Nabızla senkronize tarama' : 'Simülasyon yükü'}</span></div>
             {!atlas && <button className="motion-button" onClick={() => setMoving(!moving)}>{moving ? <Pause size={15} /> : <Play size={15} />}{moving ? 'Duraklat' : 'Oynat'}</button>}
           </div>
+          {pathology && <CaseReading key={pathology.id} pathology={pathology} />}
         </section>
         {pathology ? <PathologyPanel pathology={pathology} cycle={cycle} /> : <TelemetryPanel profile={profile} samples={useRecord ? samples : []}
           setProfile={(value) => { setUseRecord(false); setProfile(value); }} cursor={cursor} setCursor={setCursor} moving={moving}

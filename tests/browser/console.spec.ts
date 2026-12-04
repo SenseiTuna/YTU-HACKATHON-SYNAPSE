@@ -45,7 +45,7 @@ test('WebGL kamera, tekerlek ve termal katman kontrolleri çalışır', async ({
   expect(picture.equals(await canvas.screenshot())).toBe(false);
   await page.getByRole('button', { name: 'Organ Zoom' }).click();
   await expect(lens).toHaveAttribute('data-focus', 'true');
-  await expect(page.locator('.scanner h2')).toHaveText('Derin bacak veni');
+  await expect(page.locator('.scanner > .panel-strip h2')).toHaveText('Derin bacak veni');
 });
 
 test('atlas her iki kapak evresini ve üç kategorinin kesitlerini açar', async ({ page }) => {
@@ -96,4 +96,35 @@ test('WebGL kullanılamazsa kesit ve Canvas görünümü açılır', async ({ pa
   await expect(page.getByText('Canvas görünümü')).toBeVisible();
   await expect(page.getByRole('checkbox', { name: 'Termal ısı haritası' })).toBeDisabled();
   await expect(page.getByRole('img', { name: 'Periferik arter hastalığı şematik kesiti' })).toBeVisible();
+});
+
+test('her vaka kendi karşılaştırmasını ve anatomik sözlüğünü açar', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.addInitScript(() => Object.defineProperty(window, 'WebGL2RenderingContext', { value: undefined }));
+  await page.goto('/#atlas/mitral');
+  const reading = page.getByRole('region', { name: 'Vaka incelemesi' });
+  for (const [id, title, term] of [
+    ['mitral', 'Mitral kapak yetersizliği', 'Cuspis posterior'],
+    ['aortic', 'Aort kapağı darlığı', 'Valva aortae'],
+    ['coronary', 'Koroner arter hastalığı', 'Arteria coronaria sinistra'],
+    ['infarction', 'Akut miyokart enfarktüsü', 'Myocardium'],
+    ['failure', 'Düşük ejeksiyon fraksiyonlu kalp yetersizliği', 'Ventriculus sinister'],
+    ['arrhythmia', 'Atriyal fibrilasyon', 'Nodus atrioventricularis'],
+    ['congenital', 'Ventriküler septal defekt', 'Septum interventriculare'],
+    ['hypertension', 'Arteriyel hipertansiyon', 'Aorta'],
+    ['atherosclerosis', 'Ateroskleroz', 'Tunica intima'],
+    ['pad', 'Periferik arter hastalığı', 'Arteria femoralis'],
+    ['aneurysm', 'Abdominal aort anevrizması', 'Bifurcatio aortae'],
+    ['varicose', 'Alt ekstremite varisleri', 'Vena saphena magna'],
+    ['venous', 'Kronik venöz yetersizlik', 'Subcutis'],
+    ['dvt', 'Derin ven trombozu', 'Vena cava inferior'],
+    ['stroke', 'Akut iskemik inme', 'Cortex cerebri'],
+  ]) {
+    await page.evaluate((key) => { location.hash = 'atlas/' + key; }, id);
+    await expect(reading.getByRole('heading', { name: title })).toBeVisible();
+    await expect(reading.getByText('Sağlıklı dolaşım')).toBeVisible();
+    await reading.locator('summary').press('Enter');
+    await expect(reading.locator('dt[lang="la"]').filter({ hasText: term })).toBeVisible();
+    expect(await page.evaluate(() => document.documentElement.scrollWidth === innerWidth)).toBeTruthy();
+  }
 });

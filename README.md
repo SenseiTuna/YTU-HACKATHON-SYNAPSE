@@ -26,7 +26,7 @@ npm run test:e2e
 
 Tarayıcı testleri 1440 × 900 masaüstü ve 390 × 844 telefon profillerini kullanır. Kurulu Chrome ile çalıştırmak için yürütülebilir dosyanın yolunu `PLAYWRIGHT_CHROMIUM_EXECUTABLE` değişkenine verin.
 
-Bu sürümün üretim derlemesinde 16 birim testi ve 10 Chrome senaryosu geçti. Tarayıcı senaryoları profil seçimi, WebGL kamera ve termal katman, faz denetimi, CSV/JSON/XML yükleme ve Canvas görünümünü kapsar. Hallmark denetimi 375–1920 px ekran profillerinde çalıştırıldı.
+Tarayıcı senaryoları profil seçimi, WebGL kamera ve termal katman, faz denetimi, CSV/JSON/XML yükleme, Canvas görünümü ve 15 vakanın Türkçe karşılaştırmalarıyla anatomik sözlüğünü kapsar. Masaüstü ve telefon profilleri aynı senaryoları çalıştırır.
 
 `npm run deploy` üretim paketini `gh-pages` dalının `v2/` klasörüne yazar. `main` dalı ilk sürümün kaynak kodudur.
 
@@ -54,6 +54,8 @@ Normalleştirilmiş CSV ve JSON kayıtlarında ISO 8601 zaman damgasına saat di
 Dosyalar tarayıcı belleğinde işlenir. Canlı saat bağlantısı için cihaz entegrasyonu gerekir. Nabız hızı tek başına EKG, SpO₂, kan basıncı veya kişisel hastalık sonucu üretmez. Ekrandaki termal renkler seçilen simülasyonu işaretler.
 
 ## Kaynaklar ve lisanslar
+
+On beş vakanın karşılaştırmaları, Latince–Türkçe yapı adları ve kaynakları `src/v2/caseGuides.ts` içinde yer alır. Her model paketi, V2 kaynaklarına alındığında proje kökünde katalog kimliğiyle adlandırılmış bir HTML girişi sunabilir (örneğin `mitral.html`). Bu giriş kendi modeli ve kontrollerini yükler. Vite geliştirme sunucusu başlatılırken veya üretim derlemesi alınırken mevcut girişleri bulur. Atlas ilgili vaka sayfasında **Modeli incele** düğmesini gösterir. Modeli V2 alt dizininde de açabilmek için varlık yollarını göreli kullanın.
 
 Patoloji tanımları ve başvuru adresleri `src/v2/pathologies.ts` içindedir. Anatomik model, termal shader ve şematik kesitler proje kodundan üretilir.
 
