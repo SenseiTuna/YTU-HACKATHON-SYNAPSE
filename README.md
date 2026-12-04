@@ -1,78 +1,60 @@
-# Vitruvian
+# Vitruvian v2.4
 
-Vitruvian, dolaşım anatomisini ve kalp kapak hastalıklarını görüntüleyen Türkçe bir web uygulamasıdır. Tam vücut modelinde damarları izleyebilir, saydam kalpte odacıkları, kapakları ve akış yönlerini inceleyebilirsin.
+Vitruvian, dolaşım anatomisini taranabilir 3B model ve patoloji kesitleriyle gösteren bir telemetri konsoludur. [v2 önizlemesi](https://senseituna.github.io/YTU-HACKATHON-SYNAPSE/v2/) · [İlk Vitruvian sürümü](https://senseituna.github.io/YTU-HACKATHON-SYNAPSE/)
 
-[Vitruvian’ı aç](https://senseituna.github.io/YTU-HACKATHON-SYNAPSE/) · [Hastalık Atlası](https://senseituna.github.io/YTU-HACKATHON-SYNAPSE/#atlas)
+- **Canlı telemetri ve saat** dinlenme (68 BPM), yüksek efor (148 BPM) ve stres ve uykusuzluk profillerini sentetik ölçümlerle gösterir. Dosya modunda konsol kayıtlı kanalları ve ölçüm özetini gösterir. Kan basıncının iki bileşeni de kayıtlıysa nabız basıncı hesaplanır.
+- **Patoloji ve Hastalık Atlası** üç kategoride 14 başlık ve 15 görünüm sunar. Kalp kapak hastalıkları aort darlığı ve mitral yetersizliği olarak iki görünüm içerir. Sistol ve diyastol düğmeleri kesiti sabitler. Renk odak bölgesini gösterir. DVT’de kesik hat, pıhtı koparsa akciğere ulaşabileceği rotayı temsil eder. Mekanizma, olası belirtiler, riskler ve klinik kaynaklar her vakanın yanında bulunur.
+- **Tarama modeli** fareyle veya dokunarak döner. Tekerlek, artı/eksi ve dikey yön tuşları ölçeği değiştirir. WebGL kullanılamadığında Canvas modeli ve şematik kesit açılır. Azaltılmış hareket tercihinde görünümler durağan açılır.
 
-| Vaka | 3B kalpte ve şematik kesitte görülen mekanizma |
-| --- | --- |
-| Normal dolaşım | Dolumda kan sol kulakçıktan sol karıncığa, pompalamada sol karıncıktan aortaya ilerler. |
-| Aort darlığı | Pompalamada ileri akış daha dar bir aort kapağı açıklığından geçer. |
-| Mitral yetersizliği | Pompalamada ileri akışa ek olarak sol kulakçığa geri kaçış görülür. |
+## Yerel kullanım
 
-Vaka açıldığında kasılma, gevşeme, kapak hareketleri ve kan akışı ortak bir döngüde oynar. Ayrıntıların görülebilmesi için referans döngü 4,8 saniyeye yavaşlatılmıştır. **Dolum** veya **Pompalama** düğmesi seçili evreyi sabitler. **Şematik kesit** ile aynı evredeki normal kalbi ve seçili vakayı karşılaştırabilirsin. Azaltılmış hareket tercihinde model durağan açılır, oynatma düğmesiyle başlatılabilir.
+Node.js 22.12 veya üstü gerekir.
 
-**Akış yönünü tahmin et** seçeneği döngüyü durdurur ve bir yön seçilene kadar okları ve bulguları gizler.
-
-3B modelin üzerinde fare tekerleğini yukarı çevirerek yaklaş, aşağı çevirerek uzaklaş. Dokunmatik yüzeyde iki parmakla dikey kaydırabilirsin. Modelin köşesindeki yüzde ölçeği gösterir. Telefonda **+** ve **−** düğmelerini kullan. **Ön görünüme dön** düğmesi açıyı ve ölçeği sıfırlar.
-
-## Çalıştırma
-
-Node.js 22.12 veya üstü ve npm gerekir. İlk kurulum ve geliştirme sunucusu için proje klasöründe çalıştır.
-
-```sh
+~~~sh
 npm ci
 npm run dev
-```
+~~~
 
-Bilgisayarda Vite’ın yazdırdığı **Local**, aynı Wi-Fi üzerindeki telefonda **Network** adresini aç. Üretim paketini yerelde denemek için aşağıdaki komutları kullan.
+Üretim denetimi için aşağıdaki komutları çalıştırın.
 
-```sh
-npm run build
-npm run preview
-```
-
-Veri, akış ve animasyon kontrollerini `npm test` ile çalıştır. Tarayıcı testleri üretim paketini kullanır.
-
-```sh
+~~~sh
+npm test
 npm run build
 npx playwright install chromium
 npm run test:e2e
-```
+~~~
 
-Kurulu bir Chrome kullanılacaksa `PLAYWRIGHT_CHROMIUM_EXECUTABLE` değişkenine yürütülebilir dosyanın tam yolunu ver. Testler 1440 × 900 masaüstü ve 390 × 844 dokunmatik telefon profillerini açar. GitHub Pages yayını için depo yazma yetkisiyle `npm run deploy` son üretim paketini `gh-pages` dalına gönderir.
+Tarayıcı testleri 1440 × 900 masaüstü ve 390 × 844 telefon profillerini kullanır. Kurulu Chrome ile çalıştırmak için yürütülebilir dosyanın yolunu `PLAYWRIGHT_CHROMIUM_EXECUTABLE` değişkenine verin.
 
-11 birim testi ve 18 tarayıcı senaryosu geçti. Tarayıcı testleri üç vakanın iki evresini, kalp hareketini durdurup sürdürmeyi, WebGL ve Canvas görünümlerini, mobil kamera kontrollerini ve nabız dosyalarını kapsar. Animasyon, çizilen kareler ve karıncığın konumu karşılaştırılarak doğrulanır.
+Bu sürümün üretim derlemesinde 16 birim testi ve 10 Chrome senaryosu geçti. Tarayıcı senaryoları profil seçimi, WebGL kamera ve termal katman, faz denetimi, CSV/JSON/XML yükleme ve Canvas görünümünü kapsar. Hallmark denetimi 375–1920 px ekran profillerinde çalıştırıldı.
 
-## Nabız dosyası
+`npm run deploy` üretim paketini `gh-pages` dalının `v2/` klasörüne yazar. `main` dalı ilk sürümün kaynak kodudur.
 
-**Benim Nabzım** ilk açılışta 12 dakikalık **Örnek kayıt · sentetik** ile gelir. Dinlenme, yürüyüş ve toparlanma düğmeleri kayıt üzerinde ilgili zamana gider. Grafik, seçili BPM ve üç boyutlu kalp aynı ölçümü izler. Kayıt oynatıcısı zamanı, modelin **Atım** düğmesi kalp hareketini duraklatır.
+## Dosya girişleri
 
-```csv
-timestamp,bpm
-2026-12-04T12:00:00Z,78
-2026-12-04T12:00:05Z,81
-```
+CSV başlığı veya JSON nesneleri `timestamp` ve ölçüm alanları kullanır. Kanallar birbirinden bağımsızdır.
 
-```json
-[
-  { "timestamp": "2026-12-04T12:00:00Z", "bpm": 78 },
-  { "timestamp": "2026-12-04T12:00:05Z", "bpm": 81 }
-]
-```
+~~~csv
+timestamp,bpm,systolic,diastolic,spo2,hrv,resistance,ecg
+2026-12-04T12:00:00Z,78,122,78,98,54,1010,
+2026-12-04T12:00:05Z,81,,,98,,,
+~~~
 
-Zaman damgası saat dilimi içermeli. BPM sayısal olmalı. Dosya doğrulayıcı 1–300 aralığını kabul eder. Ölçümler zamana göre sıralanır. Aynı anda çelişen değer veya hatalı satır varsa önceki kayıt korunur. Ölçüm aralıklarının alt medyanının üç katı, 10 ile 60 saniye arasında sınırlanarak boşluk eşiğini verir. Eşiği aşan aralıkta çizgi kesilir, BPM alanı boş kalır ve kalp hareketi durur. Dosya tarayıcı belleğinde kalır. Mod değiştirince korunur, sayfa yenilenince örnek kayıt açılır.
+| Alan | Birim |
+| --- | --- |
+| `bpm` | Atım/dakika |
+| `systolic`, `diastolic` | mmHg |
+| `spo2` | Yüzde |
+| `hrv` | ms. Cihazın bildirdiği yöntemle saklanan değer |
+| `resistance` | dyn·s/cm⁵ |
+| `ecg` | Zaman damgalı mV örneği |
 
-## Kaynaklar ve görseller
+Normalleştirilmiş CSV ve JSON kayıtlarında ISO 8601 zaman damgasına saat dilimini ekleyin. Garmin Connect etkinlik özetlerinde `Date` ve `Avg HR` başlıkları desteklenir. Saat dilimi yoksa tarayıcının yerel saati kullanılır. Ortalama nabız ayrı etiketlenir. Apple Sağlık’ın dışa aktardığı arşivden çıkarılan `export.xml` ve eşdeğer `records` JSON dizisi nabız, sistolik/diyastolik basınç, SpO₂ ve SDNN HRV kayıtlarını içe alabilir. [Garmin dışa aktarma](https://support.garmin.com/en-US/?faq=W1TvTPW8JZ6LfJSfK512Q8) · [Apple Sağlık dışa aktarma](https://support.apple.com/guide/iphone/share-your-data-in-health-iph5ede58c3d/ios)
 
-- Kapaklar ve kalp döngüsü. [NHLBI, kalpte kan akışı](https://www.nhlbi.nih.gov/health/heart/blood-flow) · [OpenStax, kalp döngüsü](https://openstax.org/books/anatomy-and-physiology-2e/pages/19-3-cardiac-cycle) · [AHA, aort darlığı](https://www.heart.org/en/health-topics/heart-valve-problems-and-disease/heart-valve-problems-and-causes/problem-aortic-valve-stenosis) · [AHA, mitral yetersizliği](https://www.heart.org/en/health-topics/heart-valve-problems-and-disease/heart-valve-problems-and-causes/problem-mitral-valve-regurgitation)
-- T-pozu gövdesi, damar ağı, cam kalp, iç odacıklar, akışlar ve kesitler Vitruvian için kodla üretildi. [OpenStax, kalp anatomisi](https://openstax.org/books/anatomy-and-physiology-2e/pages/19-1-heart-anatomy) · [OpenStax, dolaşım yolları](https://openstax.org/books/anatomy-and-physiology-2e/pages/20-5-circulatory-pathways)
-- Three.js ve React Three Fiber MIT, Lucide ISC, DM Sans SIL Open Font License ile dağıtılır. Üretim paketindeki `bagimlilik-lisanslari.txt` ve `DM-Sans-LICENSE.txt` lisans metinlerini içerir.
+Dosyalar tarayıcı belleğinde işlenir. Canlı saat bağlantısı için cihaz entegrasyonu gerekir. Nabız hızı tek başına EKG, SpO₂, kan basıncı veya kişisel hastalık sonucu üretmez. Ekrandaki termal renkler seçilen simülasyonu işaretler.
 
-## Vaka verileri ve saat bağlantısı
+## Kaynaklar ve lisanslar
 
-Vakalardaki evreler, akış yolları ve kapak durumları `src/atlas/data.ts` içindedir. 3B model ve şematik kesit aynı vaka verisini ve animasyon saatini kullanır. İç odacıklar ve akışların geometrisi `src/anatomy/heartInteriorGeometry.ts` içindedir.
+Patoloji tanımları ve başvuru adresleri `src/v2/pathologies.ts` içindedir. Anatomik model, termal shader ve şematik kesitler proje kodundan üretilir.
 
-Kişisel nabız kaydı yalnızca **Benim Nabzım** ekranındaki kalp temposunu belirler. Saat bağlantısı için `LivePulseSource` arayüzü vardır. Bir bağdaştırıcı kesildiğinde arayüz son ölçümü zamanı ile korur.
-
-Tarayıcı doğrulaması masaüstü Chrome ve dokunmatik telefon emülasyonunda yapılmıştır. Fiziksel saat entegrasyonu ve bağımsız klinik doğrulama açık işlerdir.
+Space Grotesk ve JetBrains Mono SIL Open Font License kapsamındadır. Yazı tipi lisansları ve bağımlılık lisansları üretim paketinde yer alır.
