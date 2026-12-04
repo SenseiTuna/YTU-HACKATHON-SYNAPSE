@@ -2,6 +2,8 @@
 
 Vitruvian, fizyoloji ve hastalık mekanizmaları için Türkçe bir öğrenci laboratuvarıdır. Modelde bir organa dokunarak dersine geçebilir, Hastalık Atlası’nda hastalık veya yapı adıyla arama yapabilirsin. İlk sürüm beş sistemi kapsar.
 
+[Vitruvian’ı aç](https://senseituna.github.io/YTU-HACKATHON-SYNAPSE/) · [Doğrudan Hastalık Atlası’na git](https://senseituna.github.io/YTU-HACKATHON-SYNAPSE/#atlas)
+
 | Sistem | Derste incelenen mekanizma |
 | --- | --- |
 | Solunum | Astımda bronş açıklığı ve hava geçişi |
@@ -37,6 +39,8 @@ npm run test:e2e
 ```
 
 Kurulu bir Chrome kullanılacaksa `PLAYWRIGHT_CHROMIUM_EXECUTABLE` değişkenine yürütülebilir dosyanın tam yolunu ver. Testler 1440 × 900 masaüstü ve 390 × 844 dokunmatik telefon profillerini açar. GitHub Pages yayını için depo yazma yetkisiyle `npm run deploy` son üretim paketini `gh-pages` dalına gönderir.
+
+İlk sürüm GitHub’dan temiz kopyaya kuruldu. Üretim derlemesi, 11 birim testi ve 12 tarayıcı senaryosu geçti. Canlı adreste her iki ekran boyutunda örnek nabız kaydı açıldı, modelden beyin seçilerek multipl skleroz sorusu yanıtlandı ve mitral yetersizliği dersinde geri akış görüntülendi.
 
 ## Nabız dosyası
 
