@@ -1,6 +1,7 @@
 import { ArrowLeft, ArrowUpRight, Layers3, ScanLine } from 'lucide-react';
 import { organCases, organs, type OrganId, type Organ, type OrganCase } from './organCatalog';
 import { categories, pathologies } from './pathologies';
+import { ClinicalReading } from './CaseReading';
 
 export const systemNames = ['Dolaşım', 'Solunum', 'Sindirim', 'Boşaltım', 'Sinir'];
 
@@ -54,7 +55,8 @@ export function OrganDetails({ organ, selection, system }: { organ?: Organ; sele
             {cases.map(item => <a href={item.existing ? '#atlas/' + item.id + (item.id === 'dvt' ? '?mode=route' : '') : organRoute(organ.id, item.id, system)}
               key={item.id} aria-current={selection?.id === item.id ? 'page' : undefined}>{item.name}<ArrowUpRight size={15} /></a>)}
           </nav>
-          {selection && <h3 className="organ-case-title">{selection.name}</h3>}
+          {selection && <><h3 className="organ-case-title">{selection.name}</h3>
+            <button className="motion-button" onClick={() => document.getElementById('clinical-heading')?.focus()}>Klinik değerlendirmeyi oku <ArrowUpRight size={15} /></button></>}
           <h3>{selection ? 'Bu vakadaki yapılar' : 'Anatomik yapılar'}</h3>
           <ul className="organ-structures">{(selection?.structures ?? organ.structures).map(name => <li key={name}>{name}</li>)}</ul>
           {selection && selection.organs.length > 1 && <div className="organ-related"><h3>Hologramda göster</h3>
@@ -69,6 +71,10 @@ export function OrganDetails({ organ, selection, system }: { organ?: Organ; sele
           <p>Üst üste görünen organları ayırmak için bir sistem seçebilir veya modeli döndürebilirsin.</p></>}
       </div>
     </section>
+    {selection && <article className="hud-panel selected-clinical" aria-label={selection.name}>
+      <div className="panel-strip"><h2>{selection.name}</h2></div>
+      <ClinicalReading caseId={selection.id} />
+    </article>}
     <section className="hud-panel">
       <div className="panel-strip"><h2><Layers3 size={15} /> Dolaşım modelleri</h2><span>{pathologies.length} vaka</span></div>
       <label className="circulation-picker">Dolaşım vakası

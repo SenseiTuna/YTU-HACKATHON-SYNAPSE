@@ -56,7 +56,7 @@ Dosyalar tarayıcı belleğinde işlenir. Canlı saat bağlantısı için cihaz 
 
 ## Kaynaklar ve lisanslar
 
-On beş vakanın sağlıklı–hastalıklı karşılaştırmaları ve Latince–Türkçe yapı adları `src/v2/caseGuides.ts` içinde yer alır. Ayrıntılı klinik metinler ve dayandıkları kılavuzlar `src/v2/clinicalHeart.ts` ve `src/v2/clinicalVascular.ts` dosyalarındadır.
+Dolaşım vakalarının sağlıklı–hastalıklı karşılaştırmaları ve Latince–Türkçe yapı adları `src/v2/caseGuides.ts` içinde yer alır. Organ haritasındaki 20 yeni vaka dahil 35 klinik profil `src/v2/clinicalProfiles.ts` üzerinden sunulur. Vaka seçildiğinde nedenler, mekanizma, muayene bulguları, tanısal yaklaşım, komplikasyonlar ve başvurulan klinik kaynaklar birlikte açılır.
 
 Bir model paketi proje kökünde `<kimlik>.html` veya `models/<kimlik>/index.html` girişi sunabilir. Vite mevcut girişleri geliştirme sunucusu başlarken ve üretim derlemesinde bulur. Her giriş kendi kontrollerini yükler. GitHub Pages üzerindeki V2 alt dizini için varlık yollarını göreli kullanın.
 

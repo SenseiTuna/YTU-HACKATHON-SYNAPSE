@@ -1,5 +1,7 @@
 import { clinicalHeart } from './clinicalHeart';
 import { clinicalVascular } from './clinicalVascular';
+import { clinicalRespiratoryDigestive } from './clinicalRespiratoryDigestive';
+import { clinicalUrinaryNeuro } from './clinicalUrinaryNeuro';
 
 export interface ClinicalProfile {
   causes: string;
@@ -10,4 +12,6 @@ export interface ClinicalProfile {
   sources: [string, string][];
 }
 
-export const clinicalProfiles: Record<string, ClinicalProfile> = { ...clinicalHeart, ...clinicalVascular };
+export const clinicalProfiles: Record<string, ClinicalProfile> = {
+  ...clinicalHeart, ...clinicalVascular, ...clinicalRespiratoryDigestive, ...clinicalUrinaryNeuro,
+};

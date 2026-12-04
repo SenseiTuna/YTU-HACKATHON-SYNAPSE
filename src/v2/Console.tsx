@@ -173,6 +173,7 @@ export default function Console() {
   const [angle, setAngle] = useState(0);
   const [zoom, setZoom] = useState(1);
   const [focus, setFocus] = useState(false);
+  const [heartCutaway, setHeartCutaway] = useState(false);
   const [noWebGL, setNoWebGL] = useState(false);
   const [moving, setMoving] = useState(() => !window.matchMedia(motionPreference).matches);
   const [layers, setLayers] = useState<ScanLayers>({ vessels: true, thermal: true, skeleton: true });
@@ -180,7 +181,10 @@ export default function Console() {
   const stage = useRef<HTMLDivElement>(null);
   const drag = useRef<{ x: number; id: number } | null>(null);
   const current = useRecord ? samples[cursor] : profiles[profile];
-  const bpm = !atlas ? current.bpm ?? null : null;
+  const atlasHeart = organMap && organ?.id === 'heart';
+  const bpm = !atlas ? current.bpm ?? null : atlasHeart ? profiles[0].bpm : null;
+  const focusedHeart = focus && organ?.id === 'heart';
+  useEffect(() => { if (!focusedHeart) setHeartCutaway(false); }, [focusedHeart]);
 
   useEffect(() => {
     const media = window.matchMedia(motionPreference);
@@ -227,7 +231,7 @@ export default function Console() {
     event.preventDefault();
   }
   function startDrag(event: PointerEvent<HTMLDivElement>) {
-    if (event.target instanceof HTMLElement && event.target.closest('button')) return;
+    if (event.target instanceof Element && event.target.closest('button')) return;
     if (event.pointerType === 'mouse' && event.button !== 0) return;
     drag.current = { id: event.pointerId, x: event.clientX };
     event.currentTarget.setPointerCapture(event.pointerId);
@@ -316,7 +320,10 @@ export default function Console() {
                 {organ && <a className="organ-map-link" href={organRoute(organ.id, undefined, system)}>Organ görünümüne dön</a>}</>
             : <><div className="panel-strip">
             <h2><ScanLine size={17} /> {organ?.name ?? (focus ? target.name : 'Tam vücut taraması')}</h2>
-            <span>{noWebGL ? 'Canvas görünümü' : '3B hologram'}</span>
+            {focusedHeart
+              ? <button className="motion-button" aria-pressed={heartCutaway} onClick={() => setHeartCutaway(!heartCutaway)}>
+                <Layers3 size={15} /> Kalp iç kesiti</button>
+              : <span>{noWebGL ? 'Canvas görünümü' : '3B hologram'}</span>}
           </div>
           {organMap && <OrganControls organ={organ} system={system} />}
           <div className="lens" ref={stage} tabIndex={0} data-angle={compass} data-focus={focus} data-zoom={zoom}
@@ -329,7 +336,7 @@ export default function Console() {
             <Suspense fallback={<span className="scanner-loading">Model hazırlanıyor…</span>}>
               <ScannerScene angle={angle} zoom={zoom} focused={focus} layers={layers} bpm={bpm}
               moving={liveMotion} thermalLevel={uploaded || organMap ? 0 : profiles[profile].level}
-                organMap={organMap} selectedOrgan={organ?.id} relatedOrgans={selection?.organs}
+                organMap={organMap} showHeartInterior={organMap ? focusedHeart && heartCutaway : undefined} selectedOrgan={organ?.id} relatedOrgans={selection?.organs}
                 visibleOrgans={visibleOrgans} onSelectOrgan={selectOrgan}
                 pathology={pathology} cycleClock={cycle.clock} subscribeCycle={pathology ? cycle.subscribe : undefined}
                 heartFlow={{ caseId, phase: cycle.phase, revealed: true }} onFallback={setNoWebGL} />
@@ -348,6 +355,8 @@ export default function Console() {
             {organMap ? <span className="organ-hint">{selection ? 'Vaka anatomisi · ' + selection.name : 'Organı seçmek için dokun, döndürmek için sürükle.'}</span> :
               <div className="heat-legend"><i aria-hidden="true" /><span>{pathology ? (pathology.id === 'dvt' ? 'Termal odak ve olası emboli rotası' : 'Patoloji odağı') : uploaded ? 'Nabızla senkronize tarama' : 'Simülasyon yükü'}</span></div>}
             {organ && <button className="motion-button" onClick={() => document.getElementById('organ-diseases')?.focus()}>Hastalıkları göster <ArrowRight size={15} /></button>}
+            {atlasHeart && <button className="motion-button" onClick={() => setMoving(!moving)}>
+              {moving ? <Pause size={15} /> : <Play size={15} />}{moving ? 'Temsili atımı duraklat' : 'Temsili atımı oynat'}</button>}
             {!atlas && <button className="motion-button" onClick={() => setMoving(!moving)}>{moving ? <Pause size={15} /> : <Play size={15} />}{moving ? 'Duraklat' : 'Oynat'}</button>}
           </div>
           </>}

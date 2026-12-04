@@ -456,36 +456,45 @@ function addHeadLandmarks(lines: AnatomyLines) {
   }
 }
 
-function buildCirculation() {
+export const thoracicPorts = {
+  descendingAorta: [0.119, -0.65, -0.265],
+  inferiorCava: [-0.154, -0.68, -0.143],
+  rightCarotid: [-0.159, 1.474, -0.008], leftCarotid: [0.159, 1.474, -0.008],
+  rightSubclavian: [-0.442, 1.302, -0.017], leftSubclavian: [0.442, 1.302, -0.017],
+  rightJugular: [-0.212, 1.37, -0.101], leftJugular: [0.212, 1.37, -0.101],
+  rightSubclavianVein: [-0.681, 1.36, -0.071], leftSubclavianVein: [0.681, 1.36, -0.071],
+} satisfies Record<string, Point>
+
+function buildCirculation(connectedTrunks: boolean) {
   const arteries = new AnatomyLines('#76e3b3')
   const veins = new AnatomyLines('#b398ed')
 
   // The arch and cava align with the great vessels on the body-scale heart.
-  arteries.curve([[0.55, 0.65, -0.137], [0.405, 0.49, -0.197], [0.225, 0.26, -0.251],
-    [0.143, -0.11, -0.281], [0.119, -0.65, -0.265], [0.102, -1.23, -0.223],
+  arteries.curve([...(!connectedTrunks ? [[0.55, 0.65, -0.137], [0.405, 0.49, -0.197], [0.225, 0.26, -0.251],
+    [0.143, -0.11, -0.281]] as Point[] : []), thoracicPorts.descendingAorta, [0.102, -1.23, -0.223],
     [0.09, -1.77, -0.233], [0.073, -2.16, -0.211]], 0.94, 40)
   veins.curve([[-0.117, -2.12, -0.137], [-0.176, -1.70, -0.159], [-0.169, -1.18, -0.172],
-    [-0.154, -0.68, -0.143], [-0.121, -0.28, -0.093], [-0.084, -0.10, -0.095]], 0.82, 35)
-  veins.curve([[-0.244, 0.943, 0.005], [-0.24, 1.025, -0.018], [-0.201, 1.19, -0.077],
+    thoracicPorts.inferiorCava, ...(!connectedTrunks ? [[-0.121, -0.28, -0.093], [-0.084, -0.10, -0.095]] as Point[] : [])], 0.82, 35)
+  if (!connectedTrunks) veins.curve([[-0.244, 0.943, 0.005], [-0.24, 1.025, -0.018], [-0.201, 1.19, -0.077],
     [-0.146, 1.32, -0.078]], 0.89, 15)
 
   for (const side of [-1, 1]) {
     const branch = (points: Point[]): Point[] => points.map(([x, y, z]) => [side * x, y, z])
     const archX = side < 0 ? 0.031 : 0.354
-    arteries.curve([[archX, 0.986, 0.028], [side * 0.116, 1.2, -0.015],
+    arteries.curve([...(!connectedTrunks ? [[archX, 0.986, 0.028], [side * 0.116, 1.2, -0.015]] as Point[] : []),
       ...branch([[0.159, 1.474, -0.008], [0.164, 1.791, 0.013], [0.167, 2.16, 0.022],
         [0.211, 2.44, 0.04], [0.213, 2.64, 0.027], [0.242, 2.84, 0.018], [0.282, 3.12, 0.013]])], 0.87, 30)
-    veins.curve([[-0.146, 1.32, -0.078], ...branch([[0.212, 1.37, -0.101], [0.22, 1.69, -0.09],
+    veins.curve([...(!connectedTrunks ? [[-0.146, 1.32, -0.078]] as Point[] : []), ...branch([[0.212, 1.37, -0.101], [0.22, 1.69, -0.09],
       [0.205, 2.04, -0.066], [0.239, 2.33, -0.075], [0.251, 2.56, -0.113], [0.284, 2.79, -0.131],
       [0.252, 3.075, -0.161]])], 0.79, 27)
-    arteries.curve([[archX, 0.99, 0.021], ...branch([[0.14, 1.224, -0.011], [0.442, 1.302, -0.017],
+    arteries.curve([...(!connectedTrunks ? [[archX, 0.99, 0.021], [side * 0.14, 1.224, -0.011]] as Point[] : []), ...branch([[0.442, 1.302, -0.017],
       [0.824, 1.293, -0.037], [1.21, 1.196, -0.042], [1.581, 1.235, -0.053], [2.054, 1.217, -0.025],
       [2.555, 1.204, -0.004], [2.816, 1.233, -0.007]])], 0.94, 40)
     arteries.curve(branch([[2.815, 1.233, -0.007], [3.159, 1.334, 0.013], [3.615, 1.332, 0.008],
       [4.114, 1.331, -0.017], [4.465, 1.366, 0.003], [4.622, 1.342, 0.004], [4.686, 1.28, 0.01]]), 0.82, 31)
     arteries.curve(branch([[2.815, 1.233, -0.007], [3.13, 1.192, -0.022], [3.576, 1.183, -0.020],
       [4.065, 1.213, -0.023], [4.402, 1.188, -0.005], [4.566, 1.206, -0.003], [4.686, 1.28, 0.01]]), 0.72, 30)
-    veins.curve([[-0.146, 1.32, -0.078], ...branch([[0.23, 1.409, -0.082], [0.681, 1.36, -0.071],
+    veins.curve([...(!connectedTrunks ? [[-0.146, 1.32, -0.078], [side * 0.23, 1.409, -0.082]] as Point[] : []), ...branch([[0.681, 1.36, -0.071],
       [1.044, 1.265, -0.101], [1.49, 1.112, -0.113], [1.977, 1.111, -0.082], [2.447, 1.148, -0.055],
       [2.785, 1.116, -0.053], [3.218, 1.133, -0.056], [3.627, 1.176, -0.056],
       [4.09, 1.199, -0.05], [4.523, 1.229, -0.026]])], 0.84, 52)
@@ -506,7 +515,7 @@ function buildCirculation() {
   return { arteries: arteries.build(), veins: veins.build() }
 }
 
-export function buildBody() {
+export function buildBody(connectedTrunks = false) {
   const wire = new AnatomyLines('#4bd9cd')
   const contours = new AnatomyLines('#66efe1')
   const shells: Array<{ point: Surface; start: number; end: number; rows: number; columns: number; opacity: number; fade?: (length: number) => number }> = [
@@ -543,7 +552,7 @@ export function buildBody() {
   addHeadLandmarks(contours)
   addLimbLandmarks(contours, -1)
   addLimbLandmarks(contours, 1)
-  return { surfaces, wire: wire.build(), contours: contours.build(), ...buildCirculation() }
+  return { surfaces, wire: wire.build(), contours: contours.build(), ...buildCirculation(connectedTrunks) }
 }
 
 const ventricleProfile: Profile[] = [
@@ -644,7 +653,7 @@ export function makeVessel(points: Point[], radii: number[], divisions: number, 
   return geometry
 }
 
-export function buildHeartBase(detail: boolean): AnatomySurface[] {
+export function buildHeartBase(detail: boolean, standaloneVessels = true): AnatomySurface[] {
   const shade = new Color('#dc4947')
   const highlight = new Color('#ff7761')
   const shadow = new Color('#a32941')
@@ -680,7 +689,7 @@ export function buildHeartBase(detail: boolean): AnatomySurface[] {
     lobe([-0.444, 0.504, 0.258], [0.234, 0.167, 0.17], '#f07560'),
     lobe([0.368, 0.456, -0.325], [0.343, 0.286, 0.261], '#bd3d4b'),
     lobe([0.474, 0.533, 0.12], [0.202, 0.142, 0.136], '#f47262'),
-    vessel([[0.041, 0.435, -0.13], [-0.042, 0.79, -0.173], [-0.062, 1.12, -0.195],
+    ...(standaloneVessels ? [vessel([[0.041, 0.435, -0.13], [-0.042, 0.79, -0.173], [-0.062, 1.12, -0.195],
       [0.149, 1.411, -0.238], [0.435, 1.421, -0.359], [0.617, 1.175, -0.47], [0.59, 0.843, -0.54]],
     [0.162, 0.183, 0.17, 0.15, 0.131], '#f47965'),
     vessel([[-0.481, 0.417, -0.246], [-0.633, 0.70, -0.304], [-0.674, 0.998, -0.306], [-0.665, 1.27, -0.322]],
@@ -697,8 +706,8 @@ export function buildHeartBase(detail: boolean): AnatomySurface[] {
     vessel([[0.156, 1.40, -0.266], [0.134, 1.555, -0.285], [0.123, 1.696, -0.278]],
       [0.063, 0.052, 0.051], '#ef725e', 0.50),
     vessel([[0.353, 1.43, -0.339], [0.399, 1.566, -0.377], [0.422, 1.672, -0.389]],
-      [0.070, 0.062, 0.053], '#ed725e', 0.50),
-    ...(!detail ? [{
+      [0.070, 0.062, 0.053], '#ed725e', 0.50)] : []),
+    ...(!detail && standaloneVessels ? [{
       geometry: makeVessel([[0.15, 0.51], [0.25, 0.32], [0.22, 0.13], [0.28, -0.20],
         [0.32, -0.48], [0.37, -0.73], [0.44, -0.98]].map(([x, y]) => heartAnterior(x, y, 0.018)),
       [0.036, 0.029, 0.023, 0.012], 24, 7, false),

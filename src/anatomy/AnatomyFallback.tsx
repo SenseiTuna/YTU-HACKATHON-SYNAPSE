@@ -24,6 +24,7 @@ type OrganSystem = 'circulatory' | 'aorta' | 'left-atrium' | 'left-ventricle'
 interface FallbackProps {
   body: { surfaces: BufferGeometry[]; wire: BufferGeometry; contours: BufferGeometry; arteries: BufferGeometry; veins: BufferGeometry }
   heart: AnatomySurface[]
+  poseVessels?: (scale: readonly number[]) => void
   visible: OrganSystem[]
   view: 'body' | 'heart'
   azimuth: number
@@ -39,6 +40,7 @@ interface FallbackProps {
   organMap?: boolean
   showHeart?: boolean
   heartFocus?: boolean
+  heartWindow?: boolean
   heartDimmed?: boolean
   onCanvas?: (canvas: HTMLCanvasElement | null) => void
   onMark: (system: OrganSystem, x: number, y: number, width: number, height: number) => void
@@ -392,11 +394,14 @@ export default function AnatomyFallback(props: FallbackProps) {
       }
       context.drawImage(backCanvas, 0, 0, width, height)
       if (props.showHeart !== false) {
-        const opacity = props.heartFocus || props.heartDimmed ? .12 : props.organMap ? .9 : .75
-        drawAnatomy(context, heart.map((part) => ({ ...part, opacity: part.coronary && !props.heartDimmed ? .9 : opacity, glassTint: props.organMap ? (part.coronary ? '#ffe3cc' : '#ec7888') : part.glassTint })), heartProject, angle, 0, true)
+        props.poseVessels?.(scale)
+        const opacity = props.heartDimmed ? .12 : props.heartFocus ? .28 : props.organMap ? .94 : .75
+        drawAnatomy(context, heart.map(part => ({ ...part,
+          opacity: !props.heartDimmed && (part.coronary || part.geometry.name) ? .94 : opacity,
+        })), heartProject, angle, 0, !props.organMap)
         if (props.heartFocus) drawInterior(context, heartProject, angle, heartCaseFlow, unit * BODY_HEART_SCALE, cycleClock)
       }
-      context.drawImage(frontCanvas, 0, 0, width, height)
+      if (!props.heartWindow) context.drawImage(frontCanvas, 0, 0, width, height)
       for (const system of visible) {
         const [x, y] = project(...HEART_MARKER)
         props.onMark(system, x, y, width, height)

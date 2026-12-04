@@ -1,13 +1,14 @@
 import { buildHeartBase, heartAnterior, heartPosterior, makeVessel } from './geometry'
 import type { AnatomySurface, Point } from './geometry'
 
-const variants = new Map<boolean, AnatomySurface[]>()
+const variants = new Map<string, AnatomySurface[]>()
 
-export function getDetailedHeart(fallback: boolean) {
-  const cached = variants.get(fallback)
+export function getDetailedHeart(fallback: boolean, standaloneVessels = true) {
+  const key = fallback + '/' + standaloneVessels
+  const cached = variants.get(key)
   if (cached) return cached
 
-  const surfaces = buildHeartBase(!fallback)
+  const surfaces = buildHeartBase(!fallback, standaloneVessels)
   const thinVessel = (points: Point[], radii: number[], color: string) => {
     const complexity = Math.max(1, points.length - 1)
     surfaces.push({
@@ -50,7 +51,7 @@ export function getDetailedHeart(fallback: boolean) {
   posterior([[0.22, -0.343], [0.378, -0.43], [0.51, -0.51], [0.61, -0.65]], [0.015, 0.009, 0.004])
   posterior([[-0.33, 0.32], [-0.35, 0.11], [-0.34, -0.09], [-0.25, -0.3]], [0.022, 0.013, 0.005], '#85b9d3')
 
-  for (const side of [-1, 1]) {
+  if (standaloneVessels) for (const side of [-1, 1]) {
     for (const row of [0, 1]) {
       const top = 0.65 - row * 0.22
       const points: Point[] = [
@@ -66,6 +67,6 @@ export function getDetailedHeart(fallback: boolean) {
     }
   }
 
-  variants.set(fallback, surfaces)
+  variants.set(key, surfaces)
   return surfaces
 }

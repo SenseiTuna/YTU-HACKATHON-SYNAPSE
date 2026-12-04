@@ -1,4 +1,4 @@
-import { BufferGeometry, CatmullRomCurve3, SphereGeometry, TubeGeometry, Vector3 } from 'three';
+import { BufferGeometry, CatmullRomCurve3, Float32BufferAttribute, SphereGeometry, TubeGeometry, Vector3, type MeshPhongMaterial } from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { BODY_HEART_CENTER, type Point } from '../anatomy/geometry';
 import type { OrganId } from './organCatalog';
@@ -12,6 +12,15 @@ export const organFocus: Record<OrganId, Point> = {
   'spinal-cord': [0,.54,-.35], nerves: [0,-1.84,-.32],
 };
 
+// Frontal width and height, including enough clearance for an oblique view.
+// Paired targets keep both sides in frame at the default organ zoom.
+export const organFraming: Partial<Record<OrganId, readonly [width: number, height: number]>> = {
+  lungs: [2.82,2.42], airways: [2.50,2.95], pleura: [2.82,2.42],
+  esophagus: [1.10,3.55], stomach: [1.45,1.38], liver: [1.98,1.58],
+  gallbladder: [1.50,1.40], intestines: [1.85,2.30], kidneys: [1.95,1.55],
+  ureters: [1.55,2.13], bladder: [1.05,1.18], brain: [1.31,1.26],
+};
+
 export const organColors: Record<OrganId, string> = {
   heart: '#61f4df', lungs: '#64ceea', airways: '#bcf5e4', pleura: '#93a8ff',
   esophagus: '#a3ddc1', stomach: '#c1a5ff', liver: '#8c89ec', gallbladder: '#c0e780',
@@ -19,8 +28,19 @@ export const organColors: Record<OrganId, string> = {
   brain: '#b8a0ff', 'spinal-cord': '#c4a4fa', nerves: '#ab95df',
 };
 
-function ellipsoid(center: Point, radius: Point, deform?: (x: number, y: number, z: number) => Point) {
-  const geometry = new SphereGeometry(1, 32, 24);
+// The face-on tissue stays translucent so that the hilar, collecting and ductal trees
+// remain visible. Grazing angles preserve the contour as the camera rotates.
+export const shadeOrganSurface: MeshPhongMaterial['onBeforeCompile'] = (shader) => {
+  shader.fragmentShader = shader.fragmentShader.replace('#include <opaque_fragment>', `
+    float edge = pow(1.0 - abs(dot(normal, normalize(vViewPosition))), 1.8);
+    diffuseColor.a *= mix(0.48, 0.98, edge);
+    outgoingLight = outgoingLight * 0.71 + diffuseColor.rgb * (0.04 + 0.40 * edge);
+    #include <opaque_fragment>
+  `);
+};
+
+function ellipsoid(center: Point, radius: Point, deform?: (x: number, y: number, z: number) => Point, resolution = 32) {
+  const geometry = new SphereGeometry(1, resolution, Math.round(resolution * .70));
   const vertices = geometry.attributes.position;
   for (let i=0; i<vertices.count; i++) {
     const x=vertices.getX(i), y=vertices.getY(i), z=vertices.getZ(i);
@@ -36,6 +56,95 @@ function tube(points: Point[], radius: number, segments = points.length * 4) {
   return new TubeGeometry(curve, segments, radius, 8, false);
 }
 
+// Start from the same swept surface used for the ducts, but allow the radius of each
+// cross section to change. A single mesh carries the organ's silhouette and folds.
+function profiledTube(points: Point[], radius: (position: number, angle: number) => number,
+  segments: number, sides = 16, depthScale = 1) {
+  const curve = new CatmullRomCurve3(points.map(point => new Vector3(...point)));
+  const geometry = new TubeGeometry(curve, segments, 1, sides, false);
+  const vertices = geometry.attributes.position;
+  for (let i = 0; i <= segments; i++) {
+    const t = i / segments;
+    const center = curve.getPointAt(t);
+    for (let j = 0; j <= sides; j++) {
+      const index = i * (sides + 1) + j;
+      const r = radius(t, j * Math.PI * 2 / sides);
+      vertices.setXYZ(index,
+        center.x + (vertices.getX(index) - center.x) * r,
+        center.y + (vertices.getY(index) - center.y) * r,
+        center.z + (vertices.getZ(index) - center.z) * r * depthScale);
+    }
+  }
+  geometry.computeVertexNormals();
+  return geometry;
+}
+
+const gaussian = (distance: number, width: number) => Math.exp(-((distance / width) ** 2));
+
+function lungPoint(side: number, x: number, y: number, z: number): Point {
+  const superior = (y + 1) / 2;
+  const medial = Math.max(0, -side * x);
+  const oblique = gaussian(y - (.08 - .69 * z - .08 * side * x), .060);
+  const horizontal = side < 0 ? gaussian(y - (.23 + .06 * z), .048) * Math.min(1, Math.max(0, (z + .24) * 3)) : 0;
+  const fissure = 1 - .09 * Math.max(oblique, horizontal);
+  const hilarIndent = .28 * gaussian(y - .09, .34) * gaussian(z + .1, .65);
+  const cardiacNotch = side > 0 ? .89 * gaussian(y + .13, .34) * Math.max(0, z + .32) : 0;
+  const width = (side < 0 ? .49 : .45) * (1.22 - .47 * superior);
+  const basalSurface = y < -.51 ? -.51 + (y + .51) * .57 + .13 * y ** 6 : y;
+  return [side * (.68 - .10 * superior) + width * (x * fissure + side * medial * (hilarIndent + cardiacNotch)),
+    .47 + (side < 0 ? .95 : .99) * basalSurface,
+    -.08 + .43 * z * fissure * (1.08 - .22 * superior) - .055 * superior];
+}
+
+// Sulcal courses on the lateral hemisphere, in anterior/superior coordinates.
+// The two long furrows separate the major lobes; the shorter courses remain discontinuous.
+const sulcalCurves: [number,number][][] = [
+  [[.86,-.27],[.66,-.27],[.45,-.18],[.23,-.13],[.03,-.15],[-.22,-.08],[-.46,-.035],[-.71,.15]],
+  [[-.12,.97],[-.075,.74],[-.01,.60],[-.05,.49],[.045,.39],[.035,.26],[.15,.14]],
+  [[.15,.91],[.16,.70],[.26,.58],[.22,.44],[.28,.35],[.27,.23]],
+  [[-.33,.86],[-.28,.70],[-.35,.52],[-.29,.42],[-.39,.26],[-.46,.18]],
+  [[.80,.48],[.67,.51],[.58,.44],[.45,.47],[.36,.39]],
+  [[.90,.15],[.76,.15],[.69,.25],[.54,.23],[.45,.30]],
+  [[.86,-.07],[.72,-.04],[.58,-.12],[.47,-.07],[.38,-.02]],
+  [[-.47,.73],[-.52,.57],[-.47,.46],[-.57,.36],[-.59,.23]],
+  [[-.57,.58],[-.68,.48],[-.73,.33],[-.81,.31],[-.85,.18]],
+  [[.73,-.49],[.58,-.45],[.45,-.48],[.31,-.35],[.12,-.39],[-.06,-.29],[-.26,-.32],[-.44,-.19],[-.67,-.17],[-.80,-.04]],
+  [[.52,-.70],[.34,-.61],[.16,-.65],[-.02,-.51],[-.21,-.57],[-.32,-.47],[-.55,-.42],[-.69,-.31]],
+  [[.23,-.81],[.05,-.76],[-.18,-.79],[-.34,-.68],[-.52,-.65]],
+];
+const sulcalSegments = sulcalCurves.flatMap(points=>{
+  const trace=new CatmullRomCurve3(points.map(([z,y])=>new Vector3(z,y,0))).getPoints(points.length*3);
+  return trace.slice(1).map((b,i)=>{
+    const a=trace[i], dz=b.x-a.x, dy=b.y-a.y;
+    return {z:a.x,y:a.y,dz,dy,lengthSquared:dz*dz+dy*dy};
+  });
+});
+
+function cerebralHemisphere(side: number) {
+  const colors:number[]=[];
+  const hemisphere=ellipsoid([0,3.025,-.04],[1,.33,.414],(x,y,z) => {
+    const lateral = x * side;
+    let nearest=1;
+    for(const segment of sulcalSegments){
+      const az=z-segment.z, ay=y-segment.y;
+      const t=Math.min(1,Math.max(0,(az*segment.dz+ay*segment.dy)/segment.lengthSquared));
+      nearest=Math.min(nearest,(az-t*segment.dz)**2+(ay-t*segment.dy)**2);
+    }
+    const outer=Math.max(0,Math.min(1,4*lateral));
+    const parasagittal=Math.sin(14*x+2.3*Math.sin(4*z)+1.6*Math.sin(5*y-z));
+    const fold=outer*Math.exp(-nearest/.0026)+(1-outer)*gaussian(parasagittal,.35);
+    const depth=(1-.14*fold)*(1+.036*z);
+    const shade=1-.71*fold;
+    colors.push(shade,shade,shade);
+    const transverse = lateral > 0 ? .115 + .307 * lateral * depth : .115 + .108 * lateral;
+    const axialScale=1-(.025+.035*(1-outer))*fold;
+    return [side * transverse, y * axialScale + .065 * z - .11 * Math.max(0,lateral) * Math.max(0,-y),
+      z * axialScale * (1 + .065 * y)];
+  }, 96);
+  hemisphere.setAttribute('color',new Float32BufferAttribute(colors,3));
+  return hemisphere;
+}
+
 type Piece = { id: OrganId; geometry: BufferGeometry; detail: boolean };
 function buildOrgans() {
   const pieces: Piece[] = [];
@@ -44,55 +153,76 @@ function buildOrgans() {
 
   for (const side of [-1,1]) {
     // Narrow superior apex, broad diaphragmatic base, concave mediastinal edge and left cardiac notch.
-    const lung = ellipsoid([side*.68,.48,-.10],[.45,.96,.43],(x,y,z) => {
-      const t=(y+1)/2;
-      const width=(1.23-.49*t);
-      const notch=(side===1 ? .50 : .25)*Math.exp(-((y+.23)**2)/.19)*Math.max(0,-x*side);
-      return [x*width + side*(notch-.21*t), y<-.55 ? -.55+(y+.55)*.64 : y, z*(1.05-.12*t)];
-    });
+    const lung = ellipsoid([0,0,0],[1,1,1],(x,y,z) => lungPoint(side,x,y,z), 72);
     add('lungs',lung);
     // A narrow window of reflected pleura leaves the parenchyma directly selectable.
     const border: Point[] = [];
     for(let i=0;i<=32;i++){
-      const a=.20+i/32*(Math.PI-.40), y=Math.cos(a), t=(y+1)/2;
-      border.push([side*(.68+.45*(Math.sin(a)*(1.23-.49*t)-.21*t)+.012),.48+.96*(y<-.55?-.55+(y+.55)*.64:y),-.08]);
+      const a = .20 + i / 32 * (Math.PI - .40);
+      const p = lungPoint(side, side * Math.sin(a), Math.cos(a), 0);
+      border.push([p[0] + side * .012, p[1], p[2]]);
     }
     line('pleura',border,.023);
-    line('lungs',[[side*.28,.53,.08],[side*.58,.44,.32],[side*.84,.13,.24],[side*1.01,-.04,.06]],.011);
-    if(side<0) line('lungs',[[-.35,.54,.12],[-.57,.62,.31],[-.93,.63,.22]],.011);
-    // Each main bronchus divides into lobar and segmental branches.
-    line('airways',[[0,1.03,-.045],[side*.16,.88,-.08],[side*.45,.71,-.11],[side*.66,.52,-.12]],.055);
-    for(const [x,y,z] of [[.8,1.11,-.14],[.91,.57,.05],[.89,.09,-.20],[.59,-.02,.03]]){
-      line('airways',[[side*.48,.70,-.11],[side*(x+.48)/2,(y+.7)/2,-.10],[side*x,y,z]],.026);
+    // Trace the deepest part of each cut on the same deformed shell.
+    for(const horizontal of side < 0 ? [false,true] : [false]){
+      const fissure: Point[]=[];
+      const start=horizontal ? -.18 : -1.25, end=horizontal ? 2.28 : 2.40;
+      for(let i=0;i<=42;i++){
+        const a=start+(end-start)*i/42;
+        let y=0;
+        for(let step=0;step<5;step++){
+          const latitude=Math.sqrt(Math.max(0,1-y*y));
+          y=horizontal ? .23+.06*latitude*Math.sin(a) : .08-latitude*(.69*Math.sin(a)+.08*Math.cos(a));
+        }
+        const latitude=Math.sqrt(1-y*y);
+        fissure.push(lungPoint(side,side*latitude*Math.cos(a),y,latitude*Math.sin(a)));
+      }
+      line('lungs',fissure,.006);
+    }
+    const hilum: Point = [side * .46,side < 0 ? .64 : .75,-.11];
+    add('airways',profiledTube([[0,1.03,-.045],[side*.18,.86,-.075],hilum], t => .067 - .022*t, 14));
+    const lobes = [[.61,.95,-.11],[.68,.40,-.15]];
+    if (side < 0) lobes.push([.67,.59,.07]);
+    for (const [x,y,z] of lobes) {
+      const branch: Point = [side*x,y,z];
+      add('airways',profiledTube([hilum,[side*(x-.08),(hilum[1]+y)/2,z-.018],branch],t=>.045-.018*t,10),true);
+      const direction = y > .8 ? 1 : -1;
+      for (const split of [-1,1]) {
+        const fork: Point = [side*(x+.074),y+direction*.12,z+split*.085];
+        add('airways',profiledTube([branch,fork,[side*(x+.14),y+direction*.23,z+split*.115]],t=>.028-.014*t,10),true);
+        line('airways',[fork,[side*(x+.16),y+direction*.105,z+split*.152]],.012);
+      }
     }
 
     const kidneyY = side < 0 ? -1.14 : -1.01;
-    add('kidneys',ellipsoid([side*.51,kidneyY,-.215],[.24,.36,.16],(x,y,z) =>
-      [x+side*.58*Math.exp(-y*y/.13)*Math.max(0,-x*side)+side*.15*y,y,z]));
-    // Represent the renal collecting system inside the translucent shell.
+    add('kidneys',ellipsoid([side*.51,kidneyY,-.215],[.235,.37,.169],(x,y,z) => {
+      const medial = Math.max(0,-side*x);
+      const notch = .85 * gaussian(y+.05,.33) * (.6+.4*gaussian(z,.55));
+      return [x*(1+.08*y)+side*(notch*medial-.16*y),y-.07*z,z*(1-.20*medial*gaussian(y,.36))];
+    },44));
+    // A short funnel narrows at the ureteropelvic junction and broadens into the calyces.
+    const junction: Point=[side*.35,kidneyY-.09,-.17];
+    const pelvis: Point=[side*.47,kidneyY,-.18];
+    add('kidneys',profiledTube([junction,[side*.40,kidneyY-.033,-.18],pelvis],t=>.030+.035*t,14,14,.65),true);
     for(const level of [-1,0,1]){
       const calyxY=kidneyY+level*.15;
-      line('kidneys',[[side*.38,kidneyY,-.17],[side*.48,kidneyY+level*.08,-.18],[side*.55,calyxY,-.20]],.026);
-      for(const offset of [-.046,.046])
-        line('kidneys',[[side*.55,calyxY,-.20],[side*.595,calyxY+offset,-.21]],.016);
+      const major: Point=[side*.55,calyxY,-.208];
+      line('kidneys',[pelvis,[side*.50,kidneyY+level*.09,-.19],major],.029);
+      for(const offset of [-.056,.056])
+        add('kidneys',profiledTube([major,[side*.57,calyxY+offset*.52,-.205],[side*.605,calyxY+offset,-.22]],t=>.014+.016*t*t,8,10),true);
     }
-    line('ureters',[[side*.38,kidneyY,-.17],[side*.34,-1.40,-.22],[side*.40,-1.84,-.25],[side*.30,-2.17,-.18],[side*.15,-2.43,.10]],.036,false);
+    line('ureters',[junction,[side*.34,-1.40,-.22],[side*.40,-1.84,-.25],[side*.30,-2.17,-.18],[side*.15,-2.43,.10]],.030,false);
 
-    add('brain',ellipsoid([side*.175,3.045,-.045],[.251,.357,.35],(x,y,z)=>{
-      const fold=1+.044*Math.sin(11*y+3*z)*Math.cos(9*z-3*x)+.032*Math.cos(12*x+4*y)*Math.sin(10*z);
-      return [x*fold,y*fold,z*fold];
-    }));
-    for(let n=0;n<7;n++){
-      const yy=(n-3)*.20;
-      const outline: Point[]=[];
-      for(let i=0;i<18;i++){
-        const a=.16+i*.16, ypos=yy+.055*Math.sin(3*a+n);
-        const r=Math.sqrt(1-ypos*ypos);
-        outline.push([side*(.175+.252*r*Math.sin(a)),3.045+.358*ypos,-.045+.352*r*Math.cos(a)]);
-      }
-      line('brain',outline,.008);
-    }
-    add('brain',ellipsoid([side*.126,2.82,-.19],[.16,.115,.16]));
+    add('brain',cerebralHemisphere(side));
+    const foliaColors:number[]=[];
+    const cerebellum=ellipsoid([side*.126,2.817,-.234],[.154,.111,.162],(x,y,z)=>{
+      const trough=gaussian(Math.sin(13*y+1.6*z),.42);
+      const folia=1-.064*trough, shade=.84-.35*trough;
+      foliaColors.push(shade,shade,shade);
+      return [x*folia,y,z*folia];
+    },46);
+    cerebellum.setAttribute('color',new Float32BufferAttribute(foliaColors,3));
+    add('brain',cerebellum);
     // Roots approach the lumbosacral plexus; sciatic branches continue behind each thigh.
     for (const y of [-1.08,-1.30,-1.49]) {
       line('nerves',[[side*.035,-.98,-.30],[side*.08,y-.20,-.31],[side*.22,y-.43,-.33],[side*.41,-2.15,-.32]],.019);
@@ -112,18 +242,59 @@ function buildOrgans() {
     });
     line('airways',ring,.009);
   }
-  line('esophagus',[[0,2.28,-.12],[-.03,1.68,-.14],[.02,.92,-.22],[.02,.26,-.22],[.065,-.12,-.12],[.18,-.40,.065]],.069,false);
-  add('stomach',ellipsoid([.38,-.60,.11],[.282,.356,.199],(x,y,z) =>
-    [x*(.88+.18*y)+.40*y-.37*y*y,y+.12*x,z]));
-  line('stomach',[[.36,-.76,.12],[.29,-.88,.10],[.12,-.86,.10],[-.10,-.80,.08]],.108,false);
-  add('liver',ellipsoid([-.37,-.57,.02],[.61,.34,.33],(x,y,z) =>
-    [x,y*(.82-.28*x)+.20*x+.06*z,z*(1-.21*x)]));
-  add('gallbladder',ellipsoid([-.40,-.83,.215],[.095,.165,.068],
-    (x,y,z)=>[x*(1-.28*y)+.32*y,y,z*(1-.25*y)]));
-  line('gallbladder',[[-.34,-.72,.20],[-.27,-.78,.17],[-.23,-.79,.10],[-.18,-.89,.05],[-.19,-1.03,.045]],.032);
-  line('gallbladder',[[-.50,-.62,.09],[-.34,-.69,.09],[-.23,-.79,.10]],.030);
+  const cardia: Point=[.28,-.45,.075];
+  const pylorus: Point=[-.11,-.78,.065];
+  line('esophagus',[[0,2.28,-.12],[-.03,1.68,-.14],[.02,.92,-.22],[.02,.26,-.22],[.065,-.12,-.12],cardia],.057,false);
+  // One lumen-shaped sweep from the fundus around the greater curvature to the pylorus.
+  const gastricAxis: Point[]=[[.45,-.31,-.01],[.46,-.42,.075],[.44,-.58,.12],
+    [.39,-.72,.155],[.28,-.82,.15],[.17,-.85,.135],[.045,-.81,.093],pylorus];
+  const gastricRadius = (t:number) => {
+    const rounding=Math.sqrt(1-Math.max(0,1-t/.22)**2);
+    return (.066+.152*gaussian(t-.29,.31)+.052*gaussian(t-.62,.24))*rounding+.003;
+  };
+  add('stomach',profiledTube(gastricAxis,gastricRadius,64,28,.78));
+  const stomachCurve=new CatmullRomCurve3(gastricAxis.map(p=>new Vector3(...p)));
+  const gastricFrames=stomachCurve.computeFrenetFrames(64,false);
+  for(let fold=0;fold<6;fold++){
+    const ruga:Point[]=[];
+    const start=8+fold%3, end=48+fold%4*2;
+    for(let i=start;i<=end;i++){
+      const t=i/64, a=fold*Math.PI/3+.20*Math.sin(13*t+fold)+.08*Math.sin(26*t+fold*.8);
+      const normal=gastricFrames.normals[i].clone().multiplyScalar(Math.cos(a))
+        .addScaledVector(gastricFrames.binormals[i],Math.sin(a));
+      normal.z*=.78;
+      ruga.push(stomachCurve.getPointAt(t).addScaledVector(normal,.89*gastricRadius(t)).toArray() as Point);
+    }
+    add('stomach',tube(ruga,.008,26),true);
+  }
+
+  // Domed diaphragmatic surface, a larger right lobe and a thin left lobe over the stomach.
+  add('liver',ellipsoid([-.33,-.59,-.012],[.73,.35,.35],(x,y,z)=>{
+    const taper = 1-.45*x;
+    const inferior = Math.max(0,-y);
+    const lobeFissure=.17*gaussian(x-.46,.075)*Math.max(0,z+.23);
+    const gallbladderBed=.22*gaussian(x+.16,.27)*gaussian(z-.53,.31)*inferior;
+    return [x-.06*z, y*(y>0?.90:.70)*taper+.15*x-.15*z+gallbladderBed,
+      z*(1-.30*x)-lobeFissure+.13*y-.12*inferior];
+  },58));
+  const gallNeck: Point=[-.33,-.746,.104];
+  const biliaryJunction: Point=[-.216,-.81,.009];
+  const papilla: Point=[-.33,-1.01,.061];
+  add('gallbladder',profiledTube([[-.474,-.90,.260],[-.445,-.858,.236],[-.419,-.824,.198],
+    [-.376,-.785,.15],gallNeck],t=>.008+.078*Math.sin(Math.PI*t)**.56*(1-.40*t)+.014*t,34,18));
+  line('gallbladder',[gallNeck,[-.30,-.762,.092],[-.284,-.786,.066],biliaryJunction],.022);
+  const hepaticConfluence: Point=[-.20,-.67,-.04];
+  for(const entry of [[-.53,-.54,-.06],[.025,-.56,-.025]] as Point[]){
+    line('gallbladder',[entry,[(entry[0]+hepaticConfluence[0])/2,-.60,-.043],hepaticConfluence],.020);
+    const side = entry[0] < hepaticConfluence[0] ? -1 : 1;
+    for(const z of [-.09,.085]){
+      const end:Point=[entry[0]+.12*side,entry[1]+.058,z];
+      add('gallbladder',profiledTube([entry,[entry[0]+.064*side,entry[1]+.03,z*.72],end],t=>.017-.009*t,8,8),true);
+    }
+  }
+  line('gallbladder',[hepaticConfluence,[-.204,-.741,-.016],biliaryJunction,[-.262,-.90,.001],papilla],.026);
   // Duodenal C-loop, jejunoileal coils and the outer colonic frame.
-  line('intestines',[[-.10,-.80,.08],[-.33,-.84,.065],[-.36,-1.02,.055],[-.27,-1.15,.045],[.05,-1.16,.04],[.21,-1.03,.055]],.068);
+  line('intestines',[pylorus,[-.31,-.81,.075],[-.365,-.89,.070],[-.36,-1.02,.055],[-.27,-1.15,.045],[.05,-1.16,.04],[.21,-1.03,.055]],.069);
   const coils:Point[]=[
     [.21,-1.03,.055],[.17,-1.29,.11],[.32,-1.45,.17],[.16,-1.54,.23],[.03,-1.39,.24],
     [-.12,-1.43,.15],[-.29,-1.39,.16],[-.38,-1.51,.20],[-.27,-1.62,.28],
@@ -132,19 +303,20 @@ function buildOrgans() {
     [-.34,-1.88,.18],[-.19,-1.99,.23],[-.05,-1.85,.28],[.12,-1.92,.25],
     [.29,-2.02,.17],[.14,-2.07,.11],[-.05,-2.01,.07],[-.25,-2.05,.08],[-.46,-2.06,.095],
   ];
-  line('intestines',coils,.078,false);
-  const colon:Point[]=[[-.48,-2.06,.095],[-.54,-1.86,.14],[-.57,-1.40,.10],[-.5,-1.21,.08],[-.12,-1.28,.23],[.22,-1.28,.20],[.55,-1.12,.07],[.55,-1.50,.06],[.50,-1.94,.045],[.31,-2.10,.105],[.11,-2.06,.09],[0,-2.24,-.10]];
-  add('intestines',tube(colon,.107));
-  const bowel = new CatmullRomCurve3(colon.map(p=>new Vector3(...p)));
-  for(let i=1;i<29;i++){
-    const t=i/29, p=bowel.getPointAt(t), v=bowel.getTangentAt(t);
-    const across=new Vector3(0,0,1).cross(v).normalize(), forward=v.clone().cross(across);
-    const pts:Point[]=Array.from({length:10},(_,j)=>{
-      const a=j*Math.PI/9;
-      return p.clone().addScaledVector(across,.106*Math.cos(a)).addScaledVector(forward,.108*Math.sin(a)).toArray() as Point;
-    });
-    line('intestines',pts,.008);
-  }
+  add('intestines',profiledTube(coils,t=>.075-.014*t+.004*Math.sin(16*t),135));
+  // Haustra are broad outpouchings of the colonic wall. Their grooves stop at the rectum.
+  const colon:Point[]=[[-.48,-2.14,.10],[-.51,-2.03,.105],[-.54,-1.86,.14],[-.57,-1.40,.10],
+    [-.50,-1.21,.08],[-.12,-1.30,.235],[.23,-1.27,.20],[.55,-1.10,.07],[.56,-1.48,.05],
+    [.50,-1.94,.045],[.31,-2.10,.105],[.13,-2.04,.18],[.055,-2.08,.10],[0,-2.17,-.092],[0,-2.38,-.12]];
+  add('intestines',profiledTube(colon,(t,angle)=>{
+    const start=Math.min(1,Math.sqrt(t/.019));
+    const pouches=Math.min(1,Math.max(0,(.91-t)/.07));
+    const crease=gaussian(Math.sin(32*Math.PI*t+.33*Math.sin(3*angle)),.47);
+    const taenia=.043*Math.cos(3*angle+.74*t);
+    return (.112-.021*t)*start*(1+pouches*(taenia-.17*crease))+.003;
+  },245,18));
+  add('intestines',profiledTube([[-.467,-2.106,.105],[-.457,-2.17,.11],[-.428,-2.215,.074],
+    [-.408,-2.201,.043]],t=>.023-.014*t,18,10),true);
   add('bladder',ellipsoid([0,-2.45,.19],[.245,.21,.17],(x,y,z)=>[x*(1+.35*y),y,z*(1+.32*y)]));
   line('bladder',[[0,-2.61,.19],[0,-2.71,.16],[0,-2.79,.15]],.035);
   line('spinal-cord',[[0,2.82,-.19],[0,2.62,-.18],[0,2.28,-.23],[0,1.63,-.31],[0,.89,-.38],[0,.26,-.39],[0,-.26,-.35],[0,-.98,-.30]],.061,false);

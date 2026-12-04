@@ -130,9 +130,36 @@ test('dört sistemin yirmi vakası kendi bağlantısını ve ilgili yapıların�
     await expect(page).toHaveURL(url => url.hash === target);
     await expect(panel.getByRole('heading', { name: 'Bu vakadaki yapılar' })).toBeVisible();
     await expect(panel.locator('.organ-structures')).toContainText(structure);
+    const clinical = page.getByRole('article', { name: (await link.innerText()).trim(), exact: true })
+      .getByRole('region', { name: 'Klinik değerlendirme' });
+    await expect(clinical.locator('dt')).toHaveText([
+      'Nedenler ve risk etkenleri', 'Hastalık nasıl gelişir?', 'Belirtiler ve muayene bulguları',
+      'Tanıya nasıl gidilir?', 'Seyir ve komplikasyonlar',
+    ]);
+    await expect(clinical.locator('dd')).toHaveCount(5);
+    for (const paragraph of await clinical.locator('dd').allTextContents()) expect(paragraph.length).toBeGreaterThan(100);
+    expect(await clinical.locator('a[href^="https://"]').count()).toBeGreaterThanOrEqual(2);
   }
   await panel.locator('.organ-related').getByRole('link', { name: 'Omurilik', exact: true }).click();
   await expect(picker).toHaveValue('spinal-cord');
   await expect(page).toHaveURL(/#atlas\/organ\/spinal-cord\/radiculopathy$/);
   await expect(panel.locator('.organ-structures')).toContainText('C6 kökü');
+  await panel.getByRole('button', { name: 'Klinik değerlendirmeyi oku' }).click();
+  await expect(page.getByRole('heading', { name: 'Klinik değerlendirme' })).toBeFocused();
+  await expect(page.locator('.clinical-reading')).toContainText('kauda ekuina');
+});
+
+test('kalp odağında dış yüzey, iç kesit ve temsili atım ayrı denetlenir', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.goto('./#atlas/organ/heart');
+  await page.getByRole('button', { name: 'Kalp odağına yaklaş' }).click();
+  const cut = page.getByRole('button', { name: 'Kalp iç kesiti' });
+  await expect(cut).toHaveAttribute('aria-pressed', 'false');
+  await cut.click();
+  await expect(cut).toHaveAttribute('aria-pressed', 'true');
+  await page.getByRole('button', { name: 'Temsili atımı oynat' }).click();
+  await page.getByRole('button', { name: 'Temsili atımı duraklat' }).click();
+  await page.getByRole('button', { name: 'Tüm vücudu göster' }).click();
+  await page.getByRole('button', { name: 'Kalp odağına yaklaş' }).click();
+  await expect(cut).toHaveAttribute('aria-pressed', 'false');
 });

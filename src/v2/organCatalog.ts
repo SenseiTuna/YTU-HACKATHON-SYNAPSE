@@ -86,7 +86,7 @@ const newCases: OrganCase[] = [
   { id: 'polycystic-kidney', name: 'Polikistik böbrek hastalığı', organs: ['kidneys'],
     structures: ['Cortex renalis (böbrek kabuğu)', 'Medulla renalis (böbrek özü)', 'Sıvı dolu kistler', 'Kistler arasındaki böbrek parankimi'] },
   { id: 'vesicoureteral-reflux', name: 'Vezikoüreteral reflü', organs: ['bladder', 'ureters', 'kidneys'],
-    structures: ['Vesica urinaria (mesane)', 'Pars intramuralis ureteris (mesane duvarındaki üreter bölümü)', 'Ureter (geri kaçış yolu)', 'Pelvis renalis (ileri reflüde ulaşılabilen havuzcuk)'] },
+    structures: ['Vesica urinaria (mesane)', 'Pars intramuralis ureteris (mesane duvarındaki üreter bölümü)', 'Ureter (geri kaçış yolu)', 'Pelvis renalis (derece II ve üzeri reflüde ulaşılan böbrek havuzcuğu)'] },
   { id: 'epilepsy', name: 'Epilepsi · Fokal başlangıçlı nöbet', organs: ['brain'],
     structures: ['Cortex cerebri (beyin kabuğu)', 'Kortikal odak', 'Odağa bağlı kortikal ağlar'] },
   { id: 'multiple-sclerosis', name: 'Multipl skleroz (MS)', organs: ['brain', 'spinal-cord'],

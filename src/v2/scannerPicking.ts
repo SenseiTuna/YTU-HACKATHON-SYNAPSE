@@ -5,11 +5,13 @@ import type { OrganId } from './organCatalog';
 
 export interface BodyCameraSettings {
   angle: number; zoom: number; focused: boolean; focus: Point;
+  framing?: readonly [width: number, height: number];
 }
 
 export function positionBodyCamera(camera: OrthographicCamera, width: number, height: number, settings: BodyCameraSettings) {
   const aspect = width / Math.max(1,height);
-  const span = (settings.focused ? Math.max(3.6,3/aspect) : Math.max(12.75,11.3/aspect)) / settings.zoom;
+  const [widthToFrame,heightToFrame] = settings.framing ?? [3,3.6];
+  const span = (settings.focused ? Math.max(heightToFrame,widthToFrame/aspect) : Math.max(12.75,11.3/aspect)) / settings.zoom;
   const center = settings.focused ? settings.focus : [0,-2.25,0];
   const radians = MathUtils.degToRad(settings.angle);
   const x=center[0]*Math.cos(radians)+center[2]*Math.sin(radians);
