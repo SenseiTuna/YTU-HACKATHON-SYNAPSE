@@ -14,6 +14,13 @@ const query = new URLSearchParams(location.search);
 const initialMode = query.get('view') as Mode;
 const clamp = (v:number,lo:number,hi:number) => Math.max(lo,Math.min(hi,v));
 const stamp = (v:number) => v.toLocaleString('tr-TR',{minimumFractionDigits:2,maximumFractionDigits:2});
+const guide = [
+  { duration: 1.5, mode: 'healthy', electrical: true },
+  { duration: 1.5, mode: 'healthy', electrical: false },
+  { duration: LOOP_SECONDS, mode: 'affected', electrical: true },
+  { duration: LOOP_SECONDS, mode: 'affected', electrical: false },
+] as const;
+type Playback = 'loop' | 'replay' | { step: number };
 
 function BeatStrip({variant}:{variant:RhythmVariant}) {
   return <div className={'beats ' + variant} aria-label={labels[variant] + ' karıncık atımları'}>
@@ -31,25 +38,26 @@ function Preview() {
   const [playing,setPlaying] = useState(!motion.matches && !query.has('t'));
   const [ready,setReady] = useState(false);
   const onReady = useCallback(() => setReady(true),[]);
-  const [view,setView] = useState<View>({...normalView,location:!query.has('t') && !motion.matches});
+  const [view,setView] = useState<View>({...normalView,location:!query.has('t') && !query.has('inline') && !motion.matches});
   const [display,setDisplay] = useState(query.has('t') ? clamp(Number(query.get('t')) || 0,0,LOOP_SECONDS) : motion.matches ? .83 : 0);
   const time = useRef(display);
-  const replay = useRef(false);
-  const [guided,setGuided] = useState(false);
-  const step = useRef(0);
+  const playback = useRef<Playback>('loop');
   const [intro,setIntro] = useState(view.location);
   const scene = useRef<HTMLDivElement>(null);
   const drag = useRef<{x:number;y:number;id:number}|null>(null);
 
 
   const seek = useCallback((seconds:number) => { time.current = seconds; setDisplay(seconds); },[]);
-  function stopGuide() { setGuided(false); setIntro(false); replay.current=false; }
+  function stopGuide() { playback.current = 'loop'; setIntro(false); }
   function manual(seconds:number) { stopGuide(); setPlaying(false); seek(seconds); }
   function pick(mode: Mode) { stopGuide(); setMode(mode); setView(v=>({...v,location:false})); }
   function zoom(ratio:number) { setIntro(false); setView(v=>({...v,location:false,zoom:clamp(v.zoom*ratio,.68,2.1)})); }
 
   useEffect(() => {
-    const update = () => { setReduced(motion.matches); if (motion.matches) {setPlaying(false); setIntro(false); setView(normalView);}};
+    const update = () => {
+      setReduced(motion.matches);
+      if (motion.matches) { setPlaying(false); setDisplay(time.current); setIntro(false); setView(normalView); }
+    };
     motion.addEventListener('change',update);
     return () => motion.removeEventListener('change',update);
   },[]);
@@ -59,30 +67,50 @@ function Preview() {
     return () => clearTimeout(timer);
   },[intro,ready]);
   useEffect(() => {
-    if (!playing || !ready || view.location) return;
+    if (!playing || !ready || intro) return;
     let frame = 0, previous:number|null = null, lastDisplay=0;
     const tick = (now:number) => {
-      if (previous !== null && !document.hidden) {
-        let next = time.current + Math.min((now-previous)/1000,.12);
-        if (guided && step.current < 2 && next >= 1.5) {
-          step.current++;
-          setElectrical(step.current === 2);
-          if (step.current === 2) setMode('affected');
-          next=0;
-        } else if (guided && step.current === 2 && next >= LOOP_SECONDS) {
-          step.current++; setElectrical(false); next=0;
-        } else if (guided && step.current === 3 && next >= LOOP_SECONDS) {
-          setGuided(false); setPlaying(false); next=0;
-        } else if (replay.current && next >= REPLAY_RANGE[1]) {
-          next=REPLAY_RANGE[0]+(next-REPLAY_RANGE[1]);
+      if (document.hidden) return;
+      if (previous !== null) {
+        let next = time.current + (now - previous) / 1000;
+        const active = playback.current;
+        if (typeof active === 'object') {
+          while (next >= guide[active.step].duration) {
+            if (active.step === guide.length - 1) {
+              playback.current = 'loop';
+              seek(guide[active.step].duration);
+              setPlaying(false);
+              return;
+            }
+            next -= guide[active.step].duration;
+            active.step++;
+            const clip = guide[active.step];
+            setMode(clip.mode);
+            setElectrical(clip.electrical);
+          }
+        } else if (active === 'replay') {
+          const [start, end] = REPLAY_RANGE;
+          next = start + (next - start) % (end - start);
+        } else {
+          next %= LOOP_SECONDS;
         }
-        time.current=next % LOOP_SECONDS;
+        time.current=next;
         if (now-lastDisplay >= 48) { setDisplay(time.current); lastDisplay=now; }
       }
       previous=now; frame=requestAnimationFrame(tick);
     };
-    frame=requestAnimationFrame(tick); return ()=>cancelAnimationFrame(frame);
-  },[playing,ready,view.location,guided]);
+    const syncVisibility = () => {
+      cancelAnimationFrame(frame);
+      previous = null;
+      if (!document.hidden) frame = requestAnimationFrame(tick);
+    };
+    syncVisibility();
+    document.addEventListener('visibilitychange',syncVisibility);
+    return () => {
+      cancelAnimationFrame(frame);
+      document.removeEventListener('visibilitychange',syncVisibility);
+    };
+  },[playing,ready,intro,seek]);
   useEffect(()=>{
     const el=scene.current;
     const wheel=(e:WheelEvent)=>{ e.preventDefault(); zoom(Math.exp(-clamp(e.deltaY,-140,140)*.0016)); };
@@ -90,8 +118,30 @@ function Preview() {
     return ()=>el?.removeEventListener('wheel',wheel);
   },[]);
 
-  function startGuide() { stopGuide(); setGuided(true); step.current=0; setMode('healthy'); setElectrical(true); setView(normalView); seek(0); setPlaying(true); }
-  function playPair() { stopGuide(); replay.current=true; setMode('affected'); setView(normalView); seek(REPLAY_RANGE[0]); setPlaying(true); }
+  function startGuide() {
+    setIntro(false);
+    playback.current = { step: 0 };
+    setMode(guide[0].mode);
+    setElectrical(guide[0].electrical);
+    setView(normalView);
+    seek(0);
+    setPlaying(true);
+  }
+
+  function playPair() {
+    setIntro(false);
+    playback.current = 'replay';
+    setMode('affected');
+    setView(normalView);
+    seek(REPLAY_RANGE[0]);
+    setPlaying(true);
+  }
+
+  function togglePlayback() {
+    setIntro(false);
+    if (playing) setDisplay(time.current);
+    setPlaying(!playing);
+  }
   const variants:RhythmVariant[] = mode === 'both' ? ['healthy','affected'] : [mode];
   return <main className="workbench">
     <header className="topbar"><div className="brand"><Activity aria-hidden="true" size={25}/> Vitruvian</div>{query.has('atlas') ? <a href="./#atlas/arrhythmia">Hastalık Atlası</a> : <span>Kalp ve ritim</span>}</header>
@@ -136,7 +186,7 @@ function Preview() {
       </aside>
     </section>
     <section className="transport"><div className="transport-head"><h2>Atım zamanlaması</h2><output>{stamp(display)} / {stamp(LOOP_SECONDS)} sn</output></div>
-      <div className="scrub"><button className="play" aria-label={playing?'Duraklat':'Oynat'} onClick={()=>{stopGuide();setPlaying(!playing);}}>{playing?<Pause/>:<Play/>}</button>
+      <div className="scrub"><button className="play" aria-label={playing?'Duraklat':'Oynat'} onClick={togglePlayback}>{playing?<Pause/>:<Play/>}</button>
         <button aria-label="Bir kare ilerlet" title="Bir kare ilerlet" onClick={()=>manual((time.current+1/24)%LOOP_SECONDS)}><StepForward/></button>
         <input type="range" aria-label="Model zamanı" min="0" max={LOOP_SECONDS} step=".001" value={display} onChange={e=>manual(Number(e.target.value))}/></div>
       <BeatStrip variant="healthy"/><BeatStrip variant="affected"/>

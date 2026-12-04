@@ -10,6 +10,7 @@ const query = new URLSearchParams(location.search)
 const blind = query.has('prova')
 const timeValue = query.get('evre')
 const reduced = window.matchMedia('(prefers-reduced-motion: reduce)')
+const beatDurationMs = 6400
 const clamp = (n: number, low: number, high: number) => Math.min(high, Math.max(low,n))
 const initialPosition = timeValue !== null && Number.isFinite(Number(timeValue))
   ? clamp(Number(timeValue),0,1) : reduced.matches ? END_SYSTOLE : 0
@@ -20,7 +21,7 @@ const phaseNames = {
 
 function Preview() {
   const [position, setPosition] = useState(initialPosition)
-  const [approach, setApproach] = useState(reduced.matches || blind || timeValue !== null ? -1 : 0)
+  const [approach, setApproach] = useState(reduced.matches || blind || timeValue !== null || query.has('inline') ? -1 : 0)
   const [running, setRunning] = useState(false)
   const [ready, setReady] = useState(false)
   const [markers, setMarkers] = useState(false)
@@ -29,35 +30,39 @@ function Preview() {
   const [view,setView] = useState<View>(front)
   const [transition, setTransition] = useState(false)
   const autoApproach = useRef(true)
-  const frame = useRef(0)
   const live = useRef(position)
-  const goal = useRef(END_SYSTOLE)
   const drag = useRef<{x:number;y:number;view: View}|null>(null)
   const mounted = useCallback(() => setReady(true), [])
   const seek = useCallback((next: number) => {
+    autoApproach.current = false
     setRunning(false); setTransition(false); setApproach(-1)
     live.current = next; setPosition(next)
   }, [])
   const startBeat = useCallback(() => {
-    const current = live.current
-    if (current >= 1 || current === END_SYSTOLE) live.current = 0
-    goal.current = live.current < END_SYSTOLE ? END_SYSTOLE : 1
+    autoApproach.current = false
+    if (live.current >= 1) live.current = 0
     setPosition(live.current); setApproach(-1); setTransition(false); setRunning(true)
   }, [])
   useEffect(() => {
     if (!running) return
     let last: number | undefined
+    let frame: number
     const tick = (now: number) => {
       if (last !== undefined && !document.hidden) {
-        live.current = Math.min(goal.current, live.current + Math.min(120, now-last) / 6400)
+        live.current = Math.min(1, live.current + (now - last) / beatDurationMs)
         setPosition(live.current)
       }
       last = now
-      if (live.current >= goal.current) setRunning(false)
-      else frame.current = requestAnimationFrame(tick)
+      if (live.current === 1) setRunning(false)
+      else frame = requestAnimationFrame(tick)
     }
-    frame.current = requestAnimationFrame(tick)
-    return () => cancelAnimationFrame(frame.current)
+    const resetClock = () => { last = undefined }
+    document.addEventListener('visibilitychange', resetClock)
+    frame = requestAnimationFrame(tick)
+    return () => {
+      cancelAnimationFrame(frame)
+      document.removeEventListener('visibilitychange', resetClock)
+    }
   }, [running])
   const enter = () => {
     if (reduced.matches) seek(END_SYSTOLE)
@@ -77,7 +82,7 @@ function Preview() {
     return () => cancelAnimationFrame(id)
   }, [transition, startBeat])
   useEffect(() => {
-    if (!ready || reduced.matches || blind || timeValue !== null) return
+    if (!ready || reduced.matches || blind || timeValue !== null || query.has('inline')) return
     const timer = window.setTimeout(() => { if (autoApproach.current) setTransition(true) }, 1900)
     return () => clearTimeout(timer)
   }, [ready])
@@ -140,7 +145,7 @@ function Preview() {
     </section>
     {!blind && <>
       <section className="transport" aria-label="Atım denetimleri"><button className="primary" onClick={running ? ()=>setRunning(false) : startBeat}>
-        {running ? <Pause/> : <Play/>}{running ? 'Duraklat' : position === END_SYSTOLE || position === 1 ? 'Atımı tekrarla' : position === 0 ? 'Atımı başlat' : 'Devam et'}</button>
+        {running ? <Pause/> : <Play/>}{running ? 'Duraklat' : position === 1 ? 'Atımı tekrarla' : position === 0 ? 'Atımı başlat' : 'Devam et'}</button>
         <div className="time"><label htmlFor="phase">Atım evresi <strong>{overview ? 'Diyastol sonu' : phase}</strong></label>
           <input id="phase" type="range" min="0" max="1000" value={Math.round(position*1000)} aria-valuetext={phase} onChange={e=>seek(Number(e.target.value)/1000)}/></div>
         <div className="stops"><button aria-pressed={!overview && position===0} onClick={()=>seek(0)}>Diyastol sonu</button>

@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { createRoot } from 'react-dom/client';
 import { ArrowDownToLine, ArrowUpFromLine, Box, Focus, Layers2, LocateFixed, Minus, MousePointer2, RotateCcw, RotateCw, Pause, Play, Plus, Scan, Tags, Waves } from 'lucide-react';
 import '@fontsource-variable/space-grotesk/wght.css';
@@ -22,12 +22,11 @@ function Preview() {
   const [view, setView] = useState<Variant | 'pair'>(capture ? captureValue! as Variant | 'pair' : 'pair');
   const [position, setPosition] = useState(initialPosition);
   const [playing, setPlaying] = useState(capture ? query.get('play') === '1' && !reduced.matches : !reduced.matches);
-  const [intro, setIntro] = useState(!capture && !reduced.matches);
-  const [approach, setApproach] = useState(capture ? (query.get('context') === '1' ? 0 : 1) : Number(reduced.matches));
+  const [intro, setIntro] = useState(!capture && !reduced.matches && !query.has('inline'));
+  const [approach, setApproach] = useState(capture ? (query.get('context') === '1' ? 0 : 1) : Number(reduced.matches || query.has('inline')));
   const [pose, setPose] = useState(initialPose);
   const [particles, setParticles] = useState(query.get('particles') !== '0');
   const [labels, setLabels] = useState(false);
-  const previous = useRef<number | null>(null);
   const phase = phaseAt(position);
   const atSection = approach === 1;
   const displayed = view === 'pair' ? variants : [view];
@@ -81,17 +80,22 @@ function Preview() {
   useEffect(() => {
     if (!playing || !atSection || intro) return;
     let id = 0;
-    previous.current = null;
+    let previous: number | undefined;
     function frame(now: number) {
-      if (!document.hidden && previous.current !== null) {
-        const step = Math.min(100, now - previous.current) / cycleDurationMs;
+      if (!document.hidden && previous !== undefined) {
+        const step = (now - previous) / cycleDurationMs;
         setPosition(value => (value + step) % 1);
       }
-      previous.current = now;
+      previous = now;
       id = requestAnimationFrame(frame);
     }
+    const resetClock = () => { previous = undefined; };
+    document.addEventListener('visibilitychange', resetClock);
     id = requestAnimationFrame(frame);
-    return () => cancelAnimationFrame(id);
+    return () => {
+      cancelAnimationFrame(id);
+      document.removeEventListener('visibilitychange', resetClock);
+    };
   }, [playing, atSection, intro]);
 
   function context() {
@@ -158,6 +162,7 @@ function Preview() {
       <div className="transport">
         <button type="button" className="play" onClick={() => {
           if (!atSection) { setIntro(false); setApproach(1); }
+          if (!playing && position === 1) setPosition(0);
           setPlaying(v => !v);
         }}>{playing ? <Pause size={17} /> : <Play size={17} />}{playing ? 'Duraklat' : 'Oynat'}</button>
         <label className="timeline"><span>Kalp döngüsü</span>

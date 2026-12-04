@@ -7,6 +7,7 @@ import { HypertensionModel, type HypertensionModelProps } from './Model';
 export type View = 'body' | 'overview' | 'section';
 export type Pose = { yaw: number; pitch: number; zoom: number };
 export const homePose: Pose = { yaw: 0, pitch: 0, zoom: 1 };
+export const sectionTransitionMs = 780;
 export type Structure = 'ventriculus-sinister' | 'myocardium' | 'aorta';
 export const structures: Record<Structure, string> = {
   'ventriculus-sinister': 'Ventriculus sinister (sol karıncık)',
@@ -27,11 +28,11 @@ function BodyLandmarks() {
 }
 
 type SceneProps = Omit<HypertensionModelProps, 'view'> & {
-  view: View; pose: Pose; instant: boolean; selected: Structure | null; sectionStart: number | null;
+  view: View; pose: Pose; instant: boolean; selected: Structure | null; sectionStart: number | null; sectionProgress?: number;
   marker: RefObject<HTMLSpanElement | null>;
 };
 
-function Scene({ view, pose, instant, selected, sectionStart, marker, ...model }: SceneProps) {
+function Scene({ view, pose, instant, selected, sectionStart, sectionProgress, marker, ...model }: SceneProps) {
   const { size, camera, invalidate } = useThree();
   const modelRoot = useRef<Group>(null);
   const rig = useRef<Group>(null);
@@ -44,8 +45,9 @@ function Scene({ view, pose, instant, selected, sectionStart, marker, ...model }
     const centerY = view === 'body' ? 0.78 : 0;
     const mix = instant || view === 'section' || !placed.current ? 1 : 1 - Math.exp(-Math.min(delta, 0.09) * 9);
     // Both sections unfold from the same oblique midventricular plane on a shared clock.
-    const progress = sectionStart !== null && view === 'section' && !instant
-      ? MathUtils.clamp((performance.now() - sectionStart) / 780, 0, 1) : 1;
+    const manualTilt = sectionProgress === undefined && sectionStart !== null;
+    const progress = view === 'section' && !instant
+      ? sectionProgress ?? (sectionStart === null ? 1 : MathUtils.clamp((performance.now() - sectionStart) / sectionTransitionMs, 0, 1)) : 1;
     const tilt = 1 - MathUtils.smoothstep(progress, 0, 1);
     lens.zoom = MathUtils.lerp(lens.zoom, zoom, mix);
     lens.position.y = MathUtils.lerp(lens.position.y, centerY, mix);
@@ -71,7 +73,7 @@ function Scene({ view, pose, instant, selected, sectionStart, marker, ...model }
         }
       }
     }
-    if (Math.abs(lens.zoom - zoom) > 0.04 || Math.abs(centerY - lens.position.y) > 0.002 || tilt > 0) invalidate();
+    if (Math.abs(lens.zoom - zoom) > 0.04 || Math.abs(centerY - lens.position.y) > 0.002 || (manualTilt && tilt > 0)) invalidate();
   });
   return <>
     <ambientLight intensity={0.65} />

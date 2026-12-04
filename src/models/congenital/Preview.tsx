@@ -128,7 +128,7 @@ export default function Preview() {
   useEffect(() => {
     const listener = (event: MediaQueryListEvent) => {
       setReduced(event.matches);
-      if (event.matches) { setPlaying(false); setPhase(.21); setIntro(false); }
+      if (event.matches) { setPlaying(false); setIntro(false); }
     };
     motion.addEventListener('change',listener);
     return () => motion.removeEventListener('change',listener);
@@ -157,16 +157,28 @@ export default function Preview() {
   }, []);
   useEffect(() => {
     if (!playing) return;
-    let handle: number;
-    let last = performance.now();
+    let frame = 0;
+    let previous: number | null = null;
     function update(now: number) {
-      const advance = Math.min(now-last,100) / cycleDurationMs;
-      last = now;
-      setPhase(current => (current + advance) % 1);
-      handle = requestAnimationFrame(update);
+      if (document.hidden) return;
+      if (previous !== null) {
+        const advance = (now - previous) / cycleDurationMs;
+        setPhase(current => (current + advance) % 1);
+      }
+      previous = now;
+      frame = requestAnimationFrame(update);
     }
-    handle = requestAnimationFrame(update);
-    return () => cancelAnimationFrame(handle);
+    function syncVisibility() {
+      cancelAnimationFrame(frame);
+      previous = null;
+      if (!document.hidden) frame = requestAnimationFrame(update);
+    }
+    syncVisibility();
+    document.addEventListener('visibilitychange', syncVisibility);
+    return () => {
+      cancelAnimationFrame(frame);
+      document.removeEventListener('visibilitychange', syncVisibility);
+    };
   }, [playing]);
 
   const seek = (position: number) => { setPlaying(false); setPhase(position); };

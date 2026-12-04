@@ -19,11 +19,12 @@ declare global {
 }
 
 function Preview() {
+  const startInSection = reduced.matches || new URLSearchParams(location.search).has('inline');
   const [playing, play] = useState(!reduced.matches);
   const [time, setTime] = useState(duration * .7);
   const [effort, setEffort] = useState<Effort>(reduced.matches ? 'exercise' : 'rest');
-  const [view, setView] = useState<View>({ ...frontal, detail: reduced.matches ? 1 : 0 });
-  const [shot, setShot] = useState(reduced.matches ? 1 : 0);
+  const [view, setView] = useState<View>({ ...frontal, detail: startInSection ? 1 : 0 });
+  const [shot, setShot] = useState(startInSection ? 1 : 0);
   const [labels, setLabels] = useState(false);
   const [particles, setParticles] = useState(true);
   const [clean, setClean] = useState(false);
@@ -75,16 +76,18 @@ function Preview() {
     if (!playing) return;
     let last = performance.now();
     let frame: number;
+    const resetClock = () => { last = performance.now(); };
     const tick = (now: number) => {
       const delta = (now - last) / 1000;
       if (delta >= 1 / 32) {
-        if (!document.hidden) setTime(t => t + Math.min(delta, .15));
+        if (!document.hidden) setTime(t => t + delta);
         last = now;
       }
       frame = requestAnimationFrame(tick);
     };
     frame = requestAnimationFrame(tick);
-    return () => cancelAnimationFrame(frame);
+    document.addEventListener('visibilitychange', resetClock);
+    return () => { cancelAnimationFrame(frame); document.removeEventListener('visibilitychange', resetClock); };
   }, [playing]);
   const leaveClean = useCallback(() => {
     setClean(false);

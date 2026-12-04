@@ -1,4 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
+import { selectCase } from './selectCase';
 
 async function upload(page: Page, name: string, contents: string) {
   await page.getByRole('button', { name: 'Veri bağla' }).click();
@@ -55,13 +56,11 @@ test('atlas her iki kapak evresini ve üç kategorinin kesitlerini açar', async
   await expect(page.locator('path.atlas-flow-back')).toHaveCount(1);
   await page.getByRole('button', { name: 'Diyastol Dolum' }).click();
   await expect(page.locator('path.atlas-flow-back')).toHaveCount(0);
-  await page.getByRole('link', { name: 'Aort darlığı' }).click();
+  await selectCase(page, 'aortic', 'Aort darlığı');
   await expect(page.locator('path.atlas-flow[data-narrow="true"]')).toHaveCount(1);
-  await page.getByRole('button', { name: 'Tansiyon ve atardamar' }).click();
-  await page.getByRole('link', { name: 'Anevrizma' }).click();
+  await selectCase(page, 'aneurysm', 'Anevrizma', 'Tansiyon ve atardamar');
   await expect(page.locator('[data-mechanism="bulge"]')).toBeVisible();
-  await page.getByRole('button', { name: 'Toplardamar ve beyin damarı' }).click();
-  await page.getByRole('link', { name: 'İnme' }).click();
+  await selectCase(page, 'stroke', 'İnme', 'Toplardamar ve beyin damarı');
   await expect(page.locator('[data-mechanism="block"]')).toBeVisible();
   await expect(page.locator('.report')).toContainText('112');
 });

@@ -10,6 +10,7 @@ import { useCardiacCycle } from '../atlas/useCardiacCycle';
 import { categories, pathologies, pathologyCount, regions, type Pathology } from './pathologies';
 import { PathologySection } from './PathologySection';
 import { CaseReading } from './CaseReading';
+import { InlineModel, modelPages } from './InlineModel';
 import { caseGuides } from './caseGuides';
 import { TelemetryPanel, number } from './TelemetryPanel';
 import { parseTelemetry, profiles, type TelemetrySample } from './telemetry';
@@ -39,6 +40,13 @@ function AtlasIndex({ active }: { active: Pathology }) {
   useEffect(() => setCategory(active.category), [active.category]);
   return <section className="hud-panel case-index">
     <div className="panel-strip"><h2><Layers3 size={15} /> Patoloji matrisi</h2><span>{pathologyCount} başlık</span></div>
+    <select className="case-picker" aria-label="Vaka seç" value={active.id}
+      onChange={event => { window.location.hash = 'atlas/' + event.currentTarget.value; }}>
+      {categories.map((name, index) => <optgroup label={name} key={name}>
+        {pathologies.filter(item => item.category === index).map(item =>
+          <option value={item.id} key={item.id}>{item.name}</option>)}
+      </optgroup>)}
+    </select>
     <div className="category-switch" aria-label="Patoloji kategorisi">
       {categories.map((name, index) => <button key={name} aria-pressed={category === index} onClick={() => setCategory(index)}>{name}</button>)}
     </div>
@@ -142,6 +150,7 @@ export default function Console() {
   const route = useSyncExternalStore(watchRoute, getRoute);
   const atlas = route.startsWith('#atlas');
   const pathology = atlas ? pathologies.find((item) => route === '#atlas/' + item.id) ?? pathologies[0] : undefined;
+  const modelPage = pathology && modelPages[pathology.id];
   const [profile, setProfile] = useState(0);
   const [samples, setSamples] = useState<TelemetrySample[]>([]);
   const [useRecord, setUseRecord] = useState(false);
@@ -187,7 +196,7 @@ export default function Console() {
     const handle = (event: WheelEvent) => wheel(event);
     element?.addEventListener('wheel', handle, { passive: false });
     return () => element?.removeEventListener('wheel', handle);
-  }, []);
+  }, [modelPage]);
 
   function resetCamera() { setAngle(0); setZoom(1); setFocus(false); }
   function keyCamera(event: KeyboardEvent<HTMLDivElement>) {
@@ -253,7 +262,7 @@ export default function Console() {
       <div className="hud-layout">
         <aside className="hud-side hud-controls">
           {pathology && <AtlasIndex active={pathology} />}
-          <section className="hud-panel camera-panel">
+          {!modelPage && <><section className="hud-panel camera-panel">
             <div className="panel-strip"><h2><Crosshair size={16} /> Kamera yönü</h2><span className="mono">{String(compass).padStart(3, '0')}°</span></div>
             <div className="camera-preset">
               {angleSteps.map(({ label, name, angle, Icon }) => <button key={label} title={name} aria-label={name} aria-pressed={!focus && compass === angle}
@@ -282,10 +291,13 @@ export default function Console() {
                 <div className="target-pressure"><span>Sistemik ölçüm</span><strong>{number.format(current.systolic)}/{number.format(current.diastolic)} <small>mmHg</small></strong></div>}
             </div>
           </section>
+          </>}
         </aside>
 
         <section className="hud-panel scanner">
-          <div className="panel-strip">
+          {modelPage && pathology
+            ? <InlineModel key={'model-' + pathology.id} id={pathology.id} page={modelPage} title={caseGuides[pathology.id]?.title ?? pathology.name} />
+            : <><div className="panel-strip">
             <h2><ScanLine size={17} /> {focus ? target.name : 'Tam vücut taraması'}</h2>
             <span>{noWebGL ? 'Canvas görünümü' : '3B hologram'}</span>
           </div>
@@ -313,6 +325,7 @@ export default function Console() {
             <div className="heat-legend"><i aria-hidden="true" /><span>{pathology ? (pathology.id === 'dvt' ? 'Termal odak ve olası emboli rotası' : 'Patoloji odağı') : uploaded ? 'Nabızla senkronize tarama' : 'Simülasyon yükü'}</span></div>
             {!atlas && <button className="motion-button" onClick={() => setMoving(!moving)}>{moving ? <Pause size={15} /> : <Play size={15} />}{moving ? 'Duraklat' : 'Oynat'}</button>}
           </div>
+          </>}
           {pathology && <CaseReading key={pathology.id} pathology={pathology} />}
         </section>
         {pathology ? <PathologyPanel pathology={pathology} cycle={cycle} /> : <TelemetryPanel profile={profile} samples={useRecord ? samples : []}

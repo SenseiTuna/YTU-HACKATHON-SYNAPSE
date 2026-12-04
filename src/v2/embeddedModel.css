@@ -1,0 +1,17 @@
+/* Only applied inside the atlas. Let the outer document own vertical scrolling. */
+html, body, #root { margin: 0; min-height: 0; height: auto; }
+html { overflow: clip; }
+#root { display: flow-root; }
+#root main { width: 100%; max-width: none; margin: 0; padding: 0; }
+#root .brandbar, #root main > header, #root .model-title, #root .head,
+#root .title-row > div:first-child, #root .introduction > div:first-child,
+#root .intro > div:first-child, #root .heading > div:first-child:has(h1),
+#root .heading > h1, #root .heading > [lang="la"] { display: none; }
+#root .title-row, #root .introduction, #root .intro, #root .heading { margin: 0; padding: 6px 10px; }
+#root .specimen-scene, #root .viewport, #root .field, #root .stage, #root .plots, #root .pair:not(.panes) { height: clamp(290px, 61vw, 455px); }
+#root .panes.pair { height: auto; }
+#root main footer { margin: 0; padding-inline: 10px; }
+@media (max-width: 560px) {
+  #root .pair .viewport, #root .specimen-scene { height: clamp(205px, 53vw, 280px); }
+  #root .plots.pair, #root .instrument .pair { height: 440px; }
+}

@@ -14,45 +14,58 @@ const chapters = [
 ];
 const healthyNotes = ['Koroner dallar ön duvar boyunca kan taşır.', 'Damarın iç yüzeyi düzgün ve lümen açıktır.',
   'Akım, aynı kesitten aşağı yönde geçer.', 'Ön duvarı besleyen dallarda akım ve kasın hareketi sürer.'];
-const duration = 24;
+const durationMs = 24_000;
 const search = new URLSearchParams(location.search);
 const bare = search.has('bare');
+const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
+const initial = Math.min(1, Math.max(0, Number(search.get('frame') ?? (reducedMotion.matches ? .603 : 0)) || 0));
 function App() {
-  const [reduced, setReduced] = useState(() => matchMedia('(prefers-reduced-motion: reduce)').matches);
-  const initial = Math.min(1, Math.max(0, Number(search.get('frame') ?? (reduced ? .603 : 0)) || 0));
   const [phase, setPhase] = useState(initial);
   const [playing, setPlaying] = useState(false);
   const [diseased, setDiseased] = useState(search.get('sample') !== 'healthy');
   const [view, setView] = useState<ModelView>('sequence');
   const clock = useRef(initial);
+  const previewing = useRef(true);
   const index = chapters.reduce((i, c, j) => phase >= c.start ? j : i, 0);
   const beat = (phase * 18) % 1;
-  function seek(next: number) { setPlaying(false); clock.current = next; setPhase(next); }
+  function seek(next: number) {
+    previewing.current = false;
+    setPlaying(false);
+    clock.current = next;
+    setPhase(next);
+  }
   function play() {
-    if (phase === 1) { clock.current = 0; setPhase(0); }
-    setPlaying(p => !p);
+    if (playing) { setPlaying(false); return; }
+    if (previewing.current || clock.current === 1) {
+      seek(0);
+      setView('sequence');
+    }
+    setPlaying(true);
   }
   useEffect(() => {
-    const query = matchMedia('(prefers-reduced-motion: reduce)');
-    const change = () => { setReduced(query.matches); if (query.matches) setPlaying(false); };
-    query.addEventListener('change', change);
-    return () => query.removeEventListener('change', change);
+    const change = () => { if (reducedMotion.matches) setPlaying(false); };
+    reducedMotion.addEventListener('change', change);
+    return () => reducedMotion.removeEventListener('change', change);
   }, []);
   useEffect(() => {
     if (!playing) return;
     let id = 0, last = performance.now();
+    const resetClock = () => { last = performance.now(); };
     function tick(now: number) {
-      if (now - last >= 32) {
-        const step = Math.min(180, now - last) / (1000 * duration);
+      const elapsed = now - last;
+      if (elapsed >= 32) {
         last = now;
-        clock.current = Math.min(1, clock.current + step);
-        setPhase(clock.current);
+        if (!document.hidden) {
+          clock.current = Math.min(1, clock.current + elapsed / durationMs);
+          setPhase(clock.current);
+        }
       }
       if (clock.current < 1) id = requestAnimationFrame(tick);
       else setPlaying(false);
     }
     id = requestAnimationFrame(tick);
-    return () => cancelAnimationFrame(id);
+    document.addEventListener('visibilitychange', resetClock);
+    return () => { cancelAnimationFrame(id); document.removeEventListener('visibilitychange', resetClock); };
   }, [playing]);
   const viewer = <Viewer {...{ phase, beat, diseased, view, setView, bare }}/>;
   const scrub = <input id="case-phase" type="range" aria-label="Vaka evresi" min={0} max={1000} step={1} value={Math.round(phase * 1000)}

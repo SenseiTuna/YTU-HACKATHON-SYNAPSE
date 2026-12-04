@@ -3,10 +3,10 @@ import { createRoot } from 'react-dom/client';
 import { Activity, Crosshair, Focus, Layers2, Minus, Move, Pause, Play, Plus, RotateCcw, ScanHeart, Video } from 'lucide-react';
 import '@fontsource-variable/space-grotesk';
 import { cycleDurationMs, phaseAt } from '../../atlas/cardiacCycle';
-import { homePose, structures, Viewport, type Structure, type View } from './Viewport';
+import { homePose, sectionTransitionMs, structures, Viewport, type Structure, type View } from './Viewport';
 import './preview.css';
 
-type Frame = { view: View; phase: number; remodeling: number };
+type Frame = { view: View; phase: number; remodeling: number; sectionProgress?: number };
 type Operation = 'beat' | 'years' | 'tour';
 type Run = { operation: Operation; elapsed: number };
 const params = new URLSearchParams(location.search);
@@ -22,8 +22,8 @@ const tourDuration = tourYearsStart + yearsDuration + 800;
 function tourFrame(t: number): Frame {
   if (t < 2000) return { view: 'body', phase: 0, remodeling: 0 };
   if (t < tourBeatStart) return { view: 'overview', phase: unit((t - 2700) / cycleDurationMs), remodeling: 0 };
-  return { view: 'section', phase: t < tourYearsStart ? unit((t - tourBeatStart) / cycleDurationMs) : 0,
-    remodeling: unit((t - tourYearsStart) / yearsDuration) };
+  return { view: 'section', phase: t < tourBeatStart + cycleDurationMs ? unit((t - tourBeatStart) / cycleDurationMs) : 0,
+    remodeling: unit((t - tourYearsStart) / yearsDuration), sectionProgress: unit((t - tourBeatStart) / sectionTransitionMs) };
 }
 function initialFrame(): Frame {
   const query = params.get('view');
@@ -45,15 +45,16 @@ function Preview() {
   const [labels, setLabels] = useState(false);
   const [structure, setStructure] = useState<Structure>('myocardium');
   const [playing, setPlaying] = useState<Operation | null>(null);
+  const [finished, setFinished] = useState<Operation | null>(null);
   const resume = useRef<Run | null>(null);
   const immediate = useRef(blind);
   useLayoutEffect(() => {
     setSectionStart(previousView.current === 'overview' && frame.view === 'section' ? performance.now() : null);
     previousView.current = frame.view;
   }, [frame.view]);
-  const cancel = useCallback(() => { setPlaying(null); resume.current = null; }, []);
+  const cancel = useCallback(() => { setPlaying(null); setFinished(null); resume.current = null; }, []);
   const navigate = (view: View) => {
-    cancel(); setPose(homePose); setFrame(f => ({ ...f, view }));
+    cancel(); setPose(homePose); setFrame(f => ({ ...f, view, sectionProgress: undefined }));
     if (view === 'section' && structure === 'aorta') setStructure('myocardium');
   };
   useEffect(() => {
@@ -74,26 +75,37 @@ function Preview() {
   useEffect(() => {
     if (!playing) return;
     let id = 0;
-    let previous: number | null = null;
+    let previous = performance.now();
+    const resetClock = () => { previous = performance.now(); };
     function step(t: number) {
       const run = resume.current;
       if (!run || run.operation !== playing) return;
-      if (!document.hidden && previous !== null) run.elapsed += Math.min(t - previous, 100);
+      id = requestAnimationFrame(step);
+      const elapsed = t - previous;
+      if (elapsed < 1000 / 30) return;
       previous = t;
+      if (document.hidden) return;
+      run.elapsed += elapsed;
       const duration = playing === 'tour' ? tourDuration : playing === 'beat' ? cycleDurationMs : yearsDuration;
       const progress = unit(run.elapsed / duration);
-      if (playing === 'tour') setFrame(tourFrame(run.elapsed));
-      else if (playing === 'beat') setFrame(f => ({ ...f, phase: progress === 1 ? 0 : progress }));
+      if (playing === 'tour') setFrame(tourFrame(Math.min(run.elapsed, duration)));
+      else if (playing === 'beat') setFrame(f => ({ ...f, phase: progress === 1 ? 0 : progress, sectionProgress: undefined }));
       else setFrame(f => ({ ...f, view: 'section', phase: 0, remodeling: progress }));
-      if (progress < 1) id = requestAnimationFrame(step);
-      else { resume.current = null; setPlaying(null); }
+      if (progress === 1) {
+        cancelAnimationFrame(id);
+        resume.current = null;
+        setFinished(playing);
+        setPlaying(null);
+      }
     }
     id = requestAnimationFrame(step);
-    return () => cancelAnimationFrame(id);
+    document.addEventListener('visibilitychange', resetClock);
+    return () => { cancelAnimationFrame(id); document.removeEventListener('visibilitychange', resetClock); };
   }, [playing]);
 
   function play(operation: Operation) {
     if (operation === playing) { setPlaying(null); return; }
+    setFinished(null);
     if (resume.current?.operation !== operation) {
       let elapsed = 0;
       if (operation === 'beat') elapsed = frame.phase < 1 ? frame.phase * cycleDurationMs : 0;
@@ -113,17 +125,19 @@ function Preview() {
   const plots = <div className={'plots ' + (variants.length === 2 ? 'pair' : 'single')} data-view={view}>
     {variants.map(variant => <Viewport key={variant} view={view} pose={pose} setPose={setPose} phase={phase}
       variant={variant} remodeling={remodeling} guides={guides} flow instant={reduced || immediate.current} sectionStart={sectionStart}
-      selected={selected} caption={!blind && view === 'section' ? variant === 'healthy' ? 'Sağlıklı' : 'Basınç yükü örneği' : undefined} />)}
+      sectionProgress={frame.sectionProgress} selected={selected}
+      caption={!blind && view === 'section' ? variant === 'healthy' ? 'Sağlıklı' : 'Basınç yükü örneği' : undefined} />)}
   </div>;
   if (blind) return <main className="blind">{plots}</main>;
-  const control = (op: Operation, label: string) => <button type="button" className="transport" onClick={() => play(op)} aria-label={playing === op ? label + ' — duraklat' : label}>
+  const control = (op: Operation, label: string, continueLabel: string, replayLabel: string) => <button type="button" className="transport" onClick={() => play(op)}
+    aria-label={playing === op ? label + ' — duraklat' : resume.current?.operation === op ? continueLabel : finished === op ? replayLabel : label}>
     {playing === op ? <Pause size={17} /> : <Play size={17} />}</button>;
   return <main className="workbench">
     <header className="mast"><span className="brand"><ScanHeart size={29} strokeWidth={1.5} />Vitruvian</span><span className="area">Dolaşım atlası</span>
       <a className="clip-link" href="./evidence/hypertension/silent.webm"><Video size={17} />Sessiz kayıt</a></header>
     <div className="introduction"><div><h1>Arteriyel hipertansiyon</h1><p lang="la">Hypertensio arterialis</p></div>
       <button type="button" className="primary" onClick={() => play('tour')}>{playing === 'tour' ? <Pause size={16} /> : <Play size={16} />}
-        {playing === 'tour' ? 'Turu duraklat' : resume.current?.operation === 'tour' ? 'Tura devam et' : 'Kesit turunu oynat'}</button></div>
+        {playing === 'tour' ? 'Turu duraklat' : resume.current?.operation === 'tour' ? 'Tura devam et' : finished === 'tour' ? 'Turu tekrarla' : 'Kesit turunu oynat'}</button></div>
     <div className="layout">
       <section className="exhibit" aria-label="Model görüntüleyici">
         <div className="view-nav" aria-label="Kamera görünümü">{(Object.keys(views) as View[]).map(v =>
@@ -139,14 +153,14 @@ function Preview() {
         <p className="question">Duvar gerçekten kalın mı, yoksa kalp o anda kasılmış mı?</p>
         <div className="control-set">
           <h3><Activity size={18} />Tek kalp atımı</h3>
-          <div className="slider-row">{control('beat', 'Tek atım oynat')}
+          <div className="slider-row">{control('beat', 'Tek atım oynat', 'Atıma devam et', 'Atımı tekrarla')}
             <input aria-label="Kalp atımı evresi" type="range" min="0" max="1" step="0.005" value={phase}
               aria-valuetext={labelForPhase(phase)} onChange={e => { cancel(); setFrame({ ...frame, phase: +e.target.value }); }} /></div>
           <div className="readout"><span>{labelForPhase(phase)}</span><button className="text-button" onClick={() => { cancel(); setFrame({ ...frame, phase: 0 }); }}><RotateCcw size={13} />Diyastol sonuna al</button></div>
         </div>
         <div className="control-set">
           <h3><Layers2 size={18} />Uzun dönem</h3>
-          <div className="slider-row">{control('years', 'Yıllar içindeki değişimi oynat')}
+          <div className="slider-row">{control('years', 'Yıllar içindeki değişimi oynat', 'Uzun döneme devam et', 'Uzun dönemi tekrarla')}
             <input aria-label="Kronik basınç yükünün seyri" type="range" min="0" max="1" step="0.005" value={remodeling}
               aria-valuetext={remodeling === 0 ? 'Başlangıç' : remodeling === 1 ? 'Kronik örnek' : 'Ara görünüm'}
               onChange={e => { cancel(); setFrame({ view: 'section', phase: 0, remodeling: +e.target.value }); }} /></div>

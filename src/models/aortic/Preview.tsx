@@ -19,6 +19,7 @@ const angles = ['Vücutta yeri', 'Karşıdan', 'Eğik kesit'];
 const options = new URLSearchParams(location.search);
 const blind = options.get('blind') === '1';
 const capture = options.get('capture') === '1';
+const tourDurationMs = 14000;
 const reducedMotion = () => window.matchMedia('(prefers-reduced-motion: reduce)');
 const limit = (value: number) => Math.max(0, Math.min(1, value));
 const ease = (value: number) => value * value * (3 - 2 * value);
@@ -37,7 +38,7 @@ export function modelShot(time: number): Frame {
 }
 
 function initialFrame(): Frame {
-  return reducedMotion().matches && !capture
+  return (reducedMotion().matches || options.has('inline')) && !capture
     ? { phase: 0.5, view: 1, flow: false }
     : modelShot(0);
 }
@@ -47,7 +48,7 @@ export default function Preview() {
   const [orbit, setOrbit] = useState(neutralOrbit);
   const [labels, setLabels] = useState(false);
   const [playing, setPlaying] = useState(blind && !capture && !reducedMotion().matches);
-  const [guided, setGuided] = useState(!reducedMotion().matches || capture);
+  const [guided, setGuided] = useState((!reducedMotion().matches && !options.has('inline')) || capture);
   const elapsed = useRef(0);
   const manualPhase = useRef(frame.phase);
   const currentView = Math.round(frame.view);
@@ -84,30 +85,31 @@ export default function Preview() {
 
   useEffect(() => {
     if (!playing) return;
-    let last = 0;
+    let last: number | undefined;
     let handle = 0;
     const tick = (now: number) => {
-      const dt = last ? now - last : 0;
+      const dt = last === undefined || document.hidden ? 0 : now - last;
       last = now;
-      if (guided) {
-        elapsed.current = limit(elapsed.current + dt / 14000);
+      if (dt && guided) {
+        elapsed.current = limit(elapsed.current + dt / tourDurationMs);
         const next = modelShot(elapsed.current);
         manualPhase.current = next.phase;
         setFrame(next);
         if (elapsed.current >= 1 && !blind) { setPlaying(false); return; }
         if (elapsed.current >= 1) elapsed.current = 0;
-      } else {
+      } else if (dt) {
         manualPhase.current = (manualPhase.current + dt / cycleDurationMs) % 1;
-        setFrame(previous => ({ ...previous, phase: manualPhase.current }));
+        const phase = manualPhase.current;
+        setFrame(previous => ({ ...previous, phase }));
       }
       handle = requestAnimationFrame(tick);
     };
-    const visibility = () => { last = 0; };
-    document.addEventListener('visibilitychange', visibility);
+    const resetClock = () => { last = undefined; };
+    document.addEventListener('visibilitychange', resetClock);
     handle = requestAnimationFrame(tick);
     return () => {
       cancelAnimationFrame(handle);
-      document.removeEventListener('visibilitychange', visibility);
+      document.removeEventListener('visibilitychange', resetClock);
     };
   }, [playing, guided]);
 
@@ -119,7 +121,14 @@ export default function Preview() {
   }, []);
 
   const togglePlay = useCallback(() => {
-    if (!playing && guided && elapsed.current >= 1) elapsed.current = 0;
+    if (!playing && guided && elapsed.current >= 1) {
+      elapsed.current = 0;
+      manualPhase.current = 0;
+      setFrame(modelShot(0));
+    } else if (!playing && !guided && manualPhase.current === 1) {
+      manualPhase.current = 0;
+      setFrame(previous => ({ ...previous, phase: 0 }));
+    }
     setPlaying(value => !value);
   }, [guided, playing]);
 

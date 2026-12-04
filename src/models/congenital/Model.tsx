@@ -83,7 +83,8 @@ export default function CongenitalModel({diseased,phase,particles=true}:Congenit
   const material=useMemo(()=>new THREE.MeshStandardMaterial({vertexColors:true,side:THREE.DoubleSide,roughness:.69,metalness:.08}),[])
   useEffect(()=>()=>surfaces.forEach(p=>p.geom.dispose()),[surfaces])
   useEffect(()=>()=>material.dispose(),[material])
-  const position=THREE.MathUtils.euclideanModulo(phase,1), state=phaseAt(position)
+  const position = phase === 1 ? 1 : THREE.MathUtils.euclideanModulo(phase, 1)
+  const state = phaseAt(position)
   const progress=phaseProgress(position,state), pumping=state==='pumping'
   // Mild shortening keeps the tunnel, tissue, and moving marks registered.
   const tension=pumping?Math.sin(progress*Math.PI*.5):Math.cos(progress*Math.PI*.5)

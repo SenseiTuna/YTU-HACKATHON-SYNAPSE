@@ -55,9 +55,11 @@ Dosyalar tarayıcı belleğinde işlenir. Canlı saat bağlantısı için cihaz 
 
 ## Kaynaklar ve lisanslar
 
-On beş vakanın karşılaştırmaları, Latince–Türkçe yapı adları ve kaynakları `src/v2/caseGuides.ts` içinde yer alır. Mitral yetersizliği, aort darlığı, koroner darlık, akut enfarktüs, düşük ejeksiyon fraksiyonlu kalp yetersizliği, atriyal fibrilasyon, ventriküler septal defekt ve hipertansiyon sayfalarında **Modeli incele** etkileşimli 3B modeli açar. **Sessiz kayıt** aynı modele ait çekimi açar.
+On beş vakanın karşılaştırmaları, Latince–Türkçe yapı adları ve kaynakları `src/v2/caseGuides.ts` içinde yer alır. Mitral yetersizliği, aort darlığı, koroner darlık, akut enfarktüs, düşük ejeksiyon fraksiyonlu kalp yetersizliği, atriyal fibrilasyon, ventriküler septal defekt ve hipertansiyon sayfalarında 3B model doğrudan hologram alanında açılır. Aynı alandaki **Sessiz kayıt** düğmesi modelin videosunu gösterir.
 
 Bir model paketi proje kökünde `<kimlik>.html` veya `models/<kimlik>/index.html` girişi sunabilir. Vite mevcut girişleri geliştirme sunucusu başlarken ve üretim derlemesinde bulur. Her giriş kendi kontrollerini yükler. GitHub Pages üzerindeki V2 alt dizini için varlık yollarını göreli kullanın.
+
+Kalp yetersizliğinde tek atım, sistol sonundan geçerek dolumu tamamlar. Enfarktüsün ilk oynatımı dört evreyi baştan gösterir. Aort darlığı, atriyal fibrilasyon ve hipertansiyondaki kılavuzlu çekimlerin kendi zaman çizelgeleri vardır. Sürekli atım görünümleri bir döngü tamamlandığında bir sonrakine geçer.
 
 Patoloji tanımları ve başvuru adresleri `src/v2/pathologies.ts` içindedir. Anatomik model, termal shader ve şematik kesitler proje kodundan üretilir.
 
