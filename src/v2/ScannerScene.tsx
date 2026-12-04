@@ -1,0 +1,274 @@
+import { Canvas, useFrame, useThree } from '@react-three/fiber';
+import { Component, lazy, Suspense, useEffect, useMemo, useRef, type ReactNode } from 'react';
+import {
+  BufferGeometry, CatmullRomCurve3, Color, Float32BufferAttribute,
+  MathUtils, OrthographicCamera, TubeGeometry, Vector3, type Group, type Mesh, type MeshBasicMaterial, type ShaderMaterial,
+} from 'three';
+import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
+import { buildBody, buildHeartBase, beatScale, BODY_HEART_CENTER, BODY_HEART_SCALE, type BeatClock } from '../anatomy/geometry';
+import type { CardiacCycleClock } from '../atlas/cardiacCycle';
+import type { SubscribeCardiacCycle } from '../atlas/useCardiacCycle';
+import { caseHeartScale } from '../atlas/cardiacCycle';
+import type { HeartCaseFlow } from '../anatomy/HeartInterior';
+import AnatomyFallback from '../anatomy/AnatomyFallback';
+import { regions, type Pathology } from './pathologies';
+
+const HeartInterior = lazy(() => import('../anatomy/HeartInterior'));
+
+export interface ScanLayers {
+  vessels: boolean;
+  thermal: boolean;
+  skeleton: boolean;
+}
+
+interface ScannerProps {
+  angle: number;
+  zoom: number;
+  focused: boolean;
+  layers: ScanLayers;
+  bpm: number | null;
+  thermalLevel: number;
+  moving: boolean;
+  pathology?: Pathology;
+  cycleClock: CardiacCycleClock;
+  subscribeCycle?: SubscribeCardiacCycle;
+  heartFlow: HeartCaseFlow;
+  onFallback?: (fallback: boolean) => void;
+}
+
+const body = buildBody();
+const heart = buildHeartBase(true);
+const stops = { mint: new Color('#38dfff'), amber: new Color('#ff8a00'), red: new Color('#ff2a4b') };
+
+function geometryFrom(positions: number[]) {
+  return new BufferGeometry().setAttribute('position', new Float32BufferAttribute(positions, 3));
+}
+
+const cloud = (() => {
+  const points: number[] = [];
+  for (const surface of body.surfaces) {
+    const positions = surface.getAttribute('position');
+    for (let index = 0; index < positions.count; index++) {
+      points.push(positions.getX(index), positions.getY(index), positions.getZ(index));
+    }
+  }
+  return geometryFrom(points);
+})();
+
+const rings = (() => {
+  const lines: number[] = [];
+  for (const radius of [1.5, 2.1, 2.65, 3.04, 3.45]) {
+    for (let index = 0; index < 144; index++) {
+      if (radius === 3.04 && index % 6 > 3) continue;
+      for (const step of [index, index + 1]) {
+        const angle = step * Math.PI / 72;
+        lines.push(radius * Math.cos(angle), 0, radius * Math.sin(angle));
+      }
+    }
+  }
+  for (let index = 0; index < 72; index++) {
+    const angle = index * Math.PI / 36;
+    for (const radius of [index % 6 === 0 ? 3.18 : 3.34, 3.47]) lines.push(radius * Math.cos(angle), 0, radius * Math.sin(angle));
+  }
+  return geometryFrom(lines);
+})();
+
+const arc = (() => {
+  const lines: number[] = [];
+  for (let index = 0; index < 46; index++) {
+    for (const radius of [2.71, 3.38]) {
+      for (const step of [index, index + 1]) {
+        const angle = step * Math.PI / 125;
+        lines.push(radius * Math.cos(angle), 0, radius * Math.sin(angle));
+      }
+    }
+  }
+  return geometryFrom(lines);
+})();
+
+const pulmonaryRisk = (() => {
+  const route = new CatmullRomCurve3([
+    [-0.36,-4.13,0.04], [-0.34,-3.06,0.047], [-0.24,-2.01,-0.22],
+    [-0.17,-1.0,-0.4], [-0.24,0.05,-0.04], [-0.09,-0.24,0.3],
+    [0.02,0.41,0.22], [-0.38,0.62,-0.14], [-0.82,0.48,-0.25],
+  ].map(([x, y, z]) => new Vector3(x, y, z)));
+  const points = route.getSpacedPoints(84);
+  const dashes: TubeGeometry[] = [];
+  for (let index = 0; index < points.length - 2; index += 4) {
+    dashes.push(new TubeGeometry(new CatmullRomCurve3(points.slice(index, index + 3)), 3, .021, 5, false));
+  }
+  const result = mergeGeometries(dashes);
+  for (const dash of dashes) dash.dispose();
+  return result;
+})();
+
+const thermalVertex = [
+  'uniform vec3 focus;',
+  'uniform float radius;',
+  'uniform float level;',
+  'uniform float pulse;',
+  'uniform float pointSize;',
+  'varying float heat;',
+  'void main() {',
+  '  vec3 delta = (position - focus) * vec3(1.0, 0.80, 0.82);',
+  '  float distanceFromFocus = length(delta) / radius;',
+  '  heat = exp(-distanceFromFocus * distanceFromFocus * 2.0) * level * pulse;',
+  '  gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);',
+  '  gl_PointSize = pointSize + 1.5 * heat;',
+  '}',
+].join('\n');
+
+function thermalFragment(points: boolean) {
+  return [
+    'uniform vec3 cool;',
+    'uniform vec3 amber;',
+    'uniform vec3 red;',
+    'uniform float opacity;',
+    'varying float heat;',
+    'void main() {',
+    points ? '  if (length(gl_PointCoord - vec2(0.5)) > 0.49) discard;' : '',
+    '  vec3 tint = mix(cool, amber, smoothstep(0.07, 0.54, heat));',
+    '  tint = mix(tint, red, smoothstep(0.54, 0.96, heat));',
+    '  gl_FragColor = vec4(tint, min(1.0, opacity + heat * 0.48));',
+    '  #include <colorspace_fragment>',
+    '}',
+  ].join('\n');
+}
+
+const pointFragment = thermalFragment(true);
+const lineFragment = thermalFragment(false);
+
+function Scanner({ angle, zoom, focused, layers, bpm, thermalLevel, moving, pathology, cycleClock, subscribeCycle, heartFlow }: ScannerProps) {
+  const { camera, size, invalidate } = useThree();
+  const platform = useRef<Group>(null);
+  const heartbeat = useRef<Group>(null);
+  const riskPulse = useRef<Mesh>(null);
+  const riskMaterial = useRef<MeshBasicMaterial>(null);
+  const thermalMaterials = useRef<(ShaderMaterial | null)[]>([]);
+  const time = useRef(0);
+  const pulsePhase = useRef(0);
+  const hasHeartFocus = focused && (!pathology || pathology.category === 0);
+  const focus = pathology ? regions[pathology.region].point : BODY_HEART_CENTER;
+  const attachMaterial = (index: number) => (material: ShaderMaterial | null) => { thermalMaterials.current[index] = material; };
+  const uniforms = useMemo(() => [0.21, 0.31, 0.65, 0.42].map((opacity) => ({
+    cool: { value: stops.mint }, amber: { value: stops.amber }, red: { value: stops.red },
+    focus: { value: new Vector3() }, radius: { value: 1 }, level: { value: 0 },
+    opacity: { value: opacity }, pulse: { value: 1 }, pointSize: { value: 2 },
+  })), []);
+  useEffect(() => subscribeCycle?.(() => invalidate()), [subscribeCycle, invalidate]);
+
+  useEffect(() => {
+    const lens = camera as OrthographicCamera;
+    const aspect = size.width / Math.max(1, size.height);
+    const height = (focused ? Math.max(3.6, 3.0 / aspect) : Math.max(12.75, 11.3 / aspect)) / zoom;
+    const center = focused ? focus : [0, -2.25, 0];
+    lens.left = -height * aspect / 2;
+    lens.right = height * aspect / 2;
+    lens.top = height / 2;
+    lens.bottom = -height / 2;
+    // The body rotates around its own axis. Move the focus point into camera space too.
+    const radians = MathUtils.degToRad(angle);
+    const x = center[0] * Math.cos(radians) + center[2] * Math.sin(radians);
+    const z = center[2] * Math.cos(radians) - center[0] * Math.sin(radians);
+    lens.position.set(x, center[1] + (focused ? 0.8 : 3.1), z + 19);
+    lens.lookAt(x, center[1], z);
+    lens.updateProjectionMatrix();
+    invalidate();
+  }, [angle, camera, focus, focused, invalidate, size.height, size.width, zoom]);
+
+  useFrame((_, delta) => {
+    if (moving && !document.hidden) {
+      const step = Math.min(delta, .08);
+      time.current += step;
+      if (bpm) pulsePhase.current = (pulsePhase.current + step * bpm / 60) % 1;
+    }
+    const phase = pathology ? cycleClock.position : pulsePhase.current;
+    const scale = pathology ? caseHeartScale(phase) : bpm ? beatScale(phase) : [1, 1, 1];
+    heartbeat.current?.scale.set(scale[0] * BODY_HEART_SCALE, scale[1] * BODY_HEART_SCALE, scale[2] * BODY_HEART_SCALE);
+    if (platform.current) platform.current.rotation.y = time.current * 0.20;
+    if (riskPulse.current) riskPulse.current.visible = !moving || cycleClock.position < 0.66;
+    if (riskMaterial.current) riskMaterial.current.opacity = moving ? .46 + .52 * Math.sin(Math.PI * phase) ** 2 : .92;
+
+    const [x, y, z] = !pathology && thermalLevel > .7 ? [0, -3.11, .02] : focus;
+    for (const [index, material] of thermalMaterials.current.entries()) {
+      if (!material) continue;
+      const shader = material.uniforms;
+      shader.focus.value.set(x, y, z);
+      shader.radius.value = pathology?.region === 'arterial' ? 4.5 : pathology ? .88 : thermalLevel > .7 ? 2.9 : 1.7;
+      shader.level.value = layers.thermal ? pathology ? 1.21 : thermalLevel : 0;
+      shader.pulse.value = .84 + .26 * Math.pow(Math.sin(Math.PI * phase), 2);
+      shader.opacity.value = hasHeartFocus ? .085 : uniforms[index].opacity.value;
+    }
+  });
+
+  const riskVisible = layers.thermal && pathology?.id === 'dvt';
+  return (
+    <>
+      {!focused && (
+        <group position={[0, -7.65, 0]}>
+          <mesh rotation={[-Math.PI / 2, 0, 0]}>
+            <circleGeometry args={[3.5, 120]} />
+            <meshBasicMaterial color="#06404d" opacity={0.32} transparent depthWrite={false} />
+          </mesh>
+          <lineSegments geometry={rings}><lineBasicMaterial color="#28a6bf" transparent opacity={0.65} /></lineSegments>
+          <group ref={platform}>
+            <lineSegments geometry={arc}><lineBasicMaterial color="#75f6ff" transparent opacity={0.88} /></lineSegments>
+          </group>
+        </group>
+      )}
+      <group rotation={[0, MathUtils.degToRad(angle), 0]}>
+        <points geometry={cloud}>
+          <shaderMaterial ref={attachMaterial(1)} uniforms={uniforms[1]} vertexShader={thermalVertex} fragmentShader={pointFragment} transparent depthWrite={false} />
+        </points>
+        <lineSegments geometry={body.wire}>
+          <shaderMaterial ref={attachMaterial(0)} uniforms={uniforms[0]} vertexShader={thermalVertex} fragmentShader={lineFragment} transparent depthWrite={false} />
+        </lineSegments>
+        {layers.skeleton && <lineSegments geometry={body.contours}><lineBasicMaterial color="#9dc6e6" transparent opacity={hasHeartFocus ? .15 : .43} depthWrite={false} /></lineSegments>}
+        {layers.vessels && <>
+          <lineSegments geometry={body.arteries}><shaderMaterial ref={attachMaterial(2)} uniforms={uniforms[2]} vertexShader={thermalVertex} fragmentShader={lineFragment} transparent depthWrite={false} /></lineSegments>
+          <lineSegments geometry={body.veins}><shaderMaterial ref={attachMaterial(3)} uniforms={uniforms[3]} vertexShader={thermalVertex} fragmentShader={lineFragment} transparent depthWrite={false} /></lineSegments>
+        </>}
+        {(layers.vessels || hasHeartFocus) && <group ref={heartbeat} position={BODY_HEART_CENTER} scale={BODY_HEART_SCALE}>
+          {heart.map(({ geometry, coronary }, index) => <mesh key={index} geometry={geometry}>
+            <meshBasicMaterial color={coronary && pathology?.region === 'coronary' && layers.thermal ? '#ff8742' : coronary ? '#a4f9ff' : '#1594b4'}
+              opacity={coronary ? .85 : hasHeartFocus ? .13 : .22} transparent depthWrite={false} />
+          </mesh>)}
+          {hasHeartFocus && <Suspense fallback={null}><HeartInterior heartCase={pathology ? heartFlow : undefined} cycleClock={pathology ? cycleClock : undefined} /></Suspense>}
+        </group>}
+        {riskVisible && <>
+          <mesh geometry={pulmonaryRisk} renderOrder={9}>
+            <meshBasicMaterial ref={riskMaterial} color="#ffb158" transparent depthTest={false} depthWrite={false} />
+          </mesh>
+          <mesh ref={riskPulse} position={[-.82,.48,-.25]} renderOrder={10}>
+            <sphereGeometry args={[.10, 12, 8]} /><meshBasicMaterial color="#ff7839" transparent depthTest={false} depthWrite={false} />
+          </mesh>
+        </>}
+      </group>
+    </>
+  );
+}
+
+class ScanBoundary extends Component<{ children: ReactNode; fallback: ReactNode }, { failed: boolean }> {
+  state = { failed: false };
+  static getDerivedStateFromError() { return { failed: true }; }
+  render() { return this.state.failed ? this.props.fallback : this.props.children; }
+}
+
+function FallbackView(props: ScannerProps) {
+  const beat = useRef<BeatClock>({ phase: 0, previousTime: null, previousBpm: null });
+  useEffect(() => props.onFallback?.(true), [props.onFallback]);
+  return <AnatomyFallback {...props} body={body} heart={heart} view={props.focused && (!props.pathology || props.pathology.category === 0) ? 'heart' : 'body'}
+    visible={[]} azimuth={props.angle} animated={props.moving} beat={beat.current} heartCaseFlow={props.pathology ? props.heartFlow : undefined}
+    onMark={() => {}} />;
+}
+
+export default function ScannerScene(props: ScannerProps) {
+  const alternative = <FallbackView {...props} />;
+  if (typeof window.WebGL2RenderingContext === 'undefined') return alternative;
+  return <ScanBoundary fallback={alternative}>
+    <Canvas orthographic dpr={[1, 1.5]} frameloop={props.moving ? 'always' : 'demand'} gl={{ antialias: true, alpha: true }}
+      camera={{ position: [0, 0, 19], near: .1, far: 75 }}>
+      <Scanner {...props} />
+    </Canvas>
+  </ScanBoundary>;
+}

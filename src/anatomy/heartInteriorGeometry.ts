@@ -6,7 +6,7 @@ import type { CaseId, Flow, Phase, Valve, ValveState } from '../atlas/data.ts'
 import { makeVessel, surfaceGeometry } from './geometry.ts'
 import type { AnatomySurface, Point } from './geometry.ts'
 
-export type HeartLessonFlow = { caseId: CaseId; phase: Phase; revealed: boolean }
+export type HeartCaseFlow = { caseId: CaseId; phase: Phase; revealed: boolean }
 
 export interface HeartInteriorSurface extends AnatomySurface {
   opacity: number
@@ -33,15 +33,15 @@ export interface HeartValveGeometry {
 export const heartFlowParticleMarks = [0.03, 0.19, 0.35, 0.51, 0.67, 0.83]
 export const heartFlowArrowMarks = [0.36, 0.61, 0.85]
 
-export function lessonHeartScale(lesson: HeartLessonFlow, clock?: CardiacCycleClock) {
-  return lesson.revealed && clock ? caseHeartScale(clock.position) : [1, 1, 1] as const
+export function heartCaseHeartScale(heartCase: HeartCaseFlow, clock?: CardiacCycleClock) {
+  return heartCase.revealed && clock ? caseHeartScale(clock.position) : [1, 1, 1] as const
 }
 
-export function lessonPhase(lesson: HeartLessonFlow, clock?: CardiacCycleClock) {
-  return clock ? phaseAt(clock.position) : lesson.phase
+export function heartCasePhase(heartCase: HeartCaseFlow, clock?: CardiacCycleClock) {
+  return clock ? phaseAt(clock.position) : heartCase.phase
 }
 
-export function lessonPhaseProgress(phase: Phase, clock?: CardiacCycleClock) {
+export function heartCasePhaseProgress(phase: Phase, clock?: CardiacCycleClock) {
   return clock ? phaseProgress(clock.position, phase) : 0.5
 }
 
@@ -292,25 +292,25 @@ export function heartValveLeaflets(valve: HeartValveGeometry, progress: number) 
   }))
 }
 
-interface HeartLessonGeometry {
+interface HeartCaseGeometry {
   valves: HeartValveGeometry[]
   flows: HeartFlowPath[]
 }
 
-const neutralGeometry: HeartLessonGeometry = {
+const neutralGeometry: HeartCaseGeometry = {
   valves: [buildValve('mitral', 'neutral'), buildValve('aortic', 'neutral')],
   flows: [],
 }
-const lessonCache = new Map<string, HeartLessonGeometry>()
+const heartCaseCache = new Map<string, HeartCaseGeometry>()
 
-export function getHeartLessonGeometry(lesson?: HeartLessonFlow): HeartLessonGeometry {
-  if (!lesson?.revealed) return neutralGeometry
-  const key = `${lesson.caseId}/${lesson.phase}`
-  const cached = lessonCache.get(key)
+export function getHeartCaseGeometry(heartCase?: HeartCaseFlow): HeartCaseGeometry {
+  if (!heartCase?.revealed) return neutralGeometry
+  const key = `${heartCase.caseId}/${heartCase.phase}`
+  const cached = heartCaseCache.get(key)
   if (cached) return cached
 
-  const item = cases.find(({ id }) => id === lesson.caseId) ?? cases[0]
-  const states = getValveStates(item, lesson.phase, lesson.revealed)
+  const item = cases.find(({ id }) => id === heartCase.caseId) ?? cases[0]
+  const states = getValveStates(item, heartCase.phase, heartCase.revealed)
   const routes: Record<Flow, HeartFlowPath> = {
     'atrium-to-ventricle': fillFlow,
     'ventricle-to-aorta': states.aortic === 'narrow' ? narrowFlow : ejectFlow,
@@ -318,9 +318,9 @@ export function getHeartLessonGeometry(lesson?: HeartLessonFlow): HeartLessonGeo
   }
   const geometry = {
     valves: [buildValve('mitral', states.mitral), buildValve('aortic', states.aortic)],
-    flows: item.flows[lesson.phase].map((flow) => routes[flow]),
+    flows: item.flows[heartCase.phase].map((flow) => routes[flow]),
   }
 
-  lessonCache.set(key, geometry)
+  heartCaseCache.set(key, geometry)
   return geometry
 }

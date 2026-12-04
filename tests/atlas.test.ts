@@ -1,16 +1,14 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { cases, correctAnswer, getValveStates } from '../src/atlas/data.ts';
+import { cases, getValveStates } from '../src/atlas/data.ts';
 
 test('six case and phase combinations have correct flow paths', () => {
   for (const item of cases) {
     assert.deepEqual(item.flows.filling, ['atrium-to-ventricle']);
     assert.deepEqual(item.flows.pumping, item.id === 'mitral' ? ['ventricle-to-aorta', 'ventricle-to-atrium'] : ['ventricle-to-aorta']);
-    assert.equal(correctAnswer(item, 'filling'), 'fill');
-    assert.equal(correctAnswer(item, 'pumping'), item.id === 'mitral' ? 'both' : 'forward');
   }
 });
-test('an optional prediction can hide the valve states shown in the case view', () => {
+test('neutral anatomy and the six case phases expose the correct valve states', () => {
   for (const item of cases) {
     for (const phase of ['filling', 'pumping'] as const) {
       assert.deepEqual(getValveStates(item, phase, false), { mitral: 'neutral', aortic: 'neutral' });

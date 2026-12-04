@@ -1,26 +1,11 @@
 export type CaseId = 'normal' | 'aortic' | 'mitral';
 export type Phase = 'filling' | 'pumping';
-export type AnswerId = 'fill' | 'forward' | 'both';
 export type Valve = 'mitral' | 'aortic';
 export type ValveState = 'neutral' | 'open' | 'closed' | 'narrow' | 'leak';
 
 export const phaseLabels: Record<Phase, string> = {
   filling: 'Dolum',
   pumping: 'Pompalama',
-};
-
-export const questions: Record<Phase, string> = {
-  filling: 'Dolum sırasında kan hangi yolu izler?',
-  pumping: 'Pompalama sırasında kan hangi yolu izler?',
-};
-
-const fillAnswer = { id: 'fill', label: 'Sol kulakçıktan sol karıncığa' } as const;
-const forwardAnswer = { id: 'forward', label: 'Sol karıncıktan aortaya' } as const;
-const bothAnswer = { id: 'both', label: 'Sol karıncıktan aortaya ve sol kulakçığa' } as const;
-
-export const answerOptions: Record<Phase, { id: AnswerId; label: string }[]> = {
-  filling: [fillAnswer, forwardAnswer, bothAnswer],
-  pumping: [forwardAnswer, bothAnswer, fillAnswer],
 };
 
 export const cardiacCycleSource = {
@@ -101,12 +86,6 @@ export const cases: AtlasCase[] = [{
     pumping: ['ventricle-to-aorta', 'ventricle-to-atrium']
   }
 }];
-
-export function correctAnswer(item: AtlasCase, phase: Phase): AnswerId {
-  const flows = item.flows[phase];
-  if (flows.includes('atrium-to-ventricle')) return 'fill';
-  return flows.includes('ventricle-to-atrium') ? 'both' : 'forward';
-}
 
 export function getValveStates(item: AtlasCase, phase: Phase, revealed: boolean): Record<Valve, ValveState> {
   if (!revealed) return { mitral: 'neutral', aortic: 'neutral' };

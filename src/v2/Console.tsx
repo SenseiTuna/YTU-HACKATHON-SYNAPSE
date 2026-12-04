@@ -1,0 +1,323 @@
+import {
+  lazy, Suspense, useEffect, useEffectEvent, useRef, useState, useSyncExternalStore,
+  type KeyboardEvent, type PointerEvent,
+} from 'react';
+import {
+  Activity, ArrowDown, ArrowLeft, ArrowRight, ArrowUp, ArrowUpRight, CircleDot, Crosshair, Focus,
+  Layers3, Minus, Pause, Play, Plus, Radio, RotateCcw, ScanLine, ShieldAlert, Upload, Wifi, X,
+} from 'lucide-react';
+import { useCardiacCycle } from '../atlas/useCardiacCycle';
+import { categories, pathologies, pathologyCount, regions, type Pathology } from './pathologies';
+import { PathologySection } from './PathologySection';
+import { TelemetryPanel, number } from './TelemetryPanel';
+import { parseTelemetry, profiles, type TelemetrySample } from './telemetry';
+import type { ScanLayers } from './ScannerScene';
+import './hud.css';
+
+const ScannerScene = lazy(() => import('./ScannerScene'));
+const angleSteps = [
+  { label: 'Front', name: 'Ön görünüm', angle: 0, Icon: ArrowUp },
+  { label: 'Back', name: 'Arka görünüm', angle: 180, Icon: ArrowDown },
+  { label: 'Left', name: 'Sol görünüm', angle: 270, Icon: ArrowLeft },
+  { label: 'Right', name: 'Sağ görünüm', angle: 90, Icon: ArrowRight },
+];
+
+function watchRoute(update: () => void) {
+  window.addEventListener('hashchange', update);
+  return () => window.removeEventListener('hashchange', update);
+}
+
+const getRoute = () => window.location.hash;
+const motionPreference = '(prefers-reduced-motion: reduce)';
+const irregularCycle = [4100, 5600, 3350, 5050];
+const clampZoom = (value: number) => Math.max(.83, Math.min(2.65, value));
+
+function AtlasIndex({ active }: { active: Pathology }) {
+  const [category, setCategory] = useState(active.category);
+  useEffect(() => setCategory(active.category), [active.category]);
+  return <section className="hud-panel case-index">
+    <div className="panel-strip"><h2><Layers3 size={15} /> Patoloji matrisi</h2><span>{pathologyCount} başlık</span></div>
+    <div className="category-switch" aria-label="Patoloji kategorisi">
+      {categories.map((name, index) => <button key={name} aria-pressed={category === index} onClick={() => setCategory(index)}>{name}</button>)}
+    </div>
+    <nav className="pathology-list" aria-label="Dolaşım patolojileri">
+      {pathologies.filter((item) => item.category === category).map((item) =>
+        <a key={item.id} href={'#atlas/' + item.id} aria-current={active.id === item.id ? 'page' : undefined}>
+          <CircleDot size={13} /><span>{item.name}</span><ArrowUpRight size={14} />
+        </a>)}
+    </nav>
+  </section>;
+}
+
+function DataDialog({ close, onLoad }: { close: () => void; onLoad: (samples: TelemetrySample[], file: string) => void }) {
+  const dialog = useRef<HTMLDialogElement>(null);
+  const input = useRef<HTMLInputElement>(null);
+  const loading = useRef(false);
+  const mounted = useRef(true);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState('');
+  const [hover, setHover] = useState(false);
+
+  useEffect(() => {
+    const element = dialog.current;
+    const returnFocus = document.activeElement;
+    mounted.current = true;
+    element?.showModal();
+    return () => {
+      mounted.current = false;
+      element?.close();
+      if (returnFocus instanceof HTMLElement) returnFocus.focus();
+    };
+  }, []);
+
+  async function load(file?: File) {
+    if (!file || loading.current) return;
+    loading.current = true;
+    setBusy(true);
+    setError('');
+    try {
+      const samples = parseTelemetry(file.name, await file.text());
+      if (mounted.current) onLoad(samples, file.name);
+    } catch (failure) {
+      if (mounted.current) setError(failure instanceof Error ? failure.message : 'Dosya okunamadı.');
+    } finally {
+      loading.current = false;
+      if (mounted.current) setBusy(false);
+    }
+  }
+
+  return <dialog ref={dialog} className="hud-dialog" aria-labelledby="import-title"
+    onCancel={(event) => { event.preventDefault(); close(); }}>
+    <div className="panel-strip"><h2 id="import-title"><Upload size={16} /> Telemetri kaydı yükle</h2>
+      <button className="icon-button" aria-label="Kapat" onClick={close}><X size={18} /></button></div>
+    <div className="import-body">
+      <div className="import-drop" data-dragging={hover}
+        onDragOver={(event) => { event.preventDefault(); setHover(true); }} onDragLeave={() => setHover(false)}
+        onDrop={(event) => { event.preventDefault(); setHover(false); void load(event.dataTransfer.files[0]); }}>
+        <Upload size={26} /><strong>Dosyayı bırak veya seç</strong>
+        <button className="hud-button primary" disabled={busy} onClick={() => input.current?.click()}>{busy ? 'Okunuyor…' : 'Dosya seç'}</button>
+        <input ref={input} type="file" hidden tabIndex={-1} accept=".csv,.json,.xml" aria-label="Telemetri dosyası"
+          onChange={(event) => { void load(event.currentTarget.files?.[0]); event.currentTarget.value = ''; }} />
+      </div>
+      {error && <p role="alert" className="import-error">{error}</p>}
+      <p>CSV ve JSON için en az bir zaman damgalı ölçüm alanı gerekir. Garmin etkinlik CSV’sindeki ortalama nabız ve Apple Sağlık <code>export.xml</code> dosyasındaki desteklenen ölçümler okunabilir.</p>
+      <a href="./ornek-nabiz.csv" download>Örnek nabız CSV’si</a>
+      <p>Dosya bu tarayıcıda işlenir.</p>
+    </div>
+  </dialog>;
+}
+
+function PathologyPanel({ pathology, cycle }: { pathology: Pathology; cycle: ReturnType<typeof useCardiacCycle> }) {
+  return <aside className="hud-side hud-data">
+    <section className="hud-panel">
+      <div className="panel-strip"><h2><ScanLine size={16} /> Organ ve damar kesiti</h2><span>Şematik</span></div>
+      <PathologySection pathology={pathology} phase={cycle.phase} clock={cycle.clock} subscribe={cycle.subscribe} />
+      <div className="phase-switch" aria-label="Kalp döngüsü evresi">
+        <button aria-pressed={cycle.phase === 'pumping'} onClick={() => cycle.choosePhase('pumping')}>Sistol <small>Kasılma</small></button>
+        <button aria-pressed={cycle.phase === 'filling'} onClick={() => cycle.choosePhase('filling')}>Diyastol <small>Dolum</small></button>
+        <button className="icon-button" aria-label={cycle.playing ? 'Döngüyü duraklat' : 'Döngüyü oynat'} onClick={cycle.toggle}>
+          {cycle.playing ? <Pause size={17} /> : <Play size={17} />}
+        </button>
+      </div>
+    </section>
+    <section className="hud-panel report report-warm">
+      <div className="panel-strip"><h2><Activity size={16} /> Hemodinamik etki</h2></div>
+      <div className="report-body">
+        <h3>{pathology.name}</h3><p>{pathology.effect}</p>
+        <dl className="case-findings">
+          <div><dt>Olası belirtiler</dt><dd>{pathology.signs}</dd></div>
+          <div data-urgent={Boolean(pathology.urgent)}><dt><ShieldAlert size={14} /> Klinik risk</dt><dd>{pathology.risk}</dd></div>
+        </dl>
+        <a className="source-link" href={pathology.source} target="_blank" rel="noreferrer">Klinik kaynak <ArrowUpRight size={14} /></a>
+      </div>
+    </section>
+  </aside>;
+}
+
+export default function Console() {
+  const route = useSyncExternalStore(watchRoute, getRoute);
+  const atlas = route.startsWith('#atlas');
+  const pathology = atlas ? pathologies.find((item) => route === '#atlas/' + item.id) ?? pathologies[0] : undefined;
+  const [profile, setProfile] = useState(0);
+  const [samples, setSamples] = useState<TelemetrySample[]>([]);
+  const [useRecord, setUseRecord] = useState(false);
+  const [file, setFile] = useState('');
+  const [cursor, setCursor] = useState(0);
+  const [dialog, setDialog] = useState(false);
+  const [angle, setAngle] = useState(0);
+  const [zoom, setZoom] = useState(1);
+  const [focus, setFocus] = useState(false);
+  const [noWebGL, setNoWebGL] = useState(false);
+  const [moving, setMoving] = useState(() => !window.matchMedia(motionPreference).matches);
+  const [layers, setLayers] = useState<ScanLayers>({ vessels: true, thermal: true, skeleton: true });
+  const cycle = useCardiacCycle(atlas, pathology?.id === 'arrhythmia' ? irregularCycle : undefined);
+  const stage = useRef<HTMLDivElement>(null);
+  const drag = useRef<{ x: number; id: number } | null>(null);
+  const current = useRecord ? samples[cursor] : profiles[profile];
+  const bpm = !atlas ? current.bpm ?? null : null;
+
+  useEffect(() => {
+    const media = window.matchMedia(motionPreference);
+    const handle = () => setMoving(!media.matches);
+    media.addEventListener('change', handle);
+    return () => media.removeEventListener('change', handle);
+  }, []);
+
+  useEffect(() => {
+    cycle.reset();
+    setFocus(false);
+    setZoom(1);
+  }, [route, cycle.reset]);
+
+  const wheel = useEffectEvent((event: WheelEvent) => {
+    if (event.ctrlKey || event.metaKey || Math.abs(event.deltaY) <= Math.abs(event.deltaX)) return;
+    const amount = event.deltaY * (event.deltaMode === 1 ? 16 : event.deltaMode === 2 ? 250 : 1);
+    const next = clampZoom(zoom * Math.exp(-Math.max(-170, Math.min(170, amount)) * .002));
+    if (next === zoom) return;
+    event.preventDefault();
+    setZoom(next);
+  });
+
+  useEffect(() => {
+    const element = stage.current;
+    const handle = (event: WheelEvent) => wheel(event);
+    element?.addEventListener('wheel', handle, { passive: false });
+    return () => element?.removeEventListener('wheel', handle);
+  }, []);
+
+  function resetCamera() { setAngle(0); setZoom(1); setFocus(false); }
+  function keyCamera(event: KeyboardEvent<HTMLDivElement>) {
+    if (event.target !== event.currentTarget) return;
+    switch (event.key) {
+      case 'ArrowLeft': setAngle((value) => value - 15); break;
+      case 'ArrowRight': setAngle((value) => value + 15); break;
+      case 'ArrowUp':
+      case '+': setZoom((value) => clampZoom(value + .15)); break;
+      case 'ArrowDown':
+      case '-': setZoom((value) => clampZoom(value - .15)); break;
+      case 'Home': resetCamera(); break;
+      default: return;
+    }
+    event.preventDefault();
+  }
+  function startDrag(event: PointerEvent<HTMLDivElement>) {
+    if (event.target instanceof HTMLElement && event.target.closest('button')) return;
+    if (event.pointerType === 'mouse' && event.button !== 0) return;
+    drag.current = { id: event.pointerId, x: event.clientX };
+    event.currentTarget.setPointerCapture(event.pointerId);
+  }
+  function rotate(event: PointerEvent<HTMLDivElement>) {
+    if (drag.current?.id !== event.pointerId) return;
+    const movement = event.clientX - drag.current.x;
+    drag.current.x = event.clientX;
+    setAngle((value) => value + movement * .56);
+  }
+
+  const target = regions[pathology?.region ?? 'heart'];
+  const compass = (Math.round(angle) % 360 + 360) % 360;
+  const setLayer = (key: keyof ScanLayers) => setLayers((previous) => ({ ...previous, [key]: !previous[key] }));
+  const caseId = pathology?.id === 'aortic' || pathology?.id === 'mitral' ? pathology.id : 'normal';
+  const liveMotion = atlas ? cycle.playing : moving;
+  const uploaded = useRecord;
+
+  return <>
+    <a className="skip-link" href="#main" onClick={(event) => { event.preventDefault(); document.getElementById('main')?.focus(); }}>Konsola geç</a>
+    <header className="command">
+      <div className="command-inner">
+        <a className="hud-brand" href="#telemetri" aria-label="Vitruvian ana ekran">
+          <span className="brand-icon"><Crosshair size={28} strokeWidth={1.3} /></span>
+          <span><strong>VITRUVIAN</strong><small>Vascular Telemetry <b>v2.4</b></small></span>
+        </a>
+        <nav className="command-tabs" aria-label="Çalışma modu">
+          <a href="#telemetri" aria-current={!atlas ? 'page' : undefined}><Activity size={17} /> <span>Canlı telemetri ve saat</span></a>
+          <a href="#atlas" aria-current={atlas ? 'page' : undefined}><Layers3 size={17} /> <span>Hastalık Atlası</span></a>
+        </nav>
+        <div className="command-status">
+          <span><i aria-hidden="true" /> Sistem çevrimiçi</span>
+          <button type="button" className="hud-button" aria-label="Veri bağla" onClick={() => setDialog(true)}><Upload size={16} /><span>Veri bağla</span></button>
+        </div>
+      </div>
+    </header>
+
+    <main id="main" className="console" tabIndex={-1}>
+      <div className="console-head">
+        <div><span className="mode-path"><Radio size={13} />{atlas ? 'Pathology matrix' : 'Vascular scan'}</span>
+          <h1>{atlas ? 'Patoloji ve Hastalık Atlası' : 'Dolaşım telemetrisi'}</h1></div>
+        <div className="source-state"><Wifi size={16} /><div><strong>{uploaded ? 'Dosya kaydı etkin' : 'Saat bağlantısı yok'}</strong>
+          <span title={file}>{uploaded ? file : 'Yerel tarama konsolu'}</span></div></div>
+      </div>
+      <div className="hud-layout">
+        <aside className="hud-side hud-controls">
+          {pathology && <AtlasIndex active={pathology} />}
+          <section className="hud-panel camera-panel">
+            <div className="panel-strip"><h2><Crosshair size={16} /> Kamera yönü</h2><span className="mono">{String(compass).padStart(3, '0')}°</span></div>
+            <div className="camera-preset">
+              {angleSteps.map(({ label, name, angle, Icon }) => <button key={label} title={name} aria-label={name} aria-pressed={!focus && compass === angle}
+                onClick={() => { setAngle(angle); setFocus(false); setZoom(1); }}><Icon size={15} />{label}</button>)}
+              <button className="organ-camera" aria-pressed={focus} onClick={() => { setFocus(!focus); setZoom(1); }}>
+                <Focus size={16} />{focus ? 'Tam vücuda dön' : 'Organ Zoom'}
+              </button>
+            </div>
+          </section>
+          <section className="hud-panel layer-panel">
+            <div className="panel-strip"><h2><Layers3 size={16} /> Görüntü katmanları</h2></div>
+            <div className="layer-list">
+              {([
+                ['vessels', 'Damar ağı'], ['thermal', 'Termal ısı haritası'], ['skeleton', 'İskelet ve anatomik çizgiler'],
+              ] as const).map(([key, label]) => <label key={key}><input type="checkbox" checked={layers[key]} disabled={noWebGL} onChange={() => setLayer(key)} />
+                <span>{label}</span></label>)}
+            </div>
+          </section>
+          <section className="hud-panel target-panel">
+            <div className="panel-strip"><h2><Focus size={16} /> Anatomik odak</h2></div>
+            <div className="target-body">
+              <strong>{target.name}</strong>
+              <dl className="coordinates">{target.point.map((value, index) => <div key={index}><dt>{'XYZ'[index]}</dt><dd>{value >= 0 ? '+' : ''}{value.toFixed(2)}</dd></div>)}</dl>
+              <span>Model koordinatları</span>
+              {!atlas && current.systolic !== undefined && current.diastolic !== undefined &&
+                <div className="target-pressure"><span>Sistemik ölçüm</span><strong>{number.format(current.systolic)}/{number.format(current.diastolic)} <small>mmHg</small></strong></div>}
+            </div>
+          </section>
+        </aside>
+
+        <section className="hud-panel scanner">
+          <div className="panel-strip">
+            <h2><ScanLine size={17} /> {focus ? target.name : 'Tam vücut taraması'}</h2>
+            <span>{noWebGL ? 'Canvas görünümü' : '3B hologram'}</span>
+          </div>
+          <div className="lens" ref={stage} tabIndex={0} data-angle={compass} data-focus={focus} data-zoom={zoom}
+            aria-label="Tarama modeli. Sürükleyerek döndür. Tekerlek veya yukarı ve aşağı tuşlarıyla ölçeği değiştir."
+            onKeyDown={keyCamera} onPointerDown={startDrag} onPointerMove={rotate}
+            onPointerUp={() => { drag.current = null; }} onPointerCancel={() => { drag.current = null; }} onLostPointerCapture={() => { drag.current = null; }}>
+            <div className="scan-reticle" aria-hidden="true" />
+            <div className="scan-brackets" aria-hidden="true"><i /><i /><i /><i /></div>
+            <div className="lens-coordinates" aria-hidden="true"><span>0°</span><span>90°</span><span>180°</span><span>270°</span></div>
+            <Suspense fallback={<span className="scanner-loading">Model hazırlanıyor…</span>}>
+              <ScannerScene angle={angle} zoom={zoom} focused={focus} layers={layers} bpm={bpm}
+                moving={liveMotion} thermalLevel={uploaded ? 0 : profiles[profile].level}
+                pathology={pathology} cycleClock={cycle.clock} subscribeCycle={atlas ? cycle.subscribe : undefined}
+                heartFlow={{ caseId, phase: cycle.phase, revealed: true }} onFallback={setNoWebGL} />
+            </Suspense>
+            <div className="zoom-toolbar">
+              <button className="icon-button" aria-label="Yakınlaştır" disabled={zoom >= 2.65} onClick={() => setZoom(clampZoom(zoom + .18))}><Plus size={18} /></button>
+              <button className="icon-button" aria-label="Uzaklaştır" disabled={zoom <= .83} onClick={() => setZoom(clampZoom(zoom - .18))}><Minus size={18} /></button>
+              <button className="icon-button" aria-label="Kamerayı sıfırla" onClick={resetCamera}><RotateCcw size={16} /></button>
+            </div>
+            <span className="lens-scale mono">%{Math.round(zoom * 100)}</span>
+          </div>
+          <div className="scanner-footer">
+            <div className="heat-legend"><i aria-hidden="true" /><span>{pathology ? (pathology.id === 'dvt' ? 'Termal odak ve olası emboli rotası' : 'Patoloji odağı') : uploaded ? 'Nabızla senkronize tarama' : 'Simülasyon yükü'}</span></div>
+            {!atlas && <button className="motion-button" onClick={() => setMoving(!moving)}>{moving ? <Pause size={15} /> : <Play size={15} />}{moving ? 'Duraklat' : 'Oynat'}</button>}
+          </div>
+        </section>
+        {pathology ? <PathologyPanel pathology={pathology} cycle={cycle} /> : <TelemetryPanel profile={profile} samples={useRecord ? samples : []}
+          setProfile={(value) => { setUseRecord(false); setProfile(value); }} cursor={cursor} setCursor={setCursor} moving={moving}
+          restoreRecord={!useRecord && samples.length > 0 ? () => setUseRecord(true) : undefined} />}
+      </div>
+      <footer className="console-footer"><span><Activity size={14} /> Vitruvian v2.4</span><span>Tarayıcıda işlenen ölçümler</span></footer>
+    </main>
+    {dialog && <DataDialog close={() => setDialog(false)} onLoad={(data, name) => {
+      setSamples(data); setUseRecord(true); setFile(name); setCursor(data.length - 1); setDialog(false); window.location.hash = 'telemetri';
+    }} />}
+  </>;
+}

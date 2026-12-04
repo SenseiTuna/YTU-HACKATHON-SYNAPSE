@@ -19,22 +19,22 @@ import type { Phase } from '../atlas/data.ts'
 import type { Point } from './geometry.ts'
 import {
   getHeartInteriorSurfaces,
-  getHeartLessonGeometry,
+  getHeartCaseGeometry,
   heartFlowArrowMarks,
   heartFlowMotion,
   heartFlowParticleMarks,
   heartInteriorFibers,
   heartValveLeaflets,
-  lessonPhase,
-  lessonPhaseProgress,
+  heartCasePhase,
+  heartCasePhaseProgress,
   sampleHeartFlow,
 } from './heartInteriorGeometry.ts'
-import type { HeartFlowPath, HeartLessonFlow, HeartValveGeometry } from './heartInteriorGeometry.ts'
+import type { HeartFlowPath, HeartCaseFlow, HeartValveGeometry } from './heartInteriorGeometry.ts'
 
-export type { HeartLessonFlow } from './heartInteriorGeometry.ts'
+export type { HeartCaseFlow } from './heartInteriorGeometry.ts'
 
 interface HeartInteriorProps {
-  lesson?: HeartLessonFlow
+  heartCase?: HeartCaseFlow
   cycleClock?: CardiacCycleClock
 }
 
@@ -111,7 +111,7 @@ function ValveShape({ valve, phase, cycleClock }: { valve: HeartValveGeometry; p
 
   useFrame(() => {
     if (valve.state !== 'open' && valve.state !== 'narrow') return
-    const next = heartValveLeaflets(valve, lessonPhaseProgress(phase, cycleClock))
+    const next = heartValveLeaflets(valve, heartCasePhaseProgress(phase, cycleClock))
     if (next === previousLeaflets.current) return
     previousLeaflets.current = next
 
@@ -194,7 +194,7 @@ function FlowGuide({ flow, phase, cycleClock }: { flow: HeartFlowPath; phase: Ph
   }, [stroke, glow])
 
   useFrame(() => {
-    const { activity, travel } = heartFlowMotion(flow.id, lessonPhaseProgress(phase, cycleClock))
+    const { activity, travel } = heartFlowMotion(flow.id, heartCasePhaseProgress(phase, cycleClock))
     if (strokeMaterial.current) strokeMaterial.current.opacity = 0.12 + 0.66 * activity
     if (glowMaterial.current) glowMaterial.current.opacity = 0.15 * activity
     if (arrowheads.current) arrowheads.current.visible = activity > 0.13
@@ -238,21 +238,21 @@ function FlowGuide({ flow, phase, cycleClock }: { flow: HeartFlowPath; phase: Ph
   )
 }
 
-function LessonLayer({ lesson, phase, cycleClock }: { lesson: HeartLessonFlow; phase: Phase; cycleClock?: CardiacCycleClock }) {
+function CaseLayer({ heartCase, phase, cycleClock }: { heartCase: HeartCaseFlow; phase: Phase; cycleClock?: CardiacCycleClock }) {
   const group = useRef<Group>(null)
-  const { valves, flows } = getHeartLessonGeometry({ ...lesson, phase })
+  const { valves, flows } = getHeartCaseGeometry({ ...heartCase, phase })
   useFrame(() => {
-    if (group.current) group.current.visible = lessonPhase(lesson, cycleClock) === phase
+    if (group.current) group.current.visible = heartCasePhase(heartCase, cycleClock) === phase
   })
 
-  return <group ref={group} name={phase} visible={lessonPhase(lesson, cycleClock) === phase}>
+  return <group ref={group} name={phase} visible={heartCasePhase(heartCase, cycleClock) === phase}>
     {valves.map((valve) => <ValveShape key={valve.id} valve={valve} phase={phase} cycleClock={cycleClock} />)}
     {flows.map((flow) => <FlowGuide key={flow.id} flow={flow} phase={phase} cycleClock={cycleClock} />)}
   </group>
 }
 
-export default function HeartInterior({ lesson, cycleClock }: HeartInteriorProps) {
-  const neutral = getHeartLessonGeometry()
+export default function HeartInterior({ heartCase, cycleClock }: HeartInteriorProps) {
+  const neutral = getHeartCaseGeometry()
 
   return (
     <group name="heart-interior">
@@ -267,8 +267,8 @@ export default function HeartInterior({ lesson, cycleClock }: HeartInteriorProps
           <lineBasicMaterial color={color} opacity={opacity} transparent depthWrite={false} toneMapped={false} />
         </lineSegments>
       ))}
-      {lesson?.revealed
-        ? (['filling', 'pumping'] as const).map((phase) => <LessonLayer key={phase} lesson={lesson} phase={phase} cycleClock={cycleClock} />)
+      {heartCase?.revealed
+        ? (['filling', 'pumping'] as const).map((phase) => <CaseLayer key={phase} heartCase={heartCase} phase={phase} cycleClock={cycleClock} />)
         : neutral.valves.map((valve) => <ValveShape key={valve.id} valve={valve} phase="filling" />)}
     </group>
   )

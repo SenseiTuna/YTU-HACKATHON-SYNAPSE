@@ -56,7 +56,7 @@ export interface LivePulseController extends LivePulseSource {
 const timestampPattern = /^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})(?::(\d{2})(?:[.,]\d+)?)?(Z|[+-]\d{2}:?\d{2})$/
 const csvRowPattern = /^\s*("(?:[^"]|"")*"|[^",]*?)\s*(?:,\s*("(?:[^"]|"")*"|[^",]*?)\s*)?$/
 
-function normalizeTimestamp(value: unknown, location: string) {
+export function normalizeTimestamp(value: unknown, location: string) {
   const match = typeof value === 'string' ? timestampPattern.exec(value) : null
 
   if (match && typeof value === 'string') {

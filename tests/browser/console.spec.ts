@@ -1,0 +1,99 @@
+import { expect, test, type Page } from '@playwright/test';
+
+async function upload(page: Page, name: string, contents: string) {
+  await page.getByRole('button', { name: 'Veri bağla' }).click();
+  await page.getByLabel('Telemetri dosyası').setInputFiles({ name, mimeType: 'text/plain', buffer: Buffer.from(contents) });
+}
+
+test('sentetik profiller ölçümleri, dalgayı ve geri bildirimi günceller', async ({ page }) => {
+  const errors: string[] = [];
+  page.on('pageerror', (error) => errors.push(error.message));
+  await page.goto('/');
+  await expect(page.getByRole('heading', { name: 'Dolaşım telemetrisi' })).toBeVisible();
+  await expect(page.getByText('Saat bağlantısı yok')).toBeVisible();
+  await expect(page.getByText('Sentetik profil')).toBeVisible();
+  await expect(page.getByTestId('bpm')).toHaveText('68 BPM');
+  const line = page.locator('.signal-line');
+  const initialShape = await line.getAttribute('d');
+  await page.getByRole('button', { name: /Yüksek efor/ }).click();
+  await expect(page.getByTestId('bpm')).toHaveText('148 BPM');
+  await expect(line).not.toHaveAttribute('d', initialShape!);
+  await expect(page.locator('.report')).toContainText('+80 BPM');
+  await page.getByRole('button', { name: /Stres ve uykusuzluk/ }).click();
+  await expect(page.getByTestId('bpm')).toHaveText('91 BPM');
+  await expect(page.locator('canvas[data-engine]')).toBeVisible();
+  expect(await page.evaluate(() => document.documentElement.scrollWidth === innerWidth)).toBeTruthy();
+  expect(errors).toEqual([]);
+});
+
+test('WebGL kamera, tekerlek ve termal katman kontrolleri çalışır', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.goto('/#atlas/dvt');
+  const lens = page.locator('.lens');
+  const canvas = page.locator('canvas[data-engine]');
+  await expect(canvas).toBeVisible();
+  await page.getByRole('button', { name: 'Arka görünüm' }).click();
+  await expect(lens).toHaveAttribute('data-angle', '180');
+  await lens.press('ArrowRight');
+  await expect(lens).toHaveAttribute('data-angle', '195');
+  await lens.hover({ position: { x: 115, y: 90 } });
+  await page.mouse.wheel(0, -142);
+  await expect(lens).not.toHaveAttribute('data-zoom', '1');
+  const picture = await canvas.screenshot();
+  await page.getByRole('checkbox', { name: 'Termal ısı haritası' }).uncheck();
+  await expect(page.getByRole('checkbox', { name: 'Termal ısı haritası' })).not.toBeChecked();
+  expect(picture.equals(await canvas.screenshot())).toBe(false);
+  await page.getByRole('button', { name: 'Organ Zoom' }).click();
+  await expect(lens).toHaveAttribute('data-focus', 'true');
+  await expect(page.locator('.scanner h2')).toHaveText('Derin bacak veni');
+});
+
+test('atlas her iki kapak evresini ve üç kategorinin kesitlerini açar', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.goto('/#atlas/mitral');
+  await expect(page.getByRole('heading', { name: 'Patoloji ve Hastalık Atlası' })).toBeVisible();
+  await expect(page.locator('path.atlas-flow-back')).toHaveCount(1);
+  await page.getByRole('button', { name: 'Diyastol Dolum' }).click();
+  await expect(page.locator('path.atlas-flow-back')).toHaveCount(0);
+  await page.getByRole('link', { name: 'Aort darlığı' }).click();
+  await expect(page.locator('path.atlas-flow[data-narrow="true"]')).toHaveCount(1);
+  await page.getByRole('button', { name: 'Tansiyon ve atardamar' }).click();
+  await page.getByRole('link', { name: 'Anevrizma' }).click();
+  await expect(page.locator('[data-mechanism="bulge"]')).toBeVisible();
+  await page.getByRole('button', { name: 'Toplardamar ve beyin damarı' }).click();
+  await page.getByRole('link', { name: 'İnme' }).click();
+  await expect(page.locator('[data-mechanism="block"]')).toBeVisible();
+  await expect(page.locator('.report')).toContainText('112');
+});
+
+test('CSV, Apple XML ve EKG örnekleri yalnızca mevcut kanalları gösterir', async ({ page }) => {
+  await page.goto('/');
+  await upload(page, 'nabiz.csv', 'timestamp,bpm\n2026-12-04T12:10:00Z,78\n2026-12-04T12:10:05Z,81');
+  await expect(page.getByTestId('bpm')).toHaveText('81 BPM');
+  await expect(page.getByTestId('nibp')).toContainText('—');
+  await expect(page.getByRole('img', { name: 'Nabız zaman serisi' })).toBeVisible();
+  await page.getByRole('button', { name: /Yüksek efor/ }).click();
+  await page.getByRole('button', { name: 'Dosya kaydına dön' }).click();
+  await expect(page.getByTestId('bpm')).toHaveText('81 BPM');
+  await upload(page, 'export.xml', '<HealthData><Record type="HKQuantityTypeIdentifierHeartRate" startDate="2026-12-04 12:00:00 +0300" value="93"/></HealthData>');
+  await expect(page.getByTestId('bpm')).toHaveText('93 BPM');
+  await upload(page, 'elektrik.json', JSON.stringify([
+    { timestamp: '2026-12-04T12:00:00Z', ecg: 0.12 },
+    { timestamp: '2026-12-04T12:00:00.010Z', ecg: .43 },
+  ]));
+  await expect(page.getByRole('img', { name: 'Kayıtlı EKG' })).toBeVisible();
+  await expect(page.getByTestId('bpm')).toContainText('—');
+  await upload(page, 'bad.json', '{');
+  await expect(page.getByRole('alert')).toContainText('JSON okunamadı');
+  await page.getByRole('button', { name: 'Kapat' }).click();
+  await expect(page.getByRole('img', { name: 'Kayıtlı EKG' })).toBeVisible();
+});
+
+test('WebGL kullanılamazsa kesit ve Canvas görünümü açılır', async ({ page }) => {
+  await page.addInitScript(() => Object.defineProperty(window, 'WebGL2RenderingContext', { value: undefined }));
+  await page.goto('/#atlas/pad');
+  await expect(page.locator('canvas.anatomy-fallback')).toBeVisible();
+  await expect(page.getByText('Canvas görünümü')).toBeVisible();
+  await expect(page.getByRole('checkbox', { name: 'Termal ısı haritası' })).toBeDisabled();
+  await expect(page.getByRole('img', { name: 'Periferik arter hastalığı şematik kesiti' })).toBeVisible();
+});

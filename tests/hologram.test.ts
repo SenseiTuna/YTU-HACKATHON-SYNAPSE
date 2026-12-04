@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { OrthographicCamera, Vector3 } from 'three';
 import { buildBody, frameAnatomy } from '../src/anatomy/geometry.ts';
-import { getHeartLessonGeometry, sampleHeartFlow } from '../src/anatomy/heartInteriorGeometry.ts';
+import { getHeartCaseGeometry, sampleHeartFlow } from '../src/anatomy/heartInteriorGeometry.ts';
 import { cases } from '../src/atlas/data.ts';
 
 test('T-pozunun elleri ve ayakları başlangıç ölçeğinde kadraja sığar', () => {
@@ -29,13 +29,13 @@ test('T-pozunun elleri ve ayakları başlangıç ölçeğinde kadraja sığar', 
   assert.ok(body.veins.getAttribute('position').count > 0);
 });
 
-test('3B kalp tahminden sonra doğru kapak açıklığını ve yönlü akışları üretir', () => {
-  assert.equal(getHeartLessonGeometry().flows.length, 0);
+test('3B kalp vaka ve evreye göre doğru kapak açıklığını ve yönlü akışları üretir', () => {
+  assert.equal(getHeartCaseGeometry().flows.length, 0);
   for (const item of cases) for (const phase of ['filling', 'pumping'] as const) {
-    const hidden = getHeartLessonGeometry({ caseId: item.id, phase, revealed: false });
+    const hidden = getHeartCaseGeometry({ caseId: item.id, phase, revealed: false });
     assert.equal(hidden.flows.length, 0);
     assert.ok(hidden.valves.every((valve) => valve.state === 'neutral'));
-    const visible = getHeartLessonGeometry({ caseId: item.id, phase, revealed: true });
+    const visible = getHeartCaseGeometry({ caseId: item.id, phase, revealed: true });
     assert.deepEqual(visible.flows.map((flow) => flow.id), item.flows[phase]);
     for (const flow of visible.flows) {
       const start = sampleHeartFlow(flow, 0).point;
@@ -45,7 +45,7 @@ test('3B kalp tahminden sonra doğru kapak açıklığını ve yönlü akışlar
     }
   }
   function aorticOpening(caseId: 'normal' | 'aortic') {
-    return getHeartLessonGeometry({ caseId, phase: 'pumping', revealed: true }).valves.find((valve) => valve.id === 'aortic')!.opening;
+    return getHeartCaseGeometry({ caseId, phase: 'pumping', revealed: true }).valves.find((valve) => valve.id === 'aortic')!.opening;
   }
   assert.ok(aorticOpening('aortic') < aorticOpening('normal'));
 });

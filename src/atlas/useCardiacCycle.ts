@@ -11,13 +11,16 @@ function allowsAutoplay() {
   return typeof window !== 'undefined' && !window.matchMedia(motionPreference).matches;
 }
 
-export function useCardiacCycle() {
+const standardCycle = [cycleDurationMs];
+
+export function useCardiacCycle(enabled = true, durations: readonly number[] = standardCycle) {
   const [clock] = useState<CardiacCycleClock>(() => ({ position: phaseMidpoint('pumping') }));
   const [phase, setPhase] = useState<Phase>('pumping');
   const [playing, setPlaying] = useState(allowsAutoplay);
   const activePhase = useRef(phase);
   const activePlayback = useRef(playing);
   const lastFrame = useRef<number | null>(null);
+  const interval = useRef(0);
   const listeners = useRef(new Set<CycleListener>());
 
   const setPosition = useCallback((position: number) => {
@@ -50,6 +53,7 @@ export function useCardiacCycle() {
   }, [pause, setPosition]);
 
   const reset = useCallback(() => {
+    interval.current = 0;
     setPosition(phaseMidpoint('pumping'));
     setPlayback(allowsAutoplay());
   }, [setPlayback, setPosition]);
@@ -68,7 +72,7 @@ export function useCardiacCycle() {
   }, [pause]);
 
   useEffect(() => {
-    if (!playing) return;
+    if (!enabled || !playing) return;
     let frame: number | null = null;
 
     function update(now: number) {
@@ -76,8 +80,15 @@ export function useCardiacCycle() {
       if (!activePlayback.current || document.hidden) return;
 
       if (lastFrame.current !== null) {
-        const elapsed = (now - lastFrame.current) / cycleDurationMs;
-        setPosition((clock.position + elapsed) % 1);
+        const cycleLength = durations[interval.current];
+        const elapsed = Math.min(now - lastFrame.current, 100);
+        const next = clock.position + elapsed / cycleLength;
+        if (next >= 1) {
+          interval.current = (interval.current + 1) % durations.length;
+          setPosition((next - 1) * cycleLength / durations[interval.current]);
+        } else {
+          setPosition(next);
+        }
       }
 
       lastFrame.current = now;
@@ -97,7 +108,7 @@ export function useCardiacCycle() {
       lastFrame.current = null;
       document.removeEventListener('visibilitychange', syncVisibility);
     };
-  }, [clock, playing, setPosition]);
+  }, [clock, durations, enabled, playing, setPosition]);
 
   return { clock, phase, playing, pause, resumeAutoplay, toggle, choosePhase, reset, subscribe };
 }
