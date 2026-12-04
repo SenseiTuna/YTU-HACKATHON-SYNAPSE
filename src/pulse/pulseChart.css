@@ -1,0 +1,71 @@
+.pulse-chart {
+  min-width: 0;
+  position: relative;
+  width: 100%;
+}
+
+.pulse-chart__plot {
+  display: block;
+  overflow: visible;
+  user-select: none;
+}
+
+.pulse-chart__tick {
+  fill: #68778a;
+  font-size: 10px;
+  font-variant-numeric: tabular-nums;
+}
+
+.pulse-chart__unit {
+  fill: #68778a;
+  font-size: 8px;
+  font-weight: 700;
+  letter-spacing: 0.09em;
+}
+
+.pulse-chart__gridline {
+  stroke: rgb(101 126 153 / 17%);
+  stroke-width: 1;
+}
+
+.pulse-chart__trace {
+  fill: none;
+  stroke: #ff7779;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 2;
+}
+
+.pulse-chart__point {
+  fill: #ff7779;
+}
+
+.pulse-chart__cursor {
+  stroke: #d45d66;
+  stroke-dasharray: 3 4;
+  stroke-opacity: 0.7;
+  stroke-width: 1;
+}
+
+.pulse-chart__selection {
+  fill: #ff7779;
+  stroke: #fff;
+  stroke-width: 2;
+  filter: drop-shadow(0 1px 3px rgb(162 48 59 / 27%));
+}
+
+.pulse-chart__scrubber {
+  cursor: crosshair;
+  position: absolute;
+  touch-action: pan-y;
+}
+
+.pulse-chart__scrubber:focus-visible {
+  border-radius: 4px;
+  outline: 2px solid #ad4b55;
+  outline-offset: 4px;
+}
+
+.pulse-chart__scrubber[aria-disabled='true'] {
+  cursor: default;
+}
