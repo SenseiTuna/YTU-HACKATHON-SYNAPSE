@@ -1,4 +1,4 @@
-import{j as s,b as l}from"./index-BnKge-v8.js";import{D as F,g as B,a as G,C as P,h as R,u as x,b as M,c as z,d as S,B as T,F as V,e as y,s as h,Q as A,V as j,f as N,i as b,j as C,S as H,m as I,T as L,k as U}from"./ScannerScene-C7qBoQ_T.js";const X=`
+import{j as s,b as l}from"./atlas-BZhP_MPl.js";import{D as F,g as B,a as G,C as P,h as R,u as x,b as M,c as z,d as S,B as T,F as V,e as y,s as h,Q as A,V as j,f as N,i as b,j as C,S as H,m as I,T as L,k as U}from"./ScannerScene-Bdx0nOI2.js";const X=`
   varying vec3 vNormal;
   varying vec3 vView;
 
