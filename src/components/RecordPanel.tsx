@@ -58,8 +58,8 @@ export function RecordPanel({ pulse }: { pulse: PulseState }) {
           const Icon = phaseIcons[index];
           const selected = elapsed >= phase.start && (elapsed < phase.end || index === record.phases.length - 1);
           return <button key={phase.start} onClick={() => pulse.seek(phase.start)} className={`phase-${index}`}
-            aria-pressed={selected} aria-label={phase.label} title={`${phase.label}, ${formatPulseTime(phase.start)}–${formatPulseTime(phase.end)}`}>
-            <Icon size={14} /><span>{phase.label}<small>{formatPulseTime(phase.start)}–{formatPulseTime(phase.end)}</small></span>
+            aria-pressed={selected} aria-label={phase.label} title={`${phase.label}, ${formatPulseTime(phase.start)} ile ${formatPulseTime(phase.end)} arası`}>
+            <Icon size={14} /><span>{phase.label}<small>{formatPulseTime(phase.start)} - {formatPulseTime(phase.end)}</small></span>
           </button>;
         })}
       </div>}

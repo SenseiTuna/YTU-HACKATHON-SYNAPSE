@@ -203,7 +203,7 @@ export default function AtlasPanel({ initialCase = 'aortic', onCaseChange }: Atl
 
           <nav className="atlas-sources" aria-label="Dolaşım dersi kaynakları">
             {[heartAnatomySource, cardiacCycleSource, item.source]
-              .filter((source) => !museOpen || !revealed || source.url !== mechanismSource.url)
+              .filter((source) => !museOpen || !revealed || source.url !== request.kaynaklıDersÖzeti.kaynak.url)
               .map((source) => (
                 <a key={source.url} href={source.url} target="_blank" rel="noreferrer">{source.label}</a>
               ))}

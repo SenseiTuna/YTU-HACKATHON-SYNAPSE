@@ -1,4 +1,5 @@
 /* Hallmark · shape: app screen · theme: Coral · application: Vitruvian */
+/* Hallmark · waive 24b · app screen with variable lesson titles · Spacing between the diagram, quiz options and source link keeps the comparisons legible on phones. */
 :root { --system-return: #ffae72; }
 
 .system-visual-card h2 { font-size: 1.1rem; margin: 0 0 8px; }

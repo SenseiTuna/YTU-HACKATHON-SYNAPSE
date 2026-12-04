@@ -1,10 +1,11 @@
 import { useId, useState } from 'react';
-import { generalLessons, type GeneralLesson, type LessonId } from './systems';
+import { generalLessons, type GeneralLesson } from './systems';
 import { MuseLesson } from '../components/MuseLesson';
 import type { LessonRequest } from './teacher';
 import './systems.css';
 
-export function Diagram({ id, variant, revealed }: { id: LessonId; variant: 'normal' | 'case'; revealed: boolean }) {
+function Diagram({ lesson, variant, revealed }: { lesson: GeneralLesson; variant: 'normal' | 'case'; revealed: boolean }) {
+  const id = lesson.id;
   const marker = useId().replace(/:/g, '');
   const abnormal = revealed && variant === 'case';
   return (
@@ -13,7 +14,7 @@ export function Diagram({ id, variant, revealed }: { id: LessonId; variant: 'nor
         <strong>{variant === 'normal' ? 'Normal' : 'Vaka'}</strong>
         <span>Şematik çizim</span>
       </div>
-      <svg viewBox="0 0 380 260" role="img" aria-label={revealed ? `${variant === 'normal' ? 'Normal' : 'Vaka'} için ${id} şeması` : 'Yön ve vaka ayrıntıları gizlenmiş şematik çizim'}>
+      <svg viewBox="0 0 380 260" role="img" aria-label={revealed ? (abnormal ? lesson.explanation : lesson.normal) : `${lesson.structure} için yönü gizlenmiş şematik çizim`}>
         <defs>
           <marker id={marker} viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto">
             <path d="M0 0 L10 5 L0 10 Z" fill="#65d7c7" />
@@ -89,8 +90,8 @@ function LessonContent({ lesson }: { lesson: GeneralLesson }) {
             <button aria-pressed={view === 'case'} onClick={() => setView('case')}>Vaka</button>
           </div>
           <div className="system-diagrams">
-            <div className={view === 'normal' ? 'system-visible' : ''}><Diagram id={lesson.id} variant="normal" revealed={revealed} /></div>
-            <div className={view === 'case' ? 'system-visible' : ''}><Diagram id={lesson.id} variant="case" revealed={revealed} /></div>
+            <div className={view === 'normal' ? 'system-visible' : ''}><Diagram lesson={lesson} variant="normal" revealed={revealed} /></div>
+            <div className={view === 'case' ? 'system-visible' : ''}><Diagram lesson={lesson} variant="case" revealed={revealed} /></div>
           </div>
         </div>
         <aside className="system-lesson-side">
