@@ -1,18 +1,16 @@
 # Vitruvian
 
-Vitruvian, fizyoloji ve hastalık mekanizmaları için Türkçe bir öğrenci laboratuvarıdır. Modelde bir organa dokunarak dersine geçebilir, Hastalık Atlası’nda hastalık veya yapı adıyla arama yapabilirsin. İlk sürüm beş sistemi kapsar.
+Vitruvian, dolaşımı öğrenmek için Türkçe bir öğrenci laboratuvarıdır. T-pozundaki tam boy hologramda başlıca damar yollarını inceleyebilir, kalbi seçip saydam duvarın içindeki odacıkları ve kapakları görebilirsin.
 
-[Vitruvian’ı aç](https://senseituna.github.io/YTU-HACKATHON-SYNAPSE/) · [Doğrudan Hastalık Atlası’na git](https://senseituna.github.io/YTU-HACKATHON-SYNAPSE/#atlas)
+[Vitruvian’ı aç](https://senseituna.github.io/YTU-HACKATHON-SYNAPSE/) · [Dolaşım derslerine git](https://senseituna.github.io/YTU-HACKATHON-SYNAPSE/#atlas)
 
-| Sistem | Derste incelenen mekanizma |
+| Ders | Tahminden sonra 3B kalpte ve şematik kesitte görülen mekanizma |
 | --- | --- |
-| Solunum | Astımda bronş açıklığı ve hava geçişi |
-| Sinir | Multipl sklerozda miyelin ve sinir iletimi |
-| Üriner | Üreterdeki taşın idrar akışına etkisi |
-| Sindirim | Gastroözofageal reflüde mide içeriğinin hareketi |
-| Dolaşım | Normal dolaşım, aort darlığı ve mitral yetersizliğinde dolum ve pompalama |
+| Normal dolaşım | Dolumda kan sol kulakçıktan sol karıncığa, pompalamada sol karıncıktan aortaya ilerler. |
+| Aort darlığı | Pompalamada ileri akış daha dar bir aort kapağı açıklığından geçer. |
+| Mitral yetersizliği | Pompalamada ileri akışa ek olarak sol kulakçığa geri kaçış görülür. |
 
-**Sınıfta kullanım.** Öğrenci cevabını seçince normal yapı ve vaka şemaları mekanizmayı gösterir. Kapak derslerinde döngüyü oynatabilir, istediğin evrede durdurabilirsin. Telefonda karşılaştırma düğmesi, seçili evreyi koruyarak iki kesit arasında geçer.
+**Sınıfta kullanım.** Bir vaka ve evre seçip soruyu yanıtla. Kalbi döndürerek akışın yolunu incele. Parçacıkları duraklattığında sabit yön işaretleri görünür. **Şematik kesit** düğmesi aynı evrede normal ve seçili vakayı karşılaştırır. Telefonda iki kesit arasında geçiş yapabilirsin. Modelin renkleri anatomik yapıları ve öğretim akışlarını ayırt etmek için kullanılır.
 
 3B modelin üzerinde fare tekerleğini yukarı çevirerek yaklaş, aşağı çevirerek uzaklaş. Dokunmatik yüzeyde iki parmakla dikey kaydırabilirsin. Modelin köşesindeki yüzde ölçeği gösterir. Telefonda **+** ve **−** düğmelerini kullan. **Ön görünüme dön** düğmesi açıyı ve ölçeği sıfırlar.
 
@@ -42,7 +40,7 @@ npm run test:e2e
 
 Kurulu bir Chrome kullanılacaksa `PLAYWRIGHT_CHROMIUM_EXECUTABLE` değişkenine yürütülebilir dosyanın tam yolunu ver. Testler 1440 × 900 masaüstü ve 390 × 844 dokunmatik telefon profillerini açar. GitHub Pages yayını için depo yazma yetkisiyle `npm run deploy` son üretim paketini `gh-pages` dalına gönderir.
 
-İlk sürüm GitHub’dan temiz kopyaya kuruldu. Üretim derlemesi, 11 birim testi ve 12 tarayıcı senaryosu geçti. Canlı adreste her iki ekran boyutunda örnek nabız kaydı açıldı, modelden beyin seçilerek multipl skleroz sorusu yanıtlandı ve mitral yetersizliği dersinde geri akış görüntülendi.
+GitHub’dan alınan temiz kopyada üretim derlemesi, 11 birim testi ve 14 tarayıcı senaryosu geçti. Kontroller nabız dosyalarını, tekerlekle yakınlaştırmayı, üç vaka × iki evreyi, tahminden sonra açılan akışları, mobil etiket yerleşimini ve WebGL kullanılamadığında Canvas görünümünü kapsar.
 
 ## Nabız dosyası
 
@@ -66,13 +64,12 @@ Zaman damgası saat dilimi içermeli. BPM sayısal olmalı. Dosya doğrulayıcı
 ## Kaynaklar ve görseller
 
 - Kapaklar ve kalp döngüsü. [NHLBI, kalpte kan akışı](https://www.nhlbi.nih.gov/health/heart/blood-flow) · [OpenStax, kalp döngüsü](https://openstax.org/books/anatomy-and-physiology-2e/pages/19-3-cardiac-cycle) · [AHA, aort darlığı](https://www.heart.org/en/health-topics/heart-valve-problems-and-disease/heart-valve-problems-and-causes/problem-aortic-valve-stenosis) · [AHA, mitral yetersizliği](https://www.heart.org/en/health-topics/heart-valve-problems-and-disease/heart-valve-problems-and-causes/problem-mitral-valve-regurgitation)
-- Diğer sistemlerin mekanizmaları. [NHLBI, astım](https://www.nhlbi.nih.gov/health/asthma/attacks) · [NINDS, multipl skleroz](https://www.ninds.nih.gov/sites/default/files/2025-05/multiple-sclerosis-hope-through-research.pdf) · [NIDDK, böbrek taşları](https://www.niddk.nih.gov/health-information/urologic-diseases/kidney-stones/definition-facts) · [NIDDK, reflü](https://www.niddk.nih.gov/health-information/digestive-diseases/acid-reflux-ger-gerd-adults)
-- Vücut, organlar, kart çizimleri ve şematik kesitler Vitruvian için kodla üretilmiş özgün öğretim modelleridir. Anatomik yerleşim için OpenStax *Anatomy and Physiology 2e* kullanıldı. [Kalp](https://openstax.org/books/anatomy-and-physiology-2e/pages/19-1-heart-anatomy) · [Akciğerler](https://openstax.org/books/anatomy-and-physiology-2e/pages/22-2-the-lungs) · [Merkezi sinir sistemi](https://openstax.org/books/anatomy-and-physiology-2e/pages/13-2-the-central-nervous-system) · [Böbrek](https://openstax.org/books/anatomy-and-physiology-2e/pages/25-3-gross-anatomy-of-the-kidney) · [Mide](https://openstax.org/books/anatomy-and-physiology-2e/pages/23-4-the-stomach)
+- T-pozu gövdesi, damar ağı, cam kalp, iç odacıklar, akışlar ve kesitler Vitruvian için kodla üretildi. [OpenStax, kalp anatomisi](https://openstax.org/books/anatomy-and-physiology-2e/pages/19-1-heart-anatomy) · [OpenStax, dolaşım yolları](https://openstax.org/books/anatomy-and-physiology-2e/pages/20-5-circulatory-pathways)
 - Three.js ve React Three Fiber MIT, Lucide ISC, DM Sans SIL Open Font License ile dağıtılır. Üretim paketindeki `bagimlilik-lisanslari.txt` ve `DM-Sans-LICENSE.txt` lisans metinlerini içerir.
 
 ## Dersleri genişletme ve gerçek bağlantılar
 
-Sistemler ve genel ders verileri `src/lessons/systems.ts`, kapak vakaları ve iki evreye ait akışlar `src/atlas/data.ts` içindedir. Katalog bunları birleştirir. Yeni bir hastalık için hedef, odak yapı, soru, seçenekler, mekanizma ve kaynak tanımlanır. Gereken yeni kesit ilgili şema bileşenine eklenir.
+Dolaşım derslerinin evreleri, akışları ve mekanizma açıklamaları `src/atlas/data.ts` içindedir. Üç boyutlu model ve şematik kesit aynı vaka ve evre verisini kullanır. İç odacıkların ve akış yollarının geometrisi `src/anatomy/heartInteriorGeometry.ts` içindedir.
 
 Muse Glimmer kartı **Hazır ders açıklaması** ile çalışır. Canlı servis için organizatörün doğruladığı uç nokta ve sunucuda saklanan anahtar gerekir. `LessonRequest` yalnız vaka, evre, yapı, soru ve kaynaklı ders özeti taşır. Saat için `LivePulseSource` arayüzü ayrı tutulur. Bir cihaz bağdaştırıcısı kesildiğinde arayüz son ölçümü zamanı ile korur.
 
