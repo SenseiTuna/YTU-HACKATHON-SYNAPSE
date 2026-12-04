@@ -4,6 +4,10 @@
 
 ## Ortak üretim promptu
 
+**Tek vakayı yeni sohbette çalıştırmak için** dosyayı ekle ve aşağıdaki mesajı kopyala. `mitral` yerine istediğin vaka başlığındaki kimliği yaz.
+
+> Ekli HASTALIKLAR.md içinden yalnızca `mitral` vakasını üret. Ortak üretim promptunu, etiket dilini ve bu vakanın bütün talimatlarını birlikte uygula. Hallmark skill’ini aç. Önce kaynakla anatomiyi doğrula, sonra çalışan modeli üret. Etiketleri ve sesi kapatıp gerçek tarayıcı çıktısını hastalık adını bilmeyen bir inceleyiciye göster. Hangi yapıda ne gördüğünü kendi sözcükleriyle kaydet. Tarif mekanizmayla uyuşmuyorsa modeli düzelt ve yeniden dene. Bana modeli, sağlıklı/hastalıklı karşılaştırmayı ve sessiz önizlemeyi teslim et.
+
 Vitruvian, dolaşım sisteminde hastalığın **nerede başladığını, neyi değiştirdiğini ve bunun kanın hareketini ya da dokuyu nasıl etkilediğini** gösteren etkileşimli bir 3B görüntüleme uygulaması. İzleyici ilk kez kalp kesiti gören biri olabilir. İlk açı ona vücuttaki yeri göstersin. Ardından olayı en iyi anlatan kesite yaklaş. Kesitin yönünü geçiş boyunca koru. Sağ ve sol hastaya aittir.
 
 1. **Projeden başla.** `vitruvian-v2` dalındaki `src/v2/pathologies.ts`, `src/v2/ScannerScene.tsx`, `src/anatomy/` ve `src/atlas/useCardiacCycle.ts` dosyalarını incele. V2’den ayrılan bir model dalında çalış. Katalog kimliklerini aynen kullan. Ana sayfayı ve yazıları entegrasyon ajanı yerleştirecek.
@@ -40,6 +44,12 @@ Yön ve isimler için insan anatomisi terminolojisini esas al. [FIPAT, Terminolo
 
 **Model.** Sol kalbin uzun ekseninde kulakçığı, kapak kenarlarını ve aort çıkışını aynı kesite al. Önce diyastolde açık kapaktan karıncığa doluşu izle. Sistolde sağlıklı yaprakçıkların temas çizgisini göster. Hastalıklı eşinde arka yaprakçığın sarkmasını, açıklıkla bağlantılı kaçak jetini ve genellikle ön tarafa yönelen izi çiz. İzi duvarın içinden geçirme.
 
+**Sahnenin sorusu.** Kapağın kenarları nerede ayrılıyor?
+
+**Çekim sırası.** Kameranın hedefini iki yaprakçığın serbest kenarlarının birleştiği hatta koy. Eğik uzun eksende ön yaprakçık ile aort çıkışını aynı tarafta gör. Diyastol sonunda kapaktan aşağı geçen bir parçacığı izle. Sonra aynı kamera konumunda kasılmayı ilerlet. Sağlıklı örnekte kenarların birbirine değdiği, hasta örnekte arka yaprakçığın kulakçığa taşarak karşı kenarla teması kaybettiği anı ayrı ayrı durdur.
+
+**Etiketsiz prova.** Sistolde parçacık katmanını kapat. Aralığı bulmak hâlâ mümkün mü? Katmanı açınca kaçak tam o aralıktan başlamalı. Jeti daha parlak yapmak yerine, kaynağı yaprakçık arkasında kalıyorsa kesiti birkaç derece döndür. Telefonda da jetin çıktığı yer ve ulaştığı kulakçık aynı karede kalmalı.
+
 **Kabul.** Sistolde durdurunca izleyici açıklığı gösterebilmeli. Parmağıyla hem aorta giden ileri akımı hem de sol kulakçığa dönen kaçağı takip edebilmeli. [AHA, kapak yetersizliği](https://www.heart.org/en/health-topics/heart-valve-problems-and-disease/heart-valve-problems-and-causes/problem-heart-valve-regurgitation) · [Mitral prolapsusta kaçak yönünü inceleyen Doppler çalışması](https://pubmed.ncbi.nlm.nih.gov/2598943/)
 
 ### 02 · Aort kapağı darlığı — *Stenosis valvae aortae* (`aortic`)
@@ -49,6 +59,12 @@ Yön ve isimler için insan anatomisi terminolojisini esas al. [FIPAT, Terminolo
 **Etiketler.** *Valva aortae* (aort kapağı), *ventriculus sinister* (sol karıncık), *aorta ascendens* (çıkan aort).
 
 **Model.** Aort kökünden kapağa karşıdan bak. İki örneği diyastolde kapanmış halde başlat. Sistolde sağlıklı yaprakçıklar kenara çekilirken hastalıklı yaprakçıkların hareketi sınırlı kalsın. Eğik kesite geçildiğinde dar açıklıktan çıkan ileri jet görülsün. Kireçlenmenin kabartıları hareketli yaprakçığa bağlı kalsın.
+
+**Sahnenin sorusu.** Kapak hangi noktada açılmayı bırakıyor?
+
+**Çekim sırası.** Karşıdan görünümde aort kökünün dış sınırını iki modelde üst üste getir. Açılmayı yavaşça ilerlet. Sağlıklı modelde üç serbest kenarın birbirinden uzaklaştığını, hastalıklı modelde ise sert yaprakçıklar nedeniyle daha küçük bir açıklık kaldığını göster. En büyük açıklıkta zamanı kilitle ve kamerayı yana al. Aynı açıklığı bu kez sol karıncık çıkışından geçen akımla ilişkilendir.
+
+**Etiketsiz prova.** Kapak halkasının çapını ve yakınlaştırmayı sabit tut. Kapağa karşıdan bakarken serbest kenarların çevrelediği boşluk, yandan bakarken akımın geçtiği boğaz seçilebilmeli. Darlık yalnızca bütün aort kökü küçültüldüğü için görünüyorsa yaprakçık geometrisini düzelt.
 
 **Kabul.** En geniş açılma anında, parçacıklar gizlense bile izleyici iki açıklığın sınırını çizebilmeli. Kesitte kanın sol karıncıktan aorta geçtiğini gösterebilmeli. [AHA, aort darlığı](https://www.heart.org/en/health-topics/heart-valve-problems-and-disease/heart-valve-problems-and-causes/problem-aortic-valve-stenosis)
 
@@ -60,6 +76,12 @@ Yön ve isimler için insan anatomisi terminolojisini esas al. [FIPAT, Terminolo
 
 **Model.** Kalbin ön yüzünde LAD’yi seç. Aynı damarı boyuna açıp duvardan lümene doğru uzanan sabit plağı göster. Akışın darlığı geçerek ön duvara ulaşmasını izle. Efor durumunda sağlıklı örnekte artan akışı, darlık olan tarafta sınırlı artışla aynı süre içinde karşılaştır. Dinlenmeden efora geçerken darlığın çapı sabit kalsın.
 
+**Sahnenin sorusu.** Damar açıkken efor farkı nerede görülüyor?
+
+**Çekim sırası.** Birinci çekimde kalbin ön yüzünden damarı ön duvara kadar kesintisiz izle. İkinci çekimde darlığın hemen ötesindeki küçük bir dalı sabit gözlem noktası seç. Dinlenme ve efor kayıtlarını eşit sürelerle oynat. Eforla sağlıklı örnekte o dala daha çok parçacık ulaşırken darlıklı örnekte artış sınırlı kalsın. İzleyici darlığı ve beslenen kas alanını tek bir geri çekilme hareketiyle birbirine bağlayabilsin.
+
+**Etiketsiz prova.** Görüntüyü önce dinlenmede, sonra eforda aynı açıdan durdur. Darlığın şekli iki karede eşleşmeli. Akımın geçtiğini ve farkın darlığın ötesinde ortaya çıktığını sessiz klipte kontrol et. Yalnız lezyon üzerindeki parıltı değişiyorsa distal dalı daha görünür kıl.
+
 **Kabul.** İzleyici hem lezyonun ötesine geçen kanı hem de efor sırasında iki örnek arasındaki beslenme farkını bulabilmeli. [NHLBI, koroner kalp hastalığı](https://www.nhlbi.nih.gov/health/coronary-heart-disease)
 
 ### 04 · Akut miyokart enfarktüsü — *Infarctus myocardii* (`infarction`)
@@ -69,6 +91,12 @@ Yön ve isimler için insan anatomisi terminolojisini esas al. [FIPAT, Terminolo
 **Etiketler.** *Ramus interventricularis anterior* (ön interventriküler dal), *lumen* (damar iç boşluğu), *myocardium* (kalp kası).
 
 **Model.** 03’teki kalp açısını kullan. Yakın planda plak yüzeyindeki açılma, üzerine tutunan trombüs ve lümenin kapanmasını sırayla göster. Sonra kamerayı geri çekerek tıkalı dalı ön duvarda beslediği bölgeyle birlikte göster. Kan akımının kesildiği an ile kalıcı doku hasarının geliştiği sonraki dönemi ayrı zaman adımlarına koy.
+
+**Sahnenin sorusu.** Plak nerede bitiyor, yeni pıhtı nerede başlıyor?
+
+**Çekim sırası.** Kalbin ön yüzünde önce sağlam komşu dalı ve etkilenecek dalı birlikte göster. Yakın çekimde damar duvarındaki plağın kesitini sabit tut. Örtü açılırken pıhtının açılan yüzeyden lümene doğru büyümesini izle. Tam kapanmada dur ve aynı noktadan geri çekil. İzleyici kesintinin aşağısındaki kas bölgesini, komşu dalın beslediği bölgeyle aynı kalp üzerinde karşılaştırsın.
+
+**Etiketsiz prova.** Üç sessiz kare teslim et: yüzeyi açılmış plak, lümeni kapatan pıhtı, daha sonra etkilenen kas alanı. Üçüncü kareye geçmeden zamanı erken evreye geri sar. Pıhtı ve kas görünümü o evreyle uyumlu hale dönmeli. Pıhtı damar içinde başka yerden geliyormuş gibi görünüyorsa ilk iki kareyi yeniden kur.
 
 **Kabul.** İlk durakta plağın üzerinde yeni oluşan pıhtı, ikinci durakta bu tıkanmanın etkilediği sınırlı kas bölgesi işaretlenebilmeli. Komşu açık koroner dalda akım sürmeli. [NHLBI, kalp krizinin nedenleri](https://www.nhlbi.nih.gov/health/heart-attack/causes)
 
@@ -80,6 +108,12 @@ Yön ve isimler için insan anatomisi terminolojisini esas al. [FIPAT, Terminolo
 
 **Model.** Aynı başlangıç dolum hacmiyle mekanizmayı izole et. Uzun eksende karıncık iç sınırının diyastol sonundaki izini ince bir konturla koru. Sistol sonunda iki modelde duvarın ne kadar içeri ilerlediğini ve içeride kalan hacmi karşılaştır. Atım hızlarını eşleştir. Model notunda eşit başlangıç hacminin karşılaştırma tercihi olduğunu belirt.
 
+**Sahnenin sorusu.** Atım bittiğinde içeride ne kadar kan kalıyor?
+
+**Çekim sırası.** Kamera ve kalp apeksi kadrajda sabitken diyastol sonunda iki iç boşluğun sınırlarını hizala. Aynı dolumdan başlayan örnekleri birer atım ilerlet. Duvarın iç yüzünün hareketini ve aort çıkışından geçen kanı aynı anda göster. Sistol sonunda hareketi kes. Başlangıç sınırının soluk izi, her modelin kendi duvarının ne kadar yol aldığını göstersin.
+
+**Etiketsiz prova.** Renkleri ve parçacıkları kapat. Bir izleyici iki karede önce iç duvarı, sonra kalan boşluğu gösterebilmeli. Bütün organın ekranda küçülüp büyümesi bu testi yanıltır. Kalp çevresindeki sabit referansı koru ve hacim değişimini duvarın kendi hareketiyle üret.
+
 **Kabul.** Parçacıklar kapalıyken bile sistol sonu karesinde izleyici, başlangıçtaki kanın daha büyük bölümünü içeride tutan karıncığı seçebilmeli. [AHA, kalp yetersizliğinin tipleri](https://www.heart.org/en/health-topics/Heart-failure/what-is-Heart-failure/types-of-Heart-failure)
 
 ### 06 · Atriyal fibrilasyon — *Fibrillatio atriorum* (`arrhythmia`)
@@ -90,6 +124,12 @@ Yön ve isimler için insan anatomisi terminolojisini esas al. [FIPAT, Terminolo
 
 **Model.** Dört boşluğu önden aç. Sağlıklı tarafta sinüs düğümünden başlayan yayılımı mekanik kasılmayla sırala. Hasta tarafta kulakçık yüzeyinde farklı yönlere ilerleyen düzensiz uyarıları ve küçük, koordinasyonsuz hareketleri göster. Karıncık her iletilen atımda bütün olarak kasılsın. Aynı ortalama hız çevresinde, tekrar oynatılabilir düzensiz atım dizisi kullan.
 
+**Sahnenin sorusu.** Kulakçığın düzensizliği karıncığa nasıl yansıyor?
+
+**Çekim sırası.** Kesitte üst ve alt boşluklar birlikte görünsün. Önce düzenli bir atımda elektriksel yayılımı izlet, ardından aynı hareketi elektrik katmanı kapalı olarak tekrar oynat. Hastalıklı dizide kulakçık yüzeyinin farklı bölgelerinde eşgüdümsüz hareket sürerken karıncık yalnızca iletilen uyarılarda kasılsın. Kısa ve uzun iki ardışık dolum aralığını aynı kamera açısından tekrar oynatılabilir yap.
+
+**Etiketsiz prova.** İki sessiz kayıt kullan. Birinde yalnız duvar hareketi, diğerinde elektrik ve duvar birlikte görünsün. İlkinde düzensiz aralıklar, ikincisinde her kulakçık uyarısının karıncığa iletilmediği anlaşılmalı. Hareket azaltıldığında kısa ve uzun iki aralığın süre farkını koruyan bir zaman şeridi sun.
+
 **Kabul.** En az altı atımlık sessiz klipte izleyici hangi boşlukların eşgüdümünü kaybettiğini ve hangi boşlukların değişken aralıklarla hâlâ pompaladığını ayırabilmeli. [AHA, atriyal fibrilasyonda ritim ve doluş](https://www.heart.org/en/health-topics/atrial-fibrillation/why-atrial-fibrillation-af-or-afib-matters/)
 
 ### 07 · Ventriküler septal defekt — VSD (`congenital`)
@@ -99,6 +139,12 @@ Yön ve isimler için insan anatomisi terminolojisini esas al. [FIPAT, Terminolo
 **Etiketler.** *Septum interventriculare* (karıncıklar arası bölme), *ventriculus sinister* (sol karıncık), *ventriculus dexter* (sağ karıncık), *truncus pulmonalis* (akciğer atardamarı ana gövdesi).
 
 **Model.** Tek bir müsküler VSD seç. Kesiti septumun kaslı bölümündeki açıklığın eksenine getir. Sağlıklı eşinde aynı bölme kesintisiz görünsün. Sistolde bir parçacık grubunu sol karıncıktan açıklık boyunca sağ karıncığa, ardından pulmoner çıkışa kadar takip edilebilir kıl. Aort çıkışında olağan ileri akım da sürsün.
+
+**Sahnenin sorusu.** Akım bir karıncıktan diğerine hangi duvarı geçerek ulaşıyor?
+
+**Çekim sırası.** Dört boşluk görünümünde iki alt boşluğun ortak duvarını bul. Kaslı septuma yaklaşırken deliğin bir kenarını kesit dışında bırakma. Akımın ilk izini sol karıncıkta başlat, açıklığın içinden geçir ve sağ karıncık boşluğunda izlenebilir tut. Yakın çekimden çıkarken kamera açısını koru ki izleyici geçtiği deliğin yerini genel kalp üzerinde yeniden bulabilsin.
+
+**Etiketsiz prova.** Parçacıkları kapatıp modeli hafifçe döndür. Septumun kalınlığı ve açıklığın iki ağzı görünebilmeli. Sonra akımı geri aç ve başlangıçla varış boşluklarını kontrol et. Kesit düzlemi yüzünden duvarın tamamı yok olmuş görünüyorsa yerel bir pencere aç.
 
 **Kabul.** Görüntü dondurulduğunda izleyici jetin başlangıcını, geçtiği duvarı ve vardığı boşluğu gösterebilmeli. İki kulakçık arasındaki bölme bütün kalmalı. [CDC, ventriküler septal defekt](https://www.cdc.gov/heart-defects/about/ventricular-septal-defect.html)
 
@@ -112,6 +158,12 @@ Yön ve isimler için insan anatomisi terminolojisini esas al. [FIPAT, Terminolo
 
 **Model.** Sol karıncık ile aort arasındaki bağlantıyı genel planda göster. Ardından kısa eksende karıncığın ortasından kesit al. Önce tek bir normal atımı oynat. Ayrı bir uzun dönem geçişinde aynı diyastol evresine ait kesitleri yan yana getir. Dış sınır ve iç boşluk birlikte görünürken kronik örnekte çepeçevre kalınlaşan kas duvarını göster. Aort kapağı serbestçe açılmalı.
 
+**Sahnenin sorusu.** Duvar gerçekten kalın mı, yoksa kalp o anda kasılmış mı?
+
+**Çekim sırası.** Aynı seviyeden alınmış iki kısa eksen kesitini aynı diyastol sonunda durdur. Her ikisinde de kasın iç ve dış sınırı seçilsin. Normal kalbi bir atım oynat ve başladığın evreye dön. Ardından atım saatini sabit tutarak kronik basınç yükü örneğine geç. Artık izleyici kasılma hareketi ile uzun dönemdeki duvar kalınlığı farkını ayrı ayrı görebilmeli.
+
+**Etiketsiz prova.** Hareketi azaltılmış görünümde her iki kesite aynı doğrultuda birer ince radyal çizgi yerleştir. Çizgi yalnızca kas tabakasını kessin. Kalın duvarı seçmek için sayısal tansiyon değeri gerekmemeli. Bu görünümü hipertansiyonun olası bir sonucu olarak tanımla. Duvardan tansiyon ölçümü türetme.
+
 **Kabul.** Aynı faz ve ölçekte izleyici iki duvarın kalınlığını karşılaştırabilmeli. Atımın oynatılması ile yıllar içinde gelişebilen değişim birbirinden bağımsız incelenebilmeli. [NHLBI, yüksek kan basıncı](https://www.nhlbi.nih.gov/health/high-blood-pressure) · [Mayo Clinic, sol karıncık hipertrofisi](https://www.mayoclinic.org/diseases-conditions/left-ventricular-hypertrophy/symptoms-causes/syc-20374314)
 
 ### 09 · Ateroskleroz — *Atherosclerosis* (`atherosclerosis`)
@@ -121,6 +173,12 @@ Yön ve isimler için insan anatomisi terminolojisini esas al. [FIPAT, Terminolo
 **Etiketler.** *Aorta abdominalis* (karın aortu), *tunica intima* (damarın en iç tabakası), *tunica media* (orta tabaka), *lumen* (iç boşluk).
 
 **Model.** Abdominal aorttan kısa bir parçayı hem boyuna hem enine kes. Enine kesitin konumunu boyuna görünümde işaretle. Seçilen örnekte tek taraflı plağın üzerindeki fibröz örtüyü ve altında kalan lipitçe zengin bölgeyi ayır. Yavaş doku değişimini ve açık lümendeki hızlı kan geçişini ayrı oynat.
+
+**Sahnenin sorusu.** Plak damarın hangi katmanına bağlı?
+
+**Çekim sırası.** Aynı kısa damar parçasında önce dış duvarı, ardından dar bir pencere açarak duvar katmanlarını göster. Boyuna görünümde kesit düzlemini sağlam bölümden plağın en kalın olduğu yere kaydır. Yan görünümdeki kesit konumu ile enine görünümdeki şekil bire bir eşleşsin. Yüzeyi izleyen bir akım çizgisi açık kalan lümenin daralan ve yeniden genişleyen yolunu ortaya çıkarsın.
+
+**Etiketsiz prova.** Görüntüyü parçacıksız ve tek renkte incele. İzleyici plak tabanını duvara kadar, fibröz örtüyü de lümene bakan yüzüne kadar takip edebilmeli. Plak serbestçe yüzen bir cisim gibi görünüyorsa tabanla duvarın birleşimini ve kesit ışığını düzelt.
 
 **Kabul.** Akış gizlendiğinde izleyici duvar içindeki plağı ve açık kalan lümeni gösterebilmeli. Kesit biraz ilerletildiğinde duvardaki lezyonun boyuna uzanımı anlaşılmalı. [NHLBI, ateroskleroz](https://www.nhlbi.nih.gov/health/atherosclerosis)
 
@@ -132,6 +190,12 @@ Yön ve isimler için insan anatomisi terminolojisini esas al. [FIPAT, Terminolo
 
 **Model.** Kamerayı kasıktan diz arkasına, oradan baldıra giden yol üzerinde gezdir. Darlığı uylukta, etkisini daha aşağıdaki kasta göster. Aynı sayıda adım boyunca sağlıklı ve hastalıklı bacakta kasa ulaşan akımı karşılaştır. Yürüyüş durunca talep azalırken darlık yerinde kalsın. Yerel kesit üzerinde arter ve komşu veni ayırt edilebilir tut.
 
+**Sahnenin sorusu.** Uyluktaki daralma neden baldırda hissediliyor?
+
+**Çekim sırası.** Bacağın iç-ön yüzünden başla. Uylukta darlığı gösterdikten sonra çizgiyi kaybetmeden diz arkasına ve baldırdaki küçük dallara kadar in. Dinlenmede bir akım döngüsü, ardından eşit sayıda yürüyüş adımı göster. Sağlıklı ve hastalıklı bacakta aynı kas aynı anda çalışsın. Kasın talebi artarken izleyici o kasa ulaşan akımı aynı boyuttaki iki alanda karşılaştırsın.
+
+**Etiketsiz prova.** Yürüyüşten dinlenmeye dönüldüğünde uyluk kesitini tekrar aç. İzleyici hâlâ aynı darlığı bulabilmeli. Sessiz kayıtta darlıkla etkilenen kasın ayrı yerlerde olduğu seçilemiyorsa yakın görünümler arasına ikisini bağlayan kesintisiz bir bacak görünümü ekle.
+
 **Kabul.** İzleyici darlığın yerini ve efor sırasında etkisini gösteren kası ayrı ayrı işaretleyebilmeli. Duraklama sonrası damarın geometrisi aynı kalmalı. [NHLBI, periferik arter hastalığı](https://www.nhlbi.nih.gov/health/peripheral-artery-disease)
 
 ### 11 · Abdominal aort anevrizması — *Aneurysma aortae abdominalis* (`aneurysm`)
@@ -141,6 +205,12 @@ Yön ve isimler için insan anatomisi terminolojisini esas al. [FIPAT, Terminolo
 **Etiketler.** *Aorta abdominalis* (karın aortu), *arteriae renales* (böbrek atardamarları), *bifurcatio aortae* (aortun iki dala ayrıldığı yer).
 
 **Model.** İğ biçimli, yırtılmamış bir örnek kur. İki böbrek arterinin çıkışını ve aşağıda aort çatallanmasını kadrajda koru. Sabit büyütmede uzun eksen ile damara dik kısa eksen arasında geç. Atım sırasında az miktarda hareket eden genişlemiş segment, diyastolde de geniş kalmalı.
+
+**Sahnenin sorusu.** Genişleyen segmenti aynı ölçekte nasıl bulurum?
+
+**Çekim sırası.** İlk kareye iki böbrek arteri çıkışını ve aortun çatallanmasını al. Damarı uzunlamasına izle. Enine kesiti genişlemenin üstünden başlayarak en geniş düzleme, oradan tekrar olağan çapa kaydır. Uzun eksende kesitin yerini gösteren hareketli bir iz bırak. Sağlıklı eşini aynı seviyelerde ve aynı büyütmede tut.
+
+**Etiketsiz prova.** En geniş kesitte dış duvarın iki kenarı görünürken önce sistolü, sonra diyastolü durdur. Genişleme her iki karede de aynı anatomik segmentte bulunmalı. Otomatik yakınlaştırma kesitlerin ekrandaki boyunu eşitliyorsa kamerayı sabitle. Aksi halde görünmesi gereken çap farkı kaybolur.
 
 **Kabul.** İzleyici anevrizmanın başlangıç ve bitişini böbrek arterlerine ve çatallanmaya göre tarif edebilmeli. Aynı ölçekli kısa eksen görüntülerinde dış çap farkı açıkça görünmeli. [Society for Vascular Surgery, abdominal aort anevrizması](https://vascular.org/your-vascular-health/vascular-conditions/common-conditions/abdominal-aortic-aneurysm)
 
@@ -154,6 +224,12 @@ Yön ve isimler için insan anatomisi terminolojisini esas al. [FIPAT, Terminolo
 
 **Model.** Ayakta duran bacağın iç yüzünde safen sistemi ve seçilen variköz yan dalı göster. Deriyi yerel olarak saydamlaştır. Baldır kas pompasının çalışmasının ardından ileri akım azalınca sağlam kapak kapanırken yetersiz kapaktan aşağı dönen parçacıkları göster. Damarın kıvrımlı biçimi döngü boyunca korunmalı.
 
+**Sahnenin sorusu.** Aşağı dönen kan hangi kapaktan geçiyor?
+
+**Çekim sırası.** Ayakta bacağın iç yüzündeki kıvrımlı dalı bul. Damarın yüzeyel seyrini izleyerek seçilen yetersiz kapak düzeyine yaklaş. Kamera dikey yönünü korusun. Yukarı giden kısa bir parçacık grubunu izle, sonra aynı grubun bir bölümünün açık kalan kapak kenarları arasından aşağı geçtiği ana dön. Sağlıklı eşinde geri yönelim başladığında kenarların kavuşması görülsün.
+
+**Etiketsiz prova.** Modeli yana çevirince parçacıkların yüzeyel damar içinde kaldığını ve derindeki arterle kesişmediğini kontrol et. Renkler kapalıyken geri kaçağın başlangıcı ile yönü bulunamıyorsa parçacık izlerini kısalt, yaprakçık temas hattını açığa çıkar.
+
 **Kabul.** Dış görünümdeki kıvrımlı yüzeyel dal ile yakın kesitte geri kaçağın görüldüğü safen sistemi aynı bacakta eşleştirilebilmeli. İzleyici en az bir parçacığın yön değiştirdiği anı bulabilmeli. [NHLBI, varisler](https://www.nhlbi.nih.gov/health/varicose-veins)
 
 ### 13 · Kronik venöz yetersizlik — derin venöz reflü örneği (`venous`)
@@ -163,6 +239,12 @@ Yön ve isimler için insan anatomisi terminolojisini esas al. [FIPAT, Terminolo
 **Etiketler.** *Vena poplitea* (diz arkası toplardamarı), *valvula venosa* (toplardamar kapakçığı), *musculus gastrocnemius* (baldır kası), *subcutis* (deri altı doku).
 
 **Model.** Bir görünümde baldır kas pompasını ve derin veni, diğerinde ayak bileğinin doku kesitini tut. Aynı adımın sıkışma ve gevşeme evresini iki örnekte karşılaştır. Hasta tarafta kapaktan geri geçen kanı göster. Ayrı bir uzun dönem görünümünde ayak bileğinde doku sıvısı artışını göster. Bir adım atıldığında ödem aniden oluşmamalı.
+
+**Sahnenin sorusu.** Bir adımdaki geri kaçak ile ayak bileğindeki ödem nasıl ayrılır?
+
+**Çekim sırası.** İlk klibi tek bir kas pompası döngüsüne ayır. Kas sıkışırken derin venden yukarı çıkan kanı, gevşerken hasarlı kapaktan geri dönen kısmı aynı damarda izle. Son kareyi koruyup ayrı bir doku kesitine geç. Uzun dönem görünümünde ayak bileğinin deri altı aralığında birikmiş sıvının nerede yer kapladığı anlaşılmalı. Damar içindeki kanla çevre dokudaki sıvının sınırlarını ayrı çiz.
+
+**Etiketsiz prova.** İki görünümün zamanını ayrı sınayabilmek için adımı geri sar. Kas ve kan o adıma dönmeli, uzun dönem doku kesiti sabit kalmalı. İzleyici önce hasarlı kapağı, sonra ayak bileğindeki damar dışı birikimi bulabiliyorsa neden ve sonuç ayrı ayrı okunuyordur.
 
 **Kabul.** İzleyici kısa kayıtta kapak düzeyindeki geri akımı, uzun dönem karesinde ise sıvının damar dışındaki dokuda biriktiğini gösterebilmeli. [Society for Vascular Surgery, kronik venöz yetersizlik](https://vascular.org/your-vascular-health/vascular-conditions/chronic-venous-insufficiency)
 
@@ -174,6 +256,12 @@ Yön ve isimler için insan anatomisi terminolojisini esas al. [FIPAT, Terminolo
 
 **Model.** Önce diz arkasında ven ile komşu arteri göster. Veni kesitte aç, duvara tutunan trombüs ile çevresindeki açık kanalı birlikte göster. Olağan oynatmada trombüs yerinde kalsın. Ayrı seçilebilir emboli yolunda yalnızca kopan parçayı uyluk ve pelvis venlerinden alt ana toplardamara, sağ kulakçığa, sağ karıncığa ve pulmoner arter dalına götür.
 
+**Sahnenin sorusu.** Pıhtı yerindeyken ve bir parçası kopmuşken ne görüyorum?
+
+**Çekim sırası.** Diz arkası venini uzunlamasına aç. Duvara bağlı pıhtının kenarından geçen kanı yandan, kalan açık boşluğu ise damara dik kesitten göster. İki görünümde de pıhtının aynı kenarını referans al. Emboli olasılığı ayrıca seçildiğinde başlangıç karesini koru. Ana pıhtının yerinde kalan kısmı ile yola çıkan parçayı ayırt ettikten sonra hareketli parçayı sağ kalp üzerinden pulmoner arter dalına kadar takip et.
+
+**Etiketsiz prova.** İlk sessiz klipte parçacıklar ilerlerken ana pıhtı sabit durmalı. İkinci klipte sağ kulakçığa giriş, sağ karıncıktan çıkış ve akciğer dalında duruş ayrı ayrı duraklatılabilmeli. Geçişlerde kamera parçayı kaybediyorsa organlar arası yolu koruyan daha geniş bir açı kullan.
+
 **Kabul.** Yerel görüntüde kanın pıhtının hangi kenarından geçtiği görülebilmeli. Olası emboli yolu seçilirse izleyici parçayı sağ kalbin iki boşluğundan akciğerde durduğu dala kadar takip edebilmeli. [CDC, venöz tromboz ve pulmoner emboli](https://www.cdc.gov/blood-clots/risk-factors/ha-vte.html)
 
 ### 15 · Akut iskemik inme — orta serebral arter embolisi (`stroke`)
@@ -183,5 +271,11 @@ Yön ve isimler için insan anatomisi terminolojisini esas al. [FIPAT, Terminolo
 **Etiketler.** *Arteria carotis interna* (iç karotis atardamarı), *arteria cerebri media* (orta serebral arter), *cortex cerebri* (beyin kabuğu).
 
 **Model.** Sol beyin yarımküresini yarı saydam göster. İç karotisten orta serebral artere giren emboliyi tek bir kortikal dalın ayrımına kadar izle. Parça sıkışınca o daldaki ileri akımın kaybını, komşu dalda süren akımla yan yana göster. Beslenmesi azalan dokuyu ilgili dalın dağılımına bağla. Bu alanın tamamını aynı anda kalıcı hasara uğramış gibi gösterme.
+
+**Sahnenin sorusu.** Bir daldaki tıkanma beynin hangi bölümünü etkiliyor?
+
+**Çekim sırası.** Sol yarımkürede seçilen kortikal dal ile komşu açık dalın ayrıldığı yeri kadraja al. İkisinde de ileri akım varken kökten gelen parçayı takip et. Parça takılınca aynı açıda bekle. Tıkanmanın ötesindeki akımdaki azalmayı ve komşu dalda akımın sürdüğünü birlikte göster. Sonra yüzey görünümüne geçerken etkilenen dal ile onun beslediği korteks bölgesini aynı anda görünür bırak.
+
+**Etiketsiz prova.** Tıkanmadan hemen önce ve hemen sonra aynı kamera konumunda iki kare teslim et. İzleyici tıkacı bulabilmeli ve açık kalan dalı parmağıyla izleyebilmeli. Beslenme azalmasını gösteren yüzey görünümü klinik hasar sınırı izlenimi veriyorsa belirginliği azalt ve model notunda temsil edilen alanı tanımla.
 
 **Kabul.** Etiketler kapalıyken izleyici açık ve tıkalı dalların ayrımını, pıhtının yerini ve daha az kanlanan sınırlı korteks bölgesini gösterebilmeli. Damar duvarı bütün kalmalı. [American Stroke Association, iskemik inme ve emboli](https://www.stroke.org/en/about-stroke/types-of-stroke/ischemic-stroke-clots)
