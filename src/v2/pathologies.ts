@@ -81,4 +81,4 @@ export const pathologies: Pathology[] = [
     signs: 'Ani yüz asimetrisi, kol güçsüzlüğü veya konuşma bozukluğu', risk: 'Bu belirtiler yeni başladıysa Türkiye’de 112’yi arayın.', source: 'https://nigdeulukislaidh.saglik.gov.tr/TR-392174/inme-ve-belirtileri.html', urgent: true },
 ];
 
-export const pathologyCount = pathologies.length - 1; // Both valve variants share one condition in the catalog.
+export const pathologyCount = pathologies.length;

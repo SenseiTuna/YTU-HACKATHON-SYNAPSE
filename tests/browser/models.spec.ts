@@ -55,6 +55,8 @@ test('vaka değişimi sahneyi değiştirir ve hologram kamerası tekrar çalış
   await selectCase(page, 'aortic', 'Aort darlığı');
   await expect(page.frameLocator('.scanner iframe').locator('h1')).toHaveText('Aort kapağı darlığı');
   await selectCase(page, 'dvt', 'Derin ven trombozu', 'Toplardamar ve beyin damarı');
+  await expect(page.frameLocator('.scanner iframe').locator('canvas[data-engine]').first()).toBeVisible();
+  await page.getByRole('link', { name: 'Canlı telemetri ve saat' }).click();
   const lens = page.locator('.lens');
   await expect(page.locator('.scanner iframe')).toHaveCount(0);
   await lens.hover({ position: { x: 100, y: 80 } });

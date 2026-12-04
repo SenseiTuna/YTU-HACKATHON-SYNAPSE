@@ -7,6 +7,9 @@ import coronaryClip from '../../models/coronary/media/silent.mp4?url';
 import infarctionClip from '../../deliverables/infarction/sessiz-onizleme.webm?url';
 import failureClip from '../../deliverables/failure/sessiz-onizleme.webm?url';
 import congenitalClip from '../../model-assets/congenital/sessiz-onizleme.mp4?url';
+import plaqueClip from '../../teslim/atherosclerosis/sessiz.webm?url';
+import padClip from '../../models/pad/media/silent.mp4?url';
+import aneurysmClip from '../../artifacts/aneurysm/sessiz.webm?url';
 
 declare const __MODEL_PAGES__: Partial<Record<string, string>>;
 
@@ -14,6 +17,9 @@ const recordings: Partial<Record<string, string>> = {
   mitral: mitralClip, aortic: aorticClip, coronary: coronaryClip, infarction: infarctionClip,
   failure: failureClip, congenital: congenitalClip, arrhythmia: './models/arrhythmia/media/walls.mp4',
   hypertension: './evidence/hypertension/silent.webm',
+  atherosclerosis: plaqueClip, pad: padClip, aneurysm: aneurysmClip,
+  varicose: './models/varicose/sessiz.webm', venous: './models/venous/sessiz-onizleme.webm',
+  dvt: './models/dvt/media/local.mp4', stroke: './models/stroke/sessiz-onizleme.mp4',
 };
 
 export const modelPages = __MODEL_PAGES__;
@@ -50,6 +56,7 @@ export function InlineModel({ id, page, title }: { id: string; page: string; tit
   const recording = recordings[id];
   const available = typeof window.WebGL2RenderingContext !== 'undefined';
   const [video, setVideo] = useState(!available && Boolean(recording));
+  const [embolicRoute, setEmbolicRoute] = useState(false);
   return <>
     <div className="panel-strip">
       <h2><Box size={16} /> {title}</h2>
@@ -58,7 +65,12 @@ export function InlineModel({ id, page, title }: { id: string; page: string; tit
       </button>}
     </div>
     {video && recording
-      ? <video className="case-model-video" aria-label={title + ' sessiz kaydı'} controls playsInline muted preload="metadata" src={recording} />
+      ? <>{id === 'dvt' && <div className="phase-switch" role="group" aria-label="Kayıt seçimi">
+          <button aria-pressed={!embolicRoute} onClick={() => setEmbolicRoute(false)}>Bacakta trombüs</button>
+          <button aria-pressed={embolicRoute} onClick={() => setEmbolicRoute(true)}>Pulmoner emboli rotası</button>
+        </div>}
+        <video className="case-model-video" aria-label={title + ' sessiz kaydı'} controls playsInline muted preload="metadata"
+          src={embolicRoute ? './models/dvt/media/route.mp4' : recording} /></>
       : <ModelFrame src={page + '?inline=1' + (openingViews[id] ?? '')} title={title} />}
   </>;
 }

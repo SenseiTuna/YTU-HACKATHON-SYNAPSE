@@ -39,7 +39,7 @@ function AtlasIndex({ active }: { active: Pathology }) {
   const [category, setCategory] = useState(active.category);
   useEffect(() => setCategory(active.category), [active.category]);
   return <section className="hud-panel case-index">
-    <div className="panel-strip"><h2><Layers3 size={15} /> Patoloji matrisi</h2><span>{pathologyCount} başlık</span></div>
+    <div className="panel-strip"><h2><Layers3 size={15} /> Patoloji matrisi</h2><span>{pathologyCount} vaka</span></div>
     <select className="case-picker" aria-label="Vaka seç" value={active.id}
       onChange={event => { window.location.hash = 'atlas/' + event.currentTarget.value; }}>
       {categories.map((name, index) => <optgroup label={name} key={name}>
@@ -140,6 +140,7 @@ function PathologyPanel({ pathology, cycle }: { pathology: Pathology; cycle: Ret
           <div><dt>Olası belirtiler</dt><dd>{pathology.signs}</dd></div>
           <div data-urgent={Boolean(pathology.urgent)}><dt><ShieldAlert size={14} /> Klinik risk</dt><dd>{pathology.risk}</dd></div>
         </dl>
+        <button className="motion-button" onClick={() => document.getElementById('clinical-heading')?.focus()}>Klinik değerlendirmeyi oku</button>
         <div className="case-sources">{sources.map(([label, href]) => <a key={href} className="source-link" href={href} target="_blank" rel="noreferrer">{label} <ArrowUpRight size={14} /></a>)}</div>
       </div>
     </section>

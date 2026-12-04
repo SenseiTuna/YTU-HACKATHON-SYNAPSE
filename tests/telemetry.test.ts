@@ -39,7 +39,7 @@ test('invalid data and duplicate timestamps with conflicting measurements are re
 });
 
 test('the catalog contains all categories and both valve variants', () => {
-  assert.equal(pathologyCount, 14);
+  assert.equal(pathologyCount, 15);
   assert.equal(new Set(pathologies.map(({ id }) => id)).size, 15);
   assert.deepEqual([0, 1, 2].map((category) => pathologies.filter((item) => item.category === category).length), [7, 4, 4]);
 });

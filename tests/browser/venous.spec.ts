@@ -1,0 +1,26 @@
+import { expect, test } from '@playwright/test'
+
+test('adım geri sarılırken uzun dönem ayak bileği kesiti sabit kalır', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  await page.goto('/venous.html?kesit=ankle&evre=0.76')
+  await expect(page.locator('main')).toHaveAttribute('data-ready', 'true')
+  const tissue = page.locator('.field canvas')
+  const pump = page.locator('.inset canvas')
+  const pixels = (canvas: typeof pump) => canvas.evaluate(async (el: HTMLCanvasElement) => {
+    await new Promise<void>(resolve => requestAnimationFrame(() => requestAnimationFrame(() => resolve())))
+    return el.toDataURL()
+  })
+  const longTerm = await pixels(tissue)
+  const relaxation = await pixels(pump)
+  await page.getByRole('button', { name: 'Adımı geri sar' }).click()
+  await expect(page.locator('main')).toHaveAttribute('data-phase', '0')
+  const startingPump = await pixels(pump)
+  await page.getByRole('button', { name: 'Kasılma', exact: true }).click()
+  const contracted = await pixels(pump)
+  expect(contracted).not.toBe(startingPump)
+  expect(contracted).not.toBe(relaxation)
+  expect(await pixels(tissue)).toBe(longTerm)
+  await page.getByRole('button', { name: 'Gevşeme', exact: true }).click()
+  expect(await pixels(pump)).toBe(relaxation)
+  expect(await pixels(tissue)).toBe(longTerm)
+})

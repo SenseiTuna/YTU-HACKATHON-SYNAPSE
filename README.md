@@ -3,7 +3,7 @@
 Vitruvian, dolaşım anatomisini taranabilir 3B model ve patoloji kesitleriyle gösteren bir telemetri konsoludur. [v2 önizlemesi](https://senseituna.github.io/YTU-HACKATHON-SYNAPSE/v2/) · [İlk Vitruvian sürümü](https://senseituna.github.io/YTU-HACKATHON-SYNAPSE/)
 
 - **Canlı telemetri ve saat** dinlenme (68 BPM), yüksek efor (148 BPM) ve stres ve uykusuzluk profillerini sentetik ölçümlerle gösterir. Dosya modunda konsol kayıtlı kanalları ve ölçüm özetini gösterir. Kan basıncının iki bileşeni de kayıtlıysa nabız basıncı hesaplanır.
-- **Patoloji ve Hastalık Atlası** üç kategoride 14 başlık ve 15 görünüm sunar. Kalp kapak hastalıkları aort darlığı ve mitral yetersizliği olarak iki görünüm içerir. Sistol ve diyastol düğmeleri kesiti sabitler. Renk odak bölgesini gösterir. DVT’de kesik hat, pıhtı koparsa akciğere ulaşabileceği rotayı temsil eder. Mekanizma, olası belirtiler, riskler ve klinik kaynaklar her vakanın yanında bulunur.
+- **Patoloji ve Hastalık Atlası** üç kategoride 15 vaka içerir. Vaka seçildiğinde etkileşimli model hologram alanında açılır. Aynı alanda sessiz kayda geçilebilir. Derin ven trombozunda yerel trombüs ve olası pulmoner emboli rotası ayrı ayrı izlenebilir. Her modelin altında nedenler, patofizyoloji, belirti ve muayene bulguları, tanısal yaklaşım, komplikasyonlar ve klinik kaynaklar bulunur.
 - **Tarama modeli** fareyle veya dokunarak döner. Tekerlek, artı/eksi ve dikey yön tuşları ölçeği değiştirir. WebGL kullanılamadığında Canvas modeli ve şematik kesit açılır. Azaltılmış hareket tercihinde görünümler durağan açılır.
 
 ## Yerel kullanım
@@ -55,7 +55,7 @@ Dosyalar tarayıcı belleğinde işlenir. Canlı saat bağlantısı için cihaz 
 
 ## Kaynaklar ve lisanslar
 
-On beş vakanın karşılaştırmaları, Latince–Türkçe yapı adları ve kaynakları `src/v2/caseGuides.ts` içinde yer alır. Mitral yetersizliği, aort darlığı, koroner darlık, akut enfarktüs, düşük ejeksiyon fraksiyonlu kalp yetersizliği, atriyal fibrilasyon, ventriküler septal defekt ve hipertansiyon sayfalarında 3B model doğrudan hologram alanında açılır. Aynı alandaki **Sessiz kayıt** düğmesi modelin videosunu gösterir.
+On beş vakanın sağlıklı–hastalıklı karşılaştırmaları ve Latince–Türkçe yapı adları `src/v2/caseGuides.ts` içinde yer alır. Ayrıntılı klinik metinler ve dayandıkları kılavuzlar `src/v2/clinicalHeart.ts` ve `src/v2/clinicalVascular.ts` dosyalarındadır.
 
 Bir model paketi proje kökünde `<kimlik>.html` veya `models/<kimlik>/index.html` girişi sunabilir. Vite mevcut girişleri geliştirme sunucusu başlarken ve üretim derlemesinde bulur. Her giriş kendi kontrollerini yükler. GitHub Pages üzerindeki V2 alt dizini için varlık yollarını göreli kullanın.
 

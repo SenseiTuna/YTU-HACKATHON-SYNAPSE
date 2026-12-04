@@ -29,7 +29,7 @@ test('sentetik profiller ölçümleri, dalgayı ve geri bildirimi günceller', a
 
 test('WebGL kamera, tekerlek ve termal katman kontrolleri çalışır', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
-  await page.goto('/#atlas/dvt');
+  await page.goto('/#telemetri');
   const lens = page.locator('.lens');
   const canvas = page.locator('canvas[data-engine]');
   await expect(canvas).toBeVisible();
@@ -46,7 +46,7 @@ test('WebGL kamera, tekerlek ve termal katman kontrolleri çalışır', async ({
   expect(picture.equals(await canvas.screenshot())).toBe(false);
   await page.getByRole('button', { name: 'Organ Zoom' }).click();
   await expect(lens).toHaveAttribute('data-focus', 'true');
-  await expect(page.locator('.scanner > .panel-strip h2')).toHaveText('Derin bacak veni');
+  await expect(page.locator('.scanner > .panel-strip h2')).toHaveText('Sol karıncık');
 });
 
 test('atlas her iki kapak evresini ve üç kategorinin kesitlerini açar', async ({ page }) => {
@@ -90,10 +90,12 @@ test('CSV, Apple XML ve EKG örnekleri yalnızca mevcut kanalları gösterir', a
 
 test('WebGL kullanılamazsa kesit ve Canvas görünümü açılır', async ({ page }) => {
   await page.addInitScript(() => Object.defineProperty(window, 'WebGL2RenderingContext', { value: undefined }));
-  await page.goto('/#atlas/pad');
+  await page.goto('/#telemetri');
   await expect(page.locator('canvas.anatomy-fallback')).toBeVisible();
   await expect(page.getByText('Canvas görünümü')).toBeVisible();
   await expect(page.getByRole('checkbox', { name: 'Termal ısı haritası' })).toBeDisabled();
+  await page.goto('/#atlas/pad');
+  await expect(page.locator('.scanner video')).toBeVisible();
   await expect(page.getByRole('img', { name: 'Periferik arter hastalığı şematik kesiti' })).toBeVisible();
 });
 
@@ -124,6 +126,12 @@ test('her vaka kendi karşılaştırmasını ve anatomik sözlüğünü açar', 
     await expect(reading.getByText('Sağlıklı dolaşım')).toBeVisible();
     await reading.locator('summary').press('Enter');
     await expect(reading.locator('dt[lang="la"]').filter({ hasText: term })).toBeVisible();
+    const clinical = reading.getByRole('region', { name: 'Klinik değerlendirme' });
+    await expect(clinical.locator('dl > dd')).toHaveCount(5);
+    for (const text of await clinical.locator('dl > dd').allTextContents()) {
+      expect(text.length).toBeGreaterThan(100);
+    }
+    expect(await clinical.getByRole('link').count()).toBeGreaterThanOrEqual(2);
     expect(await page.evaluate(() => document.documentElement.scrollWidth === innerWidth)).toBeTruthy();
   }
 });
