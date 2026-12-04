@@ -1,0 +1,112 @@
+.anatomy-viewport {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  isolation: isolate;
+  cursor: grab;
+  touch-action: pan-y;
+  user-select: none;
+}
+
+.anatomy-viewport[data-dragging='true'] {
+  cursor: grabbing;
+}
+
+.anatomy-viewport canvas {
+  display: block;
+}
+
+.anatomy-fallback {
+  width: 100%;
+  height: 100%;
+}
+
+.anatomy-marker {
+  --anatomy-marker-leader: clamp(20px, 3.2vw, 42px);
+  position: absolute;
+  top: -22px;
+  left: var(--anatomy-marker-leader);
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: #ffe2da;
+  cursor: pointer;
+  visibility: hidden;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.anatomy-marker[data-positioned='true'] {
+  visibility: visible;
+}
+
+.anatomy-marker-line {
+  position: absolute;
+  top: 21px;
+  right: 100%;
+  width: var(--anatomy-marker-leader);
+  height: 1px;
+  background: #ffa28e;
+  opacity: 0.92;
+  pointer-events: none;
+}
+
+.anatomy-marker-line::before {
+  position: absolute;
+  top: -2px;
+  left: -2px;
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: #ffd4bc;
+  box-shadow: 0 0 10px #ff8a69;
+  content: '';
+}
+
+.anatomy-marker-label {
+  display: inline-grid;
+  place-items: center;
+  width: 100%;
+  min-height: 26px;
+  border: 1px solid rgb(255 150 125 / 42%);
+  border-radius: 4px;
+  background: #101c2a;
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 1;
+  white-space: nowrap;
+}
+
+.anatomy-marker[data-direction='left'] {
+  left: calc(-1 * var(--anatomy-marker-leader) - 44px);
+}
+
+.anatomy-marker[data-direction='left'] .anatomy-marker-line {
+  right: auto;
+  left: 100%;
+}
+
+.anatomy-marker[data-direction='left'] .anatomy-marker-line::before {
+  right: -2px;
+  left: auto;
+}
+
+.anatomy-marker:hover .anatomy-marker-label,
+.anatomy-marker:focus-visible .anatomy-marker-label {
+  border-color: #ffab95;
+  background: #30232d;
+}
+
+.anatomy-marker:focus-visible {
+  outline: 0;
+}
+
+.anatomy-marker:focus-visible .anatomy-marker-label {
+  outline: 2px solid #ffab95;
+  outline-offset: 3px;
+}
