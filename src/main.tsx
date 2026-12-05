@@ -7,7 +7,6 @@ import { english, languageUrl, useEnglishEntry } from './v2/locale';
 const Console = lazy(() => import('./v2/Console'));
 const Welcome = lazy(() => import('./welcome/Welcome'));
 const welcomeTitle = document.title;
-const consoleTitle = 'Vitruvian v2.4 | Dolaşım Telemetrisi';
 
 function watchLocation(update: () => void) {
   window.addEventListener('hashchange', update);
@@ -26,7 +25,7 @@ function isWelcome() {
 function Entry() {
   const welcome = useSyncExternalStore(watchLocation, isWelcome);
   useLayoutEffect(() => {
-    document.title = welcome ? welcomeTitle : consoleTitle;
+    if (welcome) document.title = welcomeTitle;
   }, [welcome]);
   return <Suspense fallback={<p role="status">{english ? 'Loading Vitruvian…' : 'Vitruvian yükleniyor…'}</p>}>
     {welcome ? <Welcome /> : <Console />}

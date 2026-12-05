@@ -193,6 +193,11 @@ export default function Console() {
   }, [lightTheme]);
   const route = useSyncExternalStore(watchRoute, getRoute);
   const atlas = route.startsWith('#atlas');
+  useLayoutEffect(() => {
+    document.title = atlas
+      ? 'Vitruvian v2.4 | Patoloji ve Hastalık Atlası'
+      : 'Vitruvian v2.4 | Dolaşım Telemetrisi';
+  }, [atlas]);
   const [routePath, query] = route.split('?');
   const pathology = atlas ? pathologies.find((item) => routePath === '#atlas/' + item.id) : undefined;
   const embolismView = pathology?.id === 'dvt' && new URLSearchParams(query).get('mode') === 'route';

@@ -131,9 +131,6 @@ html:has(.welcome-track), body:has(.welcome-track) {
   transform: translateY(calc((1 - var(--welcome-progress)) * 1rem));
 }
 
-.welcome-track[data-motion="ready"] .welcome-copy-grid:focus-within .welcome-intro { opacity: 0; }
-.welcome-track[data-motion="ready"] .welcome-greeting:focus-within { opacity: 1; transform: none; }
-
 .welcome-enter {
   display: inline-flex;
   align-items: center;

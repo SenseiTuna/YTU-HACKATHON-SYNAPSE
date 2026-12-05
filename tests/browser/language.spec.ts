@@ -7,11 +7,11 @@ test('the language control keeps the atlas route and opens translated clinical c
   test.skip(!(await request.get('./en/')).ok() || !existsSync('dist/en/index.html'), 'Run npm run build:site first.');
   await page.goto('./#atlas/aortic');
   await expect(page.locator('html')).toHaveAttribute('lang', 'tr');
-  await expect(page).toHaveTitle('Vitruvian v2.4 | Dolaşım Telemetrisi');
+  await expect(page).toHaveTitle('Vitruvian v2.4 | Patoloji ve Hastalık Atlası');
   await page.getByRole('link', { name: 'English', exact: true }).click();
   await expect(page).toHaveURL(/\/en\/#atlas\/aortic$/);
   await expect(page.locator('html')).toHaveAttribute('lang', 'en');
-  await expect(page).toHaveTitle('Vitruvian v2.4 | Circulatory Telemetry');
+  await expect(page).toHaveTitle('Vitruvian v2.4 | Pathology and Disease Atlas');
   await expect(page.getByRole('heading', { name: 'Pathology and Disease Atlas' })).toBeVisible();
   await expect(page.getByRole('heading', { name: 'Clinical assessment' })).toBeVisible();
   await expect(page.locator('.clinical-reading')).toContainText(/aortic valve/i);
