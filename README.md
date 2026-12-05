@@ -31,7 +31,7 @@ Asistan, 35 vakada [tanımlı anatomik odaklardan](src/v2/modelFocus.ts) ilgili 
 
 Yanıt beklenirken sohbet **Düşünüyor…** durumunu gösterir. Yanıt ekranda göründükten sonra atlas eşleşen modeli açar ve sahne animasyonunu başlatır. Llama yalnızca metin döndürdüğünde model yerel vaka kataloğundan seçilir. Yanıt beklenirken başka bir sayfaya geçersen uygulama bulunduğun sayfada kalır. Üst çubuktaki tema düğmesi açık ve koyu görünüm arasında geçiş yapar. Tercih tarayıcıda saklanır ve hologram koyu bir sahnede gösterilir.
 
-Masaüstünde asistan, hologramın yanında açılır. Sol kenarını sürükleyerek veya kenara odaklanıp ok tuşlarına basarak genişliğini değiştir. Dar ekranda asistan altta açılır ve okuma alanını büyüten bir düğme sunar. Yanıtta, atlasla eşleşen organlara doğrudan bağlantı gösterilebilir.
+Asistan ekranın sağ alt köşesinde, içeriğin üzerinde açılır. Sol kenarını sürükleyerek veya kenara odaklanıp ok tuşlarına basarak genişliğini değiştir. Dar ekranda asistan altta açılır ve okuma alanını büyüten bir düğme sunar. Yanıtta, atlasla eşleşen organlara doğrudan bağlantı gösterilebilir.
 
 Uygulama hastalık adını kendi atlas kataloğunda eşleştirir. `Amfizem`, `KOAH nedir?` ve `anfizem nedir?` aynı vaka görünümünü açar. `multiple scleroz nedir` sorusu Multipl Skleroz’a eşleşir. Asistan vaka bilgilerini ve klinik kaynaklarını yanıta ekler. Katalog, yeni vakaların ekrandaki adlarını otomatik olarak aramaya dahil eder. Yazım farkı tek bir vakaya karşılık geldiğinde düzeltilir. Birden fazla vaka anıldığında asistan tek bir modeli kendiliğinden seçmez. Alternatif adlar ve kısaltmalar [vaka eşleştirme kaydında](src/v2/caseMatching.ts) tanımlanır.
 

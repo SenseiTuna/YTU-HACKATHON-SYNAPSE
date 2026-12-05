@@ -65,34 +65,7 @@
   .assistant-terminal[data-open="true"][data-expanded="true"] { max-height: min(680px, 80dvh); }
 }
 @media (min-width: 1100px) {
-  .console-workspace:has(> .assistant-terminal[data-open="true"]) {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) auto;
-    max-width: 1740px;
-    margin-inline: auto;
-  }
-  .console-workspace:has(> .assistant-terminal[data-open="true"]) > .console {
-    width: 100%;
-    padding-inline-end: 18px;
-  }
-  .console-workspace:has(> .assistant-terminal[data-open="true"]) .hud-layout {
-    grid-template-columns: minmax(0, 1fr) minmax(200px, 32%);
-  }
-  .console-workspace:has(> .assistant-terminal[data-open="true"]) .hud-controls {
-    grid-column: 1 / -1;
-    grid-row: 2;
-    grid-template-columns: repeat(auto-fit, minmax(185px, 1fr));
-  }
-  .console-workspace:has(> .assistant-terminal[data-open="true"]) .hud-controls > .case-index {
-    grid-column: 1 / -1;
-  }
-  .assistant-terminal[data-open="true"] {
-    position: sticky;
-    inset: 16px auto auto;
-    width: var(--assistant-width);
-    align-self: start;
-    margin: 24px clamp(16px, 2.45vw, 40px) 16px 0;
-  }
+  .assistant-terminal[data-open="true"] { width: var(--assistant-width); }
   .assistant-resize {
     position: absolute;
     inset: 0 auto 0 -12px;

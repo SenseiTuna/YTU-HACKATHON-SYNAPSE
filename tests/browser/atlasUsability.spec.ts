@@ -19,12 +19,17 @@ test('atlas araması Latince yapı adından organa ve yazım hatalı hastalıkta
   await expect(page.frameLocator('.scanner iframe').locator('canvas').first()).toBeVisible();
 });
 
-test('masaüstünde asistan modelin yanında boyutlanır, telefonda panel büyütülüp kapatılır', async ({ page }) => {
+test('asistan modelin üzerinde açılır ve boyutlanırken yerleşimi korur', async ({ page }) => {
   await page.goto('./#atlas/organ/heart');
+  const scanner = page.locator('.scanner');
+  const original = await scanner.boundingBox();
+  expect(original).not.toBeNull();
   const terminal = page.getByRole('region', { name: 'Sağlık Asistanı' });
   const toggle = terminal.getByRole('button', { name: 'Sağlık Asistanı' });
   await toggle.click();
   await expect(toggle).toHaveAttribute('aria-expanded', 'true');
+  await expect(terminal).toHaveCSS('position', 'fixed');
+  expect(await scanner.boundingBox()).toEqual(original);
   if (page.viewportSize()!.width >= 1100) {
     const handle = terminal.getByRole('separator', { name: 'Asistan paneli genişliği' });
     await expect(terminal).toHaveCSS('width', '380px');
@@ -37,20 +42,30 @@ test('masaüstünde asistan modelin yanında boyutlanır, telefonda panel büyü
     await page.mouse.move(grip.x + grip.width / 2 - 35, grip.y + grip.height / 2, { steps: 3 });
     await page.mouse.up();
     await expect(terminal).toHaveCSS('width', '435px');
-    const scanner = (await page.locator('.scanner').boundingBox())!;
-    const panel = (await terminal.boundingBox())!;
-    expect(scanner.x + scanner.width).toBeLessThan(panel.x);
-    await page.getByRole('button', { name: 'Yakınlaştır', exact: true }).click();
-    await expect(page.locator('.lens-scale')).toHaveText('%118');
+    expect(await scanner.boundingBox()).toEqual(original);
   } else {
     const expand = terminal.getByRole('button', { name: 'Paneli genişlet' });
     await expand.click();
     await expect(terminal.getByRole('button', { name: 'Paneli alçalt' })).toHaveAttribute('aria-pressed', 'true');
+    expect(await scanner.boundingBox()).toEqual(original);
     await terminal.getByRole('button', { name: 'Paneli alçalt' }).click();
     await expect(expand).toHaveAttribute('aria-pressed', 'false');
   }
   await toggle.press('Escape');
   await expect(toggle).toHaveAttribute('aria-expanded', 'false');
+  expect(await scanner.boundingBox()).toEqual(original);
+});
+
+test('asistan canlı telemetriyi yeniden boyutlandırmaz', async ({ page }) => {
+  await page.goto('./#telemetri');
+  const scanner = page.locator('.scanner');
+  const biometricFlow = page.locator('.hero-metric');
+  const original = [await scanner.boundingBox(), await biometricFlow.boundingBox()];
+  expect(original.every(Boolean)).toBe(true);
+  const toggle = page.getByRole('region', { name: 'Sağlık Asistanı' }).getByRole('button', { name: 'Sağlık Asistanı' });
+  await toggle.click();
+  await expect(toggle).toHaveAttribute('aria-expanded', 'true');
+  expect([await scanner.boundingBox(), await biometricFlow.boundingBox()]).toEqual(original);
 });
 
 test('asistan ilgili organa atlas bağlantısı ekler', async ({ page }) => {

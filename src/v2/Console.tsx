@@ -380,7 +380,6 @@ export default function Console() {
       </div>
     </header>
 
-    <div className="console-workspace">
     <main id="main" className="console" tabIndex={-1}>
       <div className="console-head">
         <div><span className="mode-path"><Radio size={13} />{atlas ? 'Anatomi / ' + (pathology ? 'Dolaşım' : organ?.system ?? (system || 'Tüm sistemler')) : 'Dolaşım / Canlı tarama'}</span>
@@ -507,7 +506,6 @@ export default function Console() {
     <AssistantTerminal key={(account?.id ?? 'guest') + '/' + recordRevision} caseId={modelId}
       caseName={caseName} account={account} launch={assistantLaunch}
       telemetry={!atlas && useRecord ? summary : undefined} onTelemetryFocus={focusTelemetry} />
-    </div>
     {dialog && <DataDialog close={() => setDialog(false)} onLoad={(data, name, review) => {
       setRecordRevision(value => value + 1); setAutomaticReview(review);
       setSamples(data); setUseRecord(true); setTelemetryFocus(undefined); setFile(name); setCursor(data.length - 1); setDialog(false); window.location.hash = 'telemetri';
