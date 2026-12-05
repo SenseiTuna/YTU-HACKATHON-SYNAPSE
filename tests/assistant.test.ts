@@ -81,7 +81,7 @@ test('ölçüm açıklaması doğrulanmış organ ve kaynakları kullanır, kiş
   const answer = await result.json();
   assert.equal(answer.scene, undefined);
   assert.match(answer.text, /Ortalama 72 atım\/dk/);
-  assert.match(answer.text, /Ortalama 98 %/);
+  assert.match(answer.text, /Ortalama %98/);
   assert.match(answer.text, /oksijen doygunluğunun tahminidir.*sensör ölçümleri yanılabilir/);
   assert(answer.sources.some((source: { url: string }) => source.url.includes('fda.gov')));
   assert(answer.sources.some((source: { url: string }) => source.url.includes('medlineplus.gov')));
@@ -99,12 +99,14 @@ test('asistan ölçümü iyi veya normal diye sınıflandırırsa yanıtı doğr
 });
 
 test('English measurement responses keep the numeric summary and safe explanation in English', async () => {
-  const result = await worker.fetch(request({ locale: 'en', kind: 'review', telemetry }), {
+  const mixed = { ...telemetry, metrics: [...telemetry.metrics, { channel: 'spo2', min: 96, max: 99, mean: 98.5, count: 3 }] };
+  const result = await worker.fetch(request({ locale: 'en', kind: 'review', telemetry: mixed }), {
     ...env, AI: { run: async () => ({ response: 'The measurements look good and normal.' }) },
   });
   const answer = await result.json();
   assert.equal(result.status, 200);
   assert.match(answer.text, /Pulse: 3 recordings\. Average 72 bpm/);
+  assert.match(answer.text, /Average 98\.5%, range 96%–99%/);
   assert.match(answer.text, /heartbeats per minute/);
   assert.doesNotMatch(answer.text, /normal|iyi|atım/);
 });

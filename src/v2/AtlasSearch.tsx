@@ -52,11 +52,11 @@ export function AtlasSearch() {
       dialog.current?.showModal();
       input.current?.focus();
     }}>
-      <Search size={16} /> Atlas'ta ara
+      <Search size={16} /> Atlasta ara
     </button>
     <dialog ref={dialog} className="hud-dialog atlas-search" aria-labelledby="atlas-search-title" onClose={() => setQuery('')}>
       <div className="panel-strip">
-        <strong id="atlas-search-title">Atlas'ta ara</strong>
+        <strong id="atlas-search-title">Atlasta ara</strong>
         <button className="icon-button" type="button" aria-label="Aramayı kapat" onClick={() => dialog.current?.close()}><X size={17} /></button>
       </div>
       <form onSubmit={event => {

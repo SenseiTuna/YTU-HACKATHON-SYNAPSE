@@ -1,3 +1,4 @@
+import { formatFixed } from '../../v2/locale';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { createRoot } from 'react-dom/client';
 import { Activity, Box, Eye, Layers2, Minus, Pause, Play, Plus, RotateCcw, StepForward } from 'lucide-react';
@@ -13,7 +14,7 @@ const normalView = {yaw:0,pitch:0,zoom:1,location:false};
 const query = new URLSearchParams(location.search);
 const initialMode = query.get('view') as Mode;
 const clamp = (v:number,lo:number,hi:number) => Math.max(lo,Math.min(hi,v));
-const stamp = (v:number) => v.toLocaleString('tr-TR',{minimumFractionDigits:2,maximumFractionDigits:2});
+const stamp = (v:number) => formatFixed(v, 2);
 const guide = [
   { duration: 1.5, mode: 'healthy', electrical: true },
   { duration: 1.5, mode: 'healthy', electrical: false },

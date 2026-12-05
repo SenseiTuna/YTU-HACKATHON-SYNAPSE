@@ -1,3 +1,4 @@
+import { formatFixed } from '../../v2/locale';
 import { useEffect, useRef, useState, type RefObject } from 'react';
 import { createRoot } from 'react-dom/client';
 import { Canvas, useFrame } from '@react-three/fiber';
@@ -105,7 +106,7 @@ function Preview() {
     {mode==='route' && <section><h2>Geçişleri incele</h2>{routeStops.map(stop=><button key={stop.time} onClick={()=>jump(stop.time)}>{stop.label}</button>)}</section>}
     <details><summary>Model notu</summary><p>Diz arkasındaki toplardamar uzun ekseninde ve ona dik düzlemde açılır. Parçacıklar kanın dönüş yönünü gösterir. Olası emboli yolu seçildiğinde pıhtının küçük bir parçası sağ kalpten geçerek akciğer atardamarının bir dalında durur. Gösterim süresi şematiktir.</p></details>
     </aside></section>
-    <section className="transport"><h2>Oynatma</h2><div className="row"><button onClick={()=>{if(time>=12)seek(0);play(!playing);}}>{playing?'Duraklat':'Oynat'}</button><button onClick={()=>jump(Math.min(time+1/24,12))}>Kare ilerlet</button><input aria-label="Model zamanı" type="range" min="0" max="12" step=".001" value={time} onChange={e=>jump(Number(e.target.value))}/><output>{time.toLocaleString('tr-TR',{minimumFractionDigits:1,maximumFractionDigits:1})} sn</output></div></section>
+    <section className="transport"><h2>Oynatma</h2><div className="row"><button onClick={()=>{if(time>=12)seek(0);play(!playing);}}>{playing?'Duraklat':'Oynat'}</button><button onClick={()=>jump(Math.min(time+1/24,12))}>Kare ilerlet</button><input aria-label="Model zamanı" type="range" min="0" max="12" step=".001" value={time} onChange={e=>jump(Number(e.target.value))}/><output>{formatFixed(time, 1)} sn</output></div></section>
     <footer><a href={mediaRoot+'local.mp4'}>Yerel sessiz kayıt</a><a href={mediaRoot+'route.mp4'}>Emboli yolu kaydı</a></footer>
   </main>;
 }

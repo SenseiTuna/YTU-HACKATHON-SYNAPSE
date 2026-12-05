@@ -7,9 +7,11 @@ test('the language control keeps the atlas route and opens translated clinical c
   test.skip(!(await request.get('./en/')).ok() || !existsSync('dist/en/index.html'), 'Run npm run build:site first.');
   await page.goto('./#atlas/aortic');
   await expect(page.locator('html')).toHaveAttribute('lang', 'tr');
+  await expect(page).toHaveTitle('Vitruvian v2.4 | Dolaşım Telemetrisi');
   await page.getByRole('link', { name: 'English', exact: true }).click();
   await expect(page).toHaveURL(/\/en\/#atlas\/aortic$/);
   await expect(page.locator('html')).toHaveAttribute('lang', 'en');
+  await expect(page).toHaveTitle('Vitruvian v2.4 | Circulatory Telemetry');
   await expect(page.getByRole('heading', { name: 'Pathology and Disease Atlas' })).toBeVisible();
   await expect(page.getByRole('heading', { name: 'Clinical assessment' })).toBeVisible();
   await expect(page.locator('.clinical-reading')).toContainText(/aortic valve/i);
@@ -71,4 +73,23 @@ test('the English account screen shows membership and uses the existing callback
   await expect(dialog.getByRole('heading', { name: 'Membership' })).toBeVisible();
   await expect(dialog.getByText('Open access', { exact: true })).toBeVisible();
   await expect(dialog.getByLabel('Language')).toBeVisible();
+});
+
+test('viewer controls and number formats follow the selected language', async ({ page }) => {
+  test.skip(!existsSync('dist/en/index.html'), 'Run npm run build:site first.');
+
+  await page.goto('./#telemetri');
+  await page.getByRole('button', { name: 'Yakınlaştır', exact: true }).click();
+  await expect(page.locator('.lens-scale')).toHaveText('%118');
+  await expect(page.getByTestId('bpm')).toHaveText('68 atım/dk');
+
+  await page.getByRole('link', { name: 'English', exact: true }).click();
+  await page.getByRole('button', { name: 'Zoom in', exact: true }).click();
+  await expect(page.locator('.lens-scale')).toHaveText('118%');
+  await expect(page.getByTestId('bpm')).toHaveText(/68 bpm/i);
+
+  await page.goto('./en/atherosclerosis.html');
+  await expect(page).toHaveTitle('Atherosclerosis | Vitruvian');
+  await expect(page.getByLabel('Vessel wall section', { exact: true })).toBeVisible();
+  await expect(page.getByText('Blood flow', { exact: true }).first()).toBeVisible();
 });

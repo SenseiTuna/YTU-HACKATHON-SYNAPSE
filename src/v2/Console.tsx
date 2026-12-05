@@ -23,7 +23,7 @@ import { FavoriteButton, useFavorites } from './Favorites';
 import type { AccountSession } from './accountLibrary';
 import { parseTelemetry, profiles, type TelemetrySample } from './telemetry';
 import { telemetryOrgans, type TelemetryOrgan } from './telemetryChannels';
-import { english, languageUrl, rememberLanguage } from './locale';
+import { english, formatFixed, formatPercent, languageUrl, rememberLanguage } from './locale';
 import type { ScanLayers } from './ScannerScene';
 import './hud.css';
 
@@ -401,7 +401,7 @@ export default function Console() {
               {angleSteps.map(({ label, name, angle, Icon }) => <button key={label} title={name} aria-label={name} aria-pressed={!focus && compass === angle}
                 onClick={() => { resetCamera(); setAngle(angle); }}><Icon size={15} />{label}</button>)}
               <button className="organ-camera" disabled={!pathology && !organ} aria-pressed={focus} onClick={toggleFocus}>
-                <Focus size={16} />{focus ? 'Tam vücuda dön' : organMap ? 'Seçili organa yaklaş' : 'Organ Zoom'}
+                <Focus size={16} />{focus ? 'Tam vücuda dön' : organMap ? 'Seçili organa yaklaş' : 'Organa yakınlaş'}
               </button>
             </div>
           </section>
@@ -421,7 +421,7 @@ export default function Console() {
             <div className="target-body">
               <strong>{organ?.name ?? (pathology ? target.name : 'Tam vücut')}</strong>
               {organ ? <span lang="la">{organ.latin}</span> : pathology && <>
-              <dl className="coordinates">{target.point.map((value, index) => <div key={index}><dt>{'XYZ'[index]}</dt><dd>{value >= 0 ? '+' : ''}{value.toFixed(2)}</dd></div>)}</dl>
+              <dl className="coordinates">{target.point.map((value, index) => <div key={index}><dt>{'XYZ'[index]}</dt><dd>{value >= 0 ? '+' : ''}{formatFixed(value, 2)}</dd></div>)}</dl>
               <span>Model koordinatları</span>
               </>}
               {!atlas && current.systolic !== undefined && current.diastolic !== undefined &&
@@ -480,7 +480,7 @@ export default function Console() {
               <button className="icon-button" aria-label="Uzaklaştır" disabled={zoom <= .83} onClick={() => setZoom(clampZoom(zoom - .18))}><Minus size={18} /></button>
               <button className="icon-button" aria-label="Kamerayı sıfırla" onClick={resetCamera}><RotateCcw size={16} /></button>
             </div>
-            <span className="lens-scale mono">%{Math.round(zoom * 100)}</span>
+            <span className="lens-scale mono">{formatPercent(Math.round(zoom * 100))}</span>
             {!pathology && hover && <span className="organ-hover"><strong>{hover.name}</strong><small lang="la">{hover.latin}</small></span>}
           </div>
           <div className="scanner-footer">

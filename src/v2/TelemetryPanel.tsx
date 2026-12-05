@@ -1,7 +1,7 @@
 import { useEffect, useRef } from 'react';
 import { Activity, ArrowDownRight, Gauge, HeartPulse, Waves } from 'lucide-react';
 import { profiles, pulsePressure, type TelemetrySample } from './telemetry';
-import { formatLocale } from './locale';
+import { formatLocale, formatPercent } from './locale';
 
 export const number = new Intl.NumberFormat(formatLocale, { maximumFractionDigits: 1 });
 
@@ -65,7 +65,7 @@ function Waveform({ samples, position, bpm, moving }: { samples: TelemetrySample
   const label = demo ? 'Sentetik EKG dalgası' : electrical ? 'Kayıtlı EKG' : 'Nabız zaman serisi';
   return (
     <div className="signal">
-      <div className="signal-title"><span><Activity size={15} />{label}</span><span>{demo ? 'Şematik sinyal' : electrical ? 'mV' : 'BPM'}</span></div>
+      <div className="signal-title"><span><Activity size={15} />{label}</span><span>{demo ? 'Şematik sinyal' : electrical ? 'mV' : 'atım/dk'}</span></div>
       <svg className="signal-chart" viewBox="0 0 324 110" preserveAspectRatio="none" role="img" aria-label={label}>
         <path d="M0 27H324 M0 54H324 M0 81H324 M54 0V110 M108 0V110 M162 0V110 M216 0V110 M270 0V110" className="signal-grid" />
         {demo && <path ref={line} d={demoTrace(bpm ?? 68)} className="signal-line" />}
@@ -96,7 +96,7 @@ export function TelemetryPanel({ profile, setProfile, samples, cursor, setCursor
       <div className="panel-strip"><h2><HeartPulse size={16} /> Biyometrik akış</h2><span className={demo ? 'tag-demo' : 'tag-record'}>{demo ? 'Sentetik profil' : 'Dosya kaydı'}</span></div>
       <div className="hero-metric">
         <span>{demo ? 'Anlık nabız' : 'bpmKind' in current && current.bpmKind ? 'Etkinlikte ortalama nabız' : 'Kayıtlı nabız'}</span>
-        <strong data-testid="bpm">{current.bpm === undefined ? '—' : number.format(current.bpm)} <small>BPM</small></strong>
+        <strong data-testid="bpm">{current.bpm === undefined ? '—' : number.format(current.bpm)} <small>atım/dk</small></strong>
         <span className="beat-icon" aria-hidden="true"><Activity size={52} strokeWidth={1} /></span>
       </div>
       <Waveform samples={samples} position={cursor} bpm={current.bpm} moving={moving} />
@@ -107,7 +107,7 @@ export function TelemetryPanel({ profile, setProfile, samples, cursor, setCursor
       </label>}
       <dl className="telemetry-grid">
         <div><dt>Kan basıncı <small>NIBP</small></dt><dd data-testid="nibp">{current.systolic !== undefined && current.diastolic !== undefined ? number.format(current.systolic) + '/' + number.format(current.diastolic) : '—'} <small>mmHg</small></dd></div>
-        <div><dt>Oksijen satürasyonu <small>SpO₂</small></dt><dd>{current.spo2 === undefined ? '—' : number.format(current.spo2)} <small>%</small></dd></div>
+        <div><dt>Oksijen satürasyonu <small>SpO₂</small></dt><dd>{current.spo2 === undefined ? '—' : formatPercent(current.spo2)}</dd></div>
         <div><dt>Atım değişkenliği <small>HRV</small></dt><dd>{current.hrv === undefined ? '—' : number.format(current.hrv)} <small>ms</small></dd></div>
         <div><dt>Damar direnci <small>SVR</small></dt><dd>{current.resistance === undefined ? '—' : number.format(current.resistance)} <small>dyn·s/cm⁵</small></dd></div>
       </dl>
@@ -117,7 +117,7 @@ export function TelemetryPanel({ profile, setProfile, samples, cursor, setCursor
       <div className="panel-strip"><h2><Gauge size={16} /> Telemetri profilleri</h2><span>Simülasyon</span></div>
       <div className="profile-list">
         {profiles.map((item, index) => <button key={item.title} type="button" aria-pressed={demo && profile === index} onClick={() => setProfile(index)}>
-          <span className="profile-id">0{index + 1}</span><span>{item.title}</span><strong>{item.bpm} <small>BPM</small></strong>
+          <span className="profile-id">0{index + 1}</span><span>{item.title}</span><strong>{item.bpm} <small>atım/dk</small></strong>
         </button>)}
         {restoreRecord && <button type="button" onClick={restoreRecord}><ArrowDownRight size={14} /><span>Dosya kaydına dön</span></button>}
       </div>
@@ -128,10 +128,10 @@ export function TelemetryPanel({ profile, setProfile, samples, cursor, setCursor
       <div className="report-body">
         <strong><ArrowDownRight size={16} />{demo ? reference.title : 'Ölçüm özeti'}</strong>
         <p>{demo ? reference.note : bpmValues.length
-          ? 'Seçili ana kadarki nabız aralığı ' + number.format(range.low) + '–' + number.format(range.high) + ' BPM.'
+          ? 'Seçili ana kadarki nabız aralığı ' + number.format(range.low) + '–' + number.format(range.high) + ' atım/dk.'
           : 'Seçili ana kadar nabız verisi kaydedilmemiş.'}</p>
         <div className="report-metrics">
-          {demo && <span>Referansa göre <b>{delta > 0 ? '+' : ''}{delta} BPM</b></span>}
+          {demo && <span>Referansa göre <b>{delta > 0 ? '+' : ''}{delta} atım/dk</b></span>}
           {pressure !== null && <span>Nabız basıncı <b>{number.format(pressure)} mmHg</b></span>}
           {!demo && <span>Ölçüm <b>{cursor + 1}/{samples.length}</b></span>}
         </div>

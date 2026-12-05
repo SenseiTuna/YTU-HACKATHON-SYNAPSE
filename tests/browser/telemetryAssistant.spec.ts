@@ -58,6 +58,6 @@ test('Garmin TCX zaman damgalı nabız örneklerini okur', async ({ page }) => {
       '</Track></Lap></Activity></Activities></TrainingCenterDatabase>',
     ),
   });
-  await expect(page.getByTestId('bpm')).toHaveText('83 BPM');
+  await expect(page.getByTestId('bpm')).toHaveText('83 atım/dk');
   await expect(page.getByText('Dosya kaydı etkin', { exact: true })).toBeVisible();
 });

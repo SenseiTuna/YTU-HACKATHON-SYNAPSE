@@ -4,6 +4,19 @@ declare const __SOURCE_TITLES__: Record<string, string>;
 export const english = __VITRUVIAN_ENGLISH__;
 export const appLanguage = english ? 'en' : 'tr';
 export const formatLocale = english ? 'en-US' : 'tr-TR';
+const percentage = new Intl.NumberFormat(formatLocale, { style: 'percent', maximumFractionDigits: 1 });
+const fixedDecimals = [1, 2].map(digits => new Intl.NumberFormat(formatLocale, {
+  minimumFractionDigits: digits, maximumFractionDigits: digits, useGrouping: false,
+}));
+
+export function formatPercent(value: number) {
+  return percentage.format(value / 100);
+}
+
+export function formatFixed(value: number, digits: 1 | 2) {
+  return fixedDecimals[digits - 1].format(value);
+}
+
 const preference = 'vitruvian-language';
 const sourceTitles = __SOURCE_TITLES__;
 

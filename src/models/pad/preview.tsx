@@ -1,3 +1,4 @@
+import { formatFixed } from '../../v2/locale';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { createRoot } from 'react-dom/client';
 import { Activity, BookOpen, ChevronRight, Focus, Layers2, Maximize2, Minus, Pause, Play, Plus, RotateCcw, ScanLine, Tags } from 'lucide-react';
@@ -103,7 +104,7 @@ function Preview() {
     return () => window.removeEventListener('keydown', key);
   }, [clean, leaveClean]);
   const phase = (time % duration) / duration;
-  const phaseText = (effort === 'walk' ? 'Adım' : 'Dinlenme') + ' ' + (phase * duration).toFixed(1).replace('.', ',') + ' sn';
+  const phaseText = (effort === 'walk' ? 'Adım' : 'Dinlenme') + ' ' + formatFixed(phase * duration, 1) + ' sn';
   return <main className={'workbench' + (clean ? ' clean' : '')}>
     <header className="mast">
       <div className="wordmark"><Activity aria-hidden="true" size={24} />Vitruvian</div>

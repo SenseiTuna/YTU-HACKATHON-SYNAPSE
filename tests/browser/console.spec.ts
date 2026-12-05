@@ -13,15 +13,15 @@ test('sentetik profiller ölçümleri, dalgayı ve geri bildirimi günceller', a
   await expect(page.getByRole('heading', { name: 'Dolaşım telemetrisi' })).toBeVisible();
   await expect(page.getByText('Saat bağlantısı yok')).toBeVisible();
   await expect(page.getByText('Sentetik profil')).toBeVisible();
-  await expect(page.getByTestId('bpm')).toHaveText('68 BPM');
+  await expect(page.getByTestId('bpm')).toHaveText('68 atım/dk');
   const line = page.locator('.signal-line');
   const initialShape = await line.getAttribute('d');
   await page.getByRole('button', { name: /Yüksek efor/ }).click();
-  await expect(page.getByTestId('bpm')).toHaveText('148 BPM');
+  await expect(page.getByTestId('bpm')).toHaveText('148 atım/dk');
   await expect(line).not.toHaveAttribute('d', initialShape!);
-  await expect(page.locator('.report')).toContainText('+80 BPM');
+  await expect(page.locator('.report')).toContainText('+80 atım/dk');
   await page.getByRole('button', { name: /Stres ve uykusuzluk/ }).click();
-  await expect(page.getByTestId('bpm')).toHaveText('91 BPM');
+  await expect(page.getByTestId('bpm')).toHaveText('91 atım/dk');
   await expect(page.locator('canvas[data-engine]')).toBeVisible();
   expect(await page.evaluate(() => document.documentElement.scrollWidth === innerWidth)).toBeTruthy();
   expect(errors).toEqual([]);
@@ -45,7 +45,7 @@ test('WebGL kamera, tekerlek ve termal katman kontrolleri çalışır', async ({
   await page.getByRole('checkbox', { name: 'Termal ısı haritası' }).uncheck();
   await expect(page.getByRole('checkbox', { name: 'Termal ısı haritası' })).not.toBeChecked();
   expect(picture.equals(await canvas.screenshot())).toBe(false);
-  await page.getByRole('button', { name: 'Organ Zoom' }).click();
+  await page.getByRole('button', { name: 'Organa yakınlaş' }).click();
   await expect(lens).toHaveAttribute('data-focus', 'true');
   await expect(page.locator('.scanner > .panel-strip h2')).toHaveText('Kalp');
 });
@@ -69,14 +69,14 @@ test('atlas her iki kapak evresini ve üç kategorinin kesitlerini açar', async
 test('CSV, Apple XML ve EKG örnekleri yalnızca mevcut kanalları gösterir', async ({ page }) => {
   await page.goto('/');
   await upload(page, 'nabiz.csv', 'timestamp,bpm\n2026-12-04T12:10:00Z,78\n2026-12-04T12:10:05Z,81');
-  await expect(page.getByTestId('bpm')).toHaveText('81 BPM');
+  await expect(page.getByTestId('bpm')).toHaveText('81 atım/dk');
   await expect(page.getByTestId('nibp')).toContainText('—');
   await expect(page.getByRole('img', { name: 'Nabız zaman serisi' })).toBeVisible();
   await page.getByRole('button', { name: /Yüksek efor/ }).click();
   await page.getByRole('button', { name: 'Dosya kaydına dön' }).click();
-  await expect(page.getByTestId('bpm')).toHaveText('81 BPM');
+  await expect(page.getByTestId('bpm')).toHaveText('81 atım/dk');
   await upload(page, 'export.xml', '<HealthData><Record type="HKQuantityTypeIdentifierHeartRate" startDate="2026-12-04 12:00:00 +0300" value="93"/></HealthData>');
-  await expect(page.getByTestId('bpm')).toHaveText('93 BPM');
+  await expect(page.getByTestId('bpm')).toHaveText('93 atım/dk');
   await upload(page, 'elektrik.json', JSON.stringify([
     { timestamp: '2026-12-04T12:00:00Z', ecg: 0.12 },
     { timestamp: '2026-12-04T12:00:00.010Z', ecg: .43 },

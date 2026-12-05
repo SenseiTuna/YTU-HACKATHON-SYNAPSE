@@ -4,7 +4,7 @@ import { askAssistant, assistantEnabled, type AssistantAnswer, type AssistantMes
 import { findCaseScene, findFocusedScene, readSceneLink } from './scenePresets';
 import { declinesScene, findDiseaseMentions } from './caseMatching';
 import { relatedAtlasOrgans } from './AtlasSearch';
-import { formatLocale, sourceTitle } from './locale';
+import { english, formatLocale, formatPercent, sourceTitle } from './locale';
 import { getTelemetryOrgan, telemetryChannels, telemetryOrgans, type TelemetryOrgan } from './telemetryChannels';
 import { clearHistory, listHistory, saveHistoryTurn, type AccountSession, type NewTurn, type SavedTurn } from './accountLibrary';
 import './assistant.css';
@@ -90,8 +90,12 @@ export function TelemetryReview({ summary, automatic, hidden, onFocus }: {
     <div className="assistant-body">
       {!!summary.metrics.length && <dl className="review-metrics" aria-label="Dosyadaki ölçüm özeti">
         {summary.metrics.map(metric => <div key={metric.channel}><dt>{telemetryChannels[metric.channel].label}</dt>
-          <dd>{number.format(metric.mean)} {telemetryChannels[metric.channel].unit}{metric.count > 1 && ' ort.'}
-            <small>{metric.count} kayıt{metric.min !== metric.max && ' · ' + number.format(metric.min) + '–' + number.format(metric.max)}</small>
+          <dd>{(metric.channel === 'spo2' ? formatPercent(metric.mean) : number.format(metric.mean) + ' ' + telemetryChannels[metric.channel].unit)}{metric.count > 1 && ' ort.'}
+            <small>{number.format(metric.count)}{' '}{english ? (metric.count === 1 ? 'recording' : 'recordings') : 'kayıt'}{metric.min !== metric.max && ' · ' + (
+              metric.channel === 'spo2'
+                ? formatPercent(metric.min) + '–' + formatPercent(metric.max)
+                : number.format(metric.min) + '–' + number.format(metric.max)
+            )}</small>
           </dd></div>)}
       </dl>}
       <div aria-live="polite" aria-busy={pending}>

@@ -1,3 +1,4 @@
+import { formatFixed } from '../../v2/locale';
 import { useCallback, useEffect, useState } from 'react';
 import { createRoot } from 'react-dom/client';
 import '@fontsource-variable/space-grotesk/wght.css';
@@ -63,7 +64,7 @@ function Viewer() {
       time={s.time} impulses={s.impulses} labels={s.labels && !s.clean} onOrbit={rotate} onZoom={zoom}/>)}</div>
     {s.labels && <ol className="key">{msLabels.map((l,i)=>l.stage===stages[Math.round(s.detail)] && <li key={l.id} value={i+1}>{l.label}</li>)}</ol>}
     <div className="transport"><button className="play" onClick={()=>seek(s.time>=duration ? {playing:true,time:0,detail:0} : {playing:!s.playing})}>{s.playing?'Duraklat':'Oynat'}</button>
-      <label className="scrub"><span>Evre <b>{s.time.toFixed(1).replace('.',',')} / 8 sn</b></span><input aria-label="Evre" type="range" min="0" max={duration} step=".01" value={s.time} onChange={e=>seek({time:Number(e.target.value),detail:2,playing:false})}/></label>
+      <label className="scrub"><span>Evre <b>{formatFixed(s.time, 1)} / 8 sn</b></span><input aria-label="Evre" type="range" min="0" max={duration} step=".01" value={s.time} onChange={e=>seek({time:Number(e.target.value),detail:2,playing:false})}/></label>
       <div className="lens-tools"><button aria-label="Uzaklaştır" onClick={()=>zoom(.85)}>−</button><button aria-label="Yakınlaştır" onClick={()=>zoom(1.18)}>+</button></div>
       <button onClick={()=>{setOrbit(frontal);seek({time:0,detail:0,playing:false})}}>Yeniden başlat</button>
     </div></div>

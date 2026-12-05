@@ -2,7 +2,7 @@ import { expect, test } from '@playwright/test';
 
 test('atlas araması Latince yapı adından organa ve yazım hatalı hastalıktan modele gider', async ({ page }) => {
   await page.goto('./#atlas');
-  const trigger = page.getByRole('button', { name: "Atlas'ta ara" });
+  const trigger = page.getByRole('button', { name: "Atlasta ara" });
   const search = page.getByRole('searchbox', { name: 'Organ, yapı veya hastalık ara' });
   await trigger.click();
   await expect(search).toBeFocused();

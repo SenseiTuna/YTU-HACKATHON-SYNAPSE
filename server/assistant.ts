@@ -9,7 +9,7 @@ type Env = { APP_ORIGINS: string; AI?: WorkersAI; ASSISTANT_LIMIT: Limit; SERVIC
 const emergencySource = { title: 'Sağlık Bakanlığı · 112 ne zaman aranmalı?', url: 'https://orduiasb.saglik.gov.tr/TR-178704/112-acil-yardim-hangi-durumlarda-aranmali.html' };
 const healthTopics = { title: 'MedlinePlus · Sağlık konuları', url: 'https://medlineplus.gov/healthtopics.html' };
 
-const instructions = `Vitruvian'ın sağlık bilgisi asistanısın. Son sorunun dilini koru. Türkçe sorularda akıcı Türkçe yaz ve başka dilden sözcük karıştırma; yerleşik Latince anatomi terimleri kullanılabilir. En fazla üç kısa paragrafta yanıt ver. Takip sorusunda önceki yanıtı tekrar etmek yerine yeni soruya doğrudan cevap ver.
+const instructions = `Vitruvian'ın sağlık bilgisi asistanısın. Türkçe yanıtlarında akıcı Türkçe kullan, yerleşik Latince anatomi terimleri kullanılabilir. En fazla üç kısa paragrafta yanıt ver. Takip sorusunda önceki yanıtı tekrar etmek yerine yeni soruya doğrudan cevap ver.
 Hastalık sorularında soruyla ilgili olduğunda nedenleri, mekanizmayı, belirtileri, tanı sürecini ve sonuçları açıkla. Gerekirse Latince terimin Türkçesini belirt.
 Kişiye tanı koyma, hastalık olasılığı veya risk puanı verme, acil durumları dışlama, ilaç önermeye veya doz değiştirmeye çalışma.
 Kişiye özgü sorularda ölçümlerin ve bağlamın sınırlarını belirt. Güncel acil belirtilerde sohbeti bekletmeden yerel acil hizmete yönlendir.
@@ -65,18 +65,26 @@ function readSummary(value: unknown) {
 }
 
 function describeTelemetry(summary: NonNullable<ReturnType<typeof readSummary>>, english: boolean) {
-  const number = new Intl.NumberFormat(english ? 'en-US' : 'tr-TR', { maximumFractionDigits: 2 });
-  const unitFor = (unit: string) => english && unit === 'atım/dk' ? 'bpm' : unit;
-  if (english) return summary.metrics.map(({ channel, unit, min, max, mean, count }) =>
-    count === 1 ? `${englishLabels[channel]}: one recording at ${number.format(mean)} ${unitFor(unit)}.`
-      : `${englishLabels[channel]}: ${number.format(count)} recordings. Average ${number.format(mean)} ${unitFor(unit)}` +
-        (min === max ? '.' : `, range ${number.format(min)}–${number.format(max)} ${unitFor(unit)}.`),
-  ).join('\n');
-  return summary.metrics.map(({ label, unit, min, max, mean, count }) =>
-    count === 1 ? `${label} için bir kayıt var: ${number.format(mean)} ${unit}.`
-      : `${label} için ${number.format(count)} kayıt var. Ortalama ${number.format(mean)} ${unit}` +
-        (min === max ? '.' : `, aralık ${number.format(min)}–${number.format(max)} ${unit}.`),
-  ).join('\n');
+  const locale = english ? 'en-US' : 'tr-TR';
+  const number = new Intl.NumberFormat(locale, { maximumFractionDigits: 2 });
+  const percent = new Intl.NumberFormat(locale, { style: 'percent', maximumFractionDigits: 2 });
+  const formatReading = (value: number, unit: string) => unit === '%'
+    ? percent.format(value / 100)
+    : number.format(value) + ' ' + (english && unit === 'atım/dk' ? 'bpm' : unit);
+  return summary.metrics.map(({ channel, label, unit, min, max, mean, count }) => {
+    const reading = formatReading(mean, unit);
+    if (count === 1) return english
+      ? `${englishLabels[channel]}: one recording at ${reading}.`
+      : `${label} için bir kayıt var: ${reading}.`;
+    const range = min === max ? '' : (english ? ', range ' : ', aralık ') + (
+      unit === '%'
+        ? formatReading(min, unit) + '–' + formatReading(max, unit)
+        : number.format(min) + '–' + formatReading(max, unit)
+    );
+    return english
+      ? `${englishLabels[channel]}: ${number.format(count)} recordings. Average ${reading}${range}.`
+      : `${label} için ${number.format(count)} kayıt var. Ortalama ${reading}${range}.`;
+  }).join('\n');
 }
 
 const measurementMeaning: Record<TelemetryChannel, string> = {
@@ -180,7 +188,8 @@ export default {
         (namedCase ? '\nKullanıcının söz ettiği hastalık atlas kataloğunda şu vakaya karşılık gelir: ' + namedCase.title + '. Önce sorusunu bu vakanın klinik bilgilerine dayanarak yanıtla.' : '') +
         (context.length ? '\nAtlas vaka bilgisi: ' + JSON.stringify(context) : '') +
         (sources.length ? '\nAtıf numaraları: ' + JSON.stringify(sources.map(({ title }, index) => [index + 1, title])) : '') +
-        (english && !summary ? '\nAnswer in clear English unless the user explicitly requests another language. Translate Turkish atlas context before using it.' : '') +
+        (english ? '\nAnswer in clear English unless the user explicitly requests another language. Translate Turkish atlas context before using it.'
+          : '\nKullanıcı açıkça başka bir dil istemedikçe Türkçe yanıt ver.') +
         (summary ? '\n' + (english ? englishTelemetryInstructions : telemetryInstructions) + '\n' +
           JSON.stringify(summary.metrics.map(({ channel, label, unit, organ }) => english
             ? { label: englishLabels[channel], unit: unit === 'atım/dk' ? 'bpm' : unit, organ: channel === 'spo2' ? 'Lungs' : 'Heart' }
