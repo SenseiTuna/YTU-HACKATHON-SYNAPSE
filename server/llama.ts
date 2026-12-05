@@ -1,4 +1,4 @@
-import { readScenePreset, scenePresets, type ScenePreset } from '../src/v2/scenePresets.ts';
+import { readScenePreset, scenePresets } from '../src/v2/scenePresets.ts';
 
 export const llamaModel = '@cf/meta/llama-3.3-70b-instruct-fp8-fast';
 
@@ -38,7 +38,7 @@ function asksForScene(question: string) {
 export async function generateWithLlama(ai: WorkersAI, messages: Message[], maxTokens: number, caseIds: string[]) {
   const latest = messages.at(-1);
   const presets = latest?.role === 'user' && asksForScene(latest.content)
-    ? Object.keys(scenePresets).filter(preset => caseIds.includes(scenePresets[preset as ScenePreset].model))
+    ? Object.entries(scenePresets).filter(([, scene]) => caseIds.includes(scene.model)).map(([id]) => id)
     : [];
   const tool = {
     ...sceneTool, parameters: { ...sceneTool.parameters, properties: { preset: { type: 'string', enum: presets } } },
@@ -52,7 +52,7 @@ export async function generateWithLlama(ai: WorkersAI, messages: Message[], maxT
       ...input,
       messages: [{ role: 'system', content: messages[0].content +
         '\nArayüz şu 3B görünüme giden bir düğme gösterecek: ' + scenePresets[scene].title +
-        '. Son paragrafta karşılaştırmada görülecek anatomik değişimi bir cümleyle açıkla.' }, ...messages.slice(1)],
+        '. Son paragrafta görünümde kullanıcının hangi anatomik yapı veya değişime bakacağını bir cümleyle açıkla.' }, ...messages.slice(1)],
     });
   }
   if (!result || typeof result !== 'object' || !('response' in result) ||

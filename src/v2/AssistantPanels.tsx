@@ -11,6 +11,7 @@ const number = new Intl.NumberFormat('tr-TR', { maximumFractionDigits: 1 });
 
 function Answer({ answer }: { answer: AssistantAnswer }) {
   const preset = readScenePreset(answer.scene);
+  const scene = preset ? scenePresets[preset] : undefined;
   const chars = Array.from(answer.text);
   const inline = answer.sources.map((source, index) => ({ ...source, index }))
     .filter(source => typeof source.end === 'number' && source.end > 0 && source.end <= chars.length)
@@ -26,12 +27,15 @@ function Answer({ answer }: { answer: AssistantAnswer }) {
       })}
       {chars.slice(cursor).join('')}
     </p>
-    {preset && <a className="motion-button" href={scenePresets[preset].route + '?sahne=' + preset}>
-      {scenePresets[preset].title} <ArrowUpRight size={14} /></a>}
+    {scene && <a className="motion-button" href={scene.route + (scene.view ? '?sahne=' + preset : '')}>
+      {scene.title} <ArrowUpRight size={14} /></a>}
     {answer.sources.length > 0 && <ul className="assistant-sources" aria-label="Yanıt kaynakları">
       {answer.sources.map(({ title, url }, index) => <li key={url + index}><a href={url} target="_blank" rel="noreferrer">
         {index + 1}. {title} <ArrowUpRight size={13} /></a></li>)}
     </ul>}
+    {answer.model && <small className="assistant-note" title={answer.model}>
+      {answer.model === '@cf/meta/llama-3.3-70b-instruct-fp8-fast' ? 'Meta Llama 3.3 70B · Cloudflare Workers AI' : answer.model}
+    </small>}
   </>;
 }
 

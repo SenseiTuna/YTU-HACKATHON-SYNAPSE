@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import worker from '../server/assistant.ts';
 import { llamaModel } from '../server/llama.ts';
 import { retrieveCases } from '../server/retrieval.ts';
+import { readScenePreset, scenePresets } from '../src/v2/scenePresets.ts';
 
 const origin = 'https://senseituna.github.io';
 const allow = { limit: async () => ({ success: true }) };
@@ -43,6 +44,7 @@ test('Meta Llama modeline atlas bağlamını ekler ve yalnızca gerçek kaynak i
   const response = await worker.fetch(request({ kind: 'chat', caseId: 'parkinson', messages: [message] }), { ...env, AI: mock });
   const result = await response.json();
   assert.equal(response.status, 200);
+  assert.equal(result.model, llamaModel);
   assert.match(JSON.stringify(calls[0]), /Parkinson/);
   assert.match(JSON.stringify(calls[0]), /nigra/i);
   assert(!result.text.includes('[K900]'));
@@ -52,6 +54,23 @@ test('Meta Llama modeline atlas bağlamını ekler ve yalnızca gerçek kaynak i
   assert.equal(review.status, 200);
   assert.doesNotMatch(JSON.stringify(calls[1]), /private\.csv/);
   assert.match(JSON.stringify(calls[1]), /atım\/dk/);
+});
+
+test('katalog otuz beş modeli kapsar ve büyütülen model erişimi doğru rotaları üretir', async () => {
+  assert.equal(new Set(Object.values(scenePresets).map(scene => scene.model)).size, 35);
+  assert.equal(readScenePreset('https://example.com/'), undefined);
+  assert.equal(scenePresets.asthma.route, '#atlas/organ/airways/asthma');
+  assert.equal(scenePresets.hypertension.route, '#atlas/hypertension');
+  const ai: NonNullable<Parameters<typeof worker.fetch>[1]['AI']> = {
+    async run(_, input) {
+      if (!input.tools) return { response: 'Astımın bronşlar üzerindeki etkisine bak. [K1]' };
+      assert.deepEqual(input.tools[0].parameters.properties.preset.enum, ['asthma']);
+      return { tool_calls: [{ name: 'show_scene', arguments: { preset: 'asthma' } }] };
+    },
+  };
+  const response = await worker.fetch(request({ kind: 'chat', messages: [{ role: 'user', content: 'Astım modelini göster.' }] }), { ...env, AI: ai });
+  assert.equal(response.status, 200);
+  assert.equal((await response.json()).scene, 'asthma');
 });
 
 test('sahne önerisini yalnızca getirilen vakaya uygun araç çağrısından üretir', async () => {

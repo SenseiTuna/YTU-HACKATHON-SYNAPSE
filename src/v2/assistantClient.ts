@@ -1,5 +1,4 @@
 import type { TelemetrySample } from './telemetry';
-import type { ScenePreset } from './scenePresets';
 
 const endpoint = import.meta.env.VITE_ASSISTANT_URL?.trim() || (import.meta.env.DEV ? '/api/assistant' : '');
 export const assistantEnabled = Boolean(endpoint);
@@ -28,7 +27,7 @@ export function summarizeTelemetry(samples: TelemetrySample[]) {
 }
 
 export type TelemetrySummary = ReturnType<typeof summarizeTelemetry>;
-export type AssistantAnswer = { text: string; sources: { title: string; url: string; end?: number }[]; scene?: ScenePreset };
+export type AssistantAnswer = { text: string; sources: { title: string; url: string; end?: number }[]; scene?: string; model?: string };
 export type AssistantMessage = { role: 'user' | 'assistant'; content: string };
 type AssistantRequest = { kind: 'chat'; caseId?: string; messages: AssistantMessage[]; telemetry?: TelemetrySummary }
   | { kind: 'review'; telemetry: TelemetrySummary };

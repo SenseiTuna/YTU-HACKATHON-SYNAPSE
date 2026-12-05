@@ -1,61 +1,97 @@
-# Vitruvian v2.4
+# Vitruvian
 
-Vitruvian, beş vücut sisteminin anatomisini ve 35 hastalık modelini aynı hologram alanında gösteren bir telemetri konsoludur. [v2 önizlemesi](https://senseituna.github.io/YTU-HACKATHON-SYNAPSE/v2/) · [İlk Vitruvian sürümü](https://senseituna.github.io/YTU-HACKATHON-SYNAPSE/)
+Vitruvian, Synapse ekibinin YTU Startup House & Meta Student Hackathon için geliştirdiği Türkçe anatomi ve hastalık atlasıdır. Beş vücut sistemini, 35 etkileşimli hastalık modelini, klinik kaynakları ve Meta Llama destekli sağlık asistanını aynı uygulamada bir araya getirir.
 
-- **Canlı telemetri ve saat** dinlenme (68 BPM), yüksek efor (148 BPM) ve stres ve uykusuzluk profillerini sentetik ölçümlerle gösterir. Dosya modunda konsol kayıtlı kanalları ve ölçüm özetini gösterir. Kan basıncının iki bileşeni de kayıtlıysa nabız basıncı hesaplanır.
-- **Organ haritası** atlasın girişidir. Hologramdaki organa tıklanınca ilişkili hastalıklar ve anatomik yapılar açılır. Sistem filtresi üst üste gelen organları ayırır. Kalp ve mevcut dolaşım vakalarına ek olarak solunum, sindirim, boşaltım ve sinir sistemleri seçilebilir. Bu dört sistemde 5 solunum, 6 sindirim, 5 boşaltım ve 4 sinir sistemi modeli bulunur. Hastalık seçildiğinde model hologram alanında açılır; ilişkili anatomik yapılar, klinik açıklamalar ve sessiz kayıt aynı ekrandan erişilebilir. Modellerin üretim tarifleri [SİSTEM MODELLERİ](SISTEM_MODELLERI.md) dosyasındadır.
-- **Dolaşım modelleri** üç kategoride 15 vaka içerir. Vaka seçildiğinde etkileşimli model hologram alanında açılır. Aynı alanda sessiz kayda geçilebilir. Derin ven trombozunda yerel trombüs ve olası pulmoner emboli rotası ayrı ayrı izlenebilir. Her modelin altında nedenler, patofizyoloji, belirti ve muayene bulguları, tanısal yaklaşım, komplikasyonlar ve klinik kaynaklar bulunur.
-- **Tarama modeli** fareyle veya dokunarak döner. Tekerlek, artı/eksi ve dikey yön tuşları ölçeği değiştirir. WebGL kullanılamadığında Canvas modeli ve şematik kesit açılır. Azaltılmış hareket tercihinde görünümler durağan açılır.
+[Vitruvian v2’yi aç](https://senseituna.github.io/YTU-HACKATHON-SYNAPSE/v2/#atlas) · [Canlı Telemetri](https://senseituna.github.io/YTU-HACKATHON-SYNAPSE/v2/#telemetri) · [İlk sürüm](https://senseituna.github.io/YTU-HACKATHON-SYNAPSE/)
 
-## Yerel kullanım
+## Uygulamada neler var?
 
-Node.js 22.12 veya üstü gerekir.
+| Bölüm | Kullanım |
+| --- | --- |
+| Organ haritası | Hologramda bir organa tıkla. Organın görevi, Latince yapı adları ve ilgili hastalıklar açılır. Sistem filtresi üst üste gelen organları ayırır. |
+| Hastalık atlası | Dolaşımda 15, solunumda 5, sindirimde 6, boşaltımda 5 ve sinir sisteminde 4 vaka var. Model, sağlıklı ve hastalıklı karşılaştırmalarla birlikte ilgili vakaya ait klinik açıklamaları gösterir. |
+| 3B gezinme | Yatay sürükle veya görünüm düğmelerini kullan. Tekerlek ya da artı/eksiyle yakınlaş. Yakın görünümde dikey sürükleme, yukarı/aşağı düğmeleri ve `Page Up` / `Page Down` kamerayı kaydırır. |
+| Canlı Telemetri | Sentetik profilleri veya içe aktarılan CSV, JSON ve Apple Sağlık XML kayıtlarını gösterir. Hologramda organ seçimi telemetri içinde kalır. |
+| Sağlık Asistanı | Genel anatomi sorularını ve açık vakayı yanıtlar. Atlasla eşleşen sorularda klinik kaynaklar gösterilir. Bir vakayı modelde görmek istediğini yazarsan asistan ilgili 3B görünümün bağlantısını sunabilir. |
+| Ölçüm ön değerlendirmesi | Dosya yüklerken açık onay verirsen özet, sağlık asistanına gönderilir. Ayrı onayla aynı özet sohbete de eklenebilir. |
+
+Hastalık sayfalarında nedenler, patofizyoloji, belirtiler, tanısal yaklaşım, komplikasyonlar ve kaynaklar bulunur. Her modelin oynatma ve karşılaştırma kontrolleri vaka içinde yer alır. Tam vücut taramasında WebGL yoksa Canvas görünümü, vaka modellerinde mevcutsa sessiz kayıt açılır. Azaltılmış hareket tercihi animasyonların ilk açılış davranışını etkiler.
+
+## İki dakikalık demo
+
+1. Atlası ve sağ alttaki **Sağlık Asistanı** panelini aç. “Parkinson’da dopamin neden azalır? Modelde nigrostriatal yolu göster.” diye sor.
+2. Önerilen bağlantıya tıkla. Sağlıklı ve Parkinson görünümleri aynı sahnede açılır. “Peki bu hücreler azaldığında hareket nasıl etkilenir?” sorusu açık vakayı ve konuşma bağlamını kullanır.
+3. “Aort darlığında kapak neden daha az açılır? Kapak kesitini göster.” diye sor. Bağlantı doğrudan eğik kapak kesitini açar.
+4. Standart model açılışını görmek için “Astımda bronşlar neden daralır? Astım modelini göster.” diye sor. Astım modeli kendi yerleşik kamera ve animasyon kontrolleriyle açılır.
+
+Parkinson ve aort darlığı anatomik ayrıntıya açılan özel görünümlere sahiptir. Diğer vakaların bağlantıları modelin normal başlangıç görünümüne gider. Asistan bağlantıyı sunar ve kullanıcı tıklayınca atlas geçişi yapar.
+
+## Model, veri ve kaynaklar
+
+Sunucu **Meta Llama 3.3 70B Instruct FP8 Fast** modelini Cloudflare Workers AI üzerinden çağırır. Tam kimlik `@cf/meta/llama-3.3-70b-instruct-fp8-fast` olarak [sunucu kodunda](server/llama.ts) tanımlıdır. Asistanın verdiği yanıtta model adı, API’nin döndürdüğü model kimliğinden gösterilir. [Cloudflare model kaydı](https://developers.cloudflare.com/workers-ai/models/llama-3.3-70b-instruct-fp8-fast/)
+
+- Sunucu soru metninde vaka adını veya bilinen diğer adlarını arar. Doğrudan eşleşme yoksa açık vakayı kullanır. Genel sorularda Llama eğitim amaçlı açıklama verir ve uygun olduğunda genel sağlık kaynağı gösterilir.
+- Klinik bağlantılar atlasın yapılandırılmış kayıtlarından gelir. Model yalnızca kayıtlı kaynak numaralarına atıf yapabilir. Sohbetin son üç tamamlanmış soru-cevap çifti yeni istekle gönderilir. Görüşme tarayıcı oturum belleğindedir.
+- Model görünümü açıkça istendiğinde sunucu Llama’ya ilgili vaka için izin verilen araç seçeneğini iletir. Dönen kimlik sunucuda ve tarayıcıda katalogla doğrulanır. Bağlantının hedefi uygulamanın kendi rotasından üretilir.
+- Ham dosya, dosya adı, zaman damgaları ve EKG dalgası tarayıcıda kalır. İzin verilen paylaşım, desteklenen kanallarda örnek sayısı, en düşük ve en yüksek değer ile ortalamadan oluşur. Yazılan soru metni ve ilgili bağlam Cloudflare Workers AI’ya gider.
+- Worker istek boyutunu, istek sıklığını ve izinli tarayıcı kökenini sınırlar. Ücretsiz planın günlük Workers AI kotası hesabın tamamı için geçerlidir. [Cloudflare kota bilgisi](https://developers.cloudflare.com/workers-ai/platform/pricing/)
+
+Vitruvian eğitim ve görselleştirme amacı taşır. Model görüntüleri şematiktir. Kişiye tanı, ilaç dozu, risk puanı veya klinik karar üretmek için kullanılmaz. Asistanın yanıtı ve kaynak eşlemesi hata içerebilir. Sentetik profiller ve kayıtlı CSV/JSON/XML verileri gerçek zamanlı cihaz bağlantısı olarak sunulmaz.
+
+## Yerelde çalıştırma
+
+Node.js **22.12 veya üstü** ve npm gerekir.
 
 ~~~sh
 npm ci
 npm run dev
 ~~~
 
-Üretim denetimi için aşağıdaki komutları çalıştırın.
+Vite varsayılan olarak `http://localhost:5173` adresini kullanır. Atlas, hasta modelleri ve yerel ölçüm özeti API kurulumu olmadan açılır.
+
+Gerçek Llama ile geliştirme için ücretsiz Cloudflare hesabına Wrangler üzerinden giriş yap. İki ayrı terminal kullan.
 
 ~~~sh
-npm test
-npm run build
-npx playwright install chromium
-npm run test:e2e
+npx wrangler login
+npx wrangler dev --port 8787 --var "APP_ORIGINS:http://localhost:5173,http://127.0.0.1:5173"
 ~~~
 
-Tarayıcı testleri 1440 × 900 masaüstü ve 390 × 844 telefon profillerini kullanır. Kurulu Chrome ile çalıştırmak için yürütülebilir dosyanın yolunu `PLAYWRIGHT_CHROMIUM_EXECUTABLE` değişkenine verin.
+~~~sh
+npm run dev
+~~~
 
-Tarayıcı senaryoları profil seçimi, WebGL kamera ve termal katman, faz denetimi, CSV/JSON/XML yükleme, Canvas görünümü ve 15 vakanın Türkçe karşılaştırmalarıyla anatomik sözlüğünü kapsar. Masaüstü ve telefon profilleri aynı senaryoları çalıştırır.
+Vite, geliştirmede `/api/assistant` isteklerini 8787 numaralı porta iletir. Yerel Worker’ın `AI` bağlantısı Cloudflare hesabındaki gerçek modeli çağırır ve hesabın kotasını kullanır. Anahtar ve giriş bilgilerini depoya ekleme. Wrangler bağlantısı için Cloudflare OAuth oturumu yeterlidir.
 
-`npm run deploy` üretim paketini `gh-pages` dalının `v2/` klasörüne yazar. `main` dalı ilk sürümün kaynak kodudur.
+## Yayım
 
-## Sağlık Asistanı
+`main` güncel ürünün kaynak dalıdır. Workers AI, API çağrısını Cloudflare’da çalıştırır. GitHub Pages statik arayüzü `/v2/` altında sunar.
 
-Sağ alt terminal genel tıbbi soruları ve atlasın açık vakasını yanıtlar. Meta Llama, mevcut klinik profillerdeki vaka bilgilerini kullanır. Kaynak bağlantıları sunucudaki atlas kaydından gelir. Dosya yüklerken izin verilirse ön değerlendirme başlar. Dosya, adı, zaman damgaları ve ham EKG tarayıcıda kalır. Cloudflare Workers AI’ya yalnızca kullanıcı paylaşmayı seçtiğinde seçili kanalların örnek sayısı, aralığı ve ortalaması gönderilir.
+1. Cloudflare hesabında `npx wrangler deploy` komutunu çalıştır. Wrangler çıktısındaki HTTPS adresine `/api/assistant` ekle.
+2. `VITE_ASSISTANT_URL` değerini arayüz derlenmeden önce ayarla. Bu değer API adresidir ve tarayıcıda görünür. Gizli bilgi için kullanılmaz.
+3. GitHub Pages’e gönder. Bu komut `gh-pages` dalının `v2/` dizinine yazar.
 
-Parkinson ve aort darlığı için Llama, soruyla ilgili 3B görünümü önerebilir. Atlas, kullanıcı bağlantıya dokunduğunda doğrulanmış görünümü açar. Asistanın ürettiği metin veya komutlar tarayıcıda kod olarak çalıştırılmaz.
+~~~powershell
+$env:VITE_ASSISTANT_URL = 'https://vitruvian-assistant.vitruvian.workers.dev/api/assistant'
+npm run deploy
+~~~
 
-GitHub Pages arayüzü sunar. Worker içindeki `AI` binding’i Meta Llama 3.3 çağrısını yapar. Cloudflare hesabının Workers Free planı günlük Workers AI kotası sağlar. Ücretli plana geçiş gerekmeden kota dolana kadar deneme yapılabilir. [Workers AI fiyatlandırması](https://developers.cloudflare.com/workers-ai/platform/pricing/)
+Başka bir web adresinden yayın yapıyorsan Worker’ın `APP_ORIGINS` ayarına o kökeni ekleyip Worker’ı yeniden yayımla. Örnek ortam değişkeni [.env.example](.env.example) dosyasında yer alır.
 
-1. Ücretsiz bir Cloudflare hesabıyla Wrangler’a giriş yapın ve Worker’ı yayımlayın.
-   ~~~sh
-   npx wrangler login
-   npx wrangler deploy
-   ~~~
-2. Arayüzü derlemeden önce `VITE_ASSISTANT_URL` değişkenine dağıtılan Worker’ın tam `https://…/api/assistant` adresini verin. Windows PowerShell’de örnek kullanım aşağıdadır.
-   ~~~powershell
-   $env:VITE_ASSISTANT_URL = 'https://vitruvian-assistant.<hesap>.workers.dev/api/assistant'
-   npm run build
-   ~~~
-3. Yerelde bir terminalde `npx wrangler dev --var APP_ORIGINS:http://localhost:5173,http://127.0.0.1:5173`, diğerinde `npm run dev` çalıştırın. Vite asistan isteklerini yerel Worker’a iletir. AI binding çağrısı Cloudflare hesabının kotasını kullanır.
+## Mimari ve yeni vaka ekleme
 
-API adresi ayarlanmadan yapılan GitHub Pages derlemesinde arayüz bağlantı durumunu gösterir ve ölçüm özetini yerelde sunar.
+| Katman | Kod |
+| --- | --- |
+| Konsol, organ haritası ve rota yönetimi | [src/v2/Console.tsx](src/v2/Console.tsx), [src/v2/OrganExplorer.tsx](src/v2/OrganExplorer.tsx) |
+| Three.js hologramı ve vaka görüntüleyici | [src/v2/ScannerScene.tsx](src/v2/ScannerScene.tsx), [src/v2/InlineModel.tsx](src/v2/InlineModel.tsx), `src/models/` |
+| Klinik katalog ve model bağlantıları | [src/v2/clinicalProfiles.ts](src/v2/clinicalProfiles.ts), [src/v2/organCatalog.ts](src/v2/organCatalog.ts), [src/v2/scenePresets.ts](src/v2/scenePresets.ts) |
+| Telemetri ve dosya ayrıştırma | [src/v2/telemetry.ts](src/v2/telemetry.ts), [src/v2/assistantClient.ts](src/v2/assistantClient.ts) |
+| Worker, klinik bilgi getirme ve Llama | [server/assistant.ts](server/assistant.ts), [server/retrieval.ts](server/retrieval.ts), [server/llama.ts](server/llama.ts), [wrangler.toml](wrangler.toml) |
 
-## Dosya girişleri
+Kataloğa vaka kimliği ve klinik profilini ekle. Model için proje kökünde `<kimlik>.html` veya `models/<kimlik>/index.html` girişi kullan. Vite üretim derlemesinde kayıtlı model girişlerini bulur. Dağıtım alt dizininde çalışması için varlık yollarını göreli kullan. Hastalık içeriğinin üretim tarifleri [dolaşım](HASTALIKLAR.md) ve [diğer dört sistem](SISTEM_MODELLERI.md) belgelerinde açıklanır.
 
-CSV başlığı veya JSON nesneleri `timestamp` ve ölçüm alanları kullanır. Kanallar birbirinden bağımsızdır.
+## Telemetri dosyaları
+
+CSV başlığı veya JSON kayıtları `timestamp` ve ölçüm alanları kullanır. Kanallar bağımsızdır. Garmin etkinlik CSV özetlerinde `Date` ve `Avg HR` desteklenir. Kayıtta saat dilimi yoksa tarayıcının yerel saat dilimi kullanılır. Apple Sağlık dışa aktarımından `export.xml` dosyası veya eşdeğer `records` JSON dizisi alınabilir. [Garmin dışa aktarma](https://support.garmin.com/en-US/?faq=W1TvTPW8JZ6LfJSfK512Q8) · [Apple Sağlık dışa aktarma](https://support.apple.com/guide/iphone/share-your-data-in-health-iph5ede58c3d/ios)
 
 ~~~csv
 timestamp,bpm,systolic,diastolic,spo2,hrv,resistance,ecg
@@ -68,22 +104,23 @@ timestamp,bpm,systolic,diastolic,spo2,hrv,resistance,ecg
 | `bpm` | Atım/dakika |
 | `systolic`, `diastolic` | mmHg |
 | `spo2` | Yüzde |
-| `hrv` | ms. Cihazın bildirdiği yöntemle saklanan değer |
+| `hrv` | ms |
 | `resistance` | dyn·s/cm⁵ |
-| `ecg` | Zaman damgalı mV örneği |
+| `ecg` | mV |
 
-Normalleştirilmiş CSV ve JSON kayıtlarında ISO 8601 zaman damgasına saat dilimini ekleyin. Garmin Connect etkinlik özetlerinde `Date` ve `Avg HR` başlıkları desteklenir. Saat dilimi yoksa tarayıcının yerel saati kullanılır. Ortalama nabız ayrı etiketlenir. Apple Sağlık’ın dışa aktardığı arşivden çıkarılan `export.xml` ve eşdeğer `records` JSON dizisi nabız, sistolik/diyastolik basınç, SpO₂ ve SDNN HRV kayıtlarını içe alabilir. [Garmin dışa aktarma](https://support.garmin.com/en-US/?faq=W1TvTPW8JZ6LfJSfK512Q8) · [Apple Sağlık dışa aktarma](https://support.apple.com/guide/iphone/share-your-data-in-health-iph5ede58c3d/ios)
+## Doğrulama
 
-Dosyalar tarayıcı belleğinde işlenir. Canlı saat bağlantısı için cihaz entegrasyonu gerekir. Nabız hızı tek başına EKG, SpO₂, kan basıncı veya kişisel hastalık sonucu üretmez. Ekrandaki termal renkler seçilen simülasyonu işaretler.
+~~~sh
+npm test
+npm run build
+npx playwright install chromium
+npm run test:e2e
+~~~
 
-## Kaynaklar ve lisanslar
+Birim testleri veri ayrıştırma, klinik eşleşme, kaynak ve araç doğrulama ile anatomiye odaklanır. Playwright masaüstü ve telefon profillerinde organ seçimini, kamera ve animasyon kontrollerini, canlı veri yükleme akışını ve model rotalarını sınar. Yerel Chrome için `PLAYWRIGHT_CHROMIUM_EXECUTABLE` kullanılabilir.
 
-Dolaşım vakalarının sağlıklı–hastalıklı karşılaştırmaları ve Latince–Türkçe yapı adları `src/v2/caseGuides.ts` içinde yer alır. Organ haritasındaki 20 yeni vaka dahil 35 klinik profil `src/v2/clinicalProfiles.ts` üzerinden sunulur. Vaka seçildiğinde nedenler, mekanizma, muayene bulguları, tanısal yaklaşım, komplikasyonlar ve başvurulan klinik kaynaklar birlikte açılır.
+Gerçek model provası için yukarıdaki demo sorularını yayımlanan API’ye bağlı uygulamadan yönelt. Yanıtın model etiketini, kaynak listesini, model bağlantısının açtığı sahneyi ve takip sorusunun gereksiz bir sahne geçişi üretmediğini kontrol et. Yerel otomatik testlerdeki örnek model yanıtları Cloudflare kotasını kullanmaz.
 
-Bir model paketi proje kökünde `<kimlik>.html` veya `models/<kimlik>/index.html` girişi sunabilir. Vite mevcut girişleri geliştirme sunucusu başlarken ve üretim derlemesinde bulur. Her giriş kendi kontrollerini yükler. GitHub Pages üzerindeki V2 alt dizini için varlık yollarını göreli kullanın.
+## Geliştirme kapsamı ve lisans notları
 
-Kalp yetersizliğinde tek atım, sistol sonundan geçerek dolumu tamamlar. Enfarktüsün ilk oynatımı dört evreyi baştan gösterir. Aort darlığı, atriyal fibrilasyon ve hipertansiyondaki kılavuzlu çekimlerin kendi zaman çizelgeleri vardır. Sürekli atım görünümleri bir döngü tamamlandığında bir sonrakine geçer.
-
-Patoloji tanımları ve başvuru adresleri `src/v2/pathologies.ts` içindedir. Anatomik model, termal shader ve şematik kesitler proje kodundan üretilir.
-
-Space Grotesk ve JetBrains Mono SIL Open Font License kapsamındadır. Yazı tipi lisansları ve bağımlılık lisansları üretim paketinde yer alır.
+Mevcut asistan oturum içi sohbet, klinik kaynaklar ve model açma işlemlerini kapsar. Hesap yönetimi, sunucuda kalıcı sohbet, favoriler, donanımdan gerçek zamanlı cihaz verisi ve asistan üzerinden her modelde kamera ya da oynatma kontrolü sonraki çalışmalardır. Kaynak ve lisans bilgileri model paketlerine ait belgelerde yer alır. Space Grotesk ve JetBrains Mono, SIL Open Font License kapsamındadır. Üretim derlemesi bağımlılık lisanslarını paketler.

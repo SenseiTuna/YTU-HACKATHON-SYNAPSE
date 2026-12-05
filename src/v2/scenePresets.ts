@@ -1,10 +1,26 @@
-export const scenePresets = {
+import { organCases } from './organCatalog.ts';
+import { pathologies } from './pathologies.ts';
+
+type SceneLink = { model: string; route: string; title: string; view?: 'pathway' | 'valve' };
+
+const featuredScenes = {
   'parkinson-pathway': { model: 'parkinson', route: '#atlas/organ/brain/parkinson', view: 'pathway', title: 'Parkinson · Nigrostriatal yol' },
   'aortic-valve': { model: 'aortic', route: '#atlas/aortic', view: 'valve', title: 'Aort darlığı · Kapak kesiti' },
-} as const;
+} satisfies Record<string, SceneLink>;
 
-export type ScenePreset = keyof typeof scenePresets;
+const featuredModels = new Set(Object.values(featuredScenes).map(scene => scene.model));
+const standardScenes = [
+  ...pathologies.map(({ id, name }) => ({ model: id, route: '#atlas/' + id, title: name })),
+  ...organCases.filter(entry => !entry.existing).map(({ id, name, organs }) => ({
+    model: id, route: '#atlas/organ/' + organs[0] + '/' + id, title: name,
+  })),
+].filter(scene => !featuredModels.has(scene.model));
 
-export function readScenePreset(value: unknown): ScenePreset | undefined {
-  return typeof value === 'string' && Object.hasOwn(scenePresets, value) ? value as ScenePreset : undefined;
+export const scenePresets: Readonly<Record<string, SceneLink>> = {
+  ...Object.fromEntries(standardScenes.map(scene => [scene.model, scene])),
+  ...featuredScenes,
+};
+
+export function readScenePreset(value: unknown): string | undefined {
+  return typeof value === 'string' && Object.hasOwn(scenePresets, value) ? value : undefined;
 }

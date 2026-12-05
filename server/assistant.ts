@@ -1,4 +1,4 @@
-import { generateWithLlama, type Message, type WorkersAI } from './llama.ts';
+import { generateWithLlama, llamaModel, type Message, type WorkersAI } from './llama.ts';
 import { formatSources, retrieveCases } from './retrieval.ts';
 
 type Limit = { limit(input: { key: string }): Promise<{ success: boolean }> };
@@ -117,7 +117,7 @@ export default {
       const references = [...result.sources, ...sources.filter(source => !result.sources.some(ref => ref.url === source.url))];
       if (summary) references.push(emergencySource);
       if (input.kind === 'chat' && !sources.length) references.push(healthTopics);
-      return reply(200, { text: result.text, sources: references, scene });
+      return reply(200, { text: result.text, sources: references, scene, model: llamaModel });
     } catch (error) {
       return reply(error instanceof SyntaxError ? 400 : 502, {});
     }
