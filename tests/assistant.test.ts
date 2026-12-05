@@ -26,6 +26,7 @@ test('atlas seçimini, Türkçe soruyu ve İngilizce vaka adını kaynak katalo�
   assert.equal(retrieveCases("Parkinson'da dopamin neden azalır?")[0]?.id, 'parkinson');
   assert.equal(retrieveCases('Explain aortic stenosis.')[0]?.id, 'aortic');
   assert.equal(retrieveCases('Aort darlığında kapak neden daha az açılır?')[0]?.id, 'aortic');
+  assert.deepEqual(retrieveCases('Aort darlığında kapak neden daha az açılır?', 'parkinson').map(entry => entry.id), ['aortic']);
   assert.equal(retrieveCases('Yüksek tansiyon nasıl gelişir?')[0]?.id, 'hypertension');
   assert.equal(retrieveCases('Peki bu neye yol açar?', 'parkinson')[0]?.id, 'parkinson');
 });

@@ -32,9 +32,9 @@ export function retrieveCases(question: string, currentCase?: string) {
     const lengths = entry.queries.filter(match => match.pattern.test(query)).map(match => match.length);
     return lengths.length ? [{ entry, score: Math.max(...lengths) }] : [];
   }).sort((a, b) => b.score - a.score).slice(0, 1).map(match => match.entry);
+  if (matches.length) return matches;
   const current = catalog.find(entry => entry.id === currentCase);
-  if (current && !matches.includes(current)) matches.push(current);
-  return matches;
+  return current ? [current] : [];
 }
 
 export function formatSources(text: string, sources: { title: string; url: string }[]) {
