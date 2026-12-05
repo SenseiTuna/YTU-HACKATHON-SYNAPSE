@@ -114,3 +114,69 @@ test('a guest can change the explanation level and keep it when switching langua
   await page.getByRole('button', { name: 'Send', exact: true }).click();
   await expect(page.getByText('Example answer.')).toBeVisible();
 });
+
+test('the assistant groups real citations and further reading in both languages', async ({ page }) => {
+  test.skip(!existsSync('dist/en/index.html'), 'Run npm run build:site first.');
+  const cited = 'https://example.org/cited';
+  const reading = 'https://example.org/reading';
+  const legacy = 'https://example.org/legacy';
+  await page.route('**/api/assistant', async route => {
+    const headers = { 'Access-Control-Allow-Origin': '*', 'Access-Control-Allow-Headers': 'content-type' };
+    if (route.request().method() === 'OPTIONS') return route.fulfill({ status: 204, headers });
+    return route.fulfill({ headers, json: {
+      text: 'First sentence. Second sentence.',
+      sources: [{ title: 'Cited link', url: cited, end: 15 }, { title: 'Cited link', url: cited, end: 32 },
+        { title: 'Legacy reading', url: legacy }],
+      furtherReading: [{ title: 'Supplemental link', url: reading }],
+    } });
+  });
+  for (const english of [false, true]) {
+    await page.goto(english ? './en/#atlas' : './#atlas');
+    await page.getByRole('button', { name: english ? 'Health Assistant' : 'Sağlık Asistanı' }).click();
+    await page.getByLabel(english ? 'Type your question' : 'Sorunu yaz').fill(english ? 'What does the liver do?' : 'Karaciğer ne işe yarar?');
+    await page.getByRole('button', { name: english ? 'Send' : 'Gönder', exact: true }).click();
+    const citations = page.getByRole('region', { name: english ? 'Cited sources' : 'Atıf yapılan kaynaklar' });
+    const further = page.getByRole('region', { name: english ? 'Further reading' : 'Ek okuma' });
+    await expect(citations.getByRole('link')).toHaveCount(1);
+    await expect(citations.getByRole('link')).toHaveAttribute('href', cited);
+    await expect(further.getByRole('link')).toHaveCount(2);
+    await expect(further.getByRole('link', { name: 'Supplemental link' })).toHaveAttribute('href', reading);
+    await expect(further.getByRole('link', { name: 'Legacy reading' })).toHaveAttribute('href', legacy);
+    const markers = page.locator('.assistant-answer a.assistant-citation');
+    await expect(markers).toHaveText(['[1]', '[1]']);
+  }
+});
+
+test('a follow-up after manually opening a different case sends only the new case', async ({ page }) => {
+  let requests = 0;
+  await page.route('**/api/assistant', async route => {
+    const headers = { 'Access-Control-Allow-Origin': '*', 'Access-Control-Allow-Headers': 'content-type' };
+    if (route.request().method() === 'OPTIONS') return route.fulfill({ status: 204, headers });
+    requests++;
+    if (requests === 2) expect(route.request().postDataJSON()).toMatchObject({
+      caseId: 'aortic', messages: [{ role: 'user', content: 'Peki belirtileri neler?' }],
+    });
+    if (requests === 3) expect(route.request().postDataJSON()).toMatchObject({
+      caseId: 'aortic', messages: [
+        { role: 'user', content: 'Peki belirtileri neler?' },
+        { role: 'assistant', content: 'Test yanıtı 2' },
+        { role: 'user', content: 'Peki nasıl anlaşılır?' },
+      ],
+    });
+    return route.fulfill({ headers, json: { text: 'Test yanıtı ' + requests, sources: [] } });
+  });
+  await page.goto('./#atlas/organ/brain/parkinson');
+  await page.getByRole('button', { name: 'Sağlık Asistanı' }).click();
+  await page.getByLabel('Sorunu yaz').fill('Parkinson hakkında bilgi ver ama modeli gösterme.');
+  await page.getByRole('button', { name: 'Gönder', exact: true }).click();
+  await expect(page.getByText('Test yanıtı 1', { exact: true })).toBeVisible();
+  await page.evaluate(() => { window.location.hash = '#atlas/aortic'; });
+  await expect(page.getByText('Açık vaka', { exact: false })).toContainText(/Aort/i);
+  await page.getByLabel('Sorunu yaz').fill('Peki belirtileri neler?');
+  await page.getByRole('button', { name: 'Gönder', exact: true }).click();
+  await expect(page.getByText('Test yanıtı 2', { exact: true })).toBeVisible();
+  await page.getByLabel('Sorunu yaz').fill('Peki nasıl anlaşılır?');
+  await page.getByRole('button', { name: 'Gönder', exact: true }).click();
+  await expect(page.getByText('Test yanıtı 3', { exact: true })).toBeVisible();
+  expect(requests).toBe(3);
+});

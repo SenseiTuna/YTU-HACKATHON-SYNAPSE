@@ -1,5 +1,6 @@
 import type { SupabaseClient } from '@supabase/supabase-js';
 import type { AssistantAnswer } from './assistantClient';
+import { groupAssistantSources } from './assistantSources';
 
 import type { ExplanationLevel } from './explanationLevel';
 
@@ -30,11 +31,11 @@ export async function changeFavorite(account: AccountSession, favorite: Favorite
 function readStoredAnswer(value: unknown): AssistantAnswer | undefined {
   if (!value || typeof value !== 'object' || !('text' in value) || typeof value.text !== 'string') return;
   const stored = value as Partial<AssistantAnswer>;
-  const sources = Array.isArray(stored.sources) ? stored.sources.filter(source =>
-    source && typeof source.title === 'string' && typeof source.url === 'string' && /^https:\/\//i.test(source.url)) : [];
+  const groups = groupAssistantSources(stored.text ?? '', stored.sources, stored.furtherReading);
   return {
     text: value.text,
-    sources,
+    sources: groups.positions.map(({ title, url, end }) => ({ title, url, end })),
+    furtherReading: groups.furtherReading,
     scene: typeof stored.scene === 'string' ? stored.scene : undefined,
     model: typeof stored.model === 'string' ? stored.model : undefined,
   };

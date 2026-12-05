@@ -1,7 +1,6 @@
 import { readExplanationLevel } from '../src/v2/explanationLevel.ts';
 import { generateWithLlama, llamaModel, type Message, type WorkersAI } from './llama.ts';
-import { formatSources, getClinicalCase, retrieveCases } from './retrieval.ts';
-import { findDiseaseMentions } from '../src/v2/caseMatching.ts';
+import { formatSources, scopeClinicalConversation } from './retrieval.ts';
 import { isTelemetryChannel, telemetryChannels, telemetryOrgans, type TelemetryChannel } from '../src/v2/telemetryChannels.ts';
 
 type Limit = { limit(input: { key: string }): Promise<{ success: boolean }> };
@@ -178,13 +177,11 @@ export default {
       const ip = request.headers.get('CF-Connecting-IP') ?? 'local';
       if (!(await env.ASSISTANT_LIMIT.limit({ key: ip })).success ||
           !(await env.SERVICE_LIMIT.limit({ key: 'vitruvian-assistant' })).success) return reply(429, {});
-      const lastQuestion = messages.at(-1)?.content ?? '';
-      const mentions = input.kind === 'chat' && !summary ? findDiseaseMentions(lastQuestion) : [];
-      const cases = summary ? [] : mentions.length ? mentions.slice(0, 2).flatMap(({ id }) => {
-        const entry = getClinicalCase(id);
-        return entry ? [entry] : [];
-      }) :
-        retrieveCases(lastQuestion, typeof input.caseId === 'string' ? input.caseId : undefined);
+      const scoped = input.kind === 'chat'
+        ? scopeClinicalConversation(messages, summary ? undefined : typeof input.caseId === 'string' ? input.caseId : undefined)
+        : { cases: [], mentions: [], messages };
+      const { mentions } = scoped;
+      const cases = summary ? [] : scoped.cases;
       const namedCase = mentions.length === 1 ? cases[0] : undefined;
       const allSources = new Map<string, string>();
       const context = cases.map(({ title, structures, profile }) => {
@@ -203,7 +200,7 @@ export default {
         ? [{ role: 'user', content: english
           ? 'In simple English, explain the recorded measurement types, the organs involved, and the missing context.'
           : 'Dosyadaki ölçümleri, ilgili organların rolünü ve eksik bağlamı en fazla üç kısa paragrafta açıkla.' }]
-        : messages;
+        : scoped.messages;
       const system = instructions +
         (namedCase ? '\nKullanıcının söz ettiği hastalık atlas kataloğunda şu vakaya karşılık gelir: ' + namedCase.title + '. Önce sorusunu bu vakanın klinik bilgilerine dayanarak yanıtla.' : '') +
         (context.length ? '\nAtlas vaka bilgisi: ' + JSON.stringify(context) : '') +
@@ -226,10 +223,10 @@ export default {
           (english ? '\n\nThe summary does not include measurement conditions or the order of samples.'
             : '\n\nÖlçüm koşulları ve örneklerin sırası bu özette yer almaz.') : text;
       const result = formatSources((summary ? describeTelemetry(summary, english) + '\n\n' : '') + explanation, sources);
-      const references = [...result.sources, ...sources.filter(source => !result.sources.some(ref => ref.url === source.url))];
-      if (summary) references.push(emergencySource);
-      if (input.kind === 'chat' && !sources.length) references.push(healthTopics);
-      return reply(200, { text: result.text, sources: references, scene, model: generated ? llamaModel : undefined });
+      const furtherReading = sources.filter(source => !result.sources.some(reference => reference.url === source.url));
+      if (summary) furtherReading.push(emergencySource);
+      if (input.kind === 'chat' && !sources.length) furtherReading.push(healthTopics);
+      return reply(200, { ...result, furtherReading, scene, model: generated ? llamaModel : undefined });
     } catch (error) {
       return reply(error instanceof SyntaxError ? 400 : 502, {});
     }

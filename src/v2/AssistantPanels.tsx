@@ -1,7 +1,7 @@
 import { Fragment, useEffect, useEffectEvent, useRef, useState, type CSSProperties, type FormEvent } from 'react';
 import { Activity, ArrowUpRight, ChevronDown, GripVertical, Maximize2, Minimize2, Send, Terminal, X } from 'lucide-react';
 import { askAssistant, assistantEnabled, type AssistantAnswer, type AssistantMessage, type TelemetrySummary } from './assistantClient';
-import { findCaseScene, findFocusedScene, readSceneLink } from './scenePresets';
+import { findCaseScene, readSceneLink } from './scenePresets';
 import { declinesScene, findDiseaseMentions } from './caseMatching';
 import { relatedAtlasOrgans } from './AtlasSearch';
 import { english, formatLocale, formatPercent, sourceTitle } from './locale';
@@ -10,6 +10,7 @@ import { clearHistory, listHistory, saveHistoryTurn, type AccountSession, type N
 import { ExplanationLevelSelect } from './ExplanationLevelSelect';
 import { readExplanationLevel, type ExplanationLevel } from './explanationLevel';
 import { isControlledModel, readSceneCommands, type SceneCommand } from './sceneControls';
+import { groupAssistantSources } from './assistantSources';
 import './assistant.css';
 
 const emergencySource = 'https://orduiasb.saglik.gov.tr/TR-178704/112-acil-yardim-hangi-durumlarda-aranmali.html';
@@ -20,17 +21,15 @@ function Answer({ answer, question }: { answer: AssistantAnswer; question?: stri
   const scene = readSceneLink(answer.scene);
   const organs = question ? relatedAtlasOrgans(question) : [];
   const chars = Array.from(answer.text);
-  const inline = answer.sources.map((source, index) => ({ ...source, index }))
-    .filter(source => typeof source.end === 'number' && source.end > 0 && source.end <= chars.length)
-    .sort((first, second) => first.end! - second.end!);
+  const { positions, cited, furtherReading } = groupAssistantSources(answer.text, answer.sources, answer.furtherReading);
   let cursor = 0;
   return <>
     <p className="assistant-answer">
-      {inline.map(({ end, index, url, title }) => {
+      {positions.map(({ end, number, url, title }, index) => {
         const excerpt = chars.slice(cursor, end).join('');
         cursor = end!;
         return <Fragment key={index}>{excerpt}<a className="assistant-citation" href={url} title={sourceTitle(title)}
-          aria-label={'Kaynak ' + (index + 1) + ' · ' + sourceTitle(title)} target="_blank" rel="noreferrer">[{index + 1}]</a></Fragment>;
+          aria-label={'Kaynak ' + number + ' · ' + sourceTitle(title)} target="_blank" rel="noreferrer">[{number}]</a></Fragment>;
       })}
       {chars.slice(cursor).join('')}
     </p>
@@ -39,10 +38,20 @@ function Answer({ answer, question }: { answer: AssistantAnswer; question?: stri
     {organs.length > 0 && <nav className="assistant-organ-links" aria-label="İlgili organlar">
       {organs.map(organ => <a className="motion-button" key={organ.id} href={organ.href}>{organ.title} <ArrowUpRight size={14} /></a>)}
     </nav>}
-    {answer.sources.length > 0 && <ul className="assistant-sources" aria-label="Yanıt kaynakları">
-      {answer.sources.map(({ title, url }, index) => <li key={url + index}><a href={url} target="_blank" rel="noreferrer">
-        {index + 1}. {sourceTitle(title)} <ArrowUpRight size={13} /></a></li>)}
-    </ul>}
+    {cited.length > 0 && <section className="assistant-source-group" aria-label="Atıf yapılan kaynaklar">
+      <strong>Atıf yapılan kaynaklar</strong>
+      <ol className="assistant-sources">
+        {cited.map(({ title, url, number }) => <li key={url}><a href={url} target="_blank" rel="noreferrer">
+          {number}. {sourceTitle(title)} <ArrowUpRight size={13} /></a></li>)}
+      </ol>
+    </section>}
+    {furtherReading.length > 0 && <section className="assistant-source-group" aria-label="Ek okuma">
+      <strong>Ek okuma</strong>
+      <ul className="assistant-sources">
+        {furtherReading.map(({ title, url }) => <li key={url}><a href={url} target="_blank" rel="noreferrer">
+          {sourceTitle(title)} <ArrowUpRight size={13} /></a></li>)}
+      </ul>
+    </section>}
     {answer.model && <small className="assistant-note" title={answer.model}>
       {answer.model === '@cf/meta/llama-3.3-70b-instruct-fp8-fast' ? 'Meta Llama 3.3 70B · Cloudflare Workers AI' : answer.model}
     </small>}
@@ -120,6 +129,8 @@ type Turn = {
   question: string;
   answer: AssistantAnswer;
   measurementContext: boolean;
+  caseIdAtSend?: string;
+  startsModelContext?: boolean;
   telemetry?: TelemetrySummary;
   navigation?: { from: string } & ({ href: string } | { organ: TelemetryOrgan });
 };
@@ -334,13 +345,18 @@ export function AssistantTerminal({ caseId, caseName, telemetry, launch, account
       return;
     }
     const skipFocus = declinesScene(question);
-    const localScene = skipFocus || measurementContext ? undefined :
-      mentions.length === 1 ? findCaseScene(mentions[0].id, question) :
-        !mentions.length && caseId ? findFocusedScene(caseId, question) : undefined;
+    const localScene = !skipFocus && !measurementContext && mentions.length === 1
+      ? findCaseScene(mentions[0].id, question) : undefined;
     controller.current = request;
     setError('');
     setPending(true);
-    const messages: AssistantMessage[] = turns.slice(-3).flatMap(turn => [
+    const priorTurns = turns.filter(turn => !readSceneCommands(turn.question));
+    const latest = priorTurns.at(-1);
+    const changedModel = Boolean(latest && caseId && latest.caseIdAtSend !== caseId
+      && readSceneLink(latest.answer.scene)?.model !== caseId);
+    const boundary = priorTurns.map(turn => turn.startsModelContext).lastIndexOf(true);
+    const recentTurns = changedModel ? [] : priorTurns.slice(Math.max(boundary, priorTurns.length - 3, 0));
+    const messages: AssistantMessage[] = recentTurns.flatMap(turn => [
       { role: 'user', content: turn.question },
       { role: 'assistant', content: turn.answer.text.slice(0, 2600) },
     ]);
@@ -358,7 +374,8 @@ export function AssistantTerminal({ caseId, caseName, telemetry, launch, account
       const displayedAnswer = scene ? { ...answer, scene: scene.id } : answer;
       setTurns(previous => [...previous, {
         question, answer: measurementContext ? { ...answer, scene: undefined } : displayedAnswer,
-        navigation, measurementContext, telemetry: telemetryForTurn,
+        navigation, measurementContext, caseIdAtSend: caseId, startsModelContext: changedModel,
+        telemetry: telemetryForTurn,
       }].slice(-12));
       setDraft('');
       if (historyEnabled && !measurementContext) {

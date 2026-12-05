@@ -33,6 +33,8 @@ Parkinson, aort darlığı veya astım modeli açıkken sohbetten “Biraz daha 
 
 Sohbette **Anlatım seviyesi** menüsünden Sade, Standart veya Akademik anlatımı seçebilirsin. Oturum açtıysan profil ekranında yeni sohbetler için varsayılan seviyeyi kaydedebilirsin. Misafir tercihi tarayıcıda saklanır.
 
+Asistan, yanıt içinde atıf yapılan bağlantıları **Atıf yapılan kaynaklar** altında, diğer ilgili bağlantıları **Ek okuma** altında gösterir. Yeni bir konuya geçildiğinde eski vakanın klinik bilgileri yanıt bağlamından çıkarılır.
+
 Yanıt beklenirken sohbet **Düşünüyor…** durumunu gösterir. Yanıt ekranda göründükten sonra atlas eşleşen modeli açar ve sahne animasyonunu başlatır. Llama yalnızca metin döndürdüğünde model yerel vaka kataloğundan seçilir. Yanıt beklenirken başka bir sayfaya geçersen uygulama bulunduğun sayfada kalır. Üst çubuktaki tema düğmesi açık ve koyu görünüm arasında geçiş yapar. Tercih tarayıcıda saklanır ve hologram koyu bir sahnede gösterilir.
 
 Asistan ekranın sağ alt köşesinde, içeriğin üzerinde açılır. Sol kenarını sürükleyerek veya kenara odaklanıp ok tuşlarına basarak genişliğini değiştir. Dar ekranda asistan altta açılır ve okuma alanını büyüten bir düğme sunar. Yanıtta, atlasla eşleşen organlara doğrudan bağlantı gösterilebilir.

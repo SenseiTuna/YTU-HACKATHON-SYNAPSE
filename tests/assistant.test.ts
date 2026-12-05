@@ -2,7 +2,8 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import worker from '../server/assistant.ts';
 import { llamaModel } from '../server/llama.ts';
-import { retrieveCases } from '../server/retrieval.ts';
+import { formatSources, retrieveCases } from '../server/retrieval.ts';
+import { groupAssistantSources } from '../src/v2/assistantSources.ts';
 import { findDiseaseMentions, findNamedCase } from '../src/v2/caseMatching.ts';
 import { findCaseScene, readScenePreset, scenePresets } from '../src/v2/scenePresets.ts';
 import { pathologies } from '../src/v2/pathologies.ts';
@@ -55,8 +56,62 @@ test('atlas seçimini, Türkçe soruyu ve İngilizce vaka adını kaynak katalo�
   assert.deepEqual(retrieveCases('Aort darlığında kapak neden daha az açılır?', 'parkinson').map(entry => entry.id), ['aortic']);
   assert.equal(retrieveCases('Yüksek tansiyon nasıl gelişir?')[0]?.id, 'hypertension');
   assert.equal(retrieveCases('Kalp krizini modelde göster.')[0]?.id, 'infarction');
+  assert.deepEqual(retrieveCases('Valva aortae nedir?', 'aortic'), []);
   assert.equal(retrieveCases('Explain a heart attack.')[0]?.id, 'infarction');
   assert.equal(retrieveCases('Peki bu neye yol açar?', 'parkinson')[0]?.id, 'parkinson');
+});
+
+test('only valid citation markers are attached to the response, including repeated ones', () => {
+  const source = { title: 'First source', url: 'https://example.org/a' };
+  const answer = formatSources('[K1] 🫀[K1][k1] Text[K2]. Later[K1].', [source]);
+  assert.equal(answer.text, ' 🫀 Text. Later.');
+  assert.deepEqual(answer.sources, [{ ...source, end: 2 }, { ...source, end: 14 }]);
+});
+
+test('saved answers separate legacy links without changing inline references', () => {
+  const cited = { title: 'Cited', url: 'https://example.org/cited' };
+  const supplemental = { title: 'Old reading', url: 'https://example.org/old' };
+  const newer = { title: 'New reading', url: 'https://example.org/new' };
+  const grouped = groupAssistantSources('🫀abc', [{ ...cited, end: 1 }, { ...cited, end: 2 }, supplemental,
+    { title: 'Invalid', url: 'javascript:alert(1)' }], [newer, cited]);
+  assert.deepEqual(grouped.cited, [{ ...cited, number: 1 }]);
+  assert.deepEqual(grouped.positions.map(item => item.number), [1, 1]);
+  assert.deepEqual(grouped.furtherReading, [newer, supplemental]);
+});
+
+test('topic changes drop old clinical profiles and old turns, while real follow-ups keep the recent topic', async () => {
+  const turn = (question: string, text: string) => [
+    { role: 'user', content: question },
+    { role: 'assistant', content: text },
+  ];
+  const old = turn('Parkinson nedir?', 'ÖNCEKİ PARKİNSON YANITI');
+  const asthma = turn('Astım nasıl gelişir?', 'ASTIMIN ÖNCEKİ YANITI');
+  const general = turn('What does the liver do?', 'THE LIVER ANSWER');
+  const scenarios = [
+    { question: 'What does the liver do?', history: old, keep: [], drop: [/Parkinson|nigra/i], general: true },
+    { question: 'Peki SpO₂ neyi ifade eder?', history: old, keep: [], drop: [/Parkinson|nigra/i], general: true },
+    { question: 'Astım nasıl gelişir?', history: old, keep: [/Atlas vaka bilgisi.*Astım/], drop: [/Parkinson|nigra/i], general: false },
+    { question: 'Peki belirtileri nelerdir?', history: [...old, ...asthma], keep: [/Atlas vaka bilgisi.*Astım/, /ASTIMIN ÖNCEKİ YANITI/], drop: [/Parkinson|nigra/i], general: false },
+    { question: 'What does it do during digestion?', history: [...old, ...general], keep: [/THE LIVER ANSWER/], drop: [/Parkinson|nigra/i], general: true },
+    { question: 'Astım ve aort darlığı arasındaki fark nedir?', history: old, keep: [/Atlas vaka bilgisi.*Astım/, /Atlas vaka bilgisi.*Aort/], drop: [/Parkinson|nigra/i], general: false },
+  ];
+  for (const scenario of scenarios) {
+    const response = await worker.fetch(request({
+      kind: 'chat', caseId: 'parkinson', messages: [...scenario.history, { role: 'user', content: scenario.question }],
+    }), { ...env, AI: { async run(_, input) {
+      const sent = input.messages.map(entry => entry.content).join('\n');
+      for (const pattern of scenario.keep) assert.match(sent, pattern);
+      for (const pattern of scenario.drop) assert.doesNotMatch(sent, pattern);
+      return { response: 'Test answer.' };
+    } } });
+    assert.equal(response.status, 200, scenario.question);
+    const answer = await response.json();
+    assert.equal(answer.sources.length, 0);
+    if (scenario.general) {
+      assert.equal(answer.scene, undefined);
+      assert(answer.furtherReading.every((item: { url: string }) => item.url === 'https://medlineplus.gov/healthtopics.html'));
+    }
+  }
 });
 
 test('Meta Llama modeline atlas bağlamını ekler ve yalnızca gerçek kaynak işaretlerini çözer', async () => {
@@ -75,7 +130,10 @@ test('Meta Llama modeline atlas bağlamını ekler ve yalnızca gerçek kaynak i
   assert.match(JSON.stringify(calls[0]), /Parkinson/);
   assert.match(JSON.stringify(calls[0]), /nigra/i);
   assert(!result.text.includes('[K900]'));
+  assert.equal(result.sources.length, 1);
   assert(result.sources[0].end > 0);
+  assert(result.furtherReading.length > 0);
+  assert(!result.furtherReading.some((ref: { url: string }) => ref.url === result.sources[0].url));
   assert.match(result.sources[0].url, /^https:/);
   const review = await worker.fetch(request({ kind: 'review', telemetry: { ...telemetry, filename: 'private.csv' } }), { ...env, AI: mock });
   assert.equal(review.status, 200);
@@ -105,8 +163,8 @@ test('ölçüm açıklaması doğrulanmış organ ve kaynakları kullanır, kiş
   assert.match(answer.text, /Ortalama 72 atım\/dk/);
   assert.match(answer.text, /Ortalama %98/);
   assert.match(answer.text, /oksijen doygunluğunun tahminidir.*sensör ölçümleri yanılabilir/);
-  assert(answer.sources.some((source: { url: string }) => source.url.includes('fda.gov')));
-  assert(answer.sources.some((source: { url: string }) => source.url.includes('medlineplus.gov')));
+  assert(answer.furtherReading.some((source: { url: string }) => source.url.includes('fda.gov')));
+  assert(answer.furtherReading.some((source: { url: string }) => source.url.includes('medlineplus.gov')));
 });
 
 test('asistan ölçümü iyi veya normal diye sınıflandırırsa yanıtı doğrulanmış ölçüm açıklamasıyla değiştirir', async () => {
@@ -183,7 +241,7 @@ test('kalp krizi isteği model araç çağrısını atladığında da atlas bağ
   assert.equal(response.status, 200);
   const answer = await response.json();
   assert.equal(answer.scene, 'infarction');
-  assert(answer.sources.some((source: { url: string }) => source.url.includes('nhlbi.nih.gov/health/heart-attack')));
+  assert(answer.furtherReading.some((source: { url: string }) => source.url.includes('nhlbi.nih.gov/health/heart-attack')));
   const textOnly = await worker.fetch(request({ kind: 'chat', messages: [
     { role: 'user', content: 'Kalp krizi belirtilerini göster.' },
   ] }), env);
@@ -228,7 +286,7 @@ test('hastalık adı, kısaltma ve soru içindeki yazım hatası aynı atlas mod
     const result = await worker.fetch(request({ kind: 'chat', caseId: 'aortic', messages: [{ role: 'user', content }] }), env);
     const answer = await result.json();
     assert.equal(answer.scene, 'emphysema', content);
-    assert(answer.sources.some((source: { title: string }) => /GOLD|KOAH/.test(source.title)));
+    assert(answer.furtherReading.some((source: { title: string }) => /GOLD|KOAH/.test(source.title)));
   }
   const followup = await worker.fetch(request({ kind: 'chat', caseId: 'emphysema', messages: [
     { role: 'user', content: 'Peki hava neden hapsolur?' },
