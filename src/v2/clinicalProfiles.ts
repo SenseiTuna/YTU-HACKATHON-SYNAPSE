@@ -1,7 +1,7 @@
-import { clinicalHeart } from './clinicalHeart';
-import { clinicalVascular } from './clinicalVascular';
-import { clinicalRespiratoryDigestive } from './clinicalRespiratoryDigestive';
-import { clinicalUrinaryNeuro } from './clinicalUrinaryNeuro';
+import { clinicalHeart } from './clinicalHeart.ts';
+import { clinicalVascular } from './clinicalVascular.ts';
+import { clinicalRespiratoryDigestive } from './clinicalRespiratoryDigestive.ts';
+import { clinicalUrinaryNeuro } from './clinicalUrinaryNeuro.ts';
 
 export interface ClinicalProfile {
   causes: string;

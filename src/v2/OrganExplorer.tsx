@@ -42,7 +42,9 @@ export function OrganControls({ organ, system, onSystemChange, onOrganChange }: 
   </div>;
 }
 
-export function OrganDetails({ organ, selection, system, telemetry }: { organ?: Organ; selection?: OrganCase; system: string; telemetry?: ReactNode }) {
+export function OrganDetails({ organ, selection, system, telemetry, onAsk }: {
+  organ?: Organ; selection?: OrganCase; system: string; telemetry?: ReactNode; onAsk: () => void;
+}) {
   const cases = organCases.filter(item => organ && item.organs.includes(organ.id));
   return <aside className={'hud-side hud-data' + (telemetry ? '' : ' organ-sidebar')}>
     {!organ && telemetry}
@@ -75,7 +77,7 @@ export function OrganDetails({ organ, selection, system, telemetry }: { organ?: 
     </section>
     {selection && <article className="hud-panel selected-clinical" aria-label={selection.name}>
       <div className="panel-strip"><h2>{selection.name}</h2></div>
-      <ClinicalReading caseId={selection.id} />
+      <ClinicalReading caseId={selection.id} onAsk={onAsk} />
     </article>}
     {telemetry ? organ && telemetry : <section className="hud-panel">
       <div className="panel-strip"><h2><Layers3 size={15} /> Dolaşım modelleri</h2><span>{pathologies.length} vaka</span></div>

@@ -31,6 +31,27 @@ Tarayıcı senaryoları profil seçimi, WebGL kamera ve termal katman, faz denet
 
 `npm run deploy` üretim paketini `gh-pages` dalının `v2/` klasörüne yazar. `main` dalı ilk sürümün kaynak kodudur.
 
+## Sağlık Asistanı
+
+Sağ alt terminal genel tıbbi soruları ve atlasın açık vakasını yanıtlar. Genel aramalarda güvenilir kurumların arama atıfları, atlas vakalarında kayıtlı klinik kaynaklar gösterilir. Dosya yüklerken izin verilirse otomatik ön değerlendirme başlar. Ölçüm özeti, kanala göre örnek sayısı, en küçük ve en büyük değer ile ortalamadan oluşur. Dosya, adı, zaman damgaları ve ham EKG tarayıcıda kalır. Telemetri özeti içeren veya kişisel olarak işaretlenen sohbetlerde web araması kapalıdır. Ön değerlendirme ölçüm sınırlarını açıklar ve risk puanı üretmez.
+
+GitHub Pages arayüzü sunar. API için Cloudflare Worker ve OpenAI projesi kullanılır. Anahtarı yalnızca Worker sırrı olarak tanımlayın. Model adı `wrangler.toml` dosyasındaki `OPENAI_MODEL` değişkeninden seçilir.
+
+1. Cloudflare hesabıyla Wrangler’a giriş yapın ve Worker’ı yayımlayın.
+   ~~~sh
+   npx wrangler login
+   npx wrangler deploy
+   npx wrangler secret put OPENAI_API_KEY
+   ~~~
+2. Arayüzü derlemeden önce `VITE_ASSISTANT_URL` değişkenine dağıtılan Worker’ın tam `https://…/api/assistant` adresini verin. Windows PowerShell’de örnek kullanım aşağıdadır.
+   ~~~powershell
+   $env:VITE_ASSISTANT_URL = 'https://vitruvian-assistant.<hesap>.workers.dev/api/assistant'
+   npm run deploy
+   ~~~
+3. Yerelde, git dışında kalan `.dev.vars` dosyasına geliştirici anahtarını ekleyin. Bir terminalde `npx wrangler dev --var APP_ORIGINS:http://localhost:5173,http://127.0.0.1:5173`, diğerinde `npm run dev` çalıştırın. Vite asistan isteklerini yerel Worker’a iletir.
+
+API adresi ayarlanmadan yapılan GitHub Pages derlemesinde arayüz bağlantı durumunu gösterir ve ölçüm özetini yerelde sunar.
+
 ## Dosya girişleri
 
 CSV başlığı veya JSON nesneleri `timestamp` ve ölçüm alanları kullanır. Kanallar birbirinden bağımsızdır.

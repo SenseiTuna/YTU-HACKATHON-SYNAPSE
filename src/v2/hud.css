@@ -50,7 +50,7 @@ svg { flex: none; vertical-align: middle; }
 .command-inner, .console { max-width: 1740px; margin-inline: auto; padding-inline: clamp(16px, 2.45vw, 40px); }
 .command-inner { display: flex; min-height: 70px; align-items: center; justify-content: space-between; gap: 24px; }
 .hud-brand { display: inline-flex; align-items: center; gap: 12px; flex-shrink: 0; }
-.brand-icon { display: grid; place-items: center; width: 41px; height: 41px; color: var(--cyan); background: var(--cyan-wash); border: 1px solid var(--line); }
+.brand-icon { display: block; flex: none; width: 41px; height: 41px; object-fit: contain; border-radius: 50%; }
 .hud-brand strong { display: block; font-size: 1.14rem; line-height: 1.1; letter-spacing: .095em; }
 .hud-brand small { display: block; margin-top: 4px; color: var(--muted); font-size: .69rem; }
 .hud-brand small b { margin-left: 4px; color: var(--cyan-soft); font-weight: 500; font-variant-numeric: tabular-nums; }

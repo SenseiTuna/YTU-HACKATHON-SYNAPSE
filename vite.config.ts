@@ -16,6 +16,7 @@ const modelPages = Object.fromEntries([...caseIds].flatMap(id => {
 export default defineConfig({
   plugins: [react()],
   base: './',
+  server: { proxy: { '/api/assistant': 'http://127.0.0.1:8787' } },
   define: { __MODEL_PAGES__: JSON.stringify(modelPages) },
   build: {
     license: { fileName: 'bagimlilik-lisanslari.txt' },

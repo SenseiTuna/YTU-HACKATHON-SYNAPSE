@@ -15,6 +15,8 @@ import { caseGuides } from './caseGuides';
 import { OrganControls, OrganDetails, OrganMapLink, organRoute, readOrganRoute } from './OrganExplorer';
 import { organs, type OrganId } from './organCatalog';
 import { TelemetryPanel, number } from './TelemetryPanel';
+import { AssistantTerminal, TelemetryReview } from './AssistantPanels';
+import { assistantEnabled, summarizeTelemetry } from './assistantClient';
 import { parseTelemetry, profiles, type TelemetrySample } from './telemetry';
 import type { ScanLayers } from './ScannerScene';
 import './hud.css';
@@ -62,7 +64,7 @@ function AtlasIndex({ active }: { active: Pathology }) {
   </section>;
 }
 
-function DataDialog({ close, onLoad }: { close: () => void; onLoad: (samples: TelemetrySample[], file: string) => void }) {
+function DataDialog({ close, onLoad }: { close: () => void; onLoad: (samples: TelemetrySample[], file: string, review: boolean) => void }) {
   const dialog = useRef<HTMLDialogElement>(null);
   const input = useRef<HTMLInputElement>(null);
   const loading = useRef(false);
@@ -70,6 +72,7 @@ function DataDialog({ close, onLoad }: { close: () => void; onLoad: (samples: Te
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
   const [hover, setHover] = useState(false);
+  const [review, setReview] = useState(false);
 
   useEffect(() => {
     const element = dialog.current;
@@ -90,7 +93,7 @@ function DataDialog({ close, onLoad }: { close: () => void; onLoad: (samples: Te
     setError('');
     try {
       const samples = parseTelemetry(file.name, await file.text());
-      if (mounted.current) onLoad(samples, file.name);
+      if (mounted.current) onLoad(samples, file.name, review);
     } catch (failure) {
       if (mounted.current) setError(failure instanceof Error ? failure.message : 'Dosya okunamadı.');
     } finally {
@@ -104,6 +107,9 @@ function DataDialog({ close, onLoad }: { close: () => void; onLoad: (samples: Te
     <div className="panel-strip"><h2 id="import-title"><Upload size={16} /> Telemetri kaydı yükle</h2>
       <button className="icon-button" aria-label="Kapat" onClick={close}><X size={18} /></button></div>
     <div className="import-body">
+      {assistantEnabled && <label className="assistant-consent"><input type="checkbox" checked={review} disabled={busy}
+        onChange={event => setReview(event.target.checked)} />
+        <span>Yükleyince ön değerlendirmeyi başlat. Yalnızca ölçüm istatistikleri OpenAI’ya gönderilir.</span></label>}
       <div className="import-drop" data-dragging={hover}
         onDragOver={(event) => { event.preventDefault(); setHover(true); }} onDragLeave={() => setHover(false)}
         onDrop={(event) => { event.preventDefault(); setHover(false); void load(event.dataTransfer.files[0]); }}>
@@ -181,6 +187,11 @@ export default function Console() {
   const [useRecord, setUseRecord] = useState(false);
   const [file, setFile] = useState('');
   const [cursor, setCursor] = useState(0);
+  const [recordRevision, setRecordRevision] = useState(0);
+  const [automaticReview, setAutomaticReview] = useState(false);
+  const [assistantLaunch, setAssistantLaunch] = useState(0);
+  const summary = useMemo(() => samples.length ? summarizeTelemetry(samples) : undefined, [samples]);
+  const askAboutCase = () => setAssistantLaunch(value => value + 1);
   const [dialog, setDialog] = useState(false);
   const [angle, setAngle] = useState(0);
   const [zoom, setZoom] = useState(1);
@@ -293,7 +304,7 @@ export default function Console() {
     <header className="command">
       <div className="command-inner">
         <a className="hud-brand" href="#telemetri" aria-label="Vitruvian ana ekran">
-          <span className="brand-icon"><Crosshair size={28} strokeWidth={1.3} /></span>
+          <img className="brand-icon" src={import.meta.env.BASE_URL + 'vitruvian-emblem.png'} width="41" height="41" alt="" />
           <span><strong>VITRUVIAN</strong><small>Anatomi ve telemetri <b>v2.4</b></small></span>
         </a>
         <nav className="command-tabs" aria-label="Çalışma modu">
@@ -316,6 +327,7 @@ export default function Console() {
       </div>
       <div className={'hud-layout' + (organMap ? ' organ-map-layout' : '')}>
         <aside className="hud-side hud-controls">
+          {summary && <TelemetryReview key={recordRevision} summary={summary} automatic={automaticReview} hidden={atlas || !useRecord} />}
           {pathology && <AtlasIndex active={pathology} />}
           {!modelPage && <><section className="hud-panel camera-panel">
             <div className="panel-strip"><h2><Crosshair size={16} /> Kamera yönü</h2><span className="mono">{String(compass).padStart(3, '0')}°</span></div>
@@ -408,16 +420,20 @@ export default function Console() {
             {!atlas && <button className="motion-button" onClick={() => setMoving(!moving)}>{moving ? <Pause size={15} /> : <Play size={15} />}{moving ? 'Duraklat' : 'Oynat'}</button>}
           </div>
           </>}
-          {pathology && <CaseReading key={pathology.id} pathology={pathology} />}
+          {pathology && <CaseReading key={pathology.id} pathology={pathology} onAsk={askAboutCase} />}
         </section>
         {pathology ? <PathologyPanel pathology={pathology} cycle={cycle} /> :
-          <OrganDetails organ={organ} selection={selection} system={system} telemetry={!atlas && <TelemetryPanel profile={profile} samples={useRecord ? samples : []}
+          <OrganDetails organ={organ} selection={selection} system={system} onAsk={askAboutCase} telemetry={!atlas && <TelemetryPanel profile={profile} samples={useRecord ? samples : []}
           setProfile={(value) => { setUseRecord(false); setProfile(value); }} cursor={cursor} setCursor={setCursor} moving={moving}
           restoreRecord={!useRecord && samples.length > 0 ? () => setUseRecord(true) : undefined} />} />}
       </div>
       <footer className="console-footer"><span><Activity size={14} /> Vitruvian v2.4</span><span>Tarayıcıda işlenen ölçümler</span></footer>
     </main>
-    {dialog && <DataDialog close={() => setDialog(false)} onLoad={(data, name) => {
+    <AssistantTerminal key={atlas ? modelId ?? 'atlas' : 'telemetry-' + recordRevision} caseId={modelId}
+      caseName={modelId ? caseGuides[modelId]?.title ?? selection?.name ?? pathology?.name : undefined}
+      launch={assistantLaunch} telemetry={!atlas && useRecord ? summary : undefined} />
+    {dialog && <DataDialog close={() => setDialog(false)} onLoad={(data, name, review) => {
+      setRecordRevision(value => value + 1); setAutomaticReview(review);
       setSamples(data); setUseRecord(true); setFile(name); setCursor(data.length - 1); setDialog(false); window.location.hash = 'telemetri';
     }} />}
   </>;
