@@ -28,7 +28,7 @@ Asistan, 35 vakada [tanımlı anatomik odaklardan](src/v2/modelFocus.ts) ilgili 
 
 Yanıt beklenirken sohbet **Düşünüyor…** durumunu gösterir. Yanıt ekranda göründükten sonra atlas eşleşen modeli açar ve sahne animasyonunu başlatır. Llama yalnızca metin döndürdüğünde model yerel vaka kataloğundan seçilir. Yanıt beklenirken başka bir sayfaya geçersen uygulama bulunduğun sayfada kalır. Üst çubuktaki tema düğmesi açık ve koyu görünüm arasında geçiş yapar. Tercih tarayıcıda saklanır ve hologram koyu bir sahnede gösterilir.
 
-Uygulama hastalık adını kendi atlas kataloğunda eşleştirir. Örneğin `Amfizem`, `KOAH nedir?` ve `anfizem nedir?` aynı vaka görünümünü açar. Asistan vaka bilgilerini ve klinik kaynaklarını yanıta ekler. Katalog, yeni vakaların ekrandaki adlarını otomatik olarak aramaya dahil eder. Küçük bir yazım hatası ancak tek bir vakaya karşılık geliyorsa düzeltilir. Birden fazla vaka anıldığında asistan tek bir modeli kendiliğinden seçmez. Alternatif adlar ve kısaltmalar [vaka eşleştirme kaydında](src/v2/caseMatching.ts) tanımlanır.
+Uygulama hastalık adını kendi atlas kataloğunda eşleştirir. `Amfizem`, `KOAH nedir?` ve `anfizem nedir?` aynı vaka görünümünü açar. `multiple scleroz nedir` sorusu Multipl Skleroz’a eşleşir. Asistan vaka bilgilerini ve klinik kaynaklarını yanıta ekler. Katalog, yeni vakaların ekrandaki adlarını otomatik olarak aramaya dahil eder. Yazım farkı tek bir vakaya karşılık geldiğinde düzeltilir. Birden fazla vaka anıldığında asistan tek bir modeli kendiliğinden seçmez. Alternatif adlar ve kısaltmalar [vaka eşleştirme kaydında](src/v2/caseMatching.ts) tanımlanır.
 
 ## Model, veri ve kaynaklar
 
@@ -80,6 +80,12 @@ npm run deploy
 ~~~
 
 Başka bir web adresinden yayın yapıyorsan Worker’ın `APP_ORIGINS` ayarına o kökeni ekleyip Worker’ı yeniden yayımla. Örnek ortam değişkeni [.env.example](.env.example) dosyasında yer alır.
+
+## Hesap ve profil altyapısı
+
+Hesap aşaması için Supabase Auth ve PostgreSQL seçildi. Statik arayüz, oturum açıldığında kullanıcının kendi profilini Supabase üzerinden okuyup güncelleyebilecek. [Profil migrasyonu](supabase/migrations/20261205090000_create_profiles.sql) veritabanında satır düzeyi güvenlik (RLS) uygular. Bir kullanıcı yalnızca kendi profil satırını oluşturabilir, okuyabilir ve düzenleyebilir. Şema profil adını, kullanıcı adını, dil, tema ve anlatım tercihlerini tutar. E-posta kimlik sağlayıcısında tutulur. Sağlık ölçümleri ve sohbet bu tabloya yazılmaz. [Supabase kullanıcı verileri](https://supabase.com/docs/guides/auth/managing-user-data) · [RLS belgeleri](https://supabase.com/docs/guides/database/postgres/row-level-security)
+
+Canlı hesap bağlantısı için proje URL’si ve tarayıcıya açık publishable key ile bir Supabase projesi gerekir. Kayıt doğrulama ve parola sıfırlama bağlantılarının döneceği uygulama adresleri Supabase Auth ayarlarında tanımlanır. [Yönlendirme ayarları](https://supabase.com/docs/guides/auth/redirect-urls)
 
 ## Mimari ve yeni vaka ekleme
 
