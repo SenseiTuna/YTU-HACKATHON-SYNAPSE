@@ -1,6 +1,6 @@
 # Vitruvian
 
-[Canlı atlas](https://senseituna.github.io/YTU-HACKATHON-SYNAPSE/v2/#atlas) · [Telemetri](https://senseituna.github.io/YTU-HACKATHON-SYNAPSE/v2/#telemetri) · [English](README.en.md)
+[Vitruvian’ı aç](https://senseituna.github.io/YTU-HACKATHON-SYNAPSE/v2/) · [Canlı atlas](https://senseituna.github.io/YTU-HACKATHON-SYNAPSE/v2/#atlas) · [Telemetri](https://senseituna.github.io/YTU-HACKATHON-SYNAPSE/v2/#telemetri) · [English](README.en.md)
 
 Vitruvian, Synapse ekibinin YTU Startup House & Meta Student Hackathon için geliştirdiği etkileşimli anatomi ve hastalık atlasıdır. Beş vücut sistemini, 35 animasyonlu hastalık modelini, ölçüm görselleştirmesini ve Meta Llama destekli sağlık asistanını aynı uygulamada bir araya getirir. Arayüz Türkçe ve İngilizce kullanılabilir.
 

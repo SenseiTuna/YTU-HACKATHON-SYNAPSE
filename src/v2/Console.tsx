@@ -365,7 +365,7 @@ export default function Console() {
     <a className="skip-link" href="#main" onClick={(event) => { event.preventDefault(); document.getElementById('main')?.focus(); }}>Konsola geç</a>
     <header className="command">
       <div className="command-inner">
-        <a className="hud-brand" href="#telemetri" aria-label="Vitruvian ana ekran">
+        <a className="hud-brand" href="./" aria-label="Vitruvian ana ekran">
           <img className="brand-icon" src={import.meta.env.BASE_URL + 'vitruvian-emblem.png'} width="41" height="41" alt="" />
           <span><strong>VITRUVIAN</strong><small>Anatomi ve telemetri <b>v2.4</b></small></span>
         </a>

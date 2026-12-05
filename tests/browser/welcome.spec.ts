@@ -1,4 +1,5 @@
 import { expect, test } from '@playwright/test';
+import { existsSync } from 'node:fs';
 
 test('the welcome scroll assembles the figure and keeps the atlas link available', async ({ page }) => {
   await page.goto('/');
@@ -36,6 +37,9 @@ test('the welcome scroll assembles the figure and keeps the atlas link available
   await atlas.click();
   await expect(page).toHaveURL(/#atlas$/);
   await expect(page.getByRole('heading', { name: 'Patoloji ve Hastalık Atlası' })).toBeVisible();
+  await page.getByRole('link', { name: 'Vitruvian ana ekran' }).click();
+  await expect(page).toHaveURL('/');
+  await expect(page.locator('.welcome-track')).toBeVisible();
 });
 
 test('reduced motion shows the completed introduction without scrolling', async ({ page }) => {
@@ -45,4 +49,15 @@ test('reduced motion shows the completed introduction without scrolling', async 
   await expect(page.getByRole('button', { name: 'Figürü oluşturmak için kaydırın' })).toBeHidden();
   await page.getByRole('link', { name: 'Telemetri' }).click();
   await expect(page.getByRole('heading', { name: 'Dolaşım telemetrisi' })).toBeVisible();
+  await page.getByRole('link', { name: 'Vitruvian ana ekran' }).click();
+  await expect(page).toHaveURL('/');
+  await expect(page.getByRole('heading', { name: 'Vitruvian’a hoş geldiniz.' })).toBeVisible();
+});
+
+test('the logo returns to the English welcome page from the atlas', async ({ page }) => {
+  test.skip(!existsSync('dist/en/index.html'), 'Run npm run build:site first.');
+  await page.goto('/en/#atlas');
+  await page.getByRole('link', { name: 'Vitruvian home' }).click();
+  await expect(page).toHaveURL('/en/');
+  await expect(page.getByRole('heading', { name: 'Welcome to Vitruvian.' })).toBeVisible();
 });
