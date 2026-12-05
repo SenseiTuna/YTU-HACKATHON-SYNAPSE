@@ -10,6 +10,20 @@ import congenitalClip from '../../model-assets/congenital/sessiz-onizleme.mp4?ur
 import plaqueClip from '../../teslim/atherosclerosis/sessiz.webm?url';
 import padClip from '../../models/pad/media/silent.mp4?url';
 import aneurysmClip from '../../artifacts/aneurysm/sessiz.webm?url';
+import asthmaClip from '../../teslim/asthma/sessiz.webm?url';
+import emphysemaClip from '../../models/emphysema/media/silent.mp4?url';
+import pneumothoraxClip from '../../artifacts/pneumothorax/sessiz.webm?url';
+import gastritisClip from '../../artifacts/gastritis-ulcer/gastritis/sessiz.webm?url';
+import ulcerClip from '../../artifacts/gastritis-ulcer/ulcer/sessiz.webm?url';
+import gallstonesClip from '../../models/gallstones/media/silent.mp4?url';
+import fattyLiverClip from '../../teslim/fatty-liver/sessiz.webm?url';
+import kidneyStoneClip from '../../teslim/kidney-stone/sessiz.webm?url';
+import utiClip from '../../models/uti/media/silent.mp4?url';
+import kidneyDiseaseClip from '../../artifacts/chronic-kidney-disease/sessiz.webm?url';
+import refluxClip from '../../artifacts/vesicoureteral-reflux/mild/sessiz.webm?url';
+import upperRefluxClip from '../../artifacts/vesicoureteral-reflux/upper/sessiz.webm?url';
+import msClip from '../../models/multiple-sclerosis/media/silent.mp4?url';
+import parkinsonClip from '../../teslim/parkinson/sessiz.webm?url';
 
 declare const __MODEL_PAGES__: Partial<Record<string, string>>;
 
@@ -20,16 +34,41 @@ const recordings: Partial<Record<string, string>> = {
   atherosclerosis: plaqueClip, pad: padClip, aneurysm: aneurysmClip,
   varicose: './models/varicose/sessiz.webm', venous: './models/venous/sessiz-onizleme.webm',
   dvt: './models/dvt/media/local.mp4', stroke: './models/stroke/sessiz-onizleme.mp4',
+  pneumonia: './evidence/pneumonia/silent.webm', asthma: asthmaClip, emphysema: emphysemaClip,
+  pneumothorax: pneumothoraxClip, 'pulmonary-embolism': './evidence/pulmonary-embolism/sessiz.webm',
+  gerd: './evidence/gerd/sessiz.webm', 'gastritis-ulcer': gastritisClip, gallstones: gallstonesClip,
+  'fatty-liver': fattyLiverClip, ibs: './evidence/ibs/silent.webm', 'bowel-obstruction': './evidence/bowel-obstruction/silent.webm',
+  'kidney-stone': kidneyStoneClip, uti: utiClip, 'chronic-kidney-disease': kidneyDiseaseClip,
+  'polycystic-kidney': './evidence/polycystic-kidney/sessiz.webm', 'vesicoureteral-reflux': refluxClip,
+  epilepsy: './evidence/epilepsy/sessiz.webm', 'multiple-sclerosis': msClip, parkinson: parkinsonClip,
+  radiculopathy: './evidence/radiculopathy/silent.webm',
+};
+
+const recordingVariants: Partial<Record<string, [string, string, string]>> = {
+  dvt: ['Bacakta trombüs', 'Pulmoner emboli rotası', './models/dvt/media/route.mp4'],
+  'gastritis-ulcer': ['Gastrit', 'Ülser', ulcerClip],
+  'vesicoureteral-reflux': ['Üreterle sınırlı', 'Üst sisteme ulaşan', upperRefluxClip],
 };
 
 export const modelPages = __MODEL_PAGES__;
+
+let webGLAvailable: boolean | undefined;
+function hasWebGL2() {
+  if (webGLAvailable === undefined) {
+    const context = typeof window.WebGL2RenderingContext === 'undefined'
+      ? null : document.createElement('canvas').getContext('webgl2');
+    webGLAvailable = Boolean(context);
+    context?.getExtension('WEBGL_lose_context')?.loseContext();
+  }
+  return webGLAvailable;
+}
 
 const openingViews: Partial<Record<string, string>> = {
   arrhythmia: '&view=both', hypertension: '&view=section', congenital: '&view=septum',
   infarction: '&frame=0.603',
 };
 
-function ModelFrame({ src, title }: { src: string; title: string }) {
+function ModelFrame({ src, title, organModel }: { src: string; title: string; organModel: boolean }) {
   const observer = useRef<ResizeObserver | null>(null);
   useEffect(() => () => observer.current?.disconnect(), []);
 
@@ -40,7 +79,9 @@ function ModelFrame({ src, title }: { src: string; title: string }) {
       const root = doc?.getElementById('root');
       if (!doc || !root) return;
       const sheet = doc.createElement('style');
-      sheet.textContent = embeddedStyles;
+      sheet.textContent = organModel
+        ? 'html,body,#root {margin:0; min-height:0; height:auto} #root {display:flow-root}'
+        : embeddedStyles;
       doc.head.append(sheet);
       const fit = () => {
         const height = Math.ceil(root.getBoundingClientRect().height);
@@ -52,11 +93,12 @@ function ModelFrame({ src, title }: { src: string; title: string }) {
     }} />;
 }
 
-export function InlineModel({ id, page, title, embolismView = false }: { id: string; page: string; title: string; embolismView?: boolean }) {
+export function InlineModel({ id, page, title, embolismView = false, organModel = false }: { id: string; page: string; title: string; embolismView?: boolean; organModel?: boolean }) {
   const recording = recordings[id];
-  const available = typeof window.WebGL2RenderingContext !== 'undefined';
+  const available = hasWebGL2();
   const [video, setVideo] = useState(!available && Boolean(recording));
-  const [embolicRoute, setEmbolicRoute] = useState(embolismView);
+  const [alternate, setAlternate] = useState(embolismView);
+  const variant = recordingVariants[id];
   return <>
     <div className="panel-strip">
       <h2><Box size={16} /> {title}</h2>
@@ -65,12 +107,12 @@ export function InlineModel({ id, page, title, embolismView = false }: { id: str
       </button>}
     </div>
     {video && recording
-      ? <>{id === 'dvt' && <div className="phase-switch" role="group" aria-label="Kayıt seçimi">
-          <button aria-pressed={!embolicRoute} onClick={() => setEmbolicRoute(false)}>Bacakta trombüs</button>
-          <button aria-pressed={embolicRoute} onClick={() => setEmbolicRoute(true)}>Pulmoner emboli rotası</button>
+      ? <>{variant && <div className="phase-switch" role="group" aria-label="Kayıt seçimi">
+          <button aria-pressed={!alternate} onClick={() => setAlternate(false)}>{variant[0]}</button>
+          <button aria-pressed={alternate} onClick={() => setAlternate(true)}>{variant[1]}</button>
         </div>}
         <video className="case-model-video" aria-label={title + ' sessiz kaydı'} controls playsInline muted preload="metadata"
-          src={embolicRoute ? './models/dvt/media/route.mp4' : recording} /></>
-      : <ModelFrame src={page + '?inline=1' + (embolismView ? '&mode=route' : openingViews[id] ?? '')} title={title} />}
+          src={alternate && variant ? variant[2] : recording} /></>
+      : <ModelFrame src={page + '?inline=1' + (embolismView ? '&mode=route' : openingViews[id] ?? '')} title={title} organModel={organModel} />}
   </>;
 }

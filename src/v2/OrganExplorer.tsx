@@ -59,7 +59,7 @@ export function OrganDetails({ organ, selection, system }: { organ?: Organ; sele
             <button className="motion-button" onClick={() => document.getElementById('clinical-heading')?.focus()}>Klinik değerlendirmeyi oku <ArrowUpRight size={15} /></button></>}
           <h3>{selection ? 'Bu vakadaki yapılar' : 'Anatomik yapılar'}</h3>
           <ul className="organ-structures">{(selection?.structures ?? organ.structures).map(name => <li key={name}>{name}</li>)}</ul>
-          {selection && selection.organs.length > 1 && <div className="organ-related"><h3>Hologramda göster</h3>
+          {selection && selection.organs.length > 1 && <div className="organ-related"><h3>İlgili organlar</h3>
             {selection.organs.map(id => {
               const related = organs.find(item => item.id === id)!;
               return <a href={organRoute(id, selection.id, related.system === system ? system : '')} key={id}

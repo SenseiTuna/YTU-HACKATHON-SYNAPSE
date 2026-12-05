@@ -1,0 +1,19 @@
+/* Hallmark · v2.0.0 · theme: Vitruvian · scope: app · signature: paired cortical filtration paths · entry: specimen comparison */
+/* Critique: Keep the depth of both cut specimens comparable as the camera turns. */
+@import '../aortic/preview.css';
+.scan-scene { position: relative; height: 100%; width: 100%; touch-action: none; cursor: grab; }
+.scan-scene:active { cursor: grabbing; }
+.annotation { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; stroke: var(--mint); stroke-width: 1; }
+.anchor-name { position: absolute; font-size: .75rem; max-width: 40%; background: var(--stage); color: var(--ink); pointer-events: none; }
+@media(max-width:560px){.anchor-name{font-size:.69rem}}
+.specimen + .specimen { border: 0; box-shadow: inset 1px 0 var(--line); }
+
+
+.inline-model { padding: 0; }
+.inline-model .specimen-scene { height: clamp(220px, 48vw, 490px); }
+@media (max-width:560px) {
+  .inline-model .specimen-scene { height: clamp(185px, 56vw, 285px); }
+}
+
+.stage-label { margin-inline-end: .5rem; color: var(--subtle); font-size: .875rem; }
+.toolbar .angle-selector { flex-wrap: wrap; } .toolbar button { white-space: nowrap; }

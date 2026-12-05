@@ -1,0 +1,202 @@
+/* Hallmark · v2.0.0 · theme: Vitruvian custom · scope: app · shape: app screen · signature: the same marked hepatocyte across three scales · entry: Vitruvian */
+/* Hallmark · pre-emit critique: P4 H4 E4 S5 R4 V3 · weakest: variety, the existing instrument shell is kept and one linked strip replaces separate timelines */
+:root {
+  --ground: #0a1217;
+  --field: #08141b;
+  --surface: #101f27;
+  --raised: #1a3039;
+  --rule: #374a56;
+  --rule-soft: #263b46;
+  --ink: #e5f1f3;
+  --muted: #b4c8d0;
+  --accent: #adedd1;
+  --accent-surface: #203c36;
+  --accent-ink: #102d26;
+  --focus: #c4f9e1;
+  --pin: #e2d9fb;
+  --pin-ink: #25213a;
+  --light-sky: #e5f8ff;
+  --light-floor: #465c75;
+  --light-main: #edfdf8;
+  --light-side: #adc7f6;
+  --clear: transparent;
+  --font: "Space Grotesk Variable", system-ui, sans-serif;
+  --radius: 4px;
+  --limit: 1340px;
+  color: var(--ink);
+  background: var(--ground);
+  color-scheme: dark;
+  font: 16px/1.45 var(--font);
+  font-synthesis: none;
+}
+
+* { box-sizing: border-box; }
+html, body { margin: 0; min-height: 100%; overflow-x: clip; }
+h1, h2 { min-width: 0; overflow-wrap: break-word; text-wrap: balance; }
+button, input { font: inherit; }
+::selection { background: var(--accent); color: var(--accent-ink); }
+button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 40px;
+  padding-inline: 12px;
+  border: 1px solid var(--clear);
+  border-radius: var(--radius);
+  color: var(--muted);
+  background: var(--clear);
+  white-space: nowrap;
+  cursor: pointer;
+  font-size: .875rem;
+}
+button svg { flex: none; }
+button:hover { color: var(--ink); background: var(--raised); }
+button:active { color: var(--accent); background: var(--accent-surface); }
+button:disabled { opacity: .55; cursor: not-allowed; }
+button[aria-pressed="true"] { color: var(--accent); background: var(--accent-surface); border-color: var(--rule); }
+button:focus-visible, input:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+noscript { display: block; margin: 2rem auto; max-width: 42rem; padding-inline: 16px; }
+
+.liver-workspace {
+  width: min(100%, var(--limit));
+  margin-inline: auto;
+  padding: 28px clamp(16px, 4%, 48px);
+}
+.liver-inline { padding: 0; }
+.liver-header { display: flex; align-items: baseline; flex-wrap: wrap; gap: 4px 24px; margin-bottom: 16px; }
+.liver-header h1 { margin: 0; font-size: 2rem; line-height: 1.15; font-weight: 580; letter-spacing: -.03em; }
+.liver-header p { margin: 0; color: var(--muted); }
+.liver-instrument {
+  border: 1px solid var(--rule);
+  border-radius: var(--radius);
+  background: var(--field);
+}
+.liver-toolbar, .liver-camera {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px 8px;
+  padding: 4px 8px;
+  background: var(--surface);
+}
+.liver-toolbar { border-bottom: 1px solid var(--rule-soft); }
+.liver-camera { border-top: 1px solid var(--rule-soft); }
+.liver-scales, .liver-view-controls, .liver-run { display: flex; align-items: center; gap: 4px; }
+.liver-gesture { padding-inline: 8px; color: var(--muted); font-size: .875rem; }
+.liver-icon { width: 40px; padding-inline: 0; }
+.liver-specimens { display: grid; grid-template-columns: minmax(0, 1fr); }
+.liver-specimens[data-pair="true"] { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.liver-specimen { position: relative; min-width: 0; }
+.liver-specimen + .liver-specimen { border-left: 1px solid var(--rule); }
+.liver-specimen h2 {
+  position: absolute;
+  z-index: 1;
+  inset: 10px auto auto 14px;
+  margin: 0;
+  padding: 4px 8px;
+  color: var(--ink);
+  background: var(--field);
+  font-size: 1rem;
+  font-weight: 540;
+  pointer-events: none;
+}
+.liver-canvas {
+  position: relative;
+  height: clamp(300px, 49svh, 490px);
+  touch-action: none;
+  cursor: grab;
+}
+.liver-inline .liver-canvas { height: clamp(260px, 40vw, 400px); }
+.liver-canvas:active { cursor: grabbing; }
+.liver-render-message { position: absolute; inset: 35% 16px auto; margin: 0; text-align: center; cursor: auto; }
+.liver-anchors { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+.liver-anchors line { stroke: var(--pin); stroke-width: 1; }
+.liver-anchors circle { fill: var(--pin); }
+.liver-anchors text {
+  fill: var(--pin-ink);
+  text-anchor: middle;
+  dominant-baseline: middle;
+  font-size: .75rem;
+  font-weight: 660;
+}
+.liver-legend {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px 20px;
+  margin: 0;
+  padding: 8px 12px;
+  border-top: 1px solid var(--rule-soft);
+  color: var(--muted);
+  font-size: .875rem;
+  list-style: none;
+}
+.liver-legend li { display: flex; align-items: center; gap: 8px; }
+.liver-legend span {
+  display: grid;
+  place-items: center;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  color: var(--pin-ink);
+  background: var(--pin);
+  font-size: .75rem;
+  font-weight: 660;
+}
+.liver-timeline {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  gap: 16px;
+  margin-top: 12px;
+  padding: 8px 12px;
+  border-block: 1px solid var(--rule);
+  background: var(--surface);
+}
+.liver-play {
+  min-width: 102px;
+  color: var(--accent-ink);
+  background: var(--accent);
+  font-weight: 620;
+}
+.liver-play:hover, .liver-play:active { color: var(--accent-ink); background: var(--focus); }
+.liver-slider { display: grid; min-width: 0; color: var(--ink); font-size: .875rem; }
+.liver-slider input {
+  display: block;
+  width: 100%;
+  min-width: 0;
+  height: 28px;
+  margin: 0;
+  accent-color: var(--accent);
+  cursor: pointer;
+}
+.liver-slider input:focus-visible { outline-offset: -1px; }
+.liver-capture, .liver-capture .liver-canvas { height: 100svh; }
+.liver-capture .liver-canvas { cursor: auto; }
+.liver-capture .liver-specimen { border: 0; }
+
+@media (max-width: 620px) {
+  .liver-workspace { padding-block: 16px; }
+  .liver-inline { padding: 0; }
+  .liver-header { margin-bottom: 12px; }
+  .liver-header h1 { font-size: 1.75rem; }
+  .liver-toolbar, .liver-camera { flex-wrap: wrap; padding-inline: 4px; }
+  .liver-toolbar button { padding-inline: 8px; }
+  .liver-label-toggle svg { display: none; }
+  .liver-gesture { display: none; }
+  .liver-specimens[data-pair="true"] { grid-template-columns: minmax(0, 1fr); }
+  .liver-specimen + .liver-specimen { border-left: 0; border-top: 1px solid var(--rule); }
+  .liver-canvas, .liver-inline .liver-canvas { height: clamp(184px, 53vw, 278px); }
+  .liver-specimen h2 { inset: 4px auto auto 5px; font-size: .875rem; }
+  .liver-legend { justify-content: flex-start; gap: 4px 12px; }
+  .liver-timeline { gap: 8px; padding-inline: 8px; }
+  .liver-capture .liver-specimens[data-pair="true"] .liver-canvas { height: 50svh; }
+}
+@media (pointer: coarse) {
+  button, .liver-slider input { min-height: 44px; }
+  .liver-icon { width: 44px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { scroll-behavior: auto; }
+}

@@ -179,6 +179,12 @@ export default function Console() {
   const [layers, setLayers] = useState<ScanLayers>({ vessels: true, thermal: true, skeleton: true });
   const cycle = useCardiacCycle(Boolean(pathology), pathology?.id === 'arrhythmia' ? irregularCycle : undefined);
   const stage = useRef<HTMLDivElement>(null);
+  const scanner = useRef<HTMLElement>(null);
+  useEffect(() => {
+    if (selection && modelPage && window.matchMedia('(max-width: 600px)').matches) {
+      scanner.current?.scrollIntoView({ block: 'start' });
+    }
+  }, [selection, modelPage]);
   const drag = useRef<{ x: number; id: number } | null>(null);
   const current = useRecord ? samples[cursor] : profiles[profile];
   const atlasHeart = organMap && organ?.id === 'heart';
@@ -313,9 +319,10 @@ export default function Console() {
           </>}
         </aside>
 
-        <section className="hud-panel scanner">
+        <section className="hud-panel scanner" ref={scanner}>
+          {modelPage && organMap && <OrganControls organ={organ} system={system} />}
           {modelPage && modelId
-            ? <><InlineModel key={modelId + (embolismView ? '-route' : '')} id={modelId} page={modelPage} embolismView={embolismView}
+            ? <><InlineModel key={modelId + (embolismView ? '-route' : '')} id={modelId} page={modelPage} embolismView={embolismView} organModel={organMap}
                 title={caseGuides[modelId]?.title ?? selection?.name ?? pathology!.name} />
                 {organ && <a className="organ-map-link" href={organRoute(organ.id, undefined, system)}>Organ görünümüne dön</a>}</>
             : <><div className="panel-strip">

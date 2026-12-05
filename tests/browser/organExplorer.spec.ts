@@ -106,6 +106,7 @@ test('klavyeyle seçilen beyin mevcut inme modeline bağlanır', async ({ page }
 });
 
 test('dört sistemin yirmi vakası kendi bağlantısını ve ilgili yapılarını açar', async ({ page }) => {
+  test.slow();
   await page.goto('./#atlas');
   const picker = page.getByRole('combobox', { name: 'Organ veya bölge' });
   const panel = page.getByRole('region', { name: 'Organ incelemesi' });
@@ -128,6 +129,14 @@ test('dört sistemin yirmi vakası kendi bağlantısını ve ilgili yapıların�
     await link.click();
     await expect(link).toHaveAttribute('aria-current', 'page');
     await expect(page).toHaveURL(url => url.hash === target);
+    const scanner = page.locator('.scanner');
+    const iframe = scanner.locator('iframe');
+    await expect(iframe).toHaveAttribute('src', new RegExp(id + '(?:\\.html|/index\\.html)\\?inline=1'));
+    await expect(scanner.frameLocator('iframe').locator('canvas').first()).toBeVisible();
+    await scanner.getByRole('button', { name: 'Sessiz kayıt' }).click();
+    const video = scanner.locator('video');
+    await expect.poll(() => video.evaluate(el => el.readyState)).toBeGreaterThan(0);
+    expect(await video.evaluate(el => el.videoWidth)).toBeGreaterThan(0);
     await expect(panel.getByRole('heading', { name: 'Bu vakadaki yapılar' })).toBeVisible();
     await expect(panel.locator('.organ-structures')).toContainText(structure);
     const clinical = page.getByRole('article', { name: (await link.innerText()).trim(), exact: true })
@@ -162,4 +171,22 @@ test('kalp odağında dış yüzey, iç kesit ve temsili atım ayrı denetlenir'
   await page.getByRole('button', { name: 'Tüm vücudu göster' }).click();
   await page.getByRole('button', { name: 'Kalp odağına yaklaş' }).click();
   await expect(cut).toHaveAttribute('aria-pressed', 'false');
+});
+
+test('WebGL bulunmadığında ülser ile reflünün iki kaydı hologram alanında seçilebilir', async ({ page }) => {
+  await page.addInitScript(() => Object.defineProperty(window, 'WebGL2RenderingContext', { value: undefined }));
+  for (const [route, alternate] of [
+    ['stomach/gastritis-ulcer', 'Ülser'],
+    ['bladder/vesicoureteral-reflux', 'Üst sisteme ulaşan'],
+  ]) {
+    await page.goto('./#atlas/organ/' + route);
+    const scanner = page.locator('.scanner');
+    const video = scanner.locator('video');
+    await expect(video).toBeVisible();
+    const first = await video.getAttribute('src');
+    await scanner.getByRole('button', { name: alternate, exact: true }).click();
+    await expect(video).not.toHaveAttribute('src', first!);
+    await expect.poll(() => video.evaluate(el => el.videoWidth)).toBeGreaterThan(0);
+    await expect(page.locator('.clinical-reading dd')).toHaveCount(5);
+  }
 });
