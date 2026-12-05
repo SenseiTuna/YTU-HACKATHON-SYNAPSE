@@ -45,38 +45,43 @@ test('asistan beklerken soruyu ve düşünüyor durumunu gösterir, yanıtla bir
   await expect(page.frameLocator('.scanner iframe').locator('canvas').first()).toBeVisible();
 });
 
-test('yazım hatalı amfizem sorusunda yerel model yanıt ekranda göründükten sonra açılır', async ({ page }) => {
-  let release!: () => void;
-  const pending = new Promise<void>(resolve => { release = resolve; });
-  await page.route('**/api/assistant', async route => {
-    if (route.request().method() === 'OPTIONS') {
-      await route.fulfill({ status: 204, headers: { 'Access-Control-Allow-Origin': '*', 'Access-Control-Allow-Headers': 'content-type' } });
-      return;
-    }
-    await pending;
-    await route.fulfill({ status: 200, headers: { 'Access-Control-Allow-Origin': '*' },
-      json: { text: 'Amfizem için test yanıtı.', sources: [] } });
-  });
-  try {
-    await page.goto('./#atlas/aortic');
-    await page.evaluate(() => {
-      window.addEventListener('hashchange', () => {
-        const answer = document.querySelector('.assistant-log')?.textContent;
-        document.documentElement.dataset.answerVisibleWhenOpened = String(answer?.includes('Amfizem için test yanıtı.'));
-      });
+for (const [prompt, scene] of [
+  ['anfizemi açıkla', '#atlas/organ/lungs/emphysema?sahne=emphysema'],
+  ['multiple scleroz nedir', '#atlas/organ/brain/multiple-sclerosis?sahne=multiple-sclerosis'],
+]) {
+  test(`"${prompt}" yazıldığında yerel model yanıt ekranda göründükten sonra açılır`, async ({ page }) => {
+    let release!: () => void;
+    const pending = new Promise<void>(resolve => { release = resolve; });
+    await page.route('**/api/assistant', async route => {
+      if (route.request().method() === 'OPTIONS') {
+        await route.fulfill({ status: 204, headers: { 'Access-Control-Allow-Origin': '*', 'Access-Control-Allow-Headers': 'content-type' } });
+        return;
+      }
+      await pending;
+      await route.fulfill({ status: 200, headers: { 'Access-Control-Allow-Origin': '*' },
+        json: { text: 'Vaka için test yanıtı.', sources: [] } });
     });
-    const terminal = page.getByRole('region', { name: 'Sağlık Asistanı' });
-    await terminal.getByRole('button', { name: 'Sağlık Asistanı' }).click();
-    const question = terminal.getByLabel('Sorunu yaz');
-    test.skip(!await question.count(), 'Asistan uç noktası üretim derlemesinde yapılandırılmalı.');
-    await question.fill('anfizemi açıkla');
-    await terminal.getByRole('button', { name: 'Gönder', exact: true }).click();
-    await expect(terminal.getByRole('status')).toHaveText('Düşünüyor…');
-    await expect(page).toHaveURL(/#atlas\/aortic$/);
-    release();
-    await expect(terminal.getByRole('log')).toContainText('Amfizem için test yanıtı.');
-    await expect(page).toHaveURL(/#atlas\/organ\/lungs\/emphysema\?sahne=emphysema$/);
-    await expect(page.locator('html')).toHaveAttribute('data-answer-visible-when-opened', 'true');
-    await expect(page.frameLocator('.scanner iframe').locator('canvas').first()).toBeVisible();
-  } finally { release(); }
-});
+    try {
+      await page.goto('./#atlas/aortic');
+      await page.evaluate(() => {
+        window.addEventListener('hashchange', () => {
+          const answer = document.querySelector('.assistant-log')?.textContent;
+          document.documentElement.dataset.answerVisibleWhenOpened = String(answer?.includes('Vaka için test yanıtı.'));
+        });
+      });
+      const terminal = page.getByRole('region', { name: 'Sağlık Asistanı' });
+      await terminal.getByRole('button', { name: 'Sağlık Asistanı' }).click();
+      const question = terminal.getByLabel('Sorunu yaz');
+      test.skip(!await question.count(), 'Asistan uç noktası üretim derlemesinde yapılandırılmalı.');
+      await question.fill(prompt);
+      await terminal.getByRole('button', { name: 'Gönder', exact: true }).click();
+      await expect(terminal.getByRole('status')).toHaveText('Düşünüyor…');
+      await expect(page).toHaveURL(/#atlas\/aortic$/);
+      release();
+      await expect(terminal.getByRole('log')).toContainText('Vaka için test yanıtı.');
+      await expect(page).toHaveURL(url => url.hash === scene);
+      await expect(page.locator('html')).toHaveAttribute('data-answer-visible-when-opened', 'true');
+      await expect(page.frameLocator('.scanner iframe').locator('canvas').first()).toBeVisible();
+    } finally { release(); }
+  });
+}

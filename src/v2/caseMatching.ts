@@ -91,14 +91,34 @@ function fuzzyForms(text: string) {
   })];
 }
 
+function differsAcrossTwoWords(alias: string, form: string) {
+  const expected = alias.split(' ');
+  const actual = form.split(' ');
+  if (expected.length !== actual.length) return false;
+  let changes = 0;
+  for (const [index, word] of expected.entries()) {
+    const typed = actual[index];
+    if (word === typed) continue;
+    if (Math.min(word.length, typed.length) < 5 || ++changes > 2 || !differsByOneEdit(word, typed)) return false;
+  }
+  return changes === 2;
+}
+
+function findNearCases(forms: string[], minimumLength: number, excluded: typeof catalog = []) {
+  const entries = catalog.filter(entry => !excluded.includes(entry));
+  const near = entries.filter(entry => [...entry.names].some(name => name.length >= minimumLength &&
+    forms.some(form => name === form || differsByOneEdit(name, form))));
+  if (near.length) return near;
+  return entries.filter(entry => [...entry.names].some(name => name.length >= 11 &&
+    forms.some(form => differsAcrossTwoWords(name, form))));
+}
+
 export function findNamedCase(question: string) {
   const name = normalize(question);
   const exact = catalog.filter(entry => entry.names.has(name));
   if (exact.length) return exact.length === 1 ? exact[0] : undefined;
   if (name.length < 5 || name.length > 55) return;
-  const forms = fuzzyForms(name);
-  const near = catalog.filter(entry => [...entry.names].some(alias => alias.length >= 5 &&
-    forms.some(form => alias === form || differsByOneEdit(alias, form))));
+  const near = findNearCases(fuzzyForms(name), 5);
   return near.length === 1 ? near[0] : undefined;
 }
 
@@ -123,8 +143,7 @@ export function findDiseaseMentions(question: string) {
     return overlaps || end - word.index < 5 ? [] : [text.slice(word.index, end)];
   })))];
   const forms = [...new Set(phrases.flatMap(fuzzyForms))];
-  const near = catalog.filter(entry => !matched.includes(entry) && [...entry.names].some(name => name.length >= 6 &&
-    forms.some(form => name === form || differsByOneEdit(name, form))));
+  const near = findNearCases(forms, 6, matched);
   return near.length === 1 ? [...matched, ...near] : matched;
 }
 

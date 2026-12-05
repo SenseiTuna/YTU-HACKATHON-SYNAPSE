@@ -191,9 +191,20 @@ test('35 vaka aynı cümle kalıbına bağımlı olmadan bilgi sorularında bulu
   assert.equal(findDiseaseMentions('anfizemin sonuçları nedir?')[0]?.id, 'emphysema');
 });
 
+test('iki kelimesinde yazım farkı olan vaka soruları atlas modeline bağlanır', async () => {
+  for (const content of [
+    'multiple scleroz nedir', 'multiple sclerozu açıkla', 'multpil sckleroz',
+  ]) {
+    assert.deepEqual(findDiseaseMentions(content).map(entry => entry.id), ['multiple-sclerosis'], content);
+    const result = await worker.fetch(request({ kind: 'chat', caseId: 'aortic', messages: [{ role: 'user', content }] }), env);
+    assert.equal((await result.json()).scene, 'multiple-sclerosis', content);
+  }
+  assert.equal(findNamedCase('multiple scleroz')?.id, 'multiple-sclerosis');
+});
+
 test('genel yapı sorusu ve birden fazla hastalık sorusu kendiliğinden tek bir model seçmez', async () => {
   assert.deepEqual(findDiseaseMentions('Vezikoüreteral reflü nedir?').map(entry => entry.id), ['vesicoureteral-reflux']);
-  for (const content of ['Substantia nigra ne işe yarar?', 'Astım ile anfizem aynı mı?', 'Astım ile KOAH aynı mı?']) {
+  for (const content of ['Substantia nigra ne işe yarar?', 'Astım ile anfizem aynı mı?', 'Astım ile KOAH aynı mı?', 'Astım ile multiple scleroz aynı mı?']) {
     const answer = await worker.fetch(request({ kind: 'chat', messages: [{ role: 'user', content }] }), env);
     assert.equal((await answer.json()).scene, undefined, content);
   }
