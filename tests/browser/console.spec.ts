@@ -9,7 +9,7 @@ async function upload(page: Page, name: string, contents: string) {
 test('sentetik profiller ölçümleri, dalgayı ve geri bildirimi günceller', async ({ page }) => {
   const errors: string[] = [];
   page.on('pageerror', (error) => errors.push(error.message));
-  await page.goto('/');
+  await page.goto('/#telemetri');
   await expect(page.getByRole('heading', { name: 'Dolaşım telemetrisi' })).toBeVisible();
   await expect(page.getByText('Saat bağlantısı yok')).toBeVisible();
   await expect(page.getByText('Sentetik profil')).toBeVisible();
@@ -67,7 +67,7 @@ test('atlas her iki kapak evresini ve üç kategorinin kesitlerini açar', async
 });
 
 test('CSV, Apple XML ve EKG örnekleri yalnızca mevcut kanalları gösterir', async ({ page }) => {
-  await page.goto('/');
+  await page.goto('/#telemetri');
   await upload(page, 'nabiz.csv', 'timestamp,bpm\n2026-12-04T12:10:00Z,78\n2026-12-04T12:10:05Z,81');
   await expect(page.getByTestId('bpm')).toHaveText('81 atım/dk');
   await expect(page.getByTestId('nibp')).toContainText('—');
