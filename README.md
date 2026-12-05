@@ -85,7 +85,9 @@ Başka bir web adresinden yayın yapıyorsan Worker’ın `APP_ORIGINS` ayarına
 
 Hesap aşaması için Supabase Auth ve PostgreSQL seçildi. Statik arayüz, oturum açıldığında kullanıcının kendi profilini Supabase üzerinden okuyup güncelleyebilecek. [Profil migrasyonu](supabase/migrations/20261205090000_create_profiles.sql) veritabanında satır düzeyi güvenlik (RLS) uygular. Bir kullanıcı yalnızca kendi profil satırını oluşturabilir, okuyabilir ve düzenleyebilir. Şema profil adını, kullanıcı adını, dil, tema ve anlatım tercihlerini tutar. E-posta kimlik sağlayıcısında tutulur. Sağlık ölçümleri ve sohbet bu tabloya yazılmaz. [Supabase kullanıcı verileri](https://supabase.com/docs/guides/auth/managing-user-data) · [RLS belgeleri](https://supabase.com/docs/guides/database/postgres/row-level-security)
 
-Canlı hesap bağlantısı için proje URL’si ve tarayıcıya açık publishable key ile bir Supabase projesi gerekir. Kayıt doğrulama ve parola sıfırlama bağlantılarının döneceği uygulama adresleri Supabase Auth ayarlarında tanımlanır. [Yönlendirme ayarları](https://supabase.com/docs/guides/auth/redirect-urls)
+Kurulumda Supabase SQL Editor’dan profil migrasyonunu çalıştır. Authentication → URL Configuration ekranında canlı adresi (`https://senseituna.github.io/YTU-HACKATHON-SYNAPSE/v2/`) Site URL ve Redirect URLs olarak ekle. Yerelde e-posta bağlantısı test edeceksen kullandığın Vite adresini de yönlendirme listesine ekle. E-posta sağlayıcısında doğrulamayı etkinleştir. Bağlantıyı isteğin gönderildiği tarayıcı profiliyle aç. Varsayılan Supabase e-posta servisi ekip adresleriyle sınırlıdır. [Yönlendirme ayarları](https://supabase.com/docs/guides/auth/redirect-urls) · [E-posta teslimi](https://supabase.com/docs/guides/auth/auth-smtp)
+
+Derlemede `VITE_SUPABASE_URL` ve `VITE_SUPABASE_PUBLISHABLE_KEY` değerlerini ayarla. Üst çubuktaki hesap düğmesi e-posta ile kayıt, giriş ve şifre sıfırlamayı açar. Giriş yaptıktan sonra profil adını, kullanıcı adını ve temayı düzenleyebilir veya mevcut oturumdan çıkabilirsin. [Ortam değişkenleri](.env.example)
 
 ## Mimari ve yeni vaka ekleme
 

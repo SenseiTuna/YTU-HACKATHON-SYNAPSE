@@ -23,6 +23,8 @@ import type { ScanLayers } from './ScannerScene';
 import './hud.css';
 
 const ScannerScene = lazy(() => import('./ScannerScene'));
+const AccountPanel = lazy(() => import('./AccountPanel'));
+const accountEnabled = Boolean(import.meta.env.VITE_SUPABASE_URL && import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY);
 const angleSteps = [
   { label: 'Ön', name: 'Ön görünüm', angle: 0, Icon: ArrowUp },
   { label: 'Arka', name: 'Arka görünüm', angle: 180, Icon: ArrowDown },
@@ -331,6 +333,7 @@ export default function Console() {
             title={lightTheme ? 'Koyu temaya geç' : 'Açık temaya geç'} onClick={() => setLightTheme(value => !value)}>
             {lightTheme ? <Moon size={17} /> : <Sun size={17} />}
           </button>
+          {accountEnabled && <Suspense fallback={null}><AccountPanel setLightTheme={setLightTheme} /></Suspense>}
           <button type="button" className="hud-button" aria-label="Veri bağla" onClick={() => setDialog(true)}><Upload size={16} /><span>Veri bağla</span></button>
         </div>
       </div>
