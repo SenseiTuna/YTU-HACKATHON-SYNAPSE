@@ -1,4 +1,5 @@
 import { readScenePreset, scenePresets } from '../src/v2/scenePresets.ts';
+import { declinesScene } from '../src/v2/caseMatching.ts';
 
 export const llamaModel = '@cf/meta/llama-3.3-70b-instruct-fp8-fast';
 
@@ -29,9 +30,7 @@ function requestedPreset(result: object) {
   }
 }
 
-function asksForScene(question: string) {
-  const text = question.toLocaleLowerCase('tr');
-  if (/\b(gösterme(?:den)?|açma(?:dan)?|do not (?:show|open)|don['’]t (?:show|open))\b/.test(text)) return false;
+function asksForScene(text: string) {
   return /model|görünüm|sahne|3b|3d|kesit|atlas|hologram/.test(text) &&
     /göster|\bshow\b|\bvisuali[sz]e\b|\baç|\bopen\b/.test(text);
 }
@@ -45,7 +44,8 @@ function readText(result: unknown) {
 
 export async function generateWithLlama(ai: WorkersAI, messages: Message[], maxTokens: number, caseIds: string[], namedCase: boolean) {
   const latest = messages.at(-1);
-  const presets = latest?.role === 'user' && (namedCase || asksForScene(latest.content))
+  const question = latest?.content.toLocaleLowerCase('tr') ?? '';
+  const presets = latest?.role === 'user' && !declinesScene(question) && (namedCase || asksForScene(question))
     ? Object.entries(scenePresets).filter(([, scene]) => caseIds.includes(scene.model)).map(([id]) => id)
     : [];
   const tool = {

@@ -28,7 +28,7 @@ Parkinson ve aort darlığı anatomik ayrıntıya açılan özel görünümlere 
 
 Eşleşen vaka ve açık bir model isteği olduğunda model, Llama yalnızca metin döndürse bile vaka kataloğundan açılır. Yanıt beklenirken başka bir sayfaya geçersen yeni sayfada kalırsın ve bağlantı sohbette görünür. Yanıt beklenirken sohbet **Düşünüyor…** durumunu gösterir. Üst çubuktaki tema düğmesi açık ve koyu görünüm arasında geçiş yapar. Tercih tarayıcıda saklanır ve hologram koyu bir sahnede gösterilir.
 
-Yalnızca vaka adını yazmak da modeli açar. Örneğin `Amfizem`, `KOAH` ve `anfizem` aynı vaka görünümünü açar. Katalog, yeni vakaların ekrandaki adlarını otomatik olarak aramaya dahil eder. Tek bir küçük yazım hatası ancak bir vakaya karşılık geliyorsa düzeltilir. Alternatif adlar ve kısaltmalar [klinik arama kaydında](server/retrieval.ts) tanımlanır.
+Bir hastalık adı yazmak veya o hastalık hakkında soru sormak, açıklama beklenirken atlas modelini tarayıcıda açabilir. Örneğin `Amfizem`, `KOAH nedir?` ve `anfizem nedir?` aynı vaka görünümünü açar. Uygulama önce kendi atlas kataloğunda eşleştirir, ardından vaka bilgilerini ve klinik kaynaklarını yanıta ekler. Katalog, yeni vakaların ekrandaki adlarını otomatik olarak aramaya dahil eder. Küçük bir yazım hatası ancak tek bir vakaya karşılık geliyorsa düzeltilir. Birden fazla vaka anıldığında asistan tek bir modeli kendiliğinden seçmez. Alternatif adlar ve kısaltmalar [vaka eşleştirme kaydında](src/v2/caseMatching.ts) tanımlanır.
 
 ## Model, veri ve kaynaklar
 

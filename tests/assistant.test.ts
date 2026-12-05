@@ -2,7 +2,8 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import worker from '../server/assistant.ts';
 import { llamaModel } from '../server/llama.ts';
-import { findNamedCase, retrieveCases } from '../server/retrieval.ts';
+import { retrieveCases } from '../server/retrieval.ts';
+import { findDiseaseMentions, findNamedCase } from '../src/v2/caseMatching.ts';
 import { readScenePreset, scenePresets } from '../src/v2/scenePresets.ts';
 import { pathologies } from '../src/v2/pathologies.ts';
 import { organCases } from '../src/v2/organCatalog.ts';
@@ -114,7 +115,7 @@ test('kalp krizi isteği model araç çağrısını atladığında da atlas bağ
   const textOnly = await worker.fetch(request({ kind: 'chat', messages: [
     { role: 'user', content: 'Kalp krizi belirtilerini göster.' },
   ] }), env);
-  assert.equal((await textOnly.json()).scene, undefined);
+  assert.equal((await textOnly.json()).scene, 'infarction');
   const declined = await worker.fetch(request({ kind: 'chat', messages: [
     { role: 'user', content: 'Kalp krizi modelini gösterme, sadece belirtilerini anlat.' },
   ] }), env);
@@ -137,19 +138,27 @@ test('35 vakanın ekrandaki adları, Llama yalnızca metin döndürdüğünde de
   }
 });
 
-test('hastalık adı, kısaltma ve tek harf hatası aynı modeli açar ancak takip cümlesi modeli yeniden açmaz', async () => {
+test('hastalık adı, kısaltma ve soru içindeki yazım hatası aynı atlas modelini ve klinik kaynakları açar', async () => {
   assert.equal(findNamedCase('amifzem')?.id, 'emphysema');
   assert.equal(findNamedCase('afizem')?.id, 'emphysema');
   assert.equal(findNamedCase('kalp')?.id, undefined);
   assert.equal(findNamedCase('KOAx')?.id, undefined);
-  for (const content of ['amfizem', 'anfizem', 'KOAH', 'anfizem modelini göster']) {
+  for (const content of ['amfizem', 'anfizem', 'KOAH', 'anfizem nedir', 'KOAH neden oluşur?', 'anfizem modelini göster']) {
     const result = await worker.fetch(request({ kind: 'chat', caseId: 'aortic', messages: [{ role: 'user', content }] }), env);
     const answer = await result.json();
     assert.equal(answer.scene, 'emphysema', content);
-    assert(answer.sources.length > 0);
+    assert(answer.sources.some((source: { title: string }) => /GOLD|KOAH/.test(source.title)));
   }
   const followup = await worker.fetch(request({ kind: 'chat', caseId: 'emphysema', messages: [
-    { role: 'user', content: 'Amfizem neden oluşur?' },
+    { role: 'user', content: 'Peki hava neden hapsolur?' },
   ] }), env);
   assert.equal((await followup.json()).scene, undefined);
+});
+
+test('genel yapı sorusu ve birden fazla hastalık sorusu kendiliğinden tek bir model seçmez', async () => {
+  assert.deepEqual(findDiseaseMentions('Vezikoüreteral reflü nedir?').map(entry => entry.id), ['vesicoureteral-reflux']);
+  for (const content of ['Substantia nigra ne işe yarar?', 'Astım ile anfizem aynı mı?', 'Astım ile KOAH aynı mı?']) {
+    const answer = await worker.fetch(request({ kind: 'chat', messages: [{ role: 'user', content }] }), env);
+    assert.equal((await answer.json()).scene, undefined, content);
+  }
 });

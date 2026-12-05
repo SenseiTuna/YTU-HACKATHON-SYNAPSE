@@ -31,3 +31,8 @@ export function readSceneLink(value: unknown) {
   const scene = scenePresets[preset];
   return { ...scene, href: scene.route + (scene.view ? '?sahne=' + preset : '') };
 }
+
+export function findCaseScene(model: string) {
+  const preset = Object.keys(scenePresets).find(id => scenePresets[id].model === model);
+  return readSceneLink(preset);
+}

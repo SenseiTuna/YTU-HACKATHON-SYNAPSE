@@ -1,7 +1,8 @@
 import { Fragment, useEffect, useRef, useState, type FormEvent } from 'react';
 import { Activity, ArrowUpRight, ChevronDown, Send, Terminal, X } from 'lucide-react';
 import { askAssistant, assistantEnabled, type AssistantAnswer, type AssistantMessage, type TelemetrySummary } from './assistantClient';
-import { readSceneLink } from './scenePresets';
+import { findCaseScene, readSceneLink } from './scenePresets';
+import { declinesScene, findDiseaseMentions } from './caseMatching';
 import './assistant.css';
 
 const emergencySource = 'https://orduiasb.saglik.gov.tr/TR-178704/112-acil-yardim-hangi-durumlarda-aranmali.html';
@@ -78,6 +79,12 @@ export function TelemetryReview({ summary, automatic, hidden }: { summary: Telem
 
 type Turn = { question: string; answer: AssistantAnswer };
 
+function openAtlasScene(href: string) {
+  if (window.location.hash === href) return;
+  window.location.hash = href;
+  requestAnimationFrame(() => document.querySelector('.scanner')?.scrollIntoView({ block: 'start' }));
+}
+
 function Thinking({ label = 'Düşünüyor…' }: { label?: string }) {
   return <div className="assistant-thinking" role="status">
     <span>{label}</span>
@@ -115,9 +122,12 @@ export function AssistantTerminal({ caseId, caseName, telemetry, launch }: {
     if (!assistantEnabled || !question || controller.current) return;
     const request = new AbortController();
     const routeAtSend = window.location.hash;
+    const mentions = findDiseaseMentions(question);
+    const localScene = mentions.length === 1 && !declinesScene(question) ? findCaseScene(mentions[0].id) : undefined;
     controller.current = request;
     setError('');
     setPending(true);
+    if (localScene) openAtlasScene(localScene.href);
     const messages: AssistantMessage[] = turns.slice(-3).flatMap(turn => [
       { role: 'user', content: turn.question },
       { role: 'assistant', content: turn.answer.text.slice(0, 2600) },
@@ -132,7 +142,7 @@ export function AssistantTerminal({ caseId, caseName, telemetry, launch }: {
       setTurns(previous => [...previous, { question, answer }].slice(-12));
       setDraft('');
       const scene = readSceneLink(answer.scene);
-      if (scene && window.location.hash === routeAtSend) window.location.hash = scene.href;
+      if (!localScene && scene && window.location.hash === routeAtSend) openAtlasScene(scene.href);
     } catch (failure) {
       if (!request.signal.aborted) setError((failure as Error).message);
     } finally {

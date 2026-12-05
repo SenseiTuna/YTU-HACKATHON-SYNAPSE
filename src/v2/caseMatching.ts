@@ -1,0 +1,127 @@
+import { organCases } from './organCatalog.ts';
+import { caseGuides } from './caseGuides.ts';
+import { pathologies } from './pathologies.ts';
+
+const aliases: Partial<Record<string, string[]>> = {
+  aortic: ['aort darlığı', 'aortic stenosis'],
+  mitral: ['mitral yetersizliği', 'mitral regurgitation'],
+  coronary: ['koroner damar hastalığı', 'koroner kalp hastalığı', 'coronary artery disease'],
+  infarction: ['miyokard enfarktüsü', 'miyokart enfarktüsü', 'myocardial infarction', 'heart attack'],
+  failure: ['kalp yetersizliği', 'heart failure'],
+  arrhythmia: ['atriyal fibrilasyon', 'atrial fibrillation', 'ritim bozukluğu'],
+  congenital: ['doğuştan kalp hastalığı', 'konjenital kalp hastalığı', 'congenital heart disease', 'ventriküler septal defekt', 'vsd'],
+  hypertension: ['yüksek tansiyon', 'hypertension'],
+  atherosclerosis: ['damar sertliği', 'atherosclerosis'],
+  pad: ['periferik damar hastalığı', 'peripheral artery disease', 'bacak atardamar darlığı'],
+  aneurysm: ['aort anevrizması', 'aort balonlaşması', 'aortic aneurysm'],
+  varicose: ['varisli damar', 'varicose veins'],
+  venous: ['toplardamar yetmezliği', 'chronic venous insufficiency'],
+  dvt: ['derin ven trombozu', 'deep vein thrombosis', 'dvt'],
+  stroke: ['inme', 'stroke', 'felç'],
+  asthma: ['astım', 'asthma'],
+  pneumonia: ['zatürre', 'pneumonia'],
+  emphysema: ['amfizem', 'koah', 'copd', 'emphysema'],
+  pneumothorax: ['akciğer sönmesi', 'pneumothorax'],
+  'pulmonary-embolism': ['akciğer embolisi', 'akciğere pıhtı atması', 'pulmonary embolism'],
+  gerd: ['mide reflüsü', 'reflü', 'gerd', 'gastroesophageal reflux'],
+  'gastritis-ulcer': ['gastrit', 'mide ülseri', 'peptik ülser', 'peptic ulcer'],
+  gallstones: ['safra kesesi taşı', 'kolelitiazis', 'cholelithiasis'],
+  'fatty-liver': ['karaciğer yağlanması', 'hepatik steatoz', 'fatty liver disease', 'masld'],
+  ibs: ['huzursuz bağırsak sendromu', 'irritable bowel syndrome', 'ibs'],
+  'bowel-obstruction': ['bağırsak tıkanması', 'ileus', 'intestinal obstruction'],
+  'kidney-stone': ['böbrek taşı', 'nefrolitiazis', 'nephrolithiasis'],
+  uti: ['idrar yolu iltihabı', 'sistit', 'piyelonefrit', 'urinary tract infection', 'uti'],
+  'chronic-kidney-disease': ['kronik böbrek yetmezliği', 'chronic kidney disease', 'ckd'],
+  'polycystic-kidney': ['polikistik böbrek', 'polycystic kidney disease', 'adpkd'],
+  'vesicoureteral-reflux': ['idrar reflüsü', 'vezikoüreteral reflü', 'vesicoureteral reflux'],
+  epilepsy: ['sara hastalığı', 'sara', 'fokal nöbet', 'epilepsy'],
+  'multiple-sclerosis': ['multipl skleroz', 'multiple sclerosis', 'ms'],
+  radiculopathy: ['radikülopati', 'bel fıtığı', 'boyun fıtığı', 'radiculopathy'],
+};
+
+const anatomyTerms: Partial<Record<string, string[]>> = {
+  parkinson: ['dopamin azalması', 'dopaminerjik hücre', 'substantia nigra', 'nigrostriatal'],
+  aortic: ['valva aortae'],
+  mitral: ['valva mitralis'],
+};
+
+const normalize = (text: string) => text.toLocaleLowerCase('tr').normalize('NFKD')
+  .replace(/\p{M}/gu, '').replaceAll('ı', 'i').replace(/[^a-z0-9]+/g, ' ').trim();
+const caseSuffix = '(?:da|de|ta|te|nda|nde|dan|den|tan|ten|ndan|nden|nin|nun|in|un|na|ne|ni|nu|yi|yu)?';
+
+export function declinesScene(question: string) {
+  return /\b(gösterme(?:den)?|açma(?:dan)?|do not (?:show|open)|don['’]t (?:show|open))\b/.test(question.toLocaleLowerCase('tr'));
+}
+
+const caseIds = new Set([...pathologies, ...organCases].map(entry => entry.id));
+const catalog = [...caseIds].map(id => {
+  const organCase = organCases.find(entry => entry.id === id);
+  const pathology = pathologies.find(entry => entry.id === id);
+  const guide = caseGuides[id];
+  const title = guide?.title ?? organCase?.name ?? id;
+  const names = new Set([title, organCase?.name ?? '', pathology?.name ?? '', id.replaceAll('-', ' ')]
+    .flatMap(name => [name, ...name.split(/[·()/]/)]).map(normalize).filter(name => name.length >= 4));
+  for (const alias of aliases[id] ?? []) names.add(normalize(alias));
+  const queries = [...new Set([...names, ...(anatomyTerms[id] ?? []).map(normalize)])]
+    .map(name => ({ length: name.length, pattern: new RegExp('(?:^| )' + name + caseSuffix + '(?: |$)') }));
+  const mentions = [...names].map(name => new RegExp('(?:^| )(' + name + caseSuffix + ')(?= |$)', 'g'));
+  return { id, names, queries, mentions };
+});
+
+function differsByOneEdit(first: string, second: string) {
+  if (Math.abs(first.length - second.length) > 1) return false;
+  if (first.length < second.length) [first, second] = [second, first];
+  let offset = 0;
+  while (offset < second.length && first[offset] === second[offset]) offset++;
+  if (first.length > second.length) return first.slice(offset + 1) === second.slice(offset);
+  if (offset === first.length) return false;
+  return first.slice(offset + 1) === second.slice(offset + 1) ||
+    (first[offset] === second[offset + 1] && first[offset + 1] === second[offset] &&
+      first.slice(offset + 2) === second.slice(offset + 2));
+}
+
+export function findNamedCase(question: string) {
+  const name = normalize(question);
+  const exact = catalog.filter(entry => entry.names.has(name));
+  if (exact.length) return exact.length === 1 ? exact[0] : undefined;
+  if (name.length < 5 || name.length > 55) return;
+  const near = catalog.filter(entry => [...entry.names].some(alias => alias.length >= 5 && differsByOneEdit(name, alias)));
+  return near.length === 1 ? near[0] : undefined;
+}
+
+export function findDiseaseMentions(question: string) {
+  const text = normalize(question);
+  if (!text) return [];
+  const exact = catalog.flatMap(entry => entry.mentions.flatMap(pattern => [...text.matchAll(pattern)].map(match => {
+    const start = match.index + match[0].length - match[1].length;
+    return { entry, start, end: start + match[1].length };
+  })));
+  const longest = exact.filter(hit => !exact.some(other =>
+    other.start <= hit.start && other.end >= hit.end && (other.start < hit.start || other.end > hit.end)));
+  const matched = [...new Set(longest.map(hit => hit.entry))];
+  if (matched.length > 1) return matched;
+  const named = matched.length ? undefined : findNamedCase(text);
+  if (named) return [named];
+  const words = [...text.matchAll(/[^ ]+/g)];
+  if (words.length > 20 || text.length > 180) return matched;
+  const phrases = [...new Set(words.flatMap((word, start) => words.slice(start, start + 5).flatMap(last => {
+    const end = last.index + last[0].length;
+    const overlaps = longest.some(hit => word.index < hit.end && end > hit.start);
+    return overlaps || end - word.index < 5 ? [] : [text.slice(word.index, end)];
+  })))];
+  const near = catalog.filter(entry => !matched.includes(entry) && [...entry.names].some(name => name.length >= 6 &&
+    phrases.some(phrase => differsByOneEdit(name, phrase))));
+  return near.length === 1 ? [...matched, ...near] : matched;
+}
+
+export function findContextCase(question: string) {
+  const query = normalize(question);
+  const nameInModelRequest = query.replace(/ (?:model(?:ini|lemesini|de)|3b modelini|3d modelini) (?:ac|goster)(?:ir misin)?$/, '');
+  const named = nameInModelRequest !== query ? findNamedCase(nameInModelRequest) : undefined;
+  if (named) return named.id;
+  const matches = catalog.flatMap(entry => {
+    const lengths = entry.queries.filter(match => match.pattern.test(query)).map(match => match.length);
+    return lengths.length ? [{ entry, score: Math.max(...lengths) }] : [];
+  }).sort((a, b) => b.score - a.score).slice(0, 1).map(match => match.entry);
+  return matches[0]?.id;
+}
