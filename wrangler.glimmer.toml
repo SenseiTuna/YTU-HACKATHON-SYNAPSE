@@ -1,0 +1,24 @@
+name = "vitruvian-glimmer-pilot"
+main = "server/assistant.ts"
+compatibility_date = "2026-12-05"
+workers_dev = false
+preview_urls = false
+
+[vars]
+APP_ORIGINS = "http://localhost:5173,http://127.0.0.1:5173"
+GLIMMER_PILOT = "1"
+
+[assets]
+directory = "server/pilot-assets"
+binding = "PILOT_ASSETS"
+run_worker_first = true
+
+[[ratelimits]]
+name = "ASSISTANT_LIMIT"
+namespace_id = "1101"
+simple = { limit = 8, period = 60 }
+
+[[ratelimits]]
+name = "SERVICE_LIMIT"
+namespace_id = "1102"
+simple = { limit = 20, period = 60 }
