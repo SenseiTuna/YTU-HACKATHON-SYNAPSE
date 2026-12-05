@@ -61,6 +61,29 @@ test('Meta Llama modeline atlas bağlamını ekler ve yalnızca gerçek kaynak i
   assert.match(JSON.stringify(calls[1]), /atım\/dk/);
 });
 
+test('ölçüm açıklaması doğrulanmış organ ve kaynakları kullanır, kişisel soruda patoloji sahnesi istemez', async () => {
+  const mixed = { ...telemetry, metrics: [...telemetry.metrics, { channel: 'spo2', min: 96, max: 99, mean: 98, count: 3 }] };
+  const mock: NonNullable<Parameters<typeof worker.fetch>[1]['AI']> = {
+    async run(_, input) {
+      assert.equal(input.tools, undefined);
+      const prompt = input.messages[0].content;
+      assert.match(prompt, /"organ":"Kalp"/);
+      assert.match(prompt, /"organ":"Akciğerler"/);
+      assert.doesNotMatch(prompt, /Atlas vaka bilgisi|gizli\.tcx/);
+      return { response: 'Kayıt örnekleri farklı ölçümleri özetliyor. [K1]' };
+    },
+  };
+  const result = await worker.fetch(request({
+    kind: 'chat', caseId: 'hypertension', telemetry: { ...mixed, filename: 'gizli.tcx' },
+    messages: [{ role: 'user', content: 'Bu değerler hipertansiyon olduğumu gösteriyor mu?' }],
+  }), { ...env, AI: mock });
+  assert.equal(result.status, 200);
+  const answer = await result.json();
+  assert.equal(answer.scene, undefined);
+  assert(answer.sources.some((source: { url: string }) => source.url.includes('fda.gov')));
+  assert(answer.sources.some((source: { url: string }) => source.url.includes('medlineplus.gov')));
+});
+
 test('katalog otuz beş modeli kapsar ve büyütülen model erişimi doğru rotaları üretir', async () => {
   assert.equal(new Set(Object.values(scenePresets).map(scene => scene.model)).size, 35);
   assert.equal(readScenePreset('https://example.com/'), undefined);

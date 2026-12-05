@@ -279,6 +279,10 @@ h1 { font-size: clamp(1.8rem, 3.1vw, 2.72rem); font-weight: 600; letter-spacing:
 .import-drop > svg { color: var(--cyan-soft); }
 .import-drop[data-dragging="true"] { background: var(--cyan-wash); border-color: var(--blue); }
 .import-body p.import-error { color: var(--red); }
+.import-guide summary { cursor: pointer; color: var(--cyan-soft); }
+.import-guide dl { margin-block: 12px 0; }
+.import-guide dt { color: var(--text); font-weight: 600; }
+.import-guide dd { margin: 3px 0 12px; line-height: 1.5; }
 
 @media (max-width: 1060px) {
   .command-status > span { display: none; }

@@ -53,6 +53,8 @@
 .review-metrics > div { padding: 6px; background: var(--surface-raised); }
 .review-metrics dt { color: var(--muted); }
 .review-metrics dd { font: .82rem var(--font-data); margin: 3px 0 0; }
+.review-metrics dd small { display: block; margin-top: 4px; color: var(--muted); font: .72rem var(--font-body, sans-serif); }
+.review-panel[hidden] { display: none; }
 .review-panel { align-self: start; }
 .assistant-consent { display: flex; align-items: flex-start; gap: 8px; padding: 8px 0; color: var(--text); font-size: .82rem; }
 @media (min-width: 601px) and (max-width: 850px) {

@@ -12,9 +12,9 @@ Vitruvian, Synapse ekibinin YTU Startup House & Meta Student Hackathon için gel
 | Hastalık atlası | Dolaşımda 15, solunumda 5, sindirimde 6, boşaltımda 5 ve sinir sisteminde 4 vaka var. Model, sağlıklı ve hastalıklı karşılaştırmalarla birlikte ilgili vakaya ait klinik açıklamaları gösterir. |
 | Atlas araması | **Atlas'ta ara** düğmesi organ, yapı veya hastalık adıyla çalışır. Latince anatomi terimleri ve kataloğun tanıdığı yazım farklılıkları da eşleşir. |
 | 3B gezinme | Yatay sürükle veya görünüm düğmelerini kullan. Tekerlek ya da artı/eksiyle yakınlaş. Yakın görünümde dikey sürükleme, yukarı/aşağı düğmeleri ve `Page Up` / `Page Down` kamerayı kaydırır. |
-| Canlı Telemetri | Sentetik profilleri veya içe aktarılan CSV, JSON ve Apple Sağlık XML kayıtlarını gösterir. Hologramda organ seçimi telemetri içinde kalır. |
+| Canlı Telemetri | Sentetik profilleri veya içe aktarılan CSV, JSON, Apple Sağlık XML ve Garmin TCX kayıtlarını gösterir. Hologramda organ seçimi telemetri içinde kalır. |
 | Sağlık Asistanı | Genel anatomi sorularını ve açık vakayı yanıtlar. Atlasla eşleşen sorularda klinik kaynaklar gösterilir. Bir vakayı modelde görmek istediğini yazarsan asistan ilgili 3B görünümü açabilir. |
-| Ölçüm ön değerlendirmesi | Dosya yüklerken açık onay verirsen özet, sağlık asistanına gönderilir. Ayrı onayla aynı özet sohbete de eklenebilir. |
+| Ölçüm açıklaması | Onay verirsen asistan dosya özetini anlaşılır biçimde açıklar ve ilgili organı hologramda gösterir. Ayrı onayla aynı özet sohbete de eklenebilir. |
 
 Hastalık sayfalarında nedenler, patofizyoloji, belirtiler, tanısal yaklaşım, komplikasyonlar ve kaynaklar bulunur. Her modelin oynatma ve karşılaştırma kontrolleri vaka içinde yer alır. Tam vücut taramasında WebGL yoksa Canvas görünümü, vaka modellerinde mevcutsa sessiz kayıt açılır. Azaltılmış hareket tercihi animasyonların ilk açılış davranışını etkiler.
 
@@ -110,7 +110,13 @@ Kataloğa vaka kimliği ve klinik profilini ekle. Model için proje kökünde `<
 
 ## Telemetri dosyaları
 
-CSV başlığı veya JSON kayıtları `timestamp` ve ölçüm alanları kullanır. Kanallar bağımsızdır. Garmin etkinlik CSV özetlerinde `Date` ve `Avg HR` desteklenir. Kayıtta saat dilimi yoksa tarayıcının yerel saat dilimi kullanılır. Apple Sağlık dışa aktarımından `export.xml` dosyası veya eşdeğer `records` JSON dizisi alınabilir. [Garmin dışa aktarma](https://support.garmin.com/en-US/?faq=W1TvTPW8JZ6LfJSfK512Q8) · [Apple Sağlık dışa aktarma](https://support.apple.com/guide/iphone/share-your-data-in-health-iph5ede58c3d/ios)
+**Veri bağla** düğmesinden cihazdan dışa aktardığın dosyayı seç. **Yükleyince asistan ölçümleri açıklasın** seçeneğini açabilir veya yükleme sonrası **Ölçüm özetini açıkla** düğmesine basabilirsin. Yanıt geldiğinde hologram nabız, tansiyon veya HRV için kalbe, SpO₂ için akciğerlere odaklanır. Birden fazla organ ilgiliyse ölçüm açıklamasındaki düğmelerle görünümü değiştirebilirsin. Hologramdaki organ odağı temsili anatomi gösterir.
+
+- **Apple Watch.** iPhone Sağlık → Özet → profil simgesi → tüm sağlık verilerini dışa aktar. Arşivi aç ve `export.xml` dosyasını seç. [Apple Sağlık dışa aktarma](https://support.apple.com/tr-tr/guide/iphone/iph5ede58c3d/ios)
+- **Garmin.** Garmin Connect web sitesinde etkinliği aç ve dişli menüsünden TCX dışa aktar. TCX içindeki zaman damgalı nabız örnekleri okunur. Etkinlik listesinden alınan CSV dosyasında `Date` ve `Avg HR` desteklenir. Saat dilimsiz Garmin CSV tarihleri tarayıcının yerel saat diliminde yorumlanır. [Garmin dışa aktarma](https://support.garmin.com/in-ID/?faq=W1TvTPW8JZ6LfJSfK512Q8)
+- **Samsung Health, Fitbit ve diğer kaynaklar.** Dışa aktarılan ölçümleri aşağıdaki alan adlarıyla CSV veya JSON’a dönüştür. Her kayıt saat dilimi bilgisiyle birlikte `timestamp` ve en az bir ölçüm içermeli. [Samsung Health verilerini indirme](https://www.samsung.com/us/support/answer/ANS10001379/) · [Fitbit verilerini dışa aktarma](https://support.google.com/googlehealth/answer/14236615)
+
+Dosya aktarımı kayıtlı ölçümler içindir. Asistana izin verildiğinde örnek sayısı, ölçüm aralığı ve ortalama gönderilir. TCX rotası, konum, ham dosya ve tekil zaman damgaları tarayıcıda kalır.
 
 ~~~csv
 timestamp,bpm,systolic,diastolic,spo2,hrv,resistance,ecg

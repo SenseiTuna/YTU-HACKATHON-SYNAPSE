@@ -88,6 +88,20 @@ function xmlRows(text: string) {
   ).filter((row) => row !== null);
 }
 
+function tcxRows(text: string) {
+  const document = new DOMParser().parseFromString(text, 'application/xml');
+  const root = document.documentElement;
+  if (document.querySelector('parsererror') || root.localName !== 'TrainingCenterDatabase') {
+    throw new Error('TCX dosyası okunamadı.');
+  }
+  return Array.from(root.getElementsByTagNameNS(root.namespaceURI, 'Trackpoint')).flatMap(point => {
+    const time = Array.from(point.children).find(child => child.localName === 'Time')?.textContent;
+    const heartRate = Array.from(point.children).find(child => child.localName === 'HeartRateBpm');
+    const value = Array.from(heartRate?.children ?? []).find(child => child.localName === 'Value')?.textContent;
+    return value?.trim() ? [{ timestamp: time, bpm: value }] : [];
+  });
+}
+
 export function parseTelemetry(name: string, source: string) {
   const extension = name.toLowerCase().split('.').pop();
   const text = source.replace(/^\uFEFF/, '').trim();
@@ -97,7 +111,8 @@ export function parseTelemetry(name: string, source: string) {
     case 'csv': rows = csvRows(text); break;
     case 'json': rows = jsonRows(text); break;
     case 'xml': rows = xmlRows(text); break;
-    default: throw new Error('CSV, JSON veya Apple Sağlık XML dosyası seçin.');
+    case 'tcx': rows = tcxRows(text); break;
+    default: throw new Error('CSV, JSON, Apple Sağlık XML veya TCX dosyası seçin.');
   }
 
   const samples = new Map<string, TelemetrySample>();

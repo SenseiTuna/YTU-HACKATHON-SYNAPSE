@@ -22,6 +22,7 @@ import { readScenePreset, scenePresets } from './scenePresets';
 import { FavoriteButton, useFavorites } from './Favorites';
 import type { AccountSession } from './accountLibrary';
 import { parseTelemetry, profiles, type TelemetrySample } from './telemetry';
+import { telemetryOrgans, type TelemetryOrgan } from './telemetryChannels';
 import type { ScanLayers } from './ScannerScene';
 import './hud.css';
 
@@ -116,19 +117,29 @@ function DataDialog({ close, onLoad }: { close: () => void; onLoad: (samples: Te
     <div className="import-body">
       {assistantEnabled && <label className="assistant-consent"><input type="checkbox" checked={review} disabled={busy}
         onChange={event => setReview(event.target.checked)} />
-        <span>Yükleyince ön değerlendirmeyi başlat. Yalnızca ölçüm istatistikleri Cloudflare Workers AI’ya gönderilir.</span></label>}
+        <span>Yükleyince asistan ölçümleri açıklasın ve ilgili organı göstersin. Yalnızca ölçüm istatistikleri Cloudflare Workers AI’ya gönderilir.</span></label>}
       <div className="import-drop" data-dragging={hover}
         onDragOver={(event) => { event.preventDefault(); setHover(true); }} onDragLeave={() => setHover(false)}
         onDrop={(event) => { event.preventDefault(); setHover(false); void load(event.dataTransfer.files[0]); }}>
         <Upload size={26} /><strong>Dosyayı bırak veya seç</strong>
         <button className="hud-button primary" disabled={busy} onClick={() => input.current?.click()}>{busy ? 'Okunuyor…' : 'Dosya seç'}</button>
-        <input ref={input} type="file" hidden tabIndex={-1} accept=".csv,.json,.xml" aria-label="Telemetri dosyası"
+        <input ref={input} type="file" hidden tabIndex={-1} accept=".csv,.json,.xml,.tcx" aria-label="Telemetri dosyası"
           onChange={(event) => { void load(event.currentTarget.files?.[0]); event.currentTarget.value = ''; }} />
       </div>
       {error && <p role="alert" className="import-error">{error}</p>}
-      <p>CSV ve JSON için en az bir zaman damgalı ölçüm alanı gerekir. Garmin etkinlik CSV’sindeki ortalama nabız ve Apple Sağlık <code>export.xml</code> dosyasındaki desteklenen ölçümler okunabilir.</p>
+      <details className="import-guide">
+        <summary>Saatten veya telefondan nasıl yüklerim?</summary>
+        <dl>
+          <dt>Apple Watch ve iPhone</dt>
+          <dd>iPhone’da Sağlık uygulamasını aç. Özet ekranındaki profil simgesine dokun ve tüm sağlık verilerini dışa aktar. Arşivi açıp <code>export.xml</code> dosyasını seç. <a href="https://support.apple.com/tr-tr/guide/iphone/iph5ede58c3d/ios" target="_blank" rel="noreferrer">Apple kılavuzu ↗</a></dd>
+          <dt>Garmin</dt>
+          <dd>Garmin Connect web sitesinde etkinliği aç. Dişli menüsünden TCX olarak dışa aktar. TCX zaman damgalı nabız örneklerini, etkinlik listesinden indirilen CSV ise etkinlik ortalamalarını içerebilir. <a href="https://support.garmin.com/in-ID/?faq=W1TvTPW8JZ6LfJSfK512Q8" target="_blank" rel="noreferrer">Garmin kılavuzu ↗</a></dd>
+          <dt>Samsung Health, Fitbit ve diğer uygulamalar</dt>
+          <dd>Uygulamandan ölçümleri dışa aktar. CSV veya JSON dosyanı aşağıdaki örneğe göre düzenle. Arşiv, FIT ve doğrudan saat bağlantısı bu ekranda desteklenmiyor.</dd>
+        </dl>
+      </details>
       <a href="./ornek-nabiz.csv" download>Örnek nabız CSV’si</a>
-      <p>Dosya bu tarayıcıda işlenir.</p>
+      <p>Dosya bu tarayıcıda işlenir. Desteklenen biçimler CSV, JSON, Apple Sağlık XML ve TCX.</p>
     </div>
   </dialog>;
 }
@@ -185,6 +196,7 @@ export default function Console() {
   const [liveOrgan, setLiveOrgan] = useState<OrganId>();
   const [liveSystem, setLiveSystem] = useState('');
   const [hoveredOrgan, setHoveredOrgan] = useState<OrganId>();
+  const [telemetryFocus, setTelemetryFocus] = useState<{ organ: TelemetryOrgan; reveal: boolean }>();
   const organ = atlas ? atlasOrgan : organs.find(item => item.id === liveOrgan);
   const system = atlas ? atlasSystem : liveSystem;
   const modelId = pathology?.id ?? selection?.id;
@@ -197,16 +209,21 @@ export default function Console() {
   const selectOrgan = useCallback((id?: OrganId) => {
     setHoveredOrgan(undefined);
     if (atlas) window.location.hash = organRoute(id, undefined, !id || organs.some(item => item.id === id && item.system === system) ? system : '');
-    else setLiveOrgan(id);
+    else { setLiveOrgan(id); setTelemetryFocus(undefined); }
   }, [atlas, system]);
   function selectSystem(next: string) {
     if (atlas) window.location.hash = organRoute(undefined, undefined, next);
-    else { setLiveSystem(next); setLiveOrgan(undefined); }
+    else { setLiveSystem(next); setLiveOrgan(undefined); setTelemetryFocus(undefined); }
   }
   const organControls = <OrganControls organ={organ} system={system} onSystemChange={selectSystem} onOrganChange={selectOrgan} />;
   const [profile, setProfile] = useState(0);
   const [samples, setSamples] = useState<TelemetrySample[]>([]);
   const [useRecord, setUseRecord] = useState(false);
+  const focusTelemetry = useCallback((next: TelemetryOrgan, reveal = false) => {
+    if (atlas || !useRecord) return;
+    setLiveSystem(value => value === organs.find(item => item.id === next)?.system ? value : '');
+    setTelemetryFocus({ organ: next, reveal });
+  }, [atlas, useRecord]);
   const [file, setFile] = useState('');
   const [cursor, setCursor] = useState(0);
   const [recordRevision, setRecordRevision] = useState(0);
@@ -254,6 +271,17 @@ export default function Console() {
     setVerticalPan(0);
     setHoveredOrgan(undefined);
   }, [modelPage, atlas, system, cycle.reset]);
+
+  useEffect(() => {
+    if (!telemetryFocus) return;
+    setLiveOrgan(telemetryFocus.organ);
+    setFocus(true);
+    setAngle(0);
+    setZoom(1);
+    setVerticalPan(0);
+    setHoveredOrgan(undefined);
+    if (telemetryFocus.reveal) scanner.current?.scrollIntoView({ block: 'nearest' });
+  }, [telemetryFocus]);
 
   const wheel = useEffectEvent((event: WheelEvent) => {
     if (event.ctrlKey || event.metaKey || Math.abs(event.deltaY) <= Math.abs(event.deltaX)) return;
@@ -358,7 +386,8 @@ export default function Console() {
       </div>
       <div className={'hud-layout' + (organMap ? ' organ-map-layout' : '')}>
         <aside className="hud-side hud-controls">
-          {summary && <TelemetryReview key={recordRevision} summary={summary} automatic={automaticReview} hidden={atlas || !useRecord} />}
+          {summary && <TelemetryReview key={recordRevision} summary={summary} automatic={automaticReview}
+            hidden={atlas || !useRecord} onFocus={focusTelemetry} />}
           {pathology && <AtlasIndex active={pathology} />}
           {!modelPage && <><section className="hud-panel camera-panel">
             <div className="panel-strip"><h2><Crosshair size={16} /> Kamera yönü</h2><span className="mono">{String(compass).padStart(3, '0')}°</span></div>
@@ -397,6 +426,9 @@ export default function Console() {
         </aside>
 
         <section className="hud-panel scanner" ref={scanner}>
+          {!atlas && useRecord && telemetryFocus && organ && <p className="model-focus-caption" role="status">
+            <Focus size={16} /> {telemetryOrgans[telemetryFocus.organ].detail}
+          </p>}
           {account && (organ || caseName && modelId) && <div className="scanner-favorites">
             {organ && <FavoriteButton item={{ kind: 'organ', target_id: organ.id }} title={organ.name} favorites={favorites} />}
             {caseName && modelId && <FavoriteButton item={{ kind: 'case', target_id: modelId }} title={caseName} favorites={favorites} />}
@@ -460,17 +492,18 @@ export default function Console() {
         </section>
         {pathology ? <PathologyPanel pathology={pathology} cycle={cycle} /> :
           <OrganDetails organ={organ} selection={selection} system={system} onAsk={askAboutCase} telemetry={!atlas && <TelemetryPanel profile={profile} samples={useRecord ? samples : []}
-          setProfile={(value) => { setUseRecord(false); setProfile(value); }} cursor={cursor} setCursor={setCursor} moving={moving}
+          setProfile={(value) => { setUseRecord(false); setTelemetryFocus(undefined); setProfile(value); }} cursor={cursor} setCursor={setCursor} moving={moving}
           restoreRecord={!useRecord && samples.length > 0 ? () => setUseRecord(true) : undefined} />} />}
       </div>
       <footer className="console-footer"><span><Activity size={14} /> Vitruvian v2.4</span><span>Tarayıcıda işlenen ölçümler</span></footer>
     </main>
     <AssistantTerminal key={(account?.id ?? 'guest') + '/' + recordRevision} caseId={modelId}
-      caseName={caseName} account={account} launch={assistantLaunch} telemetry={!atlas && useRecord ? summary : undefined} />
+      caseName={caseName} account={account} launch={assistantLaunch}
+      telemetry={!atlas && useRecord ? summary : undefined} onTelemetryFocus={focusTelemetry} />
     </div>
     {dialog && <DataDialog close={() => setDialog(false)} onLoad={(data, name, review) => {
       setRecordRevision(value => value + 1); setAutomaticReview(review);
-      setSamples(data); setUseRecord(true); setFile(name); setCursor(data.length - 1); setDialog(false); window.location.hash = 'telemetri';
+      setSamples(data); setUseRecord(true); setTelemetryFocus(undefined); setFile(name); setCursor(data.length - 1); setDialog(false); window.location.hash = 'telemetri';
     }} />}
   </>;
 }

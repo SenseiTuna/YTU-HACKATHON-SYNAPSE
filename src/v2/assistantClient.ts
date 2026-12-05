@@ -1,9 +1,10 @@
 import type { TelemetrySample } from './telemetry';
+import { telemetryChannels, type TelemetryChannel } from './telemetryChannels';
 
 const endpoint = import.meta.env.VITE_ASSISTANT_URL?.trim() || (import.meta.env.DEV ? '/api/assistant' : '');
 export const assistantEnabled = Boolean(endpoint);
 
-const channels = ['bpm', 'activityBpm', 'systolic', 'diastolic', 'spo2', 'hrv'] as const;
+const channels = Object.keys(telemetryChannels) as TelemetryChannel[];
 export function summarizeTelemetry(samples: TelemetrySample[]) {
   const metrics = channels.flatMap(channel => {
     let count = 0;

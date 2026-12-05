@@ -1,16 +1,16 @@
-import { Fragment, useEffect, useRef, useState, type CSSProperties, type FormEvent } from 'react';
+import { Fragment, useEffect, useEffectEvent, useRef, useState, type CSSProperties, type FormEvent } from 'react';
 import { Activity, ArrowUpRight, ChevronDown, GripVertical, Maximize2, Minimize2, Send, Terminal, X } from 'lucide-react';
 import { askAssistant, assistantEnabled, type AssistantAnswer, type AssistantMessage, type TelemetrySummary } from './assistantClient';
 import { findCaseScene, findFocusedScene, readSceneLink } from './scenePresets';
 import { declinesScene, findDiseaseMentions } from './caseMatching';
 import { relatedAtlasOrgans } from './AtlasSearch';
+import { getTelemetryOrgan, telemetryChannels, telemetryOrgans, type TelemetryOrgan } from './telemetryChannels';
 import { clearHistory, listHistory, saveHistoryTurn, type AccountSession, type NewTurn, type SavedTurn } from './accountLibrary';
 import './assistant.css';
 
 const emergencySource = 'https://orduiasb.saglik.gov.tr/TR-178704/112-acil-yardim-hangi-durumlarda-aranmali.html';
-const labels = { bpm: 'Nabız', activityBpm: 'Etkinlik nabzı', systolic: 'Sistolik', diastolic: 'Diyastolik', spo2: 'SpO₂', hrv: 'HRV' };
-const units = { bpm: 'atım/dk', activityBpm: 'atım/dk', systolic: 'mmHg', diastolic: 'mmHg', spo2: '%', hrv: 'ms' };
 const number = new Intl.NumberFormat('tr-TR', { maximumFractionDigits: 1 });
+type FocusTelemetry = (organ: TelemetryOrgan, reveal?: boolean) => void;
 
 function Answer({ answer, question }: { answer: AssistantAnswer; question?: string }) {
   const scene = readSceneLink(answer.scene);
@@ -45,15 +45,32 @@ function Answer({ answer, question }: { answer: AssistantAnswer; question?: stri
   </>;
 }
 
-export function TelemetryReview({ summary, automatic, hidden }: { summary: TelemetrySummary; automatic: boolean; hidden: boolean }) {
+function TelemetryOrganLinks({ summary, onFocus }: { summary: TelemetrySummary; onFocus: FocusTelemetry }) {
+  const organs = [...new Set(summary.metrics.map(({ channel }) => telemetryChannels[channel].organ))];
+  return <div className="assistant-organ-links" aria-label="Ölçümle ilgili organlar">
+    {organs.map(organ => <button key={organ} type="button" className="motion-button" onClick={() => onFocus(organ, true)}>
+      {telemetryOrgans[organ].name} · Hologramda göster <ArrowUpRight size={14} />
+    </button>)}
+  </div>;
+}
+
+export function TelemetryReview({ summary, automatic, hidden, onFocus }: {
+  summary: TelemetrySummary; automatic: boolean; hidden: boolean; onFocus: FocusTelemetry;
+}) {
   const [attempt, setAttempt] = useState(automatic ? 1 : 0);
   const [answer, setAnswer] = useState<AssistantAnswer>();
   const [error, setError] = useState('');
   const [pending, setPending] = useState(automatic && assistantEnabled && summary.metrics.length > 0);
+  const origin = useRef('');
+  const showOrgan = useEffectEvent(() => {
+    const organ = getTelemetryOrgan(summary.metrics);
+    if (organ && !hidden && origin.current === window.location.hash) onFocus(organ);
+  });
   useEffect(() => {
     if (!attempt || !assistantEnabled || !summary.metrics.length) return;
     const controller = new AbortController();
     const start = window.setTimeout(() => {
+      origin.current = window.location.hash;
       askAssistant({ kind: 'review', telemetry: summary }, controller.signal)
         .then(data => { if (!controller.signal.aborted) setAnswer(data); })
         .catch(failure => { if (!controller.signal.aborted) setError((failure as Error).message); })
@@ -61,23 +78,31 @@ export function TelemetryReview({ summary, automatic, hidden }: { summary: Telem
     }, 0);
     return () => { window.clearTimeout(start); controller.abort(); };
   }, [attempt, summary]);
+  useEffect(() => {
+    if (!answer) return;
+    let secondFrame = 0;
+    const firstFrame = requestAnimationFrame(() => { secondFrame = requestAnimationFrame(() => showOrgan()); });
+    return () => { cancelAnimationFrame(firstFrame); cancelAnimationFrame(secondFrame); };
+  }, [answer]);
   return <section hidden={hidden} className="hud-panel review-panel" aria-labelledby="telemetry-review-title">
-    <div className="panel-strip"><h2 id="telemetry-review-title"><Activity size={16} /> Dolaşımsal ön değerlendirme</h2></div>
+    <div className="panel-strip"><h2 id="telemetry-review-title"><Activity size={16} /> Ölçüm açıklaması</h2></div>
     <div className="assistant-body">
-      {!!summary.metrics.length && <dl className="review-metrics" aria-label="Ölçüm aralıkları">
-        {summary.metrics.map(metric => <div key={metric.channel}><dt>{labels[metric.channel]}</dt>
-          <dd>{number.format(metric.min)}{metric.min !== metric.max && '–' + number.format(metric.max)} {units[metric.channel]}</dd></div>)}
+      {!!summary.metrics.length && <dl className="review-metrics" aria-label="Dosyadaki ölçüm özeti">
+        {summary.metrics.map(metric => <div key={metric.channel}><dt>{telemetryChannels[metric.channel].label}</dt>
+          <dd>{number.format(metric.mean)} {telemetryChannels[metric.channel].unit}{metric.count > 1 && ' ort.'}
+            <small>{metric.count} kayıt{metric.min !== metric.max && ' · ' + number.format(metric.min) + '–' + number.format(metric.max)}</small>
+          </dd></div>)}
       </dl>}
       <div aria-live="polite" aria-busy={pending}>
         {pending && <Thinking label="Ölçüm özeti değerlendiriliyor…" />}
         {error && <p role="alert">{error}</p>}
-        {answer && <Answer answer={answer} />}
+        {answer && <><Answer answer={answer} /><TelemetryOrganLinks summary={summary} onFocus={onFocus} /></>}
       </div>
       {!summary.metrics.length ? <p>Bu dosyada değerlendirilebilecek nabız, tansiyon, SpO₂ veya HRV özeti yok.</p>
         : !assistantEnabled ? <p>Yerel ölçüm özeti hazır. Yapay zekâ bağlantısı henüz yapılandırılmadı.</p>
-        : !pending && !answer && <><p>Onayladığında yalnızca ölçüm özeti Cloudflare Workers AI’ya gönderilir.</p>
+        : !pending && !answer && <><p>Yalnızca kayıt sayısı, ortalama ve ölçüm aralığı Cloudflare Workers AI’ya gönderilir.</p>
           <button className="motion-button" onClick={() => { setPending(true); setError(''); setAttempt(value => value + 1); }}>
-            {error ? 'Tekrar dene' : 'Özeti gönder ve değerlendir'} <ArrowUpRight size={15} />
+            {error ? 'Tekrar dene' : 'Ölçüm özetini açıkla'} <ArrowUpRight size={15} />
           </button></>}
     </div>
   </section>;
@@ -87,7 +112,8 @@ type Turn = {
   question: string;
   answer: AssistantAnswer;
   measurementContext: boolean;
-  navigation?: { href: string; from: string };
+  telemetry?: TelemetrySummary;
+  navigation?: { from: string } & ({ href: string } | { organ: TelemetryOrgan });
 };
 
 const historyDate = new Intl.DateTimeFormat('tr-TR', { dateStyle: 'medium', timeStyle: 'short' });
@@ -183,8 +209,8 @@ const minimumPanelWidth = 320;
 const maximumPanelWidth = 500;
 const clampPanelWidth = (width: number) => Math.min(maximumPanelWidth, Math.max(minimumPanelWidth, width));
 
-export function AssistantTerminal({ caseId, caseName, telemetry, launch, account }: {
-  caseId?: string; caseName?: string; telemetry?: TelemetrySummary; launch: number; account?: AccountSession;
+export function AssistantTerminal({ caseId, caseName, telemetry, launch, account, onTelemetryFocus }: {
+  caseId?: string; caseName?: string; telemetry?: TelemetrySummary; launch: number; account?: AccountSession; onTelemetryFocus: FocusTelemetry;
 }) {
   const [open, setOpen] = useState(false);
   const [width, setWidth] = useState(380);
@@ -211,6 +237,7 @@ export function AssistantTerminal({ caseId, caseName, telemetry, launch, account
   const attached = Boolean(share && telemetry?.metrics.length);
   const navigation = turns.at(-1)?.navigation;
   const measurementContext = attached || turns.slice(-3).some(turn => turn.measurementContext);
+  const applyTelemetryFocus = useEffectEvent((organ: TelemetryOrgan) => onTelemetryFocus(organ));
   useEffect(() => {
     if (launch && launch !== firstLaunch.current) {
       setOpen(true);
@@ -226,7 +253,9 @@ export function AssistantTerminal({ caseId, caseName, telemetry, launch, account
     // Let the browser paint the answer before switching the atlas scene.
     const firstFrame = requestAnimationFrame(() => {
       nextFrame = requestAnimationFrame(() => {
-        if (!controller.current && window.location.hash === navigation.from) openAtlasScene(navigation.href);
+        if (controller.current || window.location.hash !== navigation.from) return;
+        if ('organ' in navigation) applyTelemetryFocus(navigation.organ);
+        else openAtlasScene(navigation.href);
       });
     });
     return () => {
@@ -258,7 +287,9 @@ export function AssistantTerminal({ caseId, caseName, telemetry, launch, account
     const request = new AbortController();
     const routeAtSend = window.location.hash;
     const mentions = findDiseaseMentions(question);
-    const localScene = declinesScene(question) ? undefined :
+    const telemetryForTurn = attached ? telemetry : undefined;
+    const skipFocus = declinesScene(question);
+    const localScene = skipFocus || measurementContext ? undefined :
       mentions.length === 1 ? findCaseScene(mentions[0].id, question) :
         !mentions.length && caseId ? findFocusedScene(caseId, question) : undefined;
     controller.current = request;
@@ -272,15 +303,18 @@ export function AssistantTerminal({ caseId, caseName, telemetry, launch, account
     try {
       const answer = await askAssistant({
         kind: 'chat', caseId, messages,
-        ...(attached && telemetry ? { telemetry } : {}),
+        ...(telemetryForTurn ? { telemetry: telemetryForTurn } : {}),
       }, request.signal);
       if (request.signal.aborted) return;
-      const scene = localScene ?? readSceneLink(answer.scene);
-      const navigation = scene && window.location.hash === routeAtSend
-        ? { href: scene.href, from: routeAtSend }
-        : undefined;
+      const scene = measurementContext || skipFocus ? undefined : localScene ?? readSceneLink(answer.scene);
+      const organ = !skipFocus && telemetryForTurn ? getTelemetryOrgan(telemetryForTurn.metrics, question) : undefined;
+      const destination = organ ? { organ } : scene ? { href: scene.href } : undefined;
+      const navigation = destination && window.location.hash === routeAtSend ? { ...destination, from: routeAtSend } : undefined;
       const displayedAnswer = scene ? { ...answer, scene: scene.id } : answer;
-      setTurns(previous => [...previous, { question, answer: displayedAnswer, navigation, measurementContext }].slice(-12));
+      setTurns(previous => [...previous, {
+        question, answer: measurementContext ? { ...answer, scene: undefined } : displayedAnswer,
+        navigation, measurementContext, telemetry: telemetryForTurn,
+      }].slice(-12));
       setDraft('');
       if (historyEnabled && !measurementContext) {
         void persistTurn({ id: crypto.randomUUID(), question, answer: displayedAnswer });
@@ -341,7 +375,10 @@ export function AssistantTerminal({ caseId, caseName, telemetry, launch, account
       {caseName && <p className="assistant-context">Açık vaka · <strong>{caseName}</strong></p>}
       <p className="assistant-safety">Bilgi amaçlıdır. Acil bir durumda <a href={emergencySource} target="_blank" rel="noreferrer">Türkiye’de 112’yi ara</a>.</p>
       <div className="assistant-log" ref={log} role="log" aria-label="Asistan konuşması">
-        {turns.map(({ question, answer }, index) => <div className="assistant-turn" key={index}><p className="assistant-question">{question}</p><Answer answer={answer} question={question} /></div>)}
+        {turns.map(({ question, answer, telemetry }, index) => <div className="assistant-turn" key={index}>
+          <p className="assistant-question">{question}</p><Answer answer={answer} question={telemetry ? undefined : question} />
+          {telemetry && <TelemetryOrganLinks summary={telemetry} onFocus={onTelemetryFocus} />}
+        </div>)}
         {pending && <div className="assistant-turn">
           <p className="assistant-question">{draft.trim()}</p>
           <Thinking />
