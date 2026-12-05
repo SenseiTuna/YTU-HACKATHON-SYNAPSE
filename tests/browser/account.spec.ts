@@ -38,6 +38,7 @@ test('kayıt, giriş, profil düzenleme ve çıkış atlas içinde çalışır',
       return route.fulfill({ headers, json: { user } });
     }
     if (url.pathname === '/auth/v1/logout') return route.fulfill({ status: 204, headers });
+    if (url.pathname === '/rest/v1/favorites') return route.fulfill({ headers, json: [] });
     if (url.pathname === '/rest/v1/profiles') {
       expect(request.headers().authorization).toBe('Bearer test-access');
       if (request.method() === 'POST') {
@@ -74,11 +75,11 @@ test('kayıt, giriş, profil düzenleme ve çıkış atlas içinde çalışır',
   await dialog.getByLabel('Kullanıcı adı').fill('atlas_test');
   await dialog.getByLabel('Tema').selectOption('light');
   await dialog.getByRole('button', { name: 'Profili kaydet' }).click();
-  await expect(dialog.getByRole('status')).toHaveText('Profil kaydedildi.');
+  await expect(dialog.getByText('Profil kaydedildi.', { exact: true })).toBeVisible();
   await expect(page.locator('html')).toHaveAttribute('data-theme', 'light');
   await dialog.getByLabel('Ad ve soyad').fill('Vitruvian Kullanıcısı');
   await dialog.getByRole('button', { name: 'Profili kaydet' }).click();
-  await expect(dialog.getByRole('status')).toHaveText('Profil kaydedildi.');
+  await expect(dialog.getByText('Profil kaydedildi.', { exact: true })).toBeVisible();
   await expect(page).toHaveURL(/#atlas$/);
   await page.reload();
   await page.getByRole('button', { name: 'Profilim', exact: true }).click();

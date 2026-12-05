@@ -18,6 +18,8 @@ import { TelemetryPanel, number } from './TelemetryPanel';
 import { AssistantTerminal, TelemetryReview } from './AssistantPanels';
 import { assistantEnabled, summarizeTelemetry } from './assistantClient';
 import { readScenePreset, scenePresets } from './scenePresets';
+import { FavoriteButton, useFavorites } from './Favorites';
+import type { AccountSession } from './accountLibrary';
 import { parseTelemetry, profiles, type TelemetrySample } from './telemetry';
 import type { ScanLayers } from './ScannerScene';
 import './hud.css';
@@ -161,6 +163,8 @@ function PathologyPanel({ pathology, cycle }: { pathology: Pathology; cycle: Ret
 }
 
 export default function Console() {
+  const [account, setAccount] = useState<AccountSession>();
+  const favorites = useFavorites(account);
   const [lightTheme, setLightTheme] = useState(() => {
     try { return localStorage.getItem(themePreference) === 'light'; }
     catch { return false; }
@@ -183,6 +187,7 @@ export default function Console() {
   const organ = atlas ? atlasOrgan : organs.find(item => item.id === liveOrgan);
   const system = atlas ? atlasSystem : liveSystem;
   const modelId = pathology?.id ?? selection?.id;
+  const caseName = modelId ? caseGuides[modelId]?.title ?? selection?.name ?? pathology?.name : undefined;
   const modelPage = modelId && modelPages[modelId];
   const preset = readScenePreset(new URLSearchParams(query).get('sahne'));
   const guidance = preset && scenePresets[preset].model === modelId ? scenePresets[preset] : undefined;
@@ -333,7 +338,7 @@ export default function Console() {
             title={lightTheme ? 'Koyu temaya geç' : 'Açık temaya geç'} onClick={() => setLightTheme(value => !value)}>
             {lightTheme ? <Moon size={17} /> : <Sun size={17} />}
           </button>
-          {accountEnabled && <Suspense fallback={null}><AccountPanel setLightTheme={setLightTheme} /></Suspense>}
+          {accountEnabled && <Suspense fallback={null}><AccountPanel setLightTheme={setLightTheme} setAccount={setAccount} favorites={favorites} /></Suspense>}
           <button type="button" className="hud-button" aria-label="Veri bağla" onClick={() => setDialog(true)}><Upload size={16} /><span>Veri bağla</span></button>
         </div>
       </div>
@@ -387,6 +392,11 @@ export default function Console() {
         </aside>
 
         <section className="hud-panel scanner" ref={scanner}>
+          {account && (organ || caseName && modelId) && <div className="scanner-favorites">
+            {organ && <FavoriteButton item={{ kind: 'organ', target_id: organ.id }} title={organ.name} favorites={favorites} />}
+            {caseName && modelId && <FavoriteButton item={{ kind: 'case', target_id: modelId }} title={caseName} favorites={favorites} />}
+            {favorites.error && <p role="alert">{favorites.error} {!favorites.items && <button className="motion-button" onClick={favorites.retry}>Tekrar dene</button>}</p>}
+          </div>}
           {modelPage && organMap && organControls}
           {modelPage && modelId
             ? <><InlineModel key={modelId + (embolismView ? '-route' : '') + (guidance ? preset : '')} id={modelId} page={modelPage} embolismView={embolismView} organModel={organMap} guidance={guidance}
@@ -450,9 +460,8 @@ export default function Console() {
       </div>
       <footer className="console-footer"><span><Activity size={14} /> Vitruvian v2.4</span><span>Tarayıcıda işlenen ölçümler</span></footer>
     </main>
-    <AssistantTerminal key={recordRevision} caseId={modelId}
-      caseName={modelId ? caseGuides[modelId]?.title ?? selection?.name ?? pathology?.name : undefined}
-      launch={assistantLaunch} telemetry={!atlas && useRecord ? summary : undefined} />
+    <AssistantTerminal key={(account?.id ?? 'guest') + '/' + recordRevision} caseId={modelId}
+      caseName={caseName} account={account} launch={assistantLaunch} telemetry={!atlas && useRecord ? summary : undefined} />
     {dialog && <DataDialog close={() => setDialog(false)} onLoad={(data, name, review) => {
       setRecordRevision(value => value + 1); setAutomaticReview(review);
       setSamples(data); setUseRecord(true); setFile(name); setCursor(data.length - 1); setDialog(false); window.location.hash = 'telemetri';

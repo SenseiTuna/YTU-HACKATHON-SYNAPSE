@@ -35,7 +35,7 @@ Uygulama hastalık adını kendi atlas kataloğunda eşleştirir. `Amfizem`, `KO
 Sunucu **Meta Llama 3.3 70B Instruct FP8 Fast** modelini Cloudflare Workers AI üzerinden çağırır. Tam kimlik `@cf/meta/llama-3.3-70b-instruct-fp8-fast` olarak [sunucu kodunda](server/llama.ts) tanımlıdır. Asistanın verdiği yanıtta model adı, API’nin döndürdüğü model kimliğinden gösterilir. [Cloudflare model kaydı](https://developers.cloudflare.com/workers-ai/models/llama-3.3-70b-instruct-fp8-fast/)
 
 - Sunucu soru metninde vaka adını veya bilinen diğer adlarını arar. Doğrudan eşleşme yoksa açık vakayı kullanır. Genel sorularda Llama eğitim amaçlı açıklama verir ve uygun olduğunda genel sağlık kaynağı gösterilir.
-- Klinik bağlantılar atlasın yapılandırılmış kayıtlarından gelir. Model yalnızca kayıtlı kaynak numaralarına atıf yapabilir. Sohbetin son üç tamamlanmış soru-cevap çifti yeni istekle gönderilir. Görüşme tarayıcı oturum belleğindedir.
+- Klinik bağlantılar atlasın yapılandırılmış kayıtlarından gelir. Model yalnızca kayıtlı kaynak numaralarına atıf yapabilir. Etkin sohbetin son üç tamamlanmış soru-cevap çifti yeni istekle gönderilir. Hesaba kaydedilen geçmiş ayrıca görüntülenir.
 - Model görünümü açıkça istendiğinde sunucu Llama’ya ilgili vaka için izin verilen araç seçeneğini iletir. Dönen kimlik sunucuda ve tarayıcıda katalogla doğrulanır. Bağlantının hedefi uygulamanın kendi rotasından üretilir.
 - Ham dosya, dosya adı, zaman damgaları ve EKG dalgası tarayıcıda kalır. İzin verilen paylaşım, desteklenen kanallarda örnek sayısı, en düşük ve en yüksek değer ile ortalamadan oluşur. Yazılan soru metni ve ilgili bağlam Cloudflare Workers AI’ya gider.
 - Worker istek boyutunu, istek sıklığını ve izinli tarayıcı kökenini sınırlar. Ücretsiz planın günlük Workers AI kotası hesabın tamamı için geçerlidir. [Cloudflare kota bilgisi](https://developers.cloudflare.com/workers-ai/platform/pricing/)
@@ -89,6 +89,10 @@ Kurulumda Supabase SQL Editor’dan profil migrasyonunu çalıştır. Authentica
 
 Derlemede `VITE_SUPABASE_URL` ve `VITE_SUPABASE_PUBLISHABLE_KEY` değerlerini ayarla. Üst çubuktaki hesap düğmesi e-posta ile kayıt, giriş ve şifre sıfırlamayı açar. Giriş yaptıktan sonra profil adını, kullanıcı adını ve temayı düzenleyebilir veya mevcut oturumdan çıkabilirsin. [Ortam değişkenleri](.env.example)
 
+[Favori ve geçmiş migrasyonunu](supabase/migrations/20261205100000_create_account_library.sql) SQL Editor’da bir kez çalıştır. Hologramda veya hastalık atlasında yıldız düğmesi açık organı ya da modeli hesaba kaydeder. Kaydedilenler **Profilim → Favoriler** altında açılır veya kaldırılır.
+
+Asistanın **Yeni sohbetleri hesabıma kaydet** seçeneği başlangıçta kapalıdır. Açtığında tamamlanan yeni soru ve yanıtlar hesabına kaydedilir. **Sohbet geçmişi** kayıtları, kaynakları ve varsa model bağlantısını gösterir. Buradan bir kaydı ya da tüm geçmişi silebilirsin. Ölçüm özeti kullanılan sohbetler ve o konuşmadaki takip soruları geçmişe eklenmez. **Yeni sohbet** etkin konuşma bağlamını temizler.
+
 ## Mimari ve yeni vaka ekleme
 
 | Katman | Kod |
@@ -131,10 +135,10 @@ npm run test:e2e
 
 Birim testleri veri ayrıştırma, klinik eşleşme, kaynak ve araç doğrulama ile anatomiye odaklanır. Playwright masaüstü ve telefon profillerinde organ seçimini, kamera ve animasyon kontrollerini, canlı veri yükleme akışını ve model rotalarını sınar. Yerel Chrome için `PLAYWRIGHT_CHROMIUM_EXECUTABLE` kullanılabilir.
 
-Hesap tarayıcı testi için yerel derlemede `VITE_SUPABASE_URL=https://vitruvian-test.supabase.co` ve `VITE_SUPABASE_PUBLISHABLE_KEY=sb_publishable_vitruvian_browser_test` kullan. Ardından `VITRUVIAN_TEST_SUPABASE=1` ile `npm run test:e2e -- tests/browser/account.spec.ts` çalıştır. Playwright kayıt, geri dönüş, oturum, profil ve şifre sıfırlama isteklerini test içinde yanıtlar.
+Hesap tarayıcı testleri için yerel derlemede `VITE_SUPABASE_URL=https://vitruvian-test.supabase.co` ve `VITE_SUPABASE_PUBLISHABLE_KEY=sb_publishable_vitruvian_browser_test` kullan. Ardından `VITRUVIAN_TEST_SUPABASE=1` ile `npm run test:e2e -- tests/browser/account.spec.ts tests/browser/accountLibrary.spec.ts` çalıştır. Playwright Supabase ve asistan isteklerini test içinde yanıtlar.
 
 Gerçek model provası için yukarıdaki demo sorularını yayımlanan API’ye bağlı uygulamadan yönelt. Yanıtın model etiketini, kaynak listesini, model bağlantısının açtığı sahneyi ve takip sorusunun gereksiz bir sahne geçişi üretmediğini kontrol et. Yerel otomatik testlerdeki örnek model yanıtları Cloudflare kotasını kullanmaz.
 
 ## Geliştirme kapsamı ve lisans notları
 
-Mevcut asistan oturum içi sohbet, klinik kaynaklar ve model açma işlemlerini kapsar. Hesap silme ve veri dışa aktarma, sunucuda kalıcı sohbet, favoriler, donanımdan gerçek zamanlı cihaz verisi ve asistan üzerinden her modelde kamera ya da oynatma kontrolü sonraki çalışmalardır. Kaynak ve lisans bilgileri model paketlerine ait belgelerde yer alır. Space Grotesk ve JetBrains Mono, SIL Open Font License kapsamındadır. Üretim derlemesi bağımlılık lisanslarını paketler.
+Hesap silme ve veri dışa aktarma, donanımdan gerçek zamanlı cihaz verisi ve asistan üzerinden her modelde kamera ya da oynatma kontrolü sonraki çalışmalardır. Kaynak ve lisans bilgileri model paketlerine ait belgelerde yer alır. Space Grotesk ve JetBrains Mono, SIL Open Font License kapsamındadır. Üretim derlemesi bağımlılık lisanslarını paketler.

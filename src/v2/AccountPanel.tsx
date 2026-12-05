@@ -1,6 +1,8 @@
 import { createClient, type User } from '@supabase/supabase-js';
 import { UserRound, X } from 'lucide-react';
-import { useEffect, useRef, useState, type FormEvent } from 'react';
+import { useEffect, useRef, useState, type Dispatch, type FormEvent, type SetStateAction } from 'react';
+import { FavoriteList, type FavoritesState } from './Favorites';
+import type { AccountSession } from './accountLibrary';
 import './account.css';
 
 const supabase = createClient(import.meta.env.VITE_SUPABASE_URL, import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY, {
@@ -103,7 +105,11 @@ function ProfileForm({ user, setLightTheme }: { user: User; setLightTheme: (ligh
   </>;
 }
 
-export default function AccountPanel({ setLightTheme }: { setLightTheme: (light: boolean) => void }) {
+export default function AccountPanel({ setLightTheme, setAccount, favorites }: {
+  setLightTheme: (light: boolean) => void;
+  setAccount: Dispatch<SetStateAction<AccountSession | undefined>>;
+  favorites: FavoritesState;
+}) {
   const [open, setOpen] = useState(hasCallback);
   const [user, setUser] = useState<User | null>();
   const [mode, setMode] = useState<Mode>('login');
@@ -117,6 +123,8 @@ export default function AccountPanel({ setLightTheme }: { setLightTheme: (light:
   useEffect(() => {
     const { data: { subscription } } = supabase.auth.onAuthStateChange((event, session) => {
       setUser(session?.user ?? null);
+      const id = session?.user.id;
+      setAccount(previous => id && previous?.id !== id ? { id, client: supabase } : id ? previous : undefined);
       if (event === 'PASSWORD_RECOVERY') {
         setOpen(true);
         setMode('recover');
@@ -128,7 +136,7 @@ export default function AccountPanel({ setLightTheme }: { setLightTheme: (light:
     });
     void supabase.auth.initialize();
     return () => subscription.unsubscribe();
-  }, []);
+  }, [setAccount]);
 
   useEffect(() => {
     if (!open) return;
@@ -205,6 +213,7 @@ export default function AccountPanel({ setLightTheme }: { setLightTheme: (light:
         {notice && <p role="status">{notice}</p>}
         {user === undefined ? <p role="status">Oturum kontrol ediliyor…</p> : showProfile ? <>
           <ProfileForm key={user.id} user={user} setLightTheme={setLightTheme} />
+          <FavoriteList favorites={favorites} close={() => setOpen(false)} />
           <button type="button" className="hud-button" disabled={busy} onClick={() => void signOut()}>Çıkış yap</button>
         </> : <form onSubmit={submit} className="account-form">
           <fieldset disabled={busy}>

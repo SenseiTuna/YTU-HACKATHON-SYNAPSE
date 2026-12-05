@@ -51,3 +51,12 @@
   gap: 8px;
   flex-wrap: wrap;
 }
+
+.account-favorites { display: grid; gap: 8px; border-top: 1px solid var(--line); padding-top: 12px; }
+.account-favorites h3 { margin: 0; font-size: 1rem; }
+.account-favorites ul { margin: 0; padding: 0; list-style: none; }
+.account-favorites li { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding-block: 4px; }
+.account-favorites a { color: var(--cyan-soft); text-decoration: underline; text-underline-offset: .16em; }
+
+.scanner-favorites { display: flex; align-items: center; flex-wrap: wrap; gap: 6px 12px; padding: 8px 12px; }
+.scanner-favorites button[aria-pressed="true"] { color: var(--cyan-soft); }

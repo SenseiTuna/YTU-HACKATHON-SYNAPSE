@@ -3,6 +3,7 @@ import { Activity, ArrowUpRight, ChevronDown, Send, Terminal, X } from 'lucide-r
 import { askAssistant, assistantEnabled, type AssistantAnswer, type AssistantMessage, type TelemetrySummary } from './assistantClient';
 import { findCaseScene, findFocusedScene, readSceneLink } from './scenePresets';
 import { declinesScene, findDiseaseMentions } from './caseMatching';
+import { clearHistory, listHistory, saveHistoryTurn, type AccountSession, type NewTurn, type SavedTurn } from './accountLibrary';
 import './assistant.css';
 
 const emergencySource = 'https://orduiasb.saglik.gov.tr/TR-178704/112-acil-yardim-hangi-durumlarda-aranmali.html';
@@ -80,8 +81,85 @@ export function TelemetryReview({ summary, automatic, hidden }: { summary: Telem
 type Turn = {
   question: string;
   answer: AssistantAnswer;
+  measurementContext: boolean;
   navigation?: { href: string; from: string };
 };
+
+const historyDate = new Intl.DateTimeFormat('tr-TR', { dateStyle: 'medium', timeStyle: 'short' });
+
+function ConversationHistory({ account, clearCurrent }: { account: AccountSession; clearCurrent: () => void }) {
+  const [items, setItems] = useState<SavedTurn[]>();
+  const [more, setMore] = useState(false);
+  const [pending, setPending] = useState(false);
+  const [error, setError] = useState('');
+  const request = useRef<AbortController | null>(null);
+
+  async function load(before?: SavedTurn) {
+    if (request.current) return;
+    const controller = new AbortController();
+    request.current = controller;
+    setPending(true);
+    setError('');
+    try {
+      const result = await listHistory(account, before, controller.signal);
+      if (controller.signal.aborted) return;
+      setItems(previous => before && previous ? [...previous, ...result.items] : result.items);
+      setMore(result.more);
+    } catch {
+      if (!controller.signal.aborted) setError('Sohbet geçmişi yüklenemedi.');
+    } finally {
+      if (request.current === controller) request.current = null;
+      if (!controller.signal.aborted) setPending(false);
+    }
+  }
+
+  useEffect(() => {
+    void load();
+    return () => {
+      request.current?.abort();
+      request.current = null;
+    };
+  }, [account]);
+
+  async function remove(turnId?: string) {
+    if (pending || (!turnId && !window.confirm('Hesabındaki tüm sohbet geçmişi silinsin mi?'))) return;
+    setPending(true);
+    setError('');
+    try {
+      await clearHistory(account, turnId);
+      setItems(previous => turnId ? previous?.filter(item => item.id !== turnId) : []);
+      if (!turnId) {
+        setMore(false);
+        clearCurrent();
+      }
+    } catch { setError('Sohbet geçmişi silinemedi. Tekrar dene.'); }
+    finally { setPending(false); }
+  }
+
+  return <section className="assistant-history" aria-label="Kayıtlı sohbet geçmişi" aria-busy={pending}>
+    {error && <p role="alert">{error}</p>}
+    {!items ? pending ? <p role="status">Sohbet geçmişi yükleniyor…</p>
+      : <button className="motion-button" onClick={() => void load()}>Tekrar yükle</button>
+      : <>
+        {items.length === 0 && !more && <p>Kayıtlı sohbet yok. Kaydetmeyi açtığında yeni yanıtlar burada görünür.</p>}
+        {(items.length > 0 || more) && <button className="motion-button" disabled={pending}
+          onClick={() => void remove()}>Tüm geçmişi sil</button>}
+        <div className="assistant-history-list">
+          {items.map(item => <article className="assistant-turn" key={item.id}>
+            <div className="assistant-history-meta">
+              <time dateTime={item.created_at}>{historyDate.format(new Date(item.created_at))}</time>
+              <button className="motion-button" aria-label="Bu sohbet kaydını sil" disabled={pending}
+                onClick={() => void remove(item.id)}>Sil</button>
+            </div>
+            <p className="assistant-question">{item.question}</p><Answer answer={item.answer} />
+          </article>)}
+        </div>
+        {more && <button className="motion-button" disabled={pending} onClick={() => void load(items.at(-1))}>
+          Daha eski kayıtlar
+        </button>}
+      </>}
+  </section>;
+}
 
 function openAtlasScene(href: string) {
   if (window.location.hash === href) return;
@@ -96,8 +174,8 @@ function Thinking({ label = 'Düşünüyor…' }: { label?: string }) {
   </div>;
 }
 
-export function AssistantTerminal({ caseId, caseName, telemetry, launch }: {
-  caseId?: string; caseName?: string; telemetry?: TelemetrySummary; launch: number;
+export function AssistantTerminal({ caseId, caseName, telemetry, launch, account }: {
+  caseId?: string; caseName?: string; telemetry?: TelemetrySummary; launch: number; account?: AccountSession;
 }) {
   const [open, setOpen] = useState(false);
   const [turns, setTurns] = useState<Turn[]>([]);
@@ -105,6 +183,14 @@ export function AssistantTerminal({ caseId, caseName, telemetry, launch }: {
   const [share, setShare] = useState(false);
   const [pending, setPending] = useState(false);
   const [error, setError] = useState('');
+  const [historyOpen, setHistoryOpen] = useState(false);
+  const [saving, setSaving] = useState(false);
+  const [unsaved, setUnsaved] = useState<NewTurn>();
+  const historyPreference = account && 'vitruvian-save-chat/' + account.id;
+  const [historyEnabled, setHistoryEnabled] = useState(() => {
+    try { return Boolean(historyPreference && localStorage.getItem(historyPreference) === 'yes'); }
+    catch { return false; }
+  });
   const controller = useRef<AbortController | null>(null);
   const input = useRef<HTMLTextAreaElement>(null);
   const toggle = useRef<HTMLButtonElement>(null);
@@ -112,9 +198,11 @@ export function AssistantTerminal({ caseId, caseName, telemetry, launch }: {
   const firstLaunch = useRef(launch);
   const attached = Boolean(share && telemetry?.metrics.length);
   const navigation = turns.at(-1)?.navigation;
+  const measurementContext = attached || turns.slice(-3).some(turn => turn.measurementContext);
   useEffect(() => {
     if (launch && launch !== firstLaunch.current) {
       setOpen(true);
+      setHistoryOpen(false);
       requestAnimationFrame(() => (input.current ?? toggle.current)?.focus());
     }
   }, [launch]);
@@ -135,10 +223,26 @@ export function AssistantTerminal({ caseId, caseName, telemetry, launch }: {
     };
   }, [navigation]);
 
+  function changeHistoryPreference(enabled: boolean) {
+    setHistoryEnabled(enabled);
+    if (!enabled) setUnsaved(undefined);
+    try { if (historyPreference) localStorage.setItem(historyPreference, enabled ? 'yes' : 'no'); }
+    catch { /* This choice still applies for the current session. */ }
+  }
+
+  async function persistTurn(turn: NewTurn) {
+    if (!account) return;
+    setSaving(true);
+    setUnsaved(undefined);
+    try { await saveHistoryTurn(account, turn); }
+    catch { setUnsaved(turn); }
+    finally { setSaving(false); }
+  }
+
   async function send(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     const question = draft.trim();
-    if (!assistantEnabled || !question || controller.current) return;
+    if (!assistantEnabled || !question || controller.current || saving || unsaved) return;
     const request = new AbortController();
     const routeAtSend = window.location.hash;
     const mentions = findDiseaseMentions(question);
@@ -163,8 +267,12 @@ export function AssistantTerminal({ caseId, caseName, telemetry, launch }: {
       const navigation = scene && window.location.hash === routeAtSend
         ? { href: scene.href, from: routeAtSend }
         : undefined;
-      setTurns(previous => [...previous, { question, answer, navigation }].slice(-12));
+      const displayedAnswer = scene ? { ...answer, scene: scene.id } : answer;
+      setTurns(previous => [...previous, { question, answer: displayedAnswer, navigation, measurementContext }].slice(-12));
       setDraft('');
+      if (historyEnabled && !measurementContext) {
+        void persistTurn({ id: crypto.randomUUID(), question, answer: displayedAnswer });
+      }
     } catch (failure) {
       if (!request.signal.aborted) setError((failure as Error).message);
     } finally {
@@ -186,6 +294,13 @@ export function AssistantTerminal({ caseId, caseName, telemetry, launch }: {
       <Terminal size={17} /><span id="assistant-title">Sağlık Asistanı</span>{open ? <X size={16} /> : <ChevronDown size={16} />}
     </button>
     {open && <div id="assistant-panel" className="assistant-body">
+      {account && <div className="assistant-history-meta">
+        <button type="button" className="motion-button" aria-pressed={historyOpen} disabled={pending || saving}
+          onClick={() => setHistoryOpen(value => !value)}>{historyOpen ? 'Sohbete dön' : 'Sohbet geçmişi'}</button>
+        {!historyOpen && turns.length > 0 && <button type="button" className="motion-button" disabled={pending || saving}
+          onClick={() => { setTurns([]); setDraft(''); setError(''); setShare(false); }}>Yeni sohbet</button>}
+      </div>}
+      {historyOpen && account ? <ConversationHistory account={account} clearCurrent={() => { setTurns([]); setUnsaved(undefined); setShare(false); }} /> : <>
       {caseName && <p className="assistant-context">Açık vaka · <strong>{caseName}</strong></p>}
       <p className="assistant-safety">Bilgi amaçlıdır. Acil bir durumda <a href={emergencySource} target="_blank" rel="noreferrer">Türkiye’de 112’yi ara</a>.</p>
       <div className="assistant-log" ref={log} role="log" aria-label="Asistan konuşması">
@@ -196,6 +311,11 @@ export function AssistantTerminal({ caseId, caseName, telemetry, launch }: {
         </div>}
       </div>
       {error && <p role="alert">{error}</p>}
+      {unsaved && <div className="assistant-history-meta">
+        <p role="alert">Yanıt geldi, ancak hesaba kaydedilemedi.</p>
+        <button className="motion-button" onClick={() => void persistTurn(unsaved)}>Tekrar kaydet</button>
+        <button className="motion-button" onClick={() => setUnsaved(undefined)}>Kaydetmeden devam et</button>
+      </div>}
       {assistantEnabled ? <form className="assistant-form" onSubmit={send}>
         {caseName && !turns.length && <button type="button" className="motion-button" onClick={() => {
           setDraft('Bu hastalığın nasıl geliştiğini, belirtilerini ve tanı sürecini adım adım anlatır mısın?');
@@ -206,9 +326,13 @@ export function AssistantTerminal({ caseId, caseName, telemetry, launch }: {
           value={draft} onChange={event => setDraft(event.target.value)} placeholder={caseName ? 'Bu hastalık modelinde ne oluyor?' : 'Bir hastalık, belirti veya test hakkında sor…'} />
         {!!telemetry?.metrics.length && <label className="assistant-option"><input type="checkbox" checked={share} disabled={pending}
           onChange={event => setShare(event.target.checked)} /> Ölçüm özetini bu sohbete ekle</label>}
+        {account && <label className="assistant-option"><input type="checkbox" checked={historyEnabled} disabled={pending || saving}
+          onChange={event => changeHistoryPreference(event.target.checked)} /> Yeni sohbetleri hesabıma kaydet</label>}
+        {account && historyEnabled && <p className="assistant-note">Yazdığın soru ve asistanın yanıtı hesabına kaydedilir. Ölçüm özeti kullanılan konuşmalar hesap geçmişine eklenmez.</p>}
         <p className="assistant-note">Soru ve sohbet bağlamı Cloudflare Workers AI’ya gider. İsim, kimlik veya iletişim bilgisi yazma.</p>
-        <button className="hud-button primary" disabled={pending || !draft.trim()}><Send size={15} /> Gönder</button>
+        <button className="hud-button primary" disabled={pending || saving || Boolean(unsaved) || !draft.trim()}><Send size={15} /> Gönder</button>
       </form> : <p role="status">Asistan bağlantısı henüz yapılandırılmadı. Vaka kaynaklarını klinik açıklamanın altında bulabilirsin.</p>}
+      </>}
     </div>}
   </section>;
 }
