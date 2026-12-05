@@ -37,6 +37,7 @@ test('asistan beklerken soruyu ve düşünüyor durumunu gösterir, yanıtla bir
   await expect(terminal.getByRole('status')).toHaveText('Düşünüyor…');
   await expect(terminal.locator('.assistant-skeleton i')).toHaveCount(3);
   await expect(terminal.getByRole('log')).toContainText('Kalp krizi nedir ve modelini göster');
+  await expect(page).toHaveURL(/#atlas$/);
   release();
   await expect(terminal.getByRole('status')).toHaveCount(0);
   await expect(page).toHaveURL(/#atlas\/infarction\?sahne=infarction$/);
@@ -44,7 +45,7 @@ test('asistan beklerken soruyu ve düşünüyor durumunu gösterir, yanıtla bir
   await expect(page.frameLocator('.scanner iframe').locator('canvas').first()).toBeVisible();
 });
 
-test('amfizem yazım hatalı sorusunda atlas cevabı beklemeden doğru vakaya geçer', async ({ page }) => {
+test('yazım hatalı amfizem sorusunda yerel model yanıt ekranda göründükten sonra açılır', async ({ page }) => {
   let release!: () => void;
   const pending = new Promise<void>(resolve => { release = resolve; });
   await page.route('**/api/assistant', async route => {
@@ -58,16 +59,24 @@ test('amfizem yazım hatalı sorusunda atlas cevabı beklemeden doğru vakaya ge
   });
   try {
     await page.goto('./#atlas/aortic');
+    await page.evaluate(() => {
+      window.addEventListener('hashchange', () => {
+        const answer = document.querySelector('.assistant-log')?.textContent;
+        document.documentElement.dataset.answerVisibleWhenOpened = String(answer?.includes('Amfizem için test yanıtı.'));
+      });
+    });
     const terminal = page.getByRole('region', { name: 'Sağlık Asistanı' });
     await terminal.getByRole('button', { name: 'Sağlık Asistanı' }).click();
     const question = terminal.getByLabel('Sorunu yaz');
     test.skip(!await question.count(), 'Asistan uç noktası üretim derlemesinde yapılandırılmalı.');
     await question.fill('anfizemi açıkla');
     await terminal.getByRole('button', { name: 'Gönder', exact: true }).click();
-    await expect(page).toHaveURL(/#atlas\/organ\/lungs\/emphysema\?sahne=emphysema$/);
     await expect(terminal.getByRole('status')).toHaveText('Düşünüyor…');
-    await expect(page.frameLocator('.scanner iframe').locator('canvas').first()).toBeVisible();
+    await expect(page).toHaveURL(/#atlas\/aortic$/);
     release();
     await expect(terminal.getByRole('log')).toContainText('Amfizem için test yanıtı.');
+    await expect(page).toHaveURL(/#atlas\/organ\/lungs\/emphysema\?sahne=emphysema$/);
+    await expect(page.locator('html')).toHaveAttribute('data-answer-visible-when-opened', 'true');
+    await expect(page.frameLocator('.scanner iframe').locator('canvas').first()).toBeVisible();
   } finally { release(); }
 });

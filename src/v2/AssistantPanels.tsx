@@ -77,7 +77,11 @@ export function TelemetryReview({ summary, automatic, hidden }: { summary: Telem
   </section>;
 }
 
-type Turn = { question: string; answer: AssistantAnswer };
+type Turn = {
+  question: string;
+  answer: AssistantAnswer;
+  navigation?: { href: string; from: string };
+};
 
 function openAtlasScene(href: string) {
   if (window.location.hash === href) return;
@@ -107,6 +111,7 @@ export function AssistantTerminal({ caseId, caseName, telemetry, launch }: {
   const log = useRef<HTMLDivElement>(null);
   const firstLaunch = useRef(launch);
   const attached = Boolean(share && telemetry?.metrics.length);
+  const navigation = turns.at(-1)?.navigation;
   useEffect(() => {
     if (launch && launch !== firstLaunch.current) {
       setOpen(true);
@@ -115,6 +120,20 @@ export function AssistantTerminal({ caseId, caseName, telemetry, launch }: {
   }, [launch]);
   useEffect(() => () => controller.current?.abort(), []);
   useEffect(() => { if (log.current) log.current.scrollTop = log.current.scrollHeight; }, [turns, pending]);
+  useEffect(() => {
+    if (!navigation) return;
+    let nextFrame = 0;
+    // Let the browser paint the answer before switching the atlas scene.
+    const firstFrame = requestAnimationFrame(() => {
+      nextFrame = requestAnimationFrame(() => {
+        if (!controller.current && window.location.hash === navigation.from) openAtlasScene(navigation.href);
+      });
+    });
+    return () => {
+      cancelAnimationFrame(firstFrame);
+      cancelAnimationFrame(nextFrame);
+    };
+  }, [navigation]);
 
   async function send(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -129,7 +148,6 @@ export function AssistantTerminal({ caseId, caseName, telemetry, launch }: {
     controller.current = request;
     setError('');
     setPending(true);
-    if (localScene) openAtlasScene(localScene.href);
     const messages: AssistantMessage[] = turns.slice(-3).flatMap(turn => [
       { role: 'user', content: turn.question },
       { role: 'assistant', content: turn.answer.text.slice(0, 2600) },
@@ -141,10 +159,12 @@ export function AssistantTerminal({ caseId, caseName, telemetry, launch }: {
         ...(attached && telemetry ? { telemetry } : {}),
       }, request.signal);
       if (request.signal.aborted) return;
-      setTurns(previous => [...previous, { question, answer }].slice(-12));
+      const scene = localScene ?? readSceneLink(answer.scene);
+      const navigation = scene && window.location.hash === routeAtSend
+        ? { href: scene.href, from: routeAtSend }
+        : undefined;
+      setTurns(previous => [...previous, { question, answer, navigation }].slice(-12));
       setDraft('');
-      const scene = readSceneLink(answer.scene);
-      if (!localScene && scene && window.location.hash === routeAtSend) openAtlasScene(scene.href);
     } catch (failure) {
       if (!request.signal.aborted) setError((failure as Error).message);
     } finally {
