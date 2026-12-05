@@ -17,6 +17,7 @@ import { organs, type OrganId } from './organCatalog';
 import { TelemetryPanel, number } from './TelemetryPanel';
 import { AssistantTerminal, TelemetryReview } from './AssistantPanels';
 import { assistantEnabled, summarizeTelemetry } from './assistantClient';
+import { readScenePreset, scenePresets } from './scenePresets';
 import { parseTelemetry, profiles, type TelemetrySample } from './telemetry';
 import type { ScanLayers } from './ScannerScene';
 import './hud.css';
@@ -109,7 +110,7 @@ function DataDialog({ close, onLoad }: { close: () => void; onLoad: (samples: Te
     <div className="import-body">
       {assistantEnabled && <label className="assistant-consent"><input type="checkbox" checked={review} disabled={busy}
         onChange={event => setReview(event.target.checked)} />
-        <span>Yükleyince ön değerlendirmeyi başlat. Yalnızca ölçüm istatistikleri OpenAI’ya gönderilir.</span></label>}
+        <span>Yükleyince ön değerlendirmeyi başlat. Yalnızca ölçüm istatistikleri Cloudflare Workers AI’ya gönderilir.</span></label>}
       <div className="import-drop" data-dragging={hover}
         onDragOver={(event) => { event.preventDefault(); setHover(true); }} onDragLeave={() => setHover(false)}
         onDrop={(event) => { event.preventDefault(); setHover(false); void load(event.dataTransfer.files[0]); }}>
@@ -170,6 +171,8 @@ export default function Console() {
   const system = atlas ? atlasSystem : liveSystem;
   const modelId = pathology?.id ?? selection?.id;
   const modelPage = modelId && modelPages[modelId];
+  const preset = readScenePreset(new URLSearchParams(query).get('sahne'));
+  const sceneView = preset && scenePresets[preset].model === modelId ? scenePresets[preset].view : undefined;
   const organMap = atlas && !pathology;
   const visibleOrgans = useMemo(() => system ? organs.filter(item => item.system === system || selection?.organs.includes(item.id)).map(item => item.id) : undefined, [system, selection]);
   const selectOrgan = useCallback((id?: OrganId) => {
@@ -368,7 +371,7 @@ export default function Console() {
         <section className="hud-panel scanner" ref={scanner}>
           {modelPage && organMap && organControls}
           {modelPage && modelId
-            ? <><InlineModel key={modelId + (embolismView ? '-route' : '')} id={modelId} page={modelPage} embolismView={embolismView} organModel={organMap}
+            ? <><InlineModel key={modelId + (embolismView ? '-route' : '') + (sceneView ?? '')} id={modelId} page={modelPage} embolismView={embolismView} organModel={organMap} sceneView={sceneView}
                 title={caseGuides[modelId]?.title ?? selection?.name ?? pathology!.name} />
                 {organ && <a className="organ-map-link" href={organRoute(organ.id, undefined, system)}>Organ görünümüne dön</a>}</>
             : <><div className="panel-strip">
@@ -429,7 +432,7 @@ export default function Console() {
       </div>
       <footer className="console-footer"><span><Activity size={14} /> Vitruvian v2.4</span><span>Tarayıcıda işlenen ölçümler</span></footer>
     </main>
-    <AssistantTerminal key={atlas ? modelId ?? 'atlas' : 'telemetry-' + recordRevision} caseId={modelId}
+    <AssistantTerminal key={recordRevision} caseId={modelId}
       caseName={modelId ? caseGuides[modelId]?.title ?? selection?.name ?? pathology?.name : undefined}
       launch={assistantLaunch} telemetry={!atlas && useRecord ? summary : undefined} />
     {dialog && <DataDialog close={() => setDialog(false)} onLoad={(data, name, review) => {

@@ -1,0 +1,51 @@
+import { readScenePreset, scenePresets, type ScenePreset } from '../src/v2/scenePresets.ts';
+
+export const llamaModel = '@cf/meta/llama-3.3-70b-instruct-fp8-fast';
+
+export type Message = { role: 'user' | 'assistant' | 'system'; content: string };
+export type WorkersAI = {
+  run(model: typeof llamaModel, input: {
+    messages: Message[];
+    max_tokens: number;
+    temperature: number;
+    tools?: typeof sceneTool[];
+  }): Promise<unknown>;
+};
+
+const sceneTool = {
+  name: 'show_scene',
+  description: 'Offer a model view only if the user asks to see a 3D model for a matching atlas case.',
+  parameters: {
+    type: 'object',
+    properties: { preset: { type: 'string', enum: Object.keys(scenePresets) } },
+    required: ['preset'],
+  },
+};
+
+function requestedPreset(result: object) {
+  if (!('tool_calls' in result) || !Array.isArray(result.tool_calls)) return;
+  for (const call of result.tool_calls) {
+    if (call?.name === sceneTool.name) return readScenePreset(call.arguments?.preset);
+  }
+}
+
+export async function generateWithLlama(ai: WorkersAI, messages: Message[], maxTokens: number, caseIds: string[]) {
+  const presets = Object.keys(scenePresets).filter(preset => caseIds.includes(scenePresets[preset as ScenePreset].model));
+  const tool = {
+    ...sceneTool, parameters: { ...sceneTool.parameters, properties: { preset: { type: 'string', enum: presets } } },
+  };
+  const input = { messages, max_tokens: maxTokens, temperature: .2 };
+  let result = await ai.run(llamaModel, { ...input, ...(presets.length ? { tools: [tool] } : {}) });
+  const suggested = result && typeof result === 'object' ? requestedPreset(result) : undefined;
+  const scene = suggested && presets.includes(suggested) ? suggested : undefined;
+  if (scene) {
+    result = await ai.run(llamaModel, {
+      ...input,
+      messages: [...messages, { role: 'system', content: 'Sunucu kullanıcıya şu 3B görünüme gitmek için bir düğme sunacak: ' +
+        scenePresets[scene].title + '. Görünüm henüz açılmadı. Soruyu atlas kaynaklarına dayanarak yanıtla ve karşılaştırmada neye bakacağını açıkla.' }],
+    });
+  }
+  if (!result || typeof result !== 'object' || !('response' in result) ||
+    typeof result.response !== 'string' || !result.response.trim()) throw new Error('Llama did not return text');
+  return { text: result.response.trim(), scene };
+}

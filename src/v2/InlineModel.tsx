@@ -93,7 +93,9 @@ function ModelFrame({ src, title, organModel }: { src: string; title: string; or
     }} />;
 }
 
-export function InlineModel({ id, page, title, embolismView = false, organModel = false }: { id: string; page: string; title: string; embolismView?: boolean; organModel?: boolean }) {
+export function InlineModel({ id, page, title, embolismView = false, organModel = false, sceneView }: {
+  id: string; page: string; title: string; embolismView?: boolean; organModel?: boolean; sceneView?: 'pathway' | 'valve';
+}) {
   const recording = recordings[id];
   const available = hasWebGL2();
   const [video, setVideo] = useState(!available && Boolean(recording));
@@ -113,6 +115,7 @@ export function InlineModel({ id, page, title, embolismView = false, organModel 
         </div>}
         <video className="case-model-video" aria-label={title + ' sessiz kaydı'} controls playsInline muted preload="metadata"
           src={alternate && variant ? variant[2] : recording} /></>
-      : <ModelFrame src={page + '?inline=1' + (embolismView ? '&mode=route' : openingViews[id] ?? '')} title={title} organModel={organModel} />}
+      : <ModelFrame src={page + '?inline=1' + (embolismView ? '&mode=route' : openingViews[id] ?? '') +
+          (sceneView ? '&scene=' + sceneView : '')} title={title} organModel={organModel} />}
   </>;
 }

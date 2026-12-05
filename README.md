@@ -33,22 +33,23 @@ Tarayıcı senaryoları profil seçimi, WebGL kamera ve termal katman, faz denet
 
 ## Sağlık Asistanı
 
-Sağ alt terminal genel tıbbi soruları ve atlasın açık vakasını yanıtlar. Genel aramalarda güvenilir kurumların arama atıfları, atlas vakalarında kayıtlı klinik kaynaklar gösterilir. Dosya yüklerken izin verilirse otomatik ön değerlendirme başlar. Ölçüm özeti, kanala göre örnek sayısı, en küçük ve en büyük değer ile ortalamadan oluşur. Dosya, adı, zaman damgaları ve ham EKG tarayıcıda kalır. Telemetri özeti içeren veya kişisel olarak işaretlenen sohbetlerde web araması kapalıdır. Ön değerlendirme ölçüm sınırlarını açıklar ve risk puanı üretmez.
+Sağ alt terminal genel tıbbi soruları ve atlasın açık vakasını yanıtlar. Meta Llama, mevcut klinik profillerdeki vaka bilgilerini kullanır. Kaynak bağlantıları sunucudaki atlas kaydından gelir. Dosya yüklerken izin verilirse ön değerlendirme başlar. Dosya, adı, zaman damgaları ve ham EKG tarayıcıda kalır. Cloudflare Workers AI’ya yalnızca kullanıcı paylaşmayı seçtiğinde seçili kanalların örnek sayısı, aralığı ve ortalaması gönderilir.
 
-GitHub Pages arayüzü sunar. API için Cloudflare Worker ve OpenAI projesi kullanılır. Anahtarı yalnızca Worker sırrı olarak tanımlayın. Model adı `wrangler.toml` dosyasındaki `OPENAI_MODEL` değişkeninden seçilir.
+Parkinson ve aort darlığı için Llama, soruyla ilgili 3B görünümü önerebilir. Atlas, kullanıcı bağlantıya dokunduğunda doğrulanmış görünümü açar. Asistanın ürettiği metin veya komutlar tarayıcıda kod olarak çalıştırılmaz.
 
-1. Cloudflare hesabıyla Wrangler’a giriş yapın ve Worker’ı yayımlayın.
+GitHub Pages arayüzü sunar. Worker içindeki `AI` binding’i Meta Llama 3.3 çağrısını yapar. Cloudflare hesabının Workers Free planı günlük Workers AI kotası sağlar. Ücretli plana geçiş gerekmeden kota dolana kadar deneme yapılabilir. [Workers AI fiyatlandırması](https://developers.cloudflare.com/workers-ai/platform/pricing/)
+
+1. Ücretsiz bir Cloudflare hesabıyla Wrangler’a giriş yapın ve Worker’ı yayımlayın.
    ~~~sh
    npx wrangler login
    npx wrangler deploy
-   npx wrangler secret put OPENAI_API_KEY
    ~~~
 2. Arayüzü derlemeden önce `VITE_ASSISTANT_URL` değişkenine dağıtılan Worker’ın tam `https://…/api/assistant` adresini verin. Windows PowerShell’de örnek kullanım aşağıdadır.
    ~~~powershell
    $env:VITE_ASSISTANT_URL = 'https://vitruvian-assistant.<hesap>.workers.dev/api/assistant'
-   npm run deploy
+   npm run build
    ~~~
-3. Yerelde, git dışında kalan `.dev.vars` dosyasına geliştirici anahtarını ekleyin. Bir terminalde `npx wrangler dev --var APP_ORIGINS:http://localhost:5173,http://127.0.0.1:5173`, diğerinde `npm run dev` çalıştırın. Vite asistan isteklerini yerel Worker’a iletir.
+3. Yerelde bir terminalde `npx wrangler dev --var APP_ORIGINS:http://localhost:5173,http://127.0.0.1:5173`, diğerinde `npm run dev` çalıştırın. Vite asistan isteklerini yerel Worker’a iletir. AI binding çağrısı Cloudflare hesabının kotasını kullanır.
 
 API adresi ayarlanmadan yapılan GitHub Pages derlemesinde arayüz bağlantı durumunu gösterir ve ölçüm özetini yerelde sunar.
 

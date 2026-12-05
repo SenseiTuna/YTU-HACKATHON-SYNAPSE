@@ -1,6 +1,7 @@
 import { Fragment, useEffect, useRef, useState, type FormEvent } from 'react';
 import { Activity, ArrowUpRight, ChevronDown, Send, Terminal, X } from 'lucide-react';
 import { askAssistant, assistantEnabled, type AssistantAnswer, type AssistantMessage, type TelemetrySummary } from './assistantClient';
+import { readScenePreset, scenePresets } from './scenePresets';
 import './assistant.css';
 
 const emergencySource = 'https://orduiasb.saglik.gov.tr/TR-178704/112-acil-yardim-hangi-durumlarda-aranmali.html';
@@ -9,6 +10,7 @@ const units = { bpm: 'atım/dk', activityBpm: 'atım/dk', systolic: 'mmHg', dias
 const number = new Intl.NumberFormat('tr-TR', { maximumFractionDigits: 1 });
 
 function Answer({ answer }: { answer: AssistantAnswer }) {
+  const preset = readScenePreset(answer.scene);
   const chars = Array.from(answer.text);
   const inline = answer.sources.map((source, index) => ({ ...source, index }))
     .filter(source => typeof source.end === 'number' && source.end > 0 && source.end <= chars.length)
@@ -24,6 +26,8 @@ function Answer({ answer }: { answer: AssistantAnswer }) {
       })}
       {chars.slice(cursor).join('')}
     </p>
+    {preset && <a className="motion-button" href={scenePresets[preset].route + '?sahne=' + preset}>
+      {scenePresets[preset].title} <ArrowUpRight size={14} /></a>}
     {answer.sources.length > 0 && <ul className="assistant-sources" aria-label="Yanıt kaynakları">
       {answer.sources.map(({ title, url }, index) => <li key={url + index}><a href={url} target="_blank" rel="noreferrer">
         {index + 1}. {title} <ArrowUpRight size={13} /></a></li>)}
@@ -61,7 +65,7 @@ export function TelemetryReview({ summary, automatic, hidden }: { summary: Telem
       </div>
       {!summary.metrics.length ? <p>Bu dosyada değerlendirilebilecek nabız, tansiyon, SpO₂ veya HRV özeti yok.</p>
         : !assistantEnabled ? <p>Yerel ölçüm özeti hazır. Yapay zekâ bağlantısı henüz yapılandırılmadı.</p>
-        : !pending && !answer && <><p>Onayladığında yalnızca ölçüm özeti OpenAI’ya gönderilir.</p>
+        : !pending && !answer && <><p>Onayladığında yalnızca ölçüm özeti Cloudflare Workers AI’ya gönderilir.</p>
           <button className="motion-button" onClick={() => { setPending(true); setError(''); setAttempt(value => value + 1); }}>
             {error ? 'Tekrar dene' : 'Özeti gönder ve değerlendir'} <ArrowUpRight size={15} />
           </button></>}
@@ -69,7 +73,7 @@ export function TelemetryReview({ summary, automatic, hidden }: { summary: Telem
   </section>;
 }
 
-type Turn = { question: string; answer: AssistantAnswer; private: boolean };
+type Turn = { question: string; answer: AssistantAnswer };
 
 export function AssistantTerminal({ caseId, caseName, telemetry, launch }: {
   caseId?: string; caseName?: string; telemetry?: TelemetrySummary; launch: number;
@@ -77,7 +81,6 @@ export function AssistantTerminal({ caseId, caseName, telemetry, launch }: {
   const [open, setOpen] = useState(false);
   const [turns, setTurns] = useState<Turn[]>([]);
   const [draft, setDraft] = useState('');
-  const [privateQuestion, setPrivateQuestion] = useState(false);
   const [share, setShare] = useState(false);
   const [pending, setPending] = useState(false);
   const [error, setError] = useState('');
@@ -87,7 +90,6 @@ export function AssistantTerminal({ caseId, caseName, telemetry, launch }: {
   const log = useRef<HTMLDivElement>(null);
   const firstLaunch = useRef(launch);
   const attached = Boolean(share && telemetry?.metrics.length);
-  const privateHistory = turns.some(turn => turn.private);
   useEffect(() => {
     if (launch && launch !== firstLaunch.current) {
       setOpen(true);
@@ -112,11 +114,11 @@ export function AssistantTerminal({ caseId, caseName, telemetry, launch }: {
     messages.push({ role: 'user', content: question });
     try {
       const answer = await askAssistant({
-        kind: 'chat', caseId, messages, privateQuestion: privateQuestion || privateHistory,
+        kind: 'chat', caseId, messages,
         ...(attached && telemetry ? { telemetry } : {}),
       }, request.signal);
       if (request.signal.aborted) return;
-      setTurns(previous => [...previous, { question, answer, private: privateQuestion || privateHistory || attached }].slice(-12));
+      setTurns(previous => [...previous, { question, answer }].slice(-12));
       setDraft('');
     } catch (failure) {
       if (!request.signal.aborted) setError((failure as Error).message);
@@ -154,11 +156,9 @@ export function AssistantTerminal({ caseId, caseName, telemetry, launch }: {
         <label htmlFor="assistant-question">Sorunu yaz</label>
         <textarea id="assistant-question" ref={input} rows={2} maxLength={1200} required disabled={pending}
           value={draft} onChange={event => setDraft(event.target.value)} placeholder={caseName ? 'Bu hastalık modelinde ne oluyor?' : 'Bir hastalık, belirti veya test hakkında sor…'} />
-        <label className="assistant-option"><input type="checkbox" checked={privateQuestion || attached || privateHistory} disabled={pending || attached || privateHistory}
-          onChange={event => setPrivateQuestion(event.target.checked)} /> Kişisel soru · Web araması kapalı</label>
         {!!telemetry?.metrics.length && <label className="assistant-option"><input type="checkbox" checked={share} disabled={pending}
           onChange={event => setShare(event.target.checked)} /> Ölçüm özetini bu sohbete ekle</label>}
-        <p className="assistant-note">Soru ve sohbet bağlamı OpenAI’ya gider. İsim, kimlik veya iletişim bilgisi yazma.</p>
+        <p className="assistant-note">Soru ve sohbet bağlamı Cloudflare Workers AI’ya gider. İsim, kimlik veya iletişim bilgisi yazma.</p>
         <button className="hud-button primary" disabled={pending || !draft.trim()}><Send size={15} /> Gönder</button>
       </form> : <p role="status">Asistan bağlantısı henüz yapılandırılmadı. Vaka kaynaklarını klinik açıklamanın altında bulabilirsin.</p>}
     </div>}

@@ -35,6 +35,7 @@ const captureValue = params.get('capture');
 const capture = captureValue === 'pair' || captureValue === 'healthy' || captureValue === 'diseased';
 const variants = capture && captureValue !== 'pair' ? [captureValue === 'diseased'] : [false, true];
 const inline = params.get('inline') === '1';
+const pathwayPreset = inline && params.get('scene') === 'pathway';
 const motionPreference = window.matchMedia('(prefers-reduced-motion: reduce)');
 const clamp = (value: number, low = 0, high = 1) => Math.max(low, Math.min(value, high));
 const lightColor = (name: string) => getComputedStyle(document.documentElement).getPropertyValue('--' + name).trim();
@@ -192,9 +193,9 @@ function Range({ label, value, onChange, valueText }: {
 }
 
 function Preview() {
-  const [frame, setFrame] = useState(initialFrame);
-  const [story, setStory] = useState(() => inline && !motionPreference.matches);
-  const [playing, setPlaying] = useState(() => inline && !motionPreference.matches);
+  const [frame, setFrame] = useState<Frame>(() => pathwayPreset ? { ...initialFrame, view: 'pathway', loss: 1, phase: .42 } : initialFrame);
+  const [story, setStory] = useState(() => inline && !pathwayPreset && !motionPreference.matches);
+  const [playing, setPlaying] = useState(() => inline && !pathwayPreset && !motionPreference.matches);
   const [impulsing, setImpulsing] = useState(false);
   const [reduced, setReduced] = useState(motionPreference.matches);
   const [pose, setPose] = useState<Pose>(initialPose);

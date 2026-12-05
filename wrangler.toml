@@ -4,7 +4,9 @@ compatibility_date = "2026-12-05"
 
 [vars]
 APP_ORIGINS = "https://senseituna.github.io"
-OPENAI_MODEL = "gpt-5.4-mini"
+
+[ai]
+binding = "AI"
 
 [[ratelimits]]
 name = "ASSISTANT_LIMIT"

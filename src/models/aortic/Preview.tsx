@@ -19,6 +19,7 @@ const angles = ['Vücutta yeri', 'Karşıdan', 'Eğik kesit'];
 const options = new URLSearchParams(location.search);
 const blind = options.get('blind') === '1';
 const capture = options.get('capture') === '1';
+const valvePreset = options.get('inline') === '1' && options.get('scene') === 'valve';
 const tourDurationMs = 14000;
 const reducedMotion = () => window.matchMedia('(prefers-reduced-motion: reduce)');
 const limit = (value: number) => Math.max(0, Math.min(1, value));
@@ -38,6 +39,7 @@ export function modelShot(time: number): Frame {
 }
 
 function initialFrame(): Frame {
+  if (valvePreset) return { phase: .5, view: 2, flow: true };
   return (reducedMotion().matches || options.has('inline')) && !capture
     ? { phase: 0.5, view: 1, flow: false }
     : modelShot(0);
@@ -46,7 +48,7 @@ function initialFrame(): Frame {
 export default function Preview() {
   const [frame, setFrame] = useState(initialFrame);
   const [orbit, setOrbit] = useState(neutralOrbit);
-  const [labels, setLabels] = useState(false);
+  const [labels, setLabels] = useState(valvePreset);
   const [playing, setPlaying] = useState(blind && !capture && !reducedMotion().matches);
   const [guided, setGuided] = useState((!reducedMotion().matches && !options.has('inline')) || capture);
   const elapsed = useRef(0);

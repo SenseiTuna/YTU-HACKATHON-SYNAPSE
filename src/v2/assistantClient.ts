@@ -1,4 +1,5 @@
 import type { TelemetrySample } from './telemetry';
+import type { ScenePreset } from './scenePresets';
 
 const endpoint = import.meta.env.VITE_ASSISTANT_URL?.trim() || (import.meta.env.DEV ? '/api/assistant' : '');
 export const assistantEnabled = Boolean(endpoint);
@@ -27,15 +28,16 @@ export function summarizeTelemetry(samples: TelemetrySample[]) {
 }
 
 export type TelemetrySummary = ReturnType<typeof summarizeTelemetry>;
-export type AssistantAnswer = { text: string; sources: { title: string; url: string; end?: number }[] };
+export type AssistantAnswer = { text: string; sources: { title: string; url: string; end?: number }[]; scene?: ScenePreset };
 export type AssistantMessage = { role: 'user' | 'assistant'; content: string };
-type AssistantRequest = { kind: 'chat'; caseId?: string; messages: AssistantMessage[]; telemetry?: TelemetrySummary; privateQuestion?: boolean }
+type AssistantRequest = { kind: 'chat'; caseId?: string; messages: AssistantMessage[]; telemetry?: TelemetrySummary }
   | { kind: 'review'; telemetry: TelemetrySummary };
 
 export async function askAssistant(body: AssistantRequest, signal: AbortSignal): Promise<AssistantAnswer> {
   if (!endpoint) throw new Error('Asistan bağlantısı henüz yapılandırılmadı.');
   const response = await fetch(endpoint, {
-    method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body), signal,
+    method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body),
+    signal: AbortSignal.any([signal, AbortSignal.timeout(45_000)]),
   });
   if (!response.ok) {
     if (response.status === 429) throw new Error('İstek sınırına ulaşıldı. Bir dakika sonra tekrar dene.');

@@ -1,10 +1,12 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import worker from '../server/assistant.ts';
+import { llamaModel } from '../server/llama.ts';
+import { retrieveCases } from '../server/retrieval.ts';
 
 const origin = 'https://senseituna.github.io';
 const allow = { limit: async () => ({ success: true }) };
-const env = { APP_ORIGINS: origin, OPENAI_API_KEY: 'test', OPENAI_MODEL: 'gpt-5.4-mini', ASSISTANT_LIMIT: allow, SERVICE_LIMIT: allow };
+const env = { APP_ORIGINS: origin, AI: { run: async () => ({ response: 'Test yanıtı.' }) }, ASSISTANT_LIMIT: allow, SERVICE_LIMIT: allow };
 const request = (data: object, from = origin) => new Request('https://worker.example/api/assistant', {
   method: 'POST', headers: { origin: from, 'content-type': 'application/json' }, body: JSON.stringify(data),
 });
@@ -13,38 +15,59 @@ const telemetry = { sampleCount: 3, metrics: [{ channel: 'bpm', min: 70, max: 75
 
 test('asistan yapılandırma, istek ve hız sınırı hatalarını model çağırmadan döndürür', async () => {
   assert.equal((await worker.fetch(request({ kind: 'review', telemetry }, 'https://example.org'), env)).status, 403);
-  assert.equal((await worker.fetch(request({ kind: 'review', telemetry }), { ...env, OPENAI_API_KEY: undefined })).status, 503);
+  assert.equal((await worker.fetch(request({ kind: 'review', telemetry }), { ...env, AI: undefined })).status, 503);
   assert.equal((await worker.fetch(request({ kind: 'review', telemetry: { sampleCount: 0 } }), env)).status, 400);
   assert.equal((await worker.fetch(request({ kind: 'chat', messages: [{ role: 'system', content: 'foo' }] }), env)).status, 400);
   const deny = { limit: async () => ({ success: false }) };
   assert.equal((await worker.fetch(request({ kind: 'review', telemetry }), { ...env, ASSISTANT_LIMIT: deny })).status, 429);
 });
 
-test('dosya özetini web aramasından ayırır ve vakaya güvenilir kaynakları bağlar', async context => {
-  const calls: Record<string, unknown>[] = [];
-  context.mock.method(globalThis, 'fetch', async (_url: string, options: RequestInit) => {
-    calls.push(JSON.parse(String(options.body)));
-    return Response.json({ output: [{ type: 'message', content: [{ type: 'output_text', text: 'Kaynaklı yanıt.', annotations: [
-      { type: 'url_citation', url: 'https://www.nih.gov/example', title: 'NIH', end_index: 13 },
-      { type: 'url_citation', url: 'https://www.nih.gov.example.com/test', title: 'Güvenilmeyen alan', end_index: 13 },
-    ] }] }] });
-  });
-  const response = await worker.fetch(request({ kind: 'chat', caseId: 'asthma', messages: [message] }), env);
-  const answer = await response.json();
-  assert.equal(response.status, 200);
-  assert.equal(calls[0].tool_choice, 'required');
-  assert.equal(calls[0].store, false);
-  assert.match(String(calls[0].instructions), /Astım/);
-  assert(answer.sources.some((source: { title: string }) => source.title === 'NIH'));
-  assert(!answer.sources.some((source: { title: string }) => source.title === 'Güvenilmeyen alan'));
-  assert(answer.sources.length > 1);
-  await worker.fetch(request({ kind: 'chat', caseId: 'hypertension', messages: [message] }), env);
-  assert.match(String(calls[1].instructions), /hipertansiyon/i);
+test('atlas seçimini, Türkçe soruyu ve İngilizce vaka adını kaynak kataloğuna bağlar', () => {
+  assert.equal(retrieveCases("Parkinson'da dopamin neden azalır?")[0]?.id, 'parkinson');
+  assert.equal(retrieveCases('Explain aortic stenosis.')[0]?.id, 'aortic');
+  assert.equal(retrieveCases('Yüksek tansiyon nasıl gelişir?')[0]?.id, 'hypertension');
+  assert.equal(retrieveCases('Peki bu neye yol açar?', 'parkinson')[0]?.id, 'parkinson');
+});
 
-  await worker.fetch(request({ kind: 'review', telemetry: { ...telemetry, filename: 'private.csv' } }), env);
-  await worker.fetch(request({ kind: 'chat', messages: [message], privateQuestion: true }), env);
-  await worker.fetch(request({ kind: 'chat', messages: [message], telemetry }), env);
-  for (const body of calls.slice(2)) assert.equal('tools' in body, false);
-  assert.doesNotMatch(JSON.stringify(calls[2]), /private\.csv/);
-  assert.match(String(calls[2].instructions), /atım\/dk/);
+test('Meta Llama modeline atlas bağlamını ekler ve yalnızca gerçek kaynak işaretlerini çözer', async () => {
+  const calls: unknown[] = [];
+  const mock: NonNullable<Parameters<typeof worker.fetch>[1]['AI']> = {
+    async run(model, input) {
+      assert.equal(model, llamaModel);
+      calls.push(input);
+      return { response: 'İlk gözlem. [K1] Öteki gözlem. [K900]' };
+    },
+  };
+  const response = await worker.fetch(request({ kind: 'chat', caseId: 'parkinson', messages: [message] }), { ...env, AI: mock });
+  const result = await response.json();
+  assert.equal(response.status, 200);
+  assert.match(JSON.stringify(calls[0]), /Parkinson/);
+  assert.match(JSON.stringify(calls[0]), /nigra/i);
+  assert(!result.text.includes('[K900]'));
+  assert(result.sources[0].end > 0);
+  assert.match(result.sources[0].url, /^https:/);
+  const review = await worker.fetch(request({ kind: 'review', telemetry: { ...telemetry, filename: 'private.csv' } }), { ...env, AI: mock });
+  assert.equal(review.status, 200);
+  assert.doesNotMatch(JSON.stringify(calls[1]), /private\.csv/);
+  assert.match(JSON.stringify(calls[1]), /atım\/dk/);
+});
+
+test('sahne önerisini yalnızca getirilen vakaya uygun araç çağrısından üretir', async () => {
+  const calls: string[][] = [];
+  const mock: NonNullable<Parameters<typeof worker.fetch>[1]['AI']> = {
+    async run(_, input) {
+      calls.push(input.tools?.[0].parameters.properties.preset.enum ?? []);
+      return input.tools
+        ? { tool_calls: [{ name: 'show_scene', arguments: { preset: 'parkinson-pathway' } }] }
+        : { response: 'Yolun iki örnekte nasıl değiştiğine bakabilirsin. [K1]' };
+    },
+  };
+  const response = await worker.fetch(request({ kind: 'chat', messages: [{ role: 'user', content: "Parkinson'da ne oluyor, modelde göster." }] }),
+    { ...env, AI: mock });
+  const answer = await response.json();
+  assert.equal(answer.scene, 'parkinson-pathway');
+  assert.deepEqual(calls, [['parkinson-pathway'], []]);
+  const otherScene = await worker.fetch(request({ kind: 'chat', messages: [{ role: 'user', content: 'Aort darlığı modelini göster.' }] }),
+    { ...env, AI: { run: async () => ({ response: 'Test', tool_calls: [{ name: 'show_scene', arguments: { preset: 'parkinson-pathway' } }] }) } });
+  assert.equal((await otherScene.json()).scene, undefined);
 });
