@@ -168,6 +168,20 @@ test('Türkçe ek alan hastalık adları beş sistemde de kendi modellerine bağ
   }
 });
 
+test('35 vaka aynı cümle kalıbına bağımlı olmadan bilgi sorularında bulunur', () => {
+  for (const entry of [...pathologies, ...organCases.filter(item => !item.existing)]) {
+    for (const question of [
+      `${entry.name} sonuçları nelerdir?`,
+      `Bana kısaca ${entry.name} hastalığını açıkla.`,
+      `Belirtileri ve sonuçları hakkında bilgi istiyorum. Konu: ${entry.name}.`,
+    ]) {
+      assert.deepEqual(findDiseaseMentions(question).map(match => match.id), [entry.id], question);
+    }
+  }
+  assert.equal(findDiseaseMentions('sistit hastalığını açıkla')[0]?.id, 'uti');
+  assert.equal(findDiseaseMentions('anfizemin sonuçları nedir?')[0]?.id, 'emphysema');
+});
+
 test('genel yapı sorusu ve birden fazla hastalık sorusu kendiliğinden tek bir model seçmez', async () => {
   assert.deepEqual(findDiseaseMentions('Vezikoüreteral reflü nedir?').map(entry => entry.id), ['vesicoureteral-reflux']);
   for (const content of ['Substantia nigra ne işe yarar?', 'Astım ile anfizem aynı mı?', 'Astım ile KOAH aynı mı?']) {
