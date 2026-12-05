@@ -93,3 +93,24 @@ test('viewer controls and number formats follow the selected language', async ({
   await expect(page.getByLabel('Vessel wall section', { exact: true })).toBeVisible();
   await expect(page.getByText('Blood flow', { exact: true }).first()).toBeVisible();
 });
+
+test('a guest can change the explanation level and keep it when switching languages', async ({ page }) => {
+  test.skip(!existsSync('dist/en/index.html'), 'Run npm run build:site first.');
+  await page.route('**/api/assistant', async route => {
+    const headers = { 'Access-Control-Allow-Origin': '*', 'Access-Control-Allow-Headers': 'content-type' };
+    if (route.request().method() === 'OPTIONS') return route.fulfill({ status: 204, headers });
+    expect(route.request().postDataJSON()).toMatchObject({ locale: 'en', explanationLevel: 'clinical' });
+    return route.fulfill({ headers, json: { text: 'Example answer.', sources: [] } });
+  });
+  await page.goto('./#atlas');
+  await page.getByRole('button', { name: 'Sağlık Asistanı' }).click();
+  await page.getByLabel('Anlatım seviyesi').selectOption('plain');
+  await page.getByRole('link', { name: 'English', exact: true }).click();
+  await page.getByRole('button', { name: 'Health Assistant' }).click();
+  const level = page.getByLabel('Explanation level');
+  await expect(level).toHaveValue('plain');
+  await level.selectOption({ label: 'Academic' });
+  await page.getByLabel('Type your question').fill('How do heart valves open?');
+  await page.getByRole('button', { name: 'Send', exact: true }).click();
+  await expect(page.getByText('Example answer.')).toBeVisible();
+});

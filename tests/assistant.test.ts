@@ -26,6 +26,28 @@ test('asistan yapılandırma, istek ve hız sınırı hatalarını model çağı
   assert.equal((await worker.fetch(request({ kind: 'review', telemetry }), { ...env, ASSISTANT_LIMIT: deny })).status, 429);
 });
 
+test('anlatım seviyesi iki dilde yanıt yönergesini ve çıktı sınırını değiştirir', async () => {
+  const cases = [
+    { locale: 'tr', level: 'plain', directive: /Sade anlatım kullan/, tokens: 300 },
+    { locale: 'en', level: 'plain', directive: /Use plain language/, tokens: 300 },
+    { locale: 'tr', level: 'clinical', directive: /Akademik anlatım kullan/, tokens: 800 },
+    { locale: 'en', level: 'clinical', directive: /Use an academic explanation/, tokens: 800 },
+    { locale: 'tr', level: 'standard', directive: /Standart anlatım kullan/, tokens: 450 },
+    { locale: 'en', level: 'unknown', directive: /Use a standard explanation/, tokens: 450 },
+  ];
+  for (const { locale, level, directive, tokens } of cases) {
+    const result = await worker.fetch(request({ kind: 'chat', locale, explanationLevel: level, messages: [message] }), {
+      ...env,
+      AI: { async run(_, input) {
+        assert.match(input.messages[0].content, directive);
+        assert.equal(input.max_tokens, tokens);
+        return { response: 'Test yanıtı.' };
+      } },
+    });
+    assert.equal(result.status, 200);
+  }
+});
+
 test('atlas seçimini, Türkçe soruyu ve İngilizce vaka adını kaynak kataloğuna bağlar', () => {
   assert.equal(retrieveCases("Parkinson'da dopamin neden azalır?")[0]?.id, 'parkinson');
   assert.equal(retrieveCases('Explain aortic stenosis.')[0]?.id, 'aortic');

@@ -8,6 +8,7 @@ Vitruvian is a Turkish and English anatomy and disease atlas developed by Synaps
 
 - Search for an organ, anatomical structure, or disease. Select a result to open it in the same atlas. Use the language toggle to keep the current view while switching languages.
 - Open **Health Assistant** to ask about a condition. When the answer is ready, a matching disease can open in the hologram with its animation. Source links appear alongside answers.
+- Choose Plain, Standard, or Academic in the **Explanation level** menu. Save a default for new conversations in your profile or use the browser preference as a guest.
 - For the live demo, download the [synthetic measurements](public/demo-olcumleri.json), enable automatic explanation in **Import data**, and upload the file. The ten timestamped pulse and SpO₂ readings bring the heart into focus after the explanation. Select **Lungs** in the explanation to view oxygenation.
 - Use **Import data** to open a timestamped CSV or JSON file, an Apple Health XML export, or a TCX file containing timed heart-rate samples. If you opt in, Cloudflare receives the measurement summary and Vitruvian highlights the relevant organ. Raw files stay in the browser.
 - Sign in to save favorites and optionally save new chats to your account. **My profile → Membership** shows your membership status. Vitruvian is currently free to use.

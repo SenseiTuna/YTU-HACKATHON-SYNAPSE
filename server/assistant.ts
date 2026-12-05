@@ -1,3 +1,4 @@
+import { readExplanationLevel } from '../src/v2/explanationLevel.ts';
 import { generateWithLlama, llamaModel, type Message, type WorkersAI } from './llama.ts';
 import { formatSources, getClinicalCase, retrieveCases } from './retrieval.ts';
 import { findDiseaseMentions } from '../src/v2/caseMatching.ts';
@@ -9,7 +10,7 @@ type Env = { APP_ORIGINS: string; AI?: WorkersAI; ASSISTANT_LIMIT: Limit; SERVIC
 const emergencySource = { title: 'Sağlık Bakanlığı · 112 ne zaman aranmalı?', url: 'https://orduiasb.saglik.gov.tr/TR-178704/112-acil-yardim-hangi-durumlarda-aranmali.html' };
 const healthTopics = { title: 'MedlinePlus · Sağlık konuları', url: 'https://medlineplus.gov/healthtopics.html' };
 
-const instructions = `Vitruvian'ın sağlık bilgisi asistanısın. Türkçe yanıtlarında akıcı Türkçe kullan, yerleşik Latince anatomi terimleri kullanılabilir. En fazla üç kısa paragrafta yanıt ver. Takip sorusunda önceki yanıtı tekrar etmek yerine yeni soruya doğrudan cevap ver.
+const instructions = `Vitruvian'ın sağlık bilgisi asistanısın. Türkçe yanıtlarında akıcı Türkçe kullan. Yerleşik Latince anatomi terimleri kullanılabilir. Takip sorusunda önceki yanıtı tekrar etmek yerine yeni soruya doğrudan cevap ver.
 Hastalık sorularında soruyla ilgili olduğunda nedenleri, mekanizmayı, belirtileri, tanı sürecini ve sonuçları açıkla. Gerekirse Latince terimin Türkçesini belirt.
 Kişiye tanı koyma, hastalık olasılığı veya risk puanı verme, acil durumları dışlama, ilaç önermeye veya doz değiştirmeye çalışma.
 Kişiye özgü sorularda ölçümlerin ve bağlamın sınırlarını belirt. Güncel acil belirtilerde sohbeti bekletmeden yerel acil hizmete yönlendir.
@@ -63,6 +64,24 @@ function readSummary(value: unknown) {
   }
   return { sampleCount, metrics: [...metrics.values()] };
 }
+
+const chatStyles = {
+  plain: {
+    tr: 'Sade anlatım kullan. En fazla iki kısa paragrafta günlük kelimelerle açıkla. Gerekli tıbbi terimleri ilk geçtiği yerde kısaca tanımla.',
+    en: 'Use plain language. Explain in one or two short paragraphs and briefly define any essential medical terms.',
+    maxTokens: 300,
+  },
+  standard: {
+    tr: 'Standart anlatım kullan. En fazla üç kısa paragrafta temel mekanizmayı açıkla ve gerekli tıbbi terimleri anlaşılır biçimde kullan.',
+    en: 'Use a standard explanation. Describe the core mechanism in up to three short paragraphs and use medical terminology clearly.',
+    maxTokens: 450,
+  },
+  clinical: {
+    tr: 'Akademik anlatım kullan. Sorunun kapsamına göre anatomi, fizyoloji ve patofizyolojiyi ilişkilendir. Bulguların mekanizmasını ve eldeki klinik kaynakların sınırını açıkla.',
+    en: 'Use an academic explanation. Relate anatomy, physiology, and pathophysiology as relevant. Explain the mechanism behind the findings and the limits of the available clinical sources.',
+    maxTokens: 800,
+  },
+} as const;
 
 function describeTelemetry(summary: NonNullable<ReturnType<typeof readSummary>>, english: boolean) {
   const locale = english ? 'en-US' : 'tr-TR';
@@ -152,6 +171,7 @@ export default {
       const input = record(JSON.parse(body));
       if (!input || (input.kind !== 'review' && input.kind !== 'chat')) return reply(400, {});
       const english = input.locale === 'en';
+      const chatStyle = chatStyles[readExplanationLevel(input.explanationLevel)];
       const summary = readSummary(input.telemetry);
       const messages = input.kind === 'chat' ? readMessages(input.messages) : [];
       if (!messages || ((input.kind === 'review' || input.telemetry !== undefined) && !summary)) return reply(400, {});
@@ -190,6 +210,7 @@ export default {
         (sources.length ? '\nAtıf numaraları: ' + JSON.stringify(sources.map(({ title }, index) => [index + 1, title])) : '') +
         (english ? '\nAnswer in clear English unless the user explicitly requests another language. Translate Turkish atlas context before using it.'
           : '\nKullanıcı açıkça başka bir dil istemedikçe Türkçe yanıt ver.') +
+        (!summary ? '\n' + chatStyle[english ? 'en' : 'tr'] : '') +
         (summary ? '\n' + (english ? englishTelemetryInstructions : telemetryInstructions) + '\n' +
           JSON.stringify(summary.metrics.map(({ channel, label, unit, organ }) => english
             ? { label: englishLabels[channel], unit: unit === 'atım/dk' ? 'bpm' : unit, organ: channel === 'spo2' ? 'Lungs' : 'Heart' }
@@ -197,7 +218,7 @@ export default {
           (english ? '\nThe file summary has no measurement conditions, sample order, symptoms, or medical history.'
             : '\nÖzet; ölçüm koşulu, örnek sıralaması, belirtiler veya tıbbi öykü içermiyor.') : '');
       const { text, scene } = await generateWithLlama(env.AI, [{ role: 'system', content: system }, ...userInput],
-        input.kind === 'review' ? 300 : 450,
+        input.kind === 'review' ? 300 : summary ? 450 : chatStyle.maxTokens,
         mentions.length > 1 ? [] : cases.slice(0, 1).map(entry => entry.id), Boolean(namedCase));
       const generated = !summary || usableTelemetryExplanation(text, summary.metrics.some(metric => metric.channel === 'spo2'), english);
       const explanation = !generated && summary

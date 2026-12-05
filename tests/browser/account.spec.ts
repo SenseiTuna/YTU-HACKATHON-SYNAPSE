@@ -4,7 +4,7 @@ test('kayıt, giriş, profil düzenleme ve çıkış atlas içinde çalışır',
   test.skip(process.env.VITRUVIAN_TEST_SUPABASE !== '1', 'Bu test yerel mock Supabase derlemesini gerektirir.');
   const user = { id: '00000000-0000-0000-0000-000000000001', email: 'atlas@example.test', aud: 'authenticated' };
   const session = { access_token: 'test-access', refresh_token: 'test-refresh', token_type: 'bearer', expires_in: 3600, user };
-  let profile: { display_name: string; username: string; theme: string } | undefined;
+  let profile: { display_name: string; username: string; theme: string; explanation_level: string } | undefined;
   let passwordUpdated = false;
   await page.route('https://vitruvian-test.supabase.co/**', async route => {
     const request = route.request();
@@ -74,6 +74,7 @@ test('kayıt, giriş, profil düzenleme ve çıkış atlas içinde çalışır',
   await dialog.getByLabel('Ad ve soyad').fill('Atlas Kullanıcısı');
   await dialog.getByLabel('Kullanıcı adı').fill('atlas_test');
   await dialog.getByLabel('Tema').selectOption('light');
+  await dialog.getByLabel('Anlatım seviyesi').selectOption('clinical');
   await dialog.getByRole('button', { name: 'Profili kaydet' }).click();
   await expect(dialog.getByText('Profil kaydedildi.', { exact: true })).toBeVisible();
   await expect(page.locator('html')).toHaveAttribute('data-theme', 'light');
@@ -85,6 +86,13 @@ test('kayıt, giriş, profil düzenleme ve çıkış atlas içinde çalışır',
   await page.getByRole('button', { name: 'Profilim', exact: true }).click();
   await expect(dialog.getByLabel('Ad ve soyad')).toHaveValue('Vitruvian Kullanıcısı');
   await expect(dialog.getByLabel('Kullanıcı adı')).toHaveValue('atlas_test');
+  await expect(dialog.getByLabel('Anlatım seviyesi')).toHaveValue('clinical');
+  await dialog.getByRole('button', { name: 'Hesabı kapat', exact: true }).click();
+  const terminal = page.getByRole('region', { name: 'Sağlık Asistanı' });
+  await terminal.getByRole('button', { name: 'Sağlık Asistanı' }).click();
+  await expect(terminal.getByLabel('Anlatım seviyesi')).toHaveValue('clinical');
+  await terminal.getByRole('button', { name: 'Sağlık Asistanı' }).press('Escape');
+  await page.getByRole('button', { name: 'Profilim', exact: true }).click();
   await dialog.getByRole('button', { name: 'Çıkış yap' }).click();
   await expect(dialog.getByRole('button', { name: 'Giriş yap' })).toBeVisible();
   await dialog.getByRole('button', { name: 'Şifremi unuttum' }).click();

@@ -41,6 +41,10 @@
 .assistant-sources a { display: inline-flex; align-items: center; gap: 4px; overflow-wrap: anywhere; }
 .assistant-sources svg { flex: none; }
 .assistant-form { display: grid; gap: 8px; justify-items: start; }
+.assistant-form .explanation-level { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; }
+.assistant-form .explanation-level select {
+  padding: 5px 8px; border: 1px solid var(--line); background: var(--background); color: var(--text); font: inherit;
+}
 .assistant-form textarea {
   width: 100%; padding: 8px; resize: vertical; border: 1px solid var(--line); background: var(--background); color: var(--text); font: inherit;
 }

@@ -29,6 +29,8 @@ Hastalık sayfalarında nedenler, patofizyoloji, belirtiler, tanısal yaklaşım
 
 Asistan, 35 vakada [tanımlı anatomik odaklardan](src/v2/modelFocus.ts) ilgili olanı açar ve sahnenin kendi animasyonunu başlatır. Örneğin sistit mesane kesitini, piyelonefrit böbrek odağını, aort darlığı kapak kesitini açar. Bir modelde birden fazla görünüm varsa desteklenen terimler soruya uygun görünümü seçer. Sahne başlığında izlenen yapı belirtilir. Azaltılmış hareket tercihinde odak açık gelir ve oynatma düğmesi kullanılabilir.
 
+Sohbette **Anlatım seviyesi** menüsünden Sade, Standart veya Akademik anlatımı seçebilirsin. Oturum açtıysan profil ekranında yeni sohbetler için varsayılan seviyeyi kaydedebilirsin. Misafir tercihi tarayıcıda saklanır.
+
 Yanıt beklenirken sohbet **Düşünüyor…** durumunu gösterir. Yanıt ekranda göründükten sonra atlas eşleşen modeli açar ve sahne animasyonunu başlatır. Llama yalnızca metin döndürdüğünde model yerel vaka kataloğundan seçilir. Yanıt beklenirken başka bir sayfaya geçersen uygulama bulunduğun sayfada kalır. Üst çubuktaki tema düğmesi açık ve koyu görünüm arasında geçiş yapar. Tercih tarayıcıda saklanır ve hologram koyu bir sahnede gösterilir.
 
 Asistan ekranın sağ alt köşesinde, içeriğin üzerinde açılır. Sol kenarını sürükleyerek veya kenara odaklanıp ok tuşlarına basarak genişliğini değiştir. Dar ekranda asistan altta açılır ve okuma alanını büyüten bir düğme sunar. Yanıtta, atlasla eşleşen organlara doğrudan bağlantı gösterilebilir.

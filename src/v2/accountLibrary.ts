@@ -1,7 +1,9 @@
 import type { SupabaseClient } from '@supabase/supabase-js';
 import type { AssistantAnswer } from './assistantClient';
 
-export type AccountSession = { id: string; client: SupabaseClient };
+import type { ExplanationLevel } from './explanationLevel';
+
+export type AccountSession = { id: string; client: SupabaseClient; explanationLevel?: ExplanationLevel };
 export type Favorite = { kind: 'organ' | 'case'; target_id: string };
 export type SavedTurn = { id: string; question: string; answer: AssistantAnswer; created_at: string };
 export type NewTurn = Omit<SavedTurn, 'created_at'>;

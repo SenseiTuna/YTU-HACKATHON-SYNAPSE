@@ -5,6 +5,8 @@ import { FavoriteList, type FavoritesState } from './Favorites';
 import type { AccountSession } from './accountLibrary';
 import { appLanguage, languageUrl, rememberLanguage, siteHome } from './locale';
 import { MembershipPanel } from './MembershipPanel';
+import { ExplanationLevelSelect } from './ExplanationLevelSelect';
+import { readExplanationLevel, type ExplanationLevel } from './explanationLevel';
 import './account.css';
 
 const supabase = createClient(import.meta.env.VITE_SUPABASE_URL, import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY, {
@@ -15,9 +17,9 @@ const callback = new URLSearchParams(window.location.search);
 const hasCallback = callback.has('code') || callback.has('error');
 type Mode = 'login' | 'register' | 'forgot' | 'recover';
 type Theme = 'system' | 'light' | 'dark';
-type Profile = { display_name: string; username: string | null; theme: Theme; language: 'tr' | 'en' };
-const defaultProfile: Profile = { display_name: '', username: null, theme: 'system', language: appLanguage };
-const profileColumns = 'display_name,username,theme,language';
+type Profile = { display_name: string; username: string | null; theme: Theme; language: 'tr' | 'en'; explanation_level: ExplanationLevel };
+const defaultProfile: Profile = { display_name: '', username: null, theme: 'system', language: appLanguage, explanation_level: 'standard' };
+const profileColumns = 'display_name,username,theme,language,explanation_level';
 const titles = {
   login: 'Giriş yap', register: 'Kayıt ol', forgot: 'Şifremi unuttum', recover: 'Yeni şifre belirle',
 };
@@ -34,7 +36,9 @@ const authErrors: Partial<Record<string, string>> = {
 const isLightTheme = (theme: Theme) => theme === 'system'
   ? !matchMedia('(prefers-color-scheme: dark)').matches : theme === 'light';
 
-function ProfileForm({ user, setLightTheme }: { user: User; setLightTheme: (light: boolean) => void }) {
+function ProfileForm({ user, setLightTheme, onLevelSaved }: {
+  user: User; setLightTheme: (light: boolean) => void; onLevelSaved: (level: ExplanationLevel) => void;
+}) {
   const [profile, setProfile] = useState<Profile>();
   const [error, setError] = useState('');
   const [notice, setNotice] = useState('');
@@ -49,7 +53,7 @@ function ProfileForm({ user, setLightTheme }: { user: User; setLightTheme: (ligh
       .abortSignal(controller.signal).maybeSingle().then(({ data, error }) => {
         if (controller.signal.aborted) return;
         if (error) { setError('Profil yüklenemedi.'); return; }
-        const saved = (data as Profile | null) ?? defaultProfile;
+        const saved = data ? { ...data, explanation_level: readExplanationLevel(data.explanation_level) } as Profile : defaultProfile;
         setProfile(saved);
         setHasProfile(Boolean(data));
         if (data) setLightTheme(isLightTheme(saved.theme));
@@ -77,6 +81,7 @@ function ProfileForm({ user, setLightTheme }: { user: User; setLightTheme: (ligh
       }
       setHasProfile(true);
       setProfile(next);
+      onLevelSaved(next.explanation_level);
       setLightTheme(isLightTheme(next.theme));
       setNotice('Profil kaydedildi.');
       if (languageChanged && next.language !== appLanguage) {
@@ -113,6 +118,7 @@ function ProfileForm({ user, setLightTheme }: { user: User; setLightTheme: (ligh
             }}>
             <option value="tr" lang="tr">Türkçe</option><option value="en" lang="en">English</option>
           </select></label>
+          <ExplanationLevelSelect value={profile.explanation_level} onChange={explanation_level => setProfile({ ...profile, explanation_level })} />
           <button className="hud-button primary">{busy ? 'Kaydediliyor…' : 'Profili kaydet'}</button>
         </fieldset>
       </form>}
@@ -151,6 +157,20 @@ export default function AccountPanel({ setLightTheme, setAccount, favorites }: {
     void supabase.auth.initialize();
     return () => subscription.unsubscribe();
   }, [setAccount]);
+
+  const userId = user?.id;
+  useEffect(() => {
+    if (!userId) return;
+    const controller = new AbortController();
+    void supabase.from('profiles').select('explanation_level').eq('user_id', userId)
+      .abortSignal(controller.signal).maybeSingle().then(({ data, error }) => {
+        if (controller.signal.aborted || error) return;
+        setAccount(previous => previous?.id === userId && previous.explanationLevel === undefined
+          ? { ...previous, explanationLevel: readExplanationLevel(data?.explanation_level) }
+          : previous);
+      });
+    return () => controller.abort();
+  }, [userId, setAccount]);
 
   useEffect(() => {
     if (!open) return;
@@ -226,7 +246,8 @@ export default function AccountPanel({ setLightTheme, setAccount, favorites }: {
         {error && <p role="alert">{error}</p>}
         {notice && <p role="status">{notice}</p>}
         {user === undefined ? <p role="status">Oturum kontrol ediliyor…</p> : showProfile ? <>
-          <ProfileForm key={user.id} user={user} setLightTheme={setLightTheme} />
+          <ProfileForm key={user.id} user={user} setLightTheme={setLightTheme} onLevelSaved={explanationLevel =>
+            setAccount(previous => previous?.id === user.id ? { ...previous, explanationLevel } : previous)} />
           <MembershipPanel key={'membership/' + user.id} account={{ id: user.id, client: supabase }} />
           <FavoriteList favorites={favorites} close={() => setOpen(false)} />
           <button type="button" className="hud-button" disabled={busy} onClick={() => void signOut()}>Çıkış yap</button>

@@ -7,6 +7,8 @@ import { relatedAtlasOrgans } from './AtlasSearch';
 import { english, formatLocale, formatPercent, sourceTitle } from './locale';
 import { getTelemetryOrgan, telemetryChannels, telemetryOrgans, type TelemetryOrgan } from './telemetryChannels';
 import { clearHistory, listHistory, saveHistoryTurn, type AccountSession, type NewTurn, type SavedTurn } from './accountLibrary';
+import { ExplanationLevelSelect } from './ExplanationLevelSelect';
+import { readExplanationLevel, type ExplanationLevel } from './explanationLevel';
 import './assistant.css';
 
 const emergencySource = 'https://orduiasb.saglik.gov.tr/TR-178704/112-acil-yardim-hangi-durumlarda-aranmali.html';
@@ -212,6 +214,8 @@ function Thinking({ label = 'Düşünüyor…' }: { label?: string }) {
 
 const minimumPanelWidth = 320;
 const maximumPanelWidth = 500;
+const guestLevelKey = 'vitruvian-explanation-level';
+
 const clampPanelWidth = (width: number) => Math.min(maximumPanelWidth, Math.max(minimumPanelWidth, width));
 
 export function AssistantTerminal({ caseId, caseName, telemetry, launch, account, onTelemetryFocus }: {
@@ -219,6 +223,12 @@ export function AssistantTerminal({ caseId, caseName, telemetry, launch, account
 }) {
   const [open, setOpen] = useState(false);
   const [width, setWidth] = useState(380);
+  const [levelOverride, setLevelOverride] = useState<ExplanationLevel | undefined>(() => {
+    if (account) return undefined;
+    try { return readExplanationLevel(localStorage.getItem(guestLevelKey)); }
+    catch { return undefined; }
+  });
+  const explanationLevel = levelOverride ?? account?.explanationLevel ?? 'standard';
   const [expanded, setExpanded] = useState(false);
   const resize = useRef<{ x: number; width: number; pointer: number } | null>(null);
   const [turns, setTurns] = useState<Turn[]>([]);
@@ -307,7 +317,7 @@ export function AssistantTerminal({ caseId, caseName, telemetry, launch, account
     messages.push({ role: 'user', content: question });
     try {
       const answer = await askAssistant({
-        kind: 'chat', caseId, messages,
+        kind: 'chat', caseId, messages, explanationLevel,
         ...(telemetryForTurn ? { telemetry: telemetryForTurn } : {}),
       }, request.signal);
       if (request.signal.aborted) return;
@@ -396,6 +406,13 @@ export function AssistantTerminal({ caseId, caseName, telemetry, launch, account
         <button className="motion-button" onClick={() => setUnsaved(undefined)}>Kaydetmeden devam et</button>
       </div>}
       {assistantEnabled ? <form className="assistant-form" onSubmit={send}>
+        <ExplanationLevelSelect value={explanationLevel} disabled={pending} onChange={level => {
+          setLevelOverride(level);
+          if (!account) {
+            try { localStorage.setItem(guestLevelKey, level); }
+            catch { /* Storage is optional for guests. */ }
+          }
+        }} />
         {caseName && !turns.length && <button type="button" className="motion-button" onClick={() => {
           setDraft('Bu hastalığın nasıl geliştiğini, belirtilerini ve tanı sürecini adım adım anlatır mısın?');
           input.current?.focus();

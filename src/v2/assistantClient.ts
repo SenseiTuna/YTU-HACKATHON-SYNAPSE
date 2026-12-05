@@ -1,6 +1,7 @@
 import type { TelemetrySample } from './telemetry';
 import { telemetryChannels, type TelemetryChannel } from './telemetryChannels';
 import { appLanguage } from './locale';
+import type { ExplanationLevel } from './explanationLevel';
 
 const endpoint = import.meta.env.VITE_ASSISTANT_URL?.trim() || (import.meta.env.DEV ? '/api/assistant' : '');
 export const assistantEnabled = Boolean(endpoint);
@@ -31,7 +32,7 @@ export function summarizeTelemetry(samples: TelemetrySample[]) {
 export type TelemetrySummary = ReturnType<typeof summarizeTelemetry>;
 export type AssistantAnswer = { text: string; sources: { title: string; url: string; end?: number }[]; scene?: string; model?: string };
 export type AssistantMessage = { role: 'user' | 'assistant'; content: string };
-type AssistantRequest = { kind: 'chat'; caseId?: string; messages: AssistantMessage[]; telemetry?: TelemetrySummary }
+type AssistantRequest = { kind: 'chat'; caseId?: string; messages: AssistantMessage[]; explanationLevel: ExplanationLevel; telemetry?: TelemetrySummary }
   | { kind: 'review'; telemetry: TelemetrySummary };
 
 export async function askAssistant(body: AssistantRequest, signal: AbortSignal): Promise<AssistantAnswer> {
