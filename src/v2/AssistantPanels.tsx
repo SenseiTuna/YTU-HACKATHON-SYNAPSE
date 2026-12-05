@@ -1,4 +1,4 @@
-import { Fragment, useEffect, useEffectEvent, useRef, useState, type CSSProperties, type FormEvent } from 'react';
+import { Fragment, useEffect, useEffectEvent, useRef, useState, type CSSProperties, type FormEvent, type MouseEvent } from 'react';
 import { Activity, ArrowUpRight, ChevronDown, GripVertical, Maximize2, Minimize2, Send, Terminal, X } from 'lucide-react';
 import { askAssistant, assistantEnabled, type AssistantAnswer, type AssistantMessage, type TelemetrySummary } from './assistantClient';
 import { findCaseScene, readSceneLink } from './scenePresets';
@@ -246,6 +246,7 @@ export function AssistantTerminal({ caseId, caseName, telemetry, launch, account
   const [turns, setTurns] = useState<Turn[]>([]);
   const [draft, setDraft] = useState('');
   const [share, setShare] = useState(false);
+  const [hadMeasurements, setHadMeasurements] = useState(false);
   const [pending, setPending] = useState(false);
   const [error, setError] = useState('');
   const [historyOpen, setHistoryOpen] = useState(false);
@@ -263,7 +264,6 @@ export function AssistantTerminal({ caseId, caseName, telemetry, launch, account
   const firstLaunch = useRef(launch);
   const attached = Boolean(share && telemetry?.metrics.length);
   const navigation = turns.at(-1)?.navigation;
-  const hadMeasurements = turns.some(turn => Boolean(turn.telemetry));
   const applyTelemetryFocus = useEffectEvent((organ: TelemetryOrgan) => onTelemetryFocus(organ));
   useEffect(() => {
     if (launch && launch !== firstLaunch.current) {
@@ -308,7 +308,8 @@ export function AssistantTerminal({ caseId, caseName, telemetry, launch, account
     finally { setSaving(false); }
   }
 
-  function stopAnswer() {
+  function stopAnswer(event: MouseEvent<HTMLButtonElement>) {
+    event.preventDefault();
     controller.current?.abort();
     controller.current = null;
     setPending(false);
@@ -351,6 +352,7 @@ export function AssistantTerminal({ caseId, caseName, telemetry, launch, account
       }
       return;
     }
+    if (telemetryForTurn) setHadMeasurements(true);
     const skipFocus = declinesScene(question);
     const localScene = !skipFocus && !telemetryForTurn && mentions.length === 1
       ? findCaseScene(mentions[0].id, question) : undefined;
@@ -387,7 +389,7 @@ export function AssistantTerminal({ caseId, caseName, telemetry, launch, account
         telemetry: telemetryForTurn,
       }].slice(-12));
       setDraft('');
-      if (historyEnabled && !telemetryForTurn) {
+      if (historyEnabled && !hadMeasurements && !telemetryForTurn) {
         void persistTurn({ id: crypto.randomUUID(), question, answer: displayedAnswer });
       }
     } catch (failure) {
@@ -440,9 +442,9 @@ export function AssistantTerminal({ caseId, caseName, telemetry, launch, account
         {account && <button type="button" className="motion-button" aria-pressed={historyOpen} disabled={pending || saving}
           onClick={() => setHistoryOpen(value => !value)}>{historyOpen ? 'Sohbete dön' : 'Sohbet geçmişi'}</button>}
         {!historyOpen && turns.length > 0 && <button type="button" className="motion-button" disabled={pending || saving}
-          onClick={() => { setTurns([]); setDraft(''); setError(''); setShare(false); setUnsaved(undefined); }}>Yeni sohbet</button>}
+          onClick={() => { setTurns([]); setDraft(''); setError(''); setShare(false); setHadMeasurements(false); setUnsaved(undefined); }}>Yeni sohbet</button>}
       </div>}
-      {historyOpen && account ? <ConversationHistory account={account} clearCurrent={() => { setTurns([]); setUnsaved(undefined); setShare(false); }} /> : <>
+      {historyOpen && account ? <ConversationHistory account={account} clearCurrent={() => { setTurns([]); setUnsaved(undefined); setShare(false); setHadMeasurements(false); }} /> : <>
       {caseName && <p className="assistant-context">Açık vaka · <strong>{caseName}</strong></p>}
       <p className="assistant-safety">Bilgi amaçlıdır. Acil bir durumda <a href={emergencySource} target="_blank" rel="noreferrer">Türkiye’de 112’yi ara</a>.</p>
       <div className="assistant-log" ref={log} role="log" aria-label="Asistan konuşması">
@@ -483,7 +485,7 @@ export function AssistantTerminal({ caseId, caseName, telemetry, launch, account
         </p>}
         {account && <label className="assistant-option"><input type="checkbox" checked={historyEnabled} disabled={pending || saving}
           onChange={event => changeHistoryPreference(event.target.checked)} /> Yeni sohbetleri hesabıma kaydet</label>}
-        {account && historyEnabled && <p className="assistant-note">Yazdığın soru ve asistanın yanıtı hesabına kaydedilir. Ölçüm özeti eklenen soru ve yanıtlar hesaba kaydedilmez.</p>}
+        {account && historyEnabled && <p className="assistant-note">Yazdığın soru ve asistanın yanıtı hesabına kaydedilir. Ölçüm özeti kullanıldıktan sonra bu sohbetteki yeni mesajlar hesaba kaydedilmez.</p>}
         <p className="assistant-note">Soru ve sohbet bağlamı Cloudflare Workers AI’ya gider. İsim, kimlik veya iletişim bilgisi yazma.</p>
         {pending
           ? <button type="button" className="hud-button" onClick={stopAnswer}>Yanıtı durdur</button>

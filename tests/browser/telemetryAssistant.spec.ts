@@ -133,9 +133,11 @@ test('misafir bekleyen yanıtı durdurup yeni sohbet açabilir', async ({ page }
   release();
   await expect(draft).toHaveValue(question);
   await expect(submit).toBeEnabled();
+  expect(calls).toBe(1);
   await draft.fill('Kalp nasıl çalışır?');
   await submit.click();
   await expect(terminal.getByText('Yeni yanıt.', { exact: true })).toBeVisible();
+  expect(calls).toBe(2);
   await expect(terminal.getByText('İptal edilen yanıt.', { exact: true })).toHaveCount(0);
   await terminal.getByRole('button', { name: 'Yeni sohbet', exact: true }).click();
   await expect(terminal.getByText('Yeni yanıt.', { exact: true })).toHaveCount(0);

@@ -1478,7 +1478,7 @@
   "Yapışıklık bandı": "adhesion tape",
   "Yarık üzerinde büyüyen pıhtı karşı duvara ulaşınca ileri akım kesilir.": "As the clot grows across the vessel lumen and reaches the opposite wall, it blocks forward blood flow.",
   "Yayılım seçimi": "Propagation selection",
-  "Yazdığın soru ve asistanın yanıtı hesabına kaydedilir. Ölçüm özeti eklenen soru ve yanıtlar hesaba kaydedilmez.": "Your question and the assistant’s answer are saved to your account. Questions and answers with an attached measurement summary are excluded.",
+  "Yazdığın soru ve asistanın yanıtı hesabına kaydedilir. Ölçüm özeti kullanıldıktan sonra bu sohbetteki yeni mesajlar hesaba kaydedilmez.": "Your question and the assistant’s answer are saved to your account. After a measurement summary is used, new messages in that chat are excluded.",
   "Yağ damlası": "Lipid droplet",
   "Yağ damlası zaman çizelgesi": "Lipid droplet timeline",
   "Yağ, karaciğerin hangi bölümünde birikir?": "In which part of the liver does fat accumulate?",
