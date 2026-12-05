@@ -29,8 +29,17 @@ function requestedPreset(result: object) {
   }
 }
 
+function asksForScene(question: string) {
+  const text = question.toLocaleLowerCase('tr');
+  return /göster|\bshow\b|\bvisuali[sz]e\b/.test(text) ||
+    (/(?:model|görünüm|sahne|3b|3d|kapak kesiti)/.test(text) && /\baç|\bopen\b/.test(text));
+}
+
 export async function generateWithLlama(ai: WorkersAI, messages: Message[], maxTokens: number, caseIds: string[]) {
-  const presets = Object.keys(scenePresets).filter(preset => caseIds.includes(scenePresets[preset as ScenePreset].model));
+  const latest = messages.at(-1);
+  const presets = latest?.role === 'user' && asksForScene(latest.content)
+    ? Object.keys(scenePresets).filter(preset => caseIds.includes(scenePresets[preset as ScenePreset].model))
+    : [];
   const tool = {
     ...sceneTool, parameters: { ...sceneTool.parameters, properties: { preset: { type: 'string', enum: presets } } },
   };
@@ -41,8 +50,9 @@ export async function generateWithLlama(ai: WorkersAI, messages: Message[], maxT
   if (scene) {
     result = await ai.run(llamaModel, {
       ...input,
-      messages: [...messages, { role: 'system', content: 'Sunucu kullanıcıya şu 3B görünüme gitmek için bir düğme sunacak: ' +
-        scenePresets[scene].title + '. Görünüm henüz açılmadı. Soruyu atlas kaynaklarına dayanarak yanıtla ve karşılaştırmada neye bakacağını açıkla.' }],
+      messages: [{ role: 'system', content: messages[0].content +
+        '\nArayüz şu 3B görünüme giden bir düğme gösterecek: ' + scenePresets[scene].title +
+        '. Son paragrafta karşılaştırmada görülecek anatomik değişimi bir cümleyle açıkla.' }, ...messages.slice(1)],
     });
   }
   if (!result || typeof result !== 'object' || !('response' in result) ||

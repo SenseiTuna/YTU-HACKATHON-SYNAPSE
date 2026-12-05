@@ -68,6 +68,13 @@ test('sahne önerisini yalnızca getirilen vakaya uygun araç çağrısından ü
   const answer = await response.json();
   assert.equal(answer.scene, 'parkinson-pathway');
   assert.deepEqual(calls, [['parkinson-pathway'], []]);
+  const followup = await worker.fetch(request({ kind: 'chat', caseId: 'parkinson', messages: [
+    { role: 'user', content: 'Parkinson modelini göster.' },
+    { role: 'assistant', content: answer.text },
+    { role: 'user', content: 'Peki hücre kaybı hareketi nasıl etkiler?' },
+  ] }), { ...env, AI: mock });
+  assert.equal((await followup.json()).scene, undefined);
+  assert.deepEqual(calls.at(-1), []);
   const otherScene = await worker.fetch(request({ kind: 'chat', messages: [{ role: 'user', content: 'Aort darlığı modelini göster.' }] }),
     { ...env, AI: { run: async () => ({ response: 'Test', tool_calls: [{ name: 'show_scene', arguments: { preset: 'parkinson-pathway' } }] }) } });
   assert.equal((await otherScene.json()).scene, undefined);
