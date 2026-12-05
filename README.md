@@ -122,9 +122,7 @@ Kataloğa vaka kimliği ve klinik profilini ekle. Model için proje kökünde `<
 
 Aort darlığı sahnesindeki **Muse Glimmer ile görseli karşılaştır ve duraklat** düğmesi modeli kapakların eşzamanlı karşılaştırma karesinde durdurur. Worker yalnızca repodaki temsili [kapak görselini](server/pilot-assets/aortic-comparison.jpg) NVIDIA’ya gönderir. Glimmer görsel açıklamayı üretir, duraklatma işlemini Vitruvian doğrular.
 
-NVIDIA kataloğu Muse Glimmer'ın ücretsiz uç noktasını **Deprecated** olarak işaretliyor. Bu pilot, NVIDIA hesabının Muse Glimmer için mevcut uç noktaya erişimi varsa çalışır. [NVIDIA model sayfası](https://build.nvidia.com/meta/muse-glimmer-30b/build)
-
-1. Uç noktaya erişimi olan [NVIDIA geliştirici anahtarını](https://docs.api.nvidia.com/nim/docs/api-quickstart) repo kökündeki, Git tarafından yok sayılan `.dev.vars` dosyasına `NVIDIA_API_KEY=...` olarak yaz.
+1. [NVIDIA model sayfasından](https://build.nvidia.com/meta/muse-glimmer-30b) geliştirici API anahtarını al. Repo kökünde Git tarafından yok sayılan `.dev.vars` dosyasına `NVIDIA_API_KEY=...` olarak yaz.
 2. Bir terminalde `npx wrangler dev --config wrangler.glimmer.toml --local --ip 127.0.0.1 --port 8787` çalıştır.
 3. İkinci PowerShell terminalinde `$env:VITE_GLIMMER_PILOT='1'` ve `$env:VITE_ASSISTANT_URL='http://127.0.0.1:8787/api/assistant'` komutlarını çalıştır. Ardından `npm run dev` ile siteyi aç ve `http://localhost:5173/#atlas/aortic` adresine git.
 4. Sağlık Asistanı’nı açıp pilot düğmesine bas. Bu yapılandırma yerel Glimmer testi içindir. Normal sohbet için mevcut Llama Worker yapılandırmasını kullan.
