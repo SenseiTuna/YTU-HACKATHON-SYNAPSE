@@ -114,6 +114,8 @@ Kataloğa vaka kimliği ve klinik profilini ekle. Model için proje kökünde `<
 
 ## Telemetri dosyaları
 
+Canlı demo için [sentetik ölçüm dosyasını](public/demo-olcumleri.json) indir. **Veri bağla** panelinde otomatik asistan açıklamasını aç ve dosyayı yükle. Dosyada 10 zaman damgalı nabız ve SpO₂ ölçümü bulunur. Asistan yanıt verince hologram kalbe odaklanır. **Akciğerler · Hologramda göster** ile oksijenlenme görünümüne geçebilirsin.
+
 **Veri bağla** düğmesinden cihazdan dışa aktardığın dosyayı seç. **Yükleyince asistan ölçümleri açıklasın** seçeneğini açabilir veya yükleme sonrası **Ölçüm özetini açıkla** düğmesine basabilirsin. Yanıt geldiğinde hologram nabız, tansiyon veya HRV için kalbe, SpO₂ için akciğerlere odaklanır. Birden fazla organ ilgiliyse ölçüm açıklamasındaki düğmelerle görünümü değiştirebilirsin. Hologramdaki organ odağı temsili anatomi gösterir.
 
 - **Apple Watch.** iPhone Sağlık → Özet → profil simgesi → tüm sağlık verilerini dışa aktar. Arşivi aç ve `export.xml` dosyasını seç. [Apple Sağlık dışa aktarma](https://support.apple.com/tr-tr/guide/iphone/iph5ede58c3d/ios)

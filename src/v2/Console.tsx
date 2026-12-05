@@ -139,6 +139,7 @@ function DataDialog({ close, onLoad }: { close: () => void; onLoad: (samples: Te
           <dd>Uygulamandan ölçümleri dışa aktar. CSV veya JSON dosyanı aşağıdaki örneğe göre düzenle. Arşiv, FIT ve doğrudan saat bağlantısı bu ekranda desteklenmiyor.</dd>
         </dl>
       </details>
+      <a href="./demo-olcumleri.json" download>Sentetik demo ölçümlerini indir</a>
       <a href="./ornek-nabiz.csv" download>Örnek nabız CSV’si</a>
       <p>Dosya bu tarayıcıda işlenir. Desteklenen biçimler CSV, JSON, Apple Sağlık XML ve TCX.</p>
     </div>
