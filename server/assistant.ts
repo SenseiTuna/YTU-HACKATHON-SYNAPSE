@@ -1,11 +1,10 @@
-import { compareAorticValves, type GlimmerPilotEnv } from './glimmer.ts';
 import { readExplanationLevel } from '../src/v2/explanationLevel.ts';
 import { generateWithLlama, llamaModel, type Message, type WorkersAI } from './llama.ts';
 import { formatSources, scopeClinicalConversation } from './retrieval.ts';
 import { isTelemetryChannel, telemetryChannels, telemetryOrgans, type TelemetryChannel } from '../src/v2/telemetryChannels.ts';
 
 type Limit = { limit(input: { key: string }): Promise<{ success: boolean }> };
-type Env = GlimmerPilotEnv & { APP_ORIGINS: string; AI?: WorkersAI; ASSISTANT_LIMIT: Limit; SERVICE_LIMIT: Limit };
+type Env = { APP_ORIGINS: string; AI?: WorkersAI; ASSISTANT_LIMIT: Limit; SERVICE_LIMIT: Limit };
 
 const emergencySource = { title: 'Sağlık Bakanlığı · 112 ne zaman aranmalı?', url: 'https://orduiasb.saglik.gov.tr/TR-178704/112-acil-yardim-hangi-durumlarda-aranmali.html' };
 const healthTopics = { title: 'MedlinePlus · Sağlık konuları', url: 'https://medlineplus.gov/healthtopics.html' };
@@ -150,6 +149,7 @@ export default {
     if (!allowed) return reply(403, {});
     if (request.method === 'OPTIONS') return new Response(null, { status: 204, headers });
     if (request.method !== 'POST') return reply(405, {});
+    if (!env.AI) return reply(503, {});
     if (!request.headers.get('content-type')?.startsWith('application/json')) return reply(415, {});
     const reader = request.body?.getReader();
     const decoder = new TextDecoder();
@@ -168,21 +168,7 @@ export default {
       }
       body += decoder.decode();
       const input = record(JSON.parse(body));
-      if (input?.kind === 'glimmer-pilot') {
-        const local = /^(?:localhost|127\.0\.0\.1)$/.test(new URL(request.url).hostname)
-          && /^http:\/\/(?:localhost|127\.0\.0\.1):[0-9]+$/.test(origin);
-        if (!local || env.GLIMMER_PILOT !== '1') return reply(403, {});
-        if (Object.keys(input).some(key => key !== 'kind' && key !== 'locale') ||
-            (input.locale !== 'tr' && input.locale !== 'en')) return reply(400, {});
-        const key = env.NVIDIA_API_KEY?.trim();
-        if (!key || !env.PILOT_ASSETS) return reply(503, {});
-        const ip = request.headers.get('CF-Connecting-IP') ?? 'local';
-        if (!(await env.ASSISTANT_LIMIT.limit({ key: ip })).success ||
-            !(await env.SERVICE_LIMIT.limit({ key: 'glimmer-pilot' })).success) return reply(429, {});
-        return reply(200, await compareAorticValves(key, env.PILOT_ASSETS, input.locale === 'en'));
-      }
       if (!input || (input.kind !== 'review' && input.kind !== 'chat')) return reply(400, {});
-      if (!env.AI) return reply(503, {});
       const english = input.locale === 'en';
       const chatStyle = chatStyles[readExplanationLevel(input.explanationLevel)];
       const summary = readSummary(input.telemetry);

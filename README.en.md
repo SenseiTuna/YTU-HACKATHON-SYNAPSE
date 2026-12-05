@@ -8,7 +8,6 @@ Vitruvian is a Turkish and English anatomy and disease atlas developed by Synaps
 
 - Search for an organ, anatomical structure, or disease. Select a result to open it in the same atlas. Use the language toggle to keep the current view while switching languages.
 - Open **Health Assistant** to ask about a condition. When the answer is ready, a matching disease can open in the hologram with its animation. Source links appear alongside answers.
-- The local [Muse Glimmer pilot](README.md#yerel-muse-glimmer-pilotu) pauses the aortic valve scene at its comparison frame and asks Glimmer to describe the bundled synthetic 3D image.
 - The assistant lists links actually cited in the answer under **Cited sources** and supplemental links under **Further reading**. A topic change clears the previous disease from the answer context.
 - With the Parkinson’s, aortic stenosis, or asthma 3D model open, ask the assistant to “Zoom in a bit,” “Pause the animation,” or “Compare the healthy and diseased models.” The current scene stays open and the chat reports the result.
 - Choose Plain, Standard, or Academic in the **Explanation level** menu. Save a default for new conversations in your profile or use the browser preference as a guest.

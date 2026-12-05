@@ -118,15 +118,6 @@ Asistanın **Yeni sohbetleri hesabıma kaydet** seçeneği başlangıçta kapal�
 
 Kataloğa vaka kimliği ve klinik profilini ekle. Model için proje kökünde `<kimlik>.html` veya `models/<kimlik>/index.html` girişi kullan. Vite üretim derlemesinde kayıtlı model girişlerini bulur. Dağıtım alt dizininde çalışması için varlık yollarını göreli kullan. Hastalık içeriğinin üretim tarifleri [dolaşım](HASTALIKLAR.md) ve [diğer dört sistem](SISTEM_MODELLERI.md) belgelerinde açıklanır.
 
-## Yerel Muse Glimmer pilotu
-
-Aort darlığı sahnesindeki **Muse Glimmer ile görseli karşılaştır ve duraklat** düğmesi modeli kapakların eşzamanlı karşılaştırma karesinde durdurur. Worker yalnızca repodaki temsili [kapak görselini](server/pilot-assets/aortic-comparison.jpg) NVIDIA’ya gönderir. Glimmer görsel açıklamayı üretir, duraklatma işlemini Vitruvian doğrular.
-
-1. [NVIDIA model sayfasından](https://build.nvidia.com/meta/muse-glimmer-30b) geliştirici API anahtarını al. Repo kökünde Git tarafından yok sayılan `.dev.vars` dosyasına `NVIDIA_API_KEY=...` olarak yaz.
-2. Bir terminalde `npx wrangler dev --config wrangler.glimmer.toml --local --ip 127.0.0.1 --port 8787` çalıştır.
-3. İkinci PowerShell terminalinde `$env:VITE_GLIMMER_PILOT='1'` ve `$env:VITE_ASSISTANT_URL='http://127.0.0.1:8787/api/assistant'` komutlarını çalıştır. Ardından `npm run dev` ile siteyi aç ve `http://localhost:5173/#atlas/aortic` adresine git.
-4. Sağlık Asistanı’nı açıp pilot düğmesine bas. Bu yapılandırma yerel Glimmer testi içindir. Normal sohbet için mevcut Llama Worker yapılandırmasını kullan.
-
 ## Telemetri dosyaları
 
 Canlı demo için [sentetik ölçüm dosyasını](public/demo-olcumleri.json) indir. **Veri bağla** panelinde otomatik asistan açıklamasını aç ve dosyayı yükle. Dosyada 10 zaman damgalı nabız ve SpO₂ ölçümü bulunur. Asistan yanıt verince hologram kalbe odaklanır. **Akciğerler · Hologramda göster** ile oksijenlenme görünümüne geçebilirsin.

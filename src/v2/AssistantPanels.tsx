@@ -1,6 +1,6 @@
 import { Fragment, useEffect, useEffectEvent, useRef, useState, type CSSProperties, type FormEvent } from 'react';
 import { Activity, ArrowUpRight, ChevronDown, GripVertical, Maximize2, Minimize2, Send, Terminal, X } from 'lucide-react';
-import { askAssistant, assistantEnabled, glimmerPilotEnabled, type AssistantAnswer, type AssistantMessage, type TelemetrySummary } from './assistantClient';
+import { askAssistant, assistantEnabled, type AssistantAnswer, type AssistantMessage, type TelemetrySummary } from './assistantClient';
 import { findCaseScene, readSceneLink } from './scenePresets';
 import { declinesScene, findDiseaseMentions } from './caseMatching';
 import { relatedAtlasOrgans } from './AtlasSearch';
@@ -53,8 +53,7 @@ function Answer({ answer, question }: { answer: AssistantAnswer; question?: stri
       </ul>
     </section>}
     {answer.model && <small className="assistant-note" title={answer.model}>
-      {answer.model === 'meta/muse-glimmer-30b' ? 'Meta Muse Glimmer 30B · NVIDIA NIM'
-        : answer.model === '@cf/meta/llama-3.3-70b-instruct-fp8-fast' ? 'Meta Llama 3.3 70B · Cloudflare Workers AI' : answer.model}
+      {answer.model === '@cf/meta/llama-3.3-70b-instruct-fp8-fast' ? 'Meta Llama 3.3 70B · Cloudflare Workers AI' : answer.model}
     </small>}
   </>;
 }
@@ -132,7 +131,6 @@ type Turn = {
   measurementContext: boolean;
   caseIdAtSend?: string;
   startsModelContext?: boolean;
-  glimmerPilot?: boolean;
   telemetry?: TelemetrySummary;
   navigation?: { from: string } & ({ href: string } | { organ: TelemetryOrgan });
 };
@@ -310,38 +308,6 @@ export function AssistantTerminal({ caseId, caseName, telemetry, launch, account
     finally { setSaving(false); }
   }
 
-  async function runGlimmerPilot() {
-    if (!glimmerPilotEnabled || caseId !== 'aortic' || controller.current || saving || unsaved) return;
-    const request = new AbortController();
-    const routeAtSend = window.location.hash;
-    const question = 'Muse Glimmer pilotu · Aort kapaklarını karşılaştır ve duraklat';
-    const isCurrent = () => !request.signal.aborted && window.location.hash === routeAtSend;
-    controller.current = request;
-    setError('');
-    setPending(true);
-    const addPilotTurn = (answer: AssistantAnswer) => {
-      if (!isCurrent()) return;
-      setTurns(previous => [...previous, { question, answer, measurementContext: false, glimmerPilot: true }].slice(-12));
-    };
-    try {
-      const paused = await onSceneControl(['compare', 'pause'], request.signal);
-      if (!isCurrent()) return;
-      if (!paused) {
-        addPilotTurn({ text: 'Aort kapağı sahnesi duraklatılamadı. Etkileşimli 3B görünümü aç.', sources: [] });
-        return;
-      }
-      const confirmation = 'Aort kapağı sahnesi karşılaştırma karesinde duraklatıldı.';
-      try {
-        const answer = await askAssistant({ kind: 'glimmer-pilot' }, request.signal);
-        addPilotTurn({ ...answer, text: confirmation + '\n\n' + answer.text });
-      } catch (failure) {
-        addPilotTurn({ text: confirmation + '\n\n' + (failure as Error).message, sources: [] });
-      }
-    } finally {
-      if (!request.signal.aborted) { controller.current = null; setPending(false); }
-    }
-  }
-
   async function send(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     const question = draft.trim();
@@ -384,7 +350,7 @@ export function AssistantTerminal({ caseId, caseName, telemetry, launch, account
     controller.current = request;
     setError('');
     setPending(true);
-    const priorTurns = turns.filter(turn => !turn.glimmerPilot && !readSceneCommands(turn.question));
+    const priorTurns = turns.filter(turn => !readSceneCommands(turn.question));
     const latest = priorTurns.at(-1);
     const changedModel = Boolean(latest && caseId && latest.caseIdAtSend !== caseId
       && readSceneLink(latest.answer.scene)?.model !== caseId);
@@ -494,8 +460,6 @@ export function AssistantTerminal({ caseId, caseName, telemetry, launch, account
             catch { /* Storage is optional for guests. */ }
           }
         }} />
-        {glimmerPilotEnabled && caseId === 'aortic' && <button type="button" className="motion-button"
-          disabled={pending || saving || Boolean(unsaved)} onClick={() => void runGlimmerPilot()}>Muse Glimmer ile görseli karşılaştır ve duraklat</button>}
         {caseName && !turns.length && <button type="button" className="motion-button" onClick={() => {
           setDraft('Bu hastalığın nasıl geliştiğini, belirtilerini ve tanı sürecini adım adım anlatır mısın?');
           input.current?.focus();
