@@ -47,7 +47,11 @@ const anatomyTerms: Partial<Record<string, string[]>> = {
 
 const normalize = (text: string) => text.toLocaleLowerCase('tr').normalize('NFKD')
   .replace(/\p{M}/gu, '').replaceAll('ı', 'i').replace(/[^a-z0-9]+/g, ' ').trim();
-const caseSuffix = '(?:da|de|ta|te|nda|nde|dan|den|tan|ten|ndan|nden|nin|nun|in|un|na|ne|ni|nu|yi|yu)?';
+const caseEndings = [
+  'ndan', 'nden', 'nda', 'nde', 'dan', 'den', 'tan', 'ten', 'nin', 'nun',
+  'da', 'de', 'ta', 'te', 'in', 'un', 'na', 'ne', 'ni', 'nu', 'ya', 'ye', 'yi', 'yu', 'a', 'e', 'i', 'u',
+];
+const caseSuffix = '(?:' + caseEndings.join('|') + ')?';
 
 export function declinesScene(question: string) {
   return /\b(gösterme(?:den)?|açma(?:dan)?|do not (?:show|open)|don['’]t (?:show|open))\b/.test(question.toLocaleLowerCase('tr'));
@@ -80,12 +84,21 @@ function differsByOneEdit(first: string, second: string) {
       first.slice(offset + 2) === second.slice(offset + 2));
 }
 
+function fuzzyForms(text: string) {
+  return [text, ...caseEndings.flatMap(ending => {
+    const stem = text.slice(0, -ending.length);
+    return text.endsWith(ending) && stem.length >= 5 && !stem.endsWith(' ') ? [stem] : [];
+  })];
+}
+
 export function findNamedCase(question: string) {
   const name = normalize(question);
   const exact = catalog.filter(entry => entry.names.has(name));
   if (exact.length) return exact.length === 1 ? exact[0] : undefined;
   if (name.length < 5 || name.length > 55) return;
-  const near = catalog.filter(entry => [...entry.names].some(alias => alias.length >= 5 && differsByOneEdit(name, alias)));
+  const forms = fuzzyForms(name);
+  const near = catalog.filter(entry => [...entry.names].some(alias => alias.length >= 5 &&
+    forms.some(form => alias === form || differsByOneEdit(alias, form))));
   return near.length === 1 ? near[0] : undefined;
 }
 
@@ -109,8 +122,9 @@ export function findDiseaseMentions(question: string) {
     const overlaps = longest.some(hit => word.index < hit.end && end > hit.start);
     return overlaps || end - word.index < 5 ? [] : [text.slice(word.index, end)];
   })))];
+  const forms = [...new Set(phrases.flatMap(fuzzyForms))];
   const near = catalog.filter(entry => !matched.includes(entry) && [...entry.names].some(name => name.length >= 6 &&
-    phrases.some(phrase => differsByOneEdit(name, phrase))));
+    forms.some(form => name === form || differsByOneEdit(name, form))));
   return near.length === 1 ? [...matched, ...near] : matched;
 }
 

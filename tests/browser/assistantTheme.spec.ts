@@ -62,7 +62,7 @@ test('amfizem yazım hatalı sorusunda atlas cevabı beklemeden doğru vakaya ge
     await terminal.getByRole('button', { name: 'Sağlık Asistanı' }).click();
     const question = terminal.getByLabel('Sorunu yaz');
     test.skip(!await question.count(), 'Asistan uç noktası üretim derlemesinde yapılandırılmalı.');
-    await question.fill('anfizem nedir');
+    await question.fill('anfizemi açıkla');
     await terminal.getByRole('button', { name: 'Gönder', exact: true }).click();
     await expect(page).toHaveURL(/#atlas\/organ\/lungs\/emphysema$/);
     await expect(terminal.getByRole('status')).toHaveText('Düşünüyor…');

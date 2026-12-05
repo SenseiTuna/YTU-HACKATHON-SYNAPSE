@@ -143,7 +143,7 @@ test('hastalık adı, kısaltma ve soru içindeki yazım hatası aynı atlas mod
   assert.equal(findNamedCase('afizem')?.id, 'emphysema');
   assert.equal(findNamedCase('kalp')?.id, undefined);
   assert.equal(findNamedCase('KOAx')?.id, undefined);
-  for (const content of ['amfizem', 'anfizem', 'KOAH', 'anfizem nedir', 'KOAH neden oluşur?', 'anfizem modelini göster']) {
+  for (const content of ['amfizem', 'anfizem', 'KOAH', 'anfizem nedir', 'KOAH neden oluşur?', 'anfizem modelini göster', 'anfizemi açıkla', 'anfizemi', 'amfizemi anlat']) {
     const result = await worker.fetch(request({ kind: 'chat', caseId: 'aortic', messages: [{ role: 'user', content }] }), env);
     const answer = await result.json();
     assert.equal(answer.scene, 'emphysema', content);
@@ -153,6 +153,19 @@ test('hastalık adı, kısaltma ve soru içindeki yazım hatası aynı atlas mod
     { role: 'user', content: 'Peki hava neden hapsolur?' },
   ] }), env);
   assert.equal((await followup.json()).scene, undefined);
+});
+
+test('Türkçe ek alan hastalık adları beş sistemde de kendi modellerine bağlanır', () => {
+  for (const [question, id] of [
+    ['Kalp krizini açıkla', 'infarction'],
+    ['Baldırımda değil, aort darlığını soruyorum', 'aortic'],
+    ['Astımı tarif et', 'asthma'],
+    ['Mide reflüsünü anlat', 'gerd'],
+    ['Böbrek taşını açıklar mısın?', 'kidney-stone'],
+    ['Multipl sklerozu açıkla', 'multiple-sclerosis'],
+  ]) {
+    assert.deepEqual(findDiseaseMentions(question).map(entry => entry.id), [id], question);
+  }
 });
 
 test('genel yapı sorusu ve birden fazla hastalık sorusu kendiliğinden tek bir model seçmez', async () => {
