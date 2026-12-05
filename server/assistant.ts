@@ -1,5 +1,5 @@
 import { generateWithLlama, llamaModel, type Message, type WorkersAI } from './llama.ts';
-import { formatSources, retrieveCases } from './retrieval.ts';
+import { findNamedCase, formatSources, retrieveCases } from './retrieval.ts';
 
 type Limit = { limit(input: { key: string }): Promise<{ success: boolean }> };
 type Env = { APP_ORIGINS: string; AI?: WorkersAI; ASSISTANT_LIMIT: Limit; SERVICE_LIMIT: Limit };
@@ -90,7 +90,8 @@ export default {
       if (!(await env.ASSISTANT_LIMIT.limit({ key: ip })).success ||
           !(await env.SERVICE_LIMIT.limit({ key: 'vitruvian-assistant' })).success) return reply(429, {});
       const lastQuestion = messages.at(-1)?.content ?? '';
-      const cases = retrieveCases(lastQuestion, typeof input.caseId === 'string' ? input.caseId : undefined);
+      const namedCase = input.kind === 'chat' ? findNamedCase(lastQuestion) : undefined;
+      const cases = namedCase ? [namedCase] : retrieveCases(lastQuestion, typeof input.caseId === 'string' ? input.caseId : undefined);
       const allSources = new Map<string, string>();
       const context = cases.map(({ title, structures, profile }) => {
         for (const [label, url] of profile.sources) allSources.set(url, label);
@@ -107,12 +108,14 @@ export default {
         ? [{ role: 'user', content: 'Ölçüm özetinden gözlemleri ve eksik bağlamı en fazla iki kısa paragrafta açıkla. Hastalık adı veya risk sınıfı üretme.' }]
         : messages;
       const system = instructions +
+        (namedCase ? '\nKullanıcı atlas kataloğundan şu vakayı seçti: ' + namedCase.title + '. Vakayı ve modelde görülen öğeyi kısaca açıkla.' : '') +
         (context.length ? '\nAtlas vaka bilgisi: ' + JSON.stringify(context) : '') +
         (sources.length ? '\nAtıf numaraları: ' + JSON.stringify(sources.map(({ title }, index) => [index + 1, title])) : '') +
         (summary ? '\nÖlçüm istatistikleri: ' + JSON.stringify(summary) +
           '\nÖzet; ölçüm koşulu, örnek sıralaması, belirtiler veya tıbbi öykü içermiyor.' : '');
       const { text, scene } = await generateWithLlama(env.AI, [{ role: 'system', content: system }, ...userInput],
-        input.kind === 'review' ? 300 : 450, summary ? [] : cases.slice(0, 1).map(entry => entry.id));
+        input.kind === 'review' ? 300 : 450,
+        summary && !namedCase ? [] : cases.slice(0, 1).map(entry => entry.id), Boolean(namedCase));
       const result = formatSources(text, sources);
       const references = [...result.sources, ...sources.filter(source => !result.sources.some(ref => ref.url === source.url))];
       if (summary) references.push(emergencySource);

@@ -28,6 +28,8 @@ Parkinson ve aort darlığı anatomik ayrıntıya açılan özel görünümlere 
 
 Eşleşen vaka ve açık bir model isteği olduğunda model, Llama yalnızca metin döndürse bile vaka kataloğundan açılır. Yanıt beklenirken başka bir sayfaya geçersen yeni sayfada kalırsın ve bağlantı sohbette görünür. Yanıt beklenirken sohbet **Düşünüyor…** durumunu gösterir. Üst çubuktaki tema düğmesi açık ve koyu görünüm arasında geçiş yapar. Tercih tarayıcıda saklanır ve hologram koyu bir sahnede gösterilir.
 
+Yalnızca vaka adını yazmak da modeli açar. Örneğin `Amfizem`, `KOAH` ve `anfizem` aynı vaka görünümünü açar. Katalog, yeni vakaların ekrandaki adlarını otomatik olarak aramaya dahil eder. Tek bir küçük yazım hatası ancak bir vakaya karşılık geliyorsa düzeltilir. Alternatif adlar ve kısaltmalar [klinik arama kaydında](server/retrieval.ts) tanımlanır.
+
 ## Model, veri ve kaynaklar
 
 Sunucu **Meta Llama 3.3 70B Instruct FP8 Fast** modelini Cloudflare Workers AI üzerinden çağırır. Tam kimlik `@cf/meta/llama-3.3-70b-instruct-fp8-fast` olarak [sunucu kodunda](server/llama.ts) tanımlıdır. Asistanın verdiği yanıtta model adı, API’nin döndürdüğü model kimliğinden gösterilir. [Cloudflare model kaydı](https://developers.cloudflare.com/workers-ai/models/llama-3.3-70b-instruct-fp8-fast/)

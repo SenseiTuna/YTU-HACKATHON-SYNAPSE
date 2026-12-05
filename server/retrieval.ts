@@ -54,11 +54,35 @@ const catalog = Object.entries(clinicalProfiles).map(([id, profile]) => {
     .flatMap(name => [name, ...name.split(/[·()/]/)]).map(normalize).filter(name => name.length >= 4));
   for (const alias of aliases[id] ?? []) names.add(normalize(alias));
   const queries = [...names].map(name => ({ length: name.length, pattern: new RegExp('(?:^| )' + name + caseSuffix + '(?: |$)') }));
-  return { id, title, queries, structures: organCase?.structures ?? guide?.structures, profile };
+  return { id, title, names, queries, structures: organCase?.structures ?? guide?.structures, profile };
 });
+
+function differsByOneEdit(first: string, second: string) {
+  if (Math.abs(first.length - second.length) > 1) return false;
+  if (first.length < second.length) [first, second] = [second, first];
+  let offset = 0;
+  while (offset < second.length && first[offset] === second[offset]) offset++;
+  if (first.length > second.length) return first.slice(offset + 1) === second.slice(offset);
+  if (offset === first.length) return false;
+  return first.slice(offset + 1) === second.slice(offset + 1) ||
+    (first[offset] === second[offset + 1] && first[offset + 1] === second[offset] &&
+      first.slice(offset + 2) === second.slice(offset + 2));
+}
+
+export function findNamedCase(question: string) {
+  const name = normalize(question);
+  const exact = catalog.filter(entry => entry.names.has(name));
+  if (exact.length) return exact.length === 1 ? exact[0] : undefined;
+  if (name.length < 5 || name.length > 55) return;
+  const near = catalog.filter(entry => [...entry.names].some(alias => alias.length >= 5 && differsByOneEdit(name, alias)));
+  return near.length === 1 ? near[0] : undefined;
+}
 
 export function retrieveCases(question: string, currentCase?: string) {
   const query = normalize(question);
+  const nameInModelRequest = query.replace(/ (?:model(?:ini|lemesini|de)|3b modelini|3d modelini) (?:ac|goster)(?:ir misin)?$/, '');
+  const named = nameInModelRequest !== query ? findNamedCase(nameInModelRequest) : undefined;
+  if (named) return [named];
   const matches = catalog.flatMap(entry => {
     const lengths = entry.queries.filter(match => match.pattern.test(query)).map(match => match.length);
     return lengths.length ? [{ entry, score: Math.max(...lengths) }] : [];

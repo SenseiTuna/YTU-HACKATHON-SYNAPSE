@@ -43,9 +43,9 @@ function readText(result: unknown) {
   return '';
 }
 
-export async function generateWithLlama(ai: WorkersAI, messages: Message[], maxTokens: number, caseIds: string[]) {
+export async function generateWithLlama(ai: WorkersAI, messages: Message[], maxTokens: number, caseIds: string[], namedCase: boolean) {
   const latest = messages.at(-1);
-  const presets = latest?.role === 'user' && asksForScene(latest.content)
+  const presets = latest?.role === 'user' && (namedCase || asksForScene(latest.content))
     ? Object.entries(scenePresets).filter(([, scene]) => caseIds.includes(scene.model)).map(([id]) => id)
     : [];
   const tool = {

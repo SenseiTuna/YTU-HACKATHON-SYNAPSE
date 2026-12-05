@@ -2,7 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import worker from '../server/assistant.ts';
 import { llamaModel } from '../server/llama.ts';
-import { retrieveCases } from '../server/retrieval.ts';
+import { findNamedCase, retrieveCases } from '../server/retrieval.ts';
 import { readScenePreset, scenePresets } from '../src/v2/scenePresets.ts';
 import { pathologies } from '../src/v2/pathologies.ts';
 import { organCases } from '../src/v2/organCatalog.ts';
@@ -130,5 +130,26 @@ test('35 vakanın ekrandaki adları, Llama yalnızca metin döndürdüğünde de
     ] }), env);
     const answer = await result.json();
     assert.equal(scenePresets[answer.scene]?.model, entry.id, entry.name);
+    const nameOnly = await worker.fetch(request({ kind: 'chat', messages: [
+      { role: 'user', content: entry.name },
+    ] }), env);
+    assert.equal(scenePresets[(await nameOnly.json()).scene]?.model, entry.id, entry.name);
   }
+});
+
+test('hastalık adı, kısaltma ve tek harf hatası aynı modeli açar ancak takip cümlesi modeli yeniden açmaz', async () => {
+  assert.equal(findNamedCase('amifzem')?.id, 'emphysema');
+  assert.equal(findNamedCase('afizem')?.id, 'emphysema');
+  assert.equal(findNamedCase('kalp')?.id, undefined);
+  assert.equal(findNamedCase('KOAx')?.id, undefined);
+  for (const content of ['amfizem', 'anfizem', 'KOAH', 'anfizem modelini göster']) {
+    const result = await worker.fetch(request({ kind: 'chat', caseId: 'aortic', messages: [{ role: 'user', content }] }), env);
+    const answer = await result.json();
+    assert.equal(answer.scene, 'emphysema', content);
+    assert(answer.sources.length > 0);
+  }
+  const followup = await worker.fetch(request({ kind: 'chat', caseId: 'emphysema', messages: [
+    { role: 'user', content: 'Amfizem neden oluşur?' },
+  ] }), env);
+  assert.equal((await followup.json()).scene, undefined);
 });
