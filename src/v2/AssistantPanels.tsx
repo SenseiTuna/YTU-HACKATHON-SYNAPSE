@@ -100,7 +100,7 @@ export function TelemetryReview({ summary, automatic, hidden, onFocus }: {
       </div>
       {!summary.metrics.length ? <p>Bu dosyada değerlendirilebilecek nabız, tansiyon, SpO₂ veya HRV özeti yok.</p>
         : !assistantEnabled ? <p>Yerel ölçüm özeti hazır. Yapay zekâ bağlantısı henüz yapılandırılmadı.</p>
-        : !pending && !answer && <><p>Yalnızca kayıt sayısı, ortalama ve ölçüm aralığı Cloudflare Workers AI’ya gönderilir.</p>
+        : !pending && !answer && <><p>Yalnızca kayıt sayısı, ortalama ve ölçüm aralığı Cloudflare’a gönderilir.</p>
           <button className="motion-button" onClick={() => { setPending(true); setError(''); setAttempt(value => value + 1); }}>
             {error ? 'Tekrar dene' : 'Ölçüm özetini açıkla'} <ArrowUpRight size={15} />
           </button></>}

@@ -116,7 +116,7 @@ Kataloğa vaka kimliği ve klinik profilini ekle. Model için proje kökünde `<
 - **Garmin.** Garmin Connect web sitesinde etkinliği aç ve dişli menüsünden TCX dışa aktar. TCX içindeki zaman damgalı nabız örnekleri okunur. Etkinlik listesinden alınan CSV dosyasında `Date` ve `Avg HR` desteklenir. Saat dilimsiz Garmin CSV tarihleri tarayıcının yerel saat diliminde yorumlanır. [Garmin dışa aktarma](https://support.garmin.com/in-ID/?faq=W1TvTPW8JZ6LfJSfK512Q8)
 - **Samsung Health, Fitbit ve diğer kaynaklar.** Dışa aktarılan ölçümleri aşağıdaki alan adlarıyla CSV veya JSON’a dönüştür. Her kayıt saat dilimi bilgisiyle birlikte `timestamp` ve en az bir ölçüm içermeli. [Samsung Health verilerini indirme](https://www.samsung.com/us/support/answer/ANS10001379/) · [Fitbit verilerini dışa aktarma](https://support.google.com/googlehealth/answer/14236615)
 
-Dosya aktarımı kayıtlı ölçümler içindir. Asistana izin verildiğinde örnek sayısı, ölçüm aralığı ve ortalama gönderilir. TCX rotası, konum, ham dosya ve tekil zaman damgaları tarayıcıda kalır.
+Dosya aktarımı kayıtlı ölçümler içindir. Asistana izin verildiğinde Cloudflare Worker’a örnek sayısı, ölçüm aralığı ve ortalama gönderilir. Worker sayıları doğrudan özetten yazar; Llama ölçüm türünü ve ilgili organı açıklar. TCX rotası, konum, ham dosya ve tekil zaman damgaları tarayıcıda kalır.
 
 ~~~csv
 timestamp,bpm,systolic,diastolic,spo2,hrv,resistance,ecg

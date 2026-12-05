@@ -69,7 +69,7 @@ test('ölçüm açıklaması doğrulanmış organ ve kaynakları kullanır, kiş
       const prompt = input.messages[0].content;
       assert.match(prompt, /"organ":"Kalp"/);
       assert.match(prompt, /"organ":"Akciğerler"/);
-      assert.doesNotMatch(prompt, /Atlas vaka bilgisi|gizli\.tcx/);
+      assert.doesNotMatch(prompt, /Atlas vaka bilgisi|gizli\.tcx|"mean"|"min"/);
       return { response: 'Kayıt örnekleri farklı ölçümleri özetliyor. [K1]' };
     },
   };
@@ -80,8 +80,21 @@ test('ölçüm açıklaması doğrulanmış organ ve kaynakları kullanır, kiş
   assert.equal(result.status, 200);
   const answer = await result.json();
   assert.equal(answer.scene, undefined);
+  assert.match(answer.text, /Ortalama 72 atım\/dk/);
+  assert.match(answer.text, /Ortalama 98 %/);
   assert(answer.sources.some((source: { url: string }) => source.url.includes('fda.gov')));
   assert(answer.sources.some((source: { url: string }) => source.url.includes('medlineplus.gov')));
+});
+
+test('asistan ölçümü iyi veya normal diye sınıflandırırsa yanıtı doğrulanmış ölçüm açıklamasıyla değiştirir', async () => {
+  const result = await worker.fetch(request({ kind: 'review', telemetry }), {
+    ...env, AI: { run: async () => ({ response: 'Değerler normal ve iyi görünüyor. [K1]' }) },
+  });
+  const answer = await result.json();
+  assert.equal(result.status, 200);
+  assert.doesNotMatch(answer.text, /normal|iyi/);
+  assert.match(answer.text, /kalbin dakikadaki atım sayısı/);
+  assert.equal(answer.model, undefined);
 });
 
 test('katalog otuz beş modeli kapsar ve büyütülen model erişimi doğru rotaları üretir', async () => {

@@ -117,7 +117,7 @@ function DataDialog({ close, onLoad }: { close: () => void; onLoad: (samples: Te
     <div className="import-body">
       {assistantEnabled && <label className="assistant-consent"><input type="checkbox" checked={review} disabled={busy}
         onChange={event => setReview(event.target.checked)} />
-        <span>Yükleyince asistan ölçümleri açıklasın ve ilgili organı göstersin. Yalnızca ölçüm istatistikleri Cloudflare Workers AI’ya gönderilir.</span></label>}
+        <span>Yükleyince asistan ölçümleri açıklasın ve ilgili organı göstersin. Yalnızca ölçüm özeti Cloudflare’a gönderilir.</span></label>}
       <div className="import-drop" data-dragging={hover}
         onDragOver={(event) => { event.preventDefault(); setHover(true); }} onDragLeave={() => setHover(false)}
         onDrop={(event) => { event.preventDefault(); setHover(false); void load(event.dataTransfer.files[0]); }}>
