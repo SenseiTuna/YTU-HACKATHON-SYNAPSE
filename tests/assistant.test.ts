@@ -82,6 +82,7 @@ test('ölçüm açıklaması doğrulanmış organ ve kaynakları kullanır, kiş
   assert.equal(answer.scene, undefined);
   assert.match(answer.text, /Ortalama 72 atım\/dk/);
   assert.match(answer.text, /Ortalama 98 %/);
+  assert.match(answer.text, /oksijen doygunluğunun tahminidir.*sensör ölçümleri yanılabilir/);
   assert(answer.sources.some((source: { url: string }) => source.url.includes('fda.gov')));
   assert(answer.sources.some((source: { url: string }) => source.url.includes('medlineplus.gov')));
 });

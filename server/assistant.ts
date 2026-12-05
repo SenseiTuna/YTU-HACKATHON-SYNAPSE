@@ -65,9 +65,11 @@ const measurementMeaning: Record<TelemetryChannel, string> = {
   hrv: 'HRV, kalp atımları arasındaki sürenin ne kadar değiştiğini ifade eder.',
 };
 
-function usableTelemetryExplanation(text: string) {
+function usableTelemetryExplanation(text: string, requiresOximeterContext: boolean) {
   const plain = text.toLocaleLowerCase('tr').replace(/\[k\d+\]|sp[o0][2₂]/g, '');
-  return !/\p{N}|normal|\biyi|kötü|ideal|tehlike|endişe veric|sağlıklı|hipoksemi|hipertansiyon|aritmi|düşük|yüksek|yeterli|mükemmel/u.test(plain);
+  const hasIllustratedLimits = /tahmin|yaklaşık/.test(plain) && /sensör|cihaz/.test(plain) && /sapma|yanıl|hata|ölçüm sınır/.test(plain);
+  return (!requiresOximeterContext || hasIllustratedLimits) &&
+    !/\p{N}|normal|\biyi|kötü|ideal|tehlike|endişe veric|sağlıklı|hipoksemi|hipertansiyon|aritmi|düşük|yüksek|yeterli|mükemmel/u.test(plain);
 }
 
 function readMessages(value: unknown): Message[] | undefined {
@@ -154,7 +156,7 @@ export default {
       const { text, scene } = await generateWithLlama(env.AI, [{ role: 'system', content: system }, ...userInput],
         input.kind === 'review' ? 300 : 450,
         mentions.length > 1 ? [] : cases.slice(0, 1).map(entry => entry.id), Boolean(namedCase));
-      const generated = !summary || usableTelemetryExplanation(text);
+      const generated = !summary || usableTelemetryExplanation(text, summary.metrics.some(metric => metric.channel === 'spo2'));
       const explanation = !generated && summary ? summary.metrics.map(metric => measurementMeaning[metric.channel]).join(' ') +
         '\n\nÖlçüm koşulları ve örneklerin sırası bu özette yer almaz.' : text;
       const result = formatSources((summary ? describeTelemetry(summary) + '\n\n' : '') + explanation, sources);
