@@ -9,10 +9,29 @@ test('the welcome scroll assembles the figure and keeps the atlas link available
   await expect(atlas).toBeInViewport();
   await expect(greeting).toHaveCSS('opacity', '0');
   const start = await artwork.evaluate((canvas: HTMLCanvasElement) => canvas.toDataURL());
+  const field = await artwork.evaluate((canvas: HTMLCanvasElement) => {
+    const width = Math.floor(canvas.width * .18);
+    const height = Math.floor(canvas.height * .18);
+    const context = canvas.getContext('2d')!;
+    const counts = [0, canvas.width - width].flatMap(x => [0, canvas.height - height].map(y => {
+      const { data } = context.getImageData(x, y, width, height);
+      let painted = 0;
+      for (let i = 3; i < data.length; i += 4) if (data[i] > 0) painted++;
+      return painted;
+    }));
+    return { coversViewport: Math.abs(canvas.getBoundingClientRect().width - innerWidth) < 2, counts };
+  });
+  expect(field.coversViewport).toBe(true);
+  expect(field.counts.every(count => count > 20)).toBe(true);
 
   await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
   await expect(greeting).toHaveCSS('opacity', '1');
   await expect(greeting.getByRole('heading')).toHaveText('Vitruvian’a hoş geldiniz.');
+  const offset = await page.locator('.welcome-emblem-diagram').evaluate(figure => {
+    const box = figure.getBoundingClientRect();
+    return Math.abs(box.left + box.width / 2 - innerWidth / 2);
+  });
+  expect(offset).toBeLessThan(2);
   expect(await artwork.evaluate((canvas: HTMLCanvasElement) => canvas.toDataURL())).not.toBe(start);
   await atlas.click();
   await expect(page).toHaveURL(/#atlas$/);

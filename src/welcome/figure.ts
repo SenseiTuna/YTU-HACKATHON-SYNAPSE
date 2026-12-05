@@ -10,7 +10,7 @@ export const contours = [
 ];
 
 export const anatomy = [
-  'M295 156 Q320 148 345 156 M294 180 Q302 175 308 181 M332 181 Q338 175 346 180 M318 181 L315 195 L323 197 M308 204 Q321 209 332 204',
+  'M320 133 V216 M283 170 Q320 161 357 170 M292 193 Q320 202 348 193',
   'M320 222 L320 369 Q318 383 320 404 M282 256 Q300 255 320 267 Q340 255 358 256 M258 268 Q273 272 278 293 Q299 302 320 292 Q341 302 362 293 Q367 272 382 268',
   'M282 313 Q303 312 320 328 Q337 312 358 313 M279 333 Q303 332 320 346 Q337 332 361 333 M281 351 Q298 351 320 363 Q342 351 359 351 M276 385 Q301 385 320 404 Q339 385 364 385',
   'M274 408 Q294 419 297 451 L303 482 M366 408 Q346 419 343 451 L337 482 M296 487 Q304 491 309 485 M331 485 Q336 491 344 487 M296 503 L300 545 M344 503 L340 545',
@@ -18,7 +18,8 @@ export const anatomy = [
 ];
 
 type Point = { x: number; y: number };
-type Particle = Point & { startX: number; startY: number; size: number; shade: number; delay: number; turn: number };
+type Particle = Point & { size: number; shade: number; delay: number; turn: number };
+type Field = { width: number; height: number; figureX: number; figureY: number; figureSize: number };
 
 function noise(seed: number) {
   const fraction = Math.sin(seed * 78.233 + 19.17) * 43758.5453;
@@ -33,24 +34,30 @@ function buildParticles(paths: NodeListOf<SVGPathElement>) {
       points.push(path.getPointAtLength(distance));
     }
   }
-  for (let index = 0; index < 470; index++) {
-    const angle = index / 470 * Math.PI * 2;
+  for (let index = 0; index < 240; index++) {
+    const angle = index / 240 * Math.PI * 2;
     points.push({ x: center + 285 * Math.cos(angle), y: 314 + 285 * Math.sin(angle) });
   }
   return points.map((point, index): Particle => {
-    const seed = index * 8;
-    const angle = Math.PI * 2 * noise(seed);
-    const radius = 305 * Math.pow(noise(seed + 1), .68);
+    const seed = index * 5;
+    const tint = noise(seed + 3);
     return {
       x: point.x, y: point.y,
-      startX: center + radius * Math.cos(angle),
-      startY: center + radius * Math.sin(angle) * .94,
-      size: .45 + noise(seed + 2) ** 2 * 1.5,
-      shade: Math.floor(noise(seed + 3) * 4),
-      delay: noise(seed + 4) * .2,
-      turn: (noise(seed + 5) - .5) * 92,
+      size: .45 + noise(seed + 2) ** 2 * .78,
+      shade: tint < .68 ? 0 : tint < .88 ? 1 : tint < .97 ? 2 : 3,
+      delay: noise(seed + 4) * .19,
+      turn: (noise(seed) - .5) * 55,
     };
   });
+}
+
+function fieldPoint(index: number, count: number, width: number, height: number): Point {
+  const columns = Math.ceil(Math.sqrt(count * width / height));
+  const rows = Math.ceil(count / columns);
+  return {
+    x: ((index % columns + .12 + noise(index * 7 + 1) * .76) / columns) * width,
+    y: ((Math.floor(index / columns) + .12 + noise(index * 7 + 2) * .76) / rows) * height,
+  };
 }
 
 export function drawFigure(canvas: HTMLCanvasElement, paths: NodeListOf<SVGPathElement>) {
@@ -58,23 +65,37 @@ export function drawFigure(canvas: HTMLCanvasElement, paths: NodeListOf<SVGPathE
   if (!context) return;
   const particles = buildParticles(paths);
   const style = getComputedStyle(canvas);
-  const palette = ['--welcome-aqua', '--welcome-blue', '--welcome-violet', '--welcome-lime']
+  const palette = ['--welcome-particle', '--welcome-blue', '--welcome-violet', '--welcome-green']
     .map(name => style.getPropertyValue(name).trim());
-  const shades = palette.map((_, shade) => particles.filter(point => point.shade === shade));
+  const ambientCount = 104;
+  const shades = palette.map((_, shade) => particles.flatMap((point, index) =>
+    point.shade === shade ? [{ point, index }] : []));
 
-  return (progress: number) => {
-    const scale = canvas.width / fieldSize;
-    context.setTransform(scale, 0, 0, scale, 0, 0);
-    context.clearRect(0, 0, fieldSize, fieldSize);
+  return (progress: number, field: Field) => {
+    const { width, height, figureX, figureY, figureSize } = field;
+    context.setTransform(canvas.width / width, 0, 0, canvas.height / height, 0, 0);
+    context.clearRect(0, 0, width, height);
+    context.fillStyle = palette[1];
+    context.globalAlpha = .22;
+    context.beginPath();
+    for (let index = 0; index < ambientCount; index++) {
+      const position = fieldPoint(index, ambientCount, width, height);
+      context.rect(position.x, position.y, 1.15, 1.15);
+    }
+    context.fill();
+    context.globalAlpha = .48 + progress * .4;
     shades.forEach((points, shade) => {
       context.fillStyle = palette[shade];
       context.beginPath();
-      for (const point of points) {
-        const time = Math.max(0, Math.min(1, (progress - point.delay) / .8));
+      for (const { point, index } of points) {
+        const start = fieldPoint(index, particles.length, width, height);
+        const time = Math.max(0, Math.min(1, (progress - point.delay) / .81));
         const ease = time * time * (3 - 2 * time);
         const arc = Math.sin(time * Math.PI) * point.turn;
-        const x = point.startX + (point.x - point.startX) * ease + arc;
-        const y = point.startY + (point.y - point.startY) * ease - arc * .45;
+        const targetX = figureX + point.x / fieldSize * figureSize;
+        const targetY = figureY + point.y / fieldSize * figureSize;
+        const x = start.x + (targetX - start.x) * ease + arc;
+        const y = start.y + (targetY - start.y) * ease - arc * .45;
         const radius = point.size;
         context.moveTo(x + radius, y);
         context.arc(x, y, radius, 0, Math.PI * 2);

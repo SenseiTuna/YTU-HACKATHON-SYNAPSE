@@ -1,19 +1,19 @@
-/* Hallmark v2.0.0 · theme: Vitruvian HUD · shape: pinned chapter · hero: custom · signature: a Vitruvian figure assembled by scroll · posture: dark · axes: dark/grotesk/cool */
-/* Hallmark · pre-emit critique: P4 H5 E4 S5 R5 V4 · weakest: the initial cloud needed a visual anchor, so it shares the final circle's centre. */
+/* Hallmark v2.0.0 · theme: Vitruvian HUD · shape: pinned chapter · hero: Ledge · signature: a Vitruvian figure assembled by scroll · posture: dark · axes: dark/grotesk/cool */
+/* Hallmark · pre-emit critique: P4 H5 E4 S5 R5 V4 · the full-screen field needed a clear centre, so the figure resolves on the vertical axis. */
 /* Hallmark · dismissed 77 · The welcome is one scroll chapter with a direct entry into the working atlas. */
 :root {
-  --welcome-ground: #070c15;
-  --welcome-ink: #edf7fa;
-  --welcome-muted: #a8bdcb;
-  --welcome-rule: #314954;
-  --welcome-gridline: #233845;
-  --welcome-aqua: #83f3e8;
-  --welcome-blue: #78baf8;
-  --welcome-violet: #be9af2;
-  --welcome-lime: #b6edba;
-  --welcome-light-field: #12303b;
-  --welcome-action-hover: #bff7ef;
-  --welcome-focus: #b6edba;
+  --welcome-ground: #0a1017;
+  --welcome-ink: #edf2f5;
+  --welcome-muted: #b3c0c9;
+  --welcome-rule: #2c3944;
+  --welcome-gridline: #435763;
+  --welcome-particle: #b5c7cf;
+  --welcome-blue: #7996ab;
+  --welcome-violet: #9b8da9;
+  --welcome-green: #829d96;
+  --welcome-action: #c5d5d8;
+  --welcome-action-hover: #e0e9e9;
+  --welcome-focus: #b0cac3;
   --welcome-font: "Space Grotesk Variable", system-ui, sans-serif;
   --welcome-max: 86rem;
 }
@@ -37,16 +37,19 @@ html:has(.welcome-track), body:has(.welcome-track) {
   position: sticky;
   top: 0;
   z-index: 0;
+  isolation: isolate;
   min-height: 100svh;
   box-sizing: border-box;
   display: grid;
   grid-template-rows: auto 1fr auto;
-  width: min(100%, var(--welcome-max));
-  margin-inline: auto;
-  padding: 0 clamp(1.15rem, 5vw, 5rem);
+  padding-inline: clamp(1.15rem, 5vw, 5rem);
 }
 
 .welcome-screen *, .welcome-screen *::before, .welcome-screen *::after { box-sizing: border-box; }
+.welcome-screen > :not(.welcome-art) {
+  width: min(100%, var(--welcome-max));
+  margin-inline: auto;
+}
 
 .welcome-header {
   min-height: 5.25rem;
@@ -83,13 +86,14 @@ html:has(.welcome-track), body:has(.welcome-track) {
 
 .welcome-grid {
   display: grid;
-  grid-template-columns: minmax(0, .88fr) minmax(0, 1.12fr);
-  align-items: center;
-  gap: clamp(1.2rem, 3.8vw, 3.5rem);
-  padding-block: clamp(1rem, 2.1vh, 2rem);
+  grid-template-columns: minmax(0, 1fr);
+  align-items: end;
+  justify-items: center;
+  padding-block: clamp(.9rem, 2vh, 1.6rem);
 }
 
 .welcome-copy, .welcome-copy-grid { min-width: 0; }
+.welcome-copy { text-align: center; }
 .welcome-copy-grid { display: grid; }
 .welcome-copy-grid > div { grid-area: 1 / 1; align-self: center; }
 .welcome-copy p { margin: 0; }
@@ -97,10 +101,10 @@ html:has(.welcome-track), body:has(.welcome-track) {
 .welcome-copy .welcome-display {
   margin: 0;
   min-width: 0;
-  max-width: 10ch;
+  max-width: 29ch;
   color: var(--welcome-ink);
-  font: 650 clamp(2.85rem, 5.55vw, 5.35rem)/.99 var(--welcome-font);
-  letter-spacing: -.071em;
+  font: 550 clamp(2.15rem, 4vw, 4.25rem)/1.08 var(--welcome-font);
+  letter-spacing: -.046em;
   overflow-wrap: break-word;
   text-wrap: balance;
 }
@@ -108,10 +112,10 @@ html:has(.welcome-track), body:has(.welcome-track) {
 .welcome-greeting h1 { text-wrap: balance; }
 
 .welcome-copy .welcome-display + p {
-  max-width: 33ch;
-  margin-top: 1.25rem;
+  max-width: 49ch;
+  margin: .65rem auto 0;
   color: var(--welcome-muted);
-  font-size: clamp(1rem, 1.5vw, 1.19rem);
+  font-size: clamp(1rem, 1.25vw, 1.1rem);
   line-height: 1.45;
 }
 
@@ -134,12 +138,12 @@ html:has(.welcome-track), body:has(.welcome-track) {
   display: inline-flex;
   align-items: center;
   gap: .7rem;
-  min-height: 3rem;
-  margin-top: 1.75rem;
+  min-height: 2.75rem;
+  margin-top: 1.05rem;
   padding: .55rem .85rem .55rem 1rem;
-  border-radius: .3rem;
+  border-radius: .15rem;
   color: var(--welcome-ground);
-  background: var(--welcome-aqua);
+  background: var(--welcome-action);
   font-size: 1rem;
   font-weight: 650;
   text-decoration: none;
@@ -149,28 +153,40 @@ html:has(.welcome-track), body:has(.welcome-track) {
 .welcome-enter:active { transform: translateY(1px); }
 
 .welcome-art {
-  position: relative;
-  isolation: isolate;
-  justify-self: center;
-  width: min(100%, 41rem, calc(100svh - 9.5rem));
-  aspect-ratio: 1;
-  background: radial-gradient(ellipse at center, var(--welcome-light-field), transparent 70%);
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
 }
 
 .welcome-art :is(svg, canvas) {
   display: block;
   position: absolute;
+}
+
+.welcome-art canvas {
   inset: 0;
   width: 100%;
   height: 100%;
 }
 
-.welcome-art svg { fill: none; stroke-width: 1; }
+.welcome-art svg {
+  top: 42%;
+  left: 50%;
+  width: min(76%, 64svh, 47rem);
+  height: auto;
+  transform: translate(-50%, -50%);
+  fill: none;
+  stroke-width: .9;
+}
 .welcome-guides { stroke: var(--welcome-gridline); }
-.welcome-outline { stroke: var(--welcome-aqua); }
-.welcome-anatomy { stroke: var(--welcome-violet); }
+.welcome-outline { stroke: var(--welcome-particle); }
+.welcome-anatomy { stroke: var(--welcome-blue); }
 .welcome-art canvas { display: none; }
 .welcome-track[data-motion="ready"] canvas { display: block; }
+.welcome-track[data-motion="ready"] .welcome-guides {
+  opacity: clamp(0, calc((var(--welcome-progress) - .25) * 1.35), 1);
+}
 .welcome-track[data-motion="ready"] :is(.welcome-outline, .welcome-anatomy) {
   opacity: clamp(0, calc((var(--welcome-progress) - .8) * 2), .4);
 }
@@ -178,6 +194,7 @@ html:has(.welcome-track), body:has(.welcome-track) {
 .welcome-footer {
   display: flex;
   align-items: center;
+  justify-content: center;
   min-height: 3.75rem;
   border-top: 1px solid var(--welcome-rule);
 }
@@ -199,15 +216,15 @@ html:has(.welcome-track), body:has(.welcome-track) {
 @media (max-width: 44rem) {
   .welcome-header { min-height: 4rem; }
   .welcome-brand img { width: 34px; height: 34px; }
-  .welcome-grid { grid-template-columns: minmax(0, 1fr); gap: .5rem; align-content: center; }
-  .welcome-art {
-    width: min(100%, 24rem, max(13rem, calc(100svh - 26rem)));
-    grid-row: 1;
-  }
-  .welcome-copy .welcome-display { font-size: clamp(2.6rem, 9vw, 4.25rem); }
+  .welcome-art svg { width: min(95%, 57svh); top: 41%; }
+  .welcome-copy .welcome-display { font-size: clamp(2rem, 8vw, 3.35rem); }
   .welcome-copy .welcome-display + p { margin-top: .7rem; }
   .welcome-enter { margin-top: 1rem; }
   .welcome-footer { min-height: 3rem; }
+}
+
+@media (max-height: 35rem) {
+  .welcome-art svg { width: min(76%, 51svh); top: 40%; }
 }
 
 @media (prefers-reduced-motion: reduce) {
