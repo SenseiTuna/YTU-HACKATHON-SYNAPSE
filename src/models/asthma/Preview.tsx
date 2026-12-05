@@ -1,3 +1,4 @@
+import { useEmbeddedSceneControls } from '../../v2/sceneControlsBridge';
 import { Canvas, useThree } from '@react-three/fiber';
 import { Aperture, ArrowDownToLine, ArrowUpFromLine, Focus, Minus, Pause, Play, Plus, RotateCcw, RotateCw, ScanLine, Tag, Wind } from 'lucide-react';
 import { Component, useEffect, useLayoutEffect, useMemo, useRef, useState, type Dispatch, type PointerEvent, type ReactNode, type SetStateAction } from 'react';
@@ -329,7 +330,17 @@ function Preview() {
       onChange={event => seek(field, Number(event.currentTarget.value) / 1000)} />;
   }
 
-  const specimenGrid = <div className="air-specimens" data-pair={variants.length === 2}>
+  useEmbeddedSceneControls(inline && !capture, 'asthma', command => {
+    if (command === 'zoom-in') {
+      setPose(p => ({ ...p, zoom: clamp(p.zoom * 1.18, .68, 2.4) }));
+    } else {
+      setIntro(false);
+      setTrack(null);
+      if (command === 'compare') setFrame(current => ({ ...current, context: 0, view: 'cross', attack: 1 }));
+    }
+  });
+
+  const specimenGrid = <div className="air-specimens" data-zoom={pose.zoom} data-view={frame.view} data-attack={frame.attack} data-playing={Boolean(track || intro)} data-pair={variants.length === 2}>
     {variants.map(diseased => <Specimen key={String(diseased)}
       model={{ diseased, breath: frame.breath, attack: frame.attack, chronic: frame.chronic, particles: frame.particles, view: frame.view }}
       {...{ pose, setPose, context: frame.context, labels }} />)}

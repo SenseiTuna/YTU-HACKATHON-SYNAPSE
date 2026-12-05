@@ -1,3 +1,4 @@
+import { useEmbeddedSceneControls } from '../../v2/sceneControlsBridge';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { flushSync } from 'react-dom';
 import { Activity, ChevronRight, CircleHelp, Crosshair, Droplets, Focus, MousePointer2, Pause, Play, RotateCcw, Tags } from 'lucide-react';
@@ -167,8 +168,18 @@ export default function Preview() {
     return () => window.removeEventListener('keydown', keyboard);
   }, [manual, togglePlay]);
 
+  useEmbeddedSceneControls(options.get('inline') === '1' && !blind && !capture, 'aortic', command => {
+    if (command === 'zoom-in') {
+      setOrbit(p => ({ ...p, zoom: Math.min(p.zoom * 1.18, 2.7) }));
+    } else if (command === 'pause') {
+      setPlaying(false);
+    } else {
+      manual({ view: 2, phase: .5, flow: true });
+    }
+  });
+
   const phaseName = frame.phase < 0.18 || frame.phase > 0.78 ? 'Diyastol' : 'Sistol';
-  const pair = <div className="model-pair">
+  const pair = <div className="model-pair" data-zoom={orbit.zoom} data-view={frame.view} data-playing={playing}>
     {(['healthy', 'diseased'] as const).map(variant =>
       <figure key={variant} className="specimen">
         {!blind && <figcaption>{variant === 'healthy' ? 'Sağlıklı kapak' : 'Daralmış kapak'}</figcaption>}

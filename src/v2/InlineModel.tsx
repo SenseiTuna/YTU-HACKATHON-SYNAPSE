@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState, type Ref } from 'react';
 import { Box, Film } from 'lucide-react';
 import embeddedStyles from './embeddedModel.css?inline';
 import type { SceneLink } from './scenePresets';
@@ -69,11 +69,11 @@ const openingViews: Partial<Record<string, string>> = {
   infarction: '&frame=0.603',
 };
 
-function ModelFrame({ src, title, organModel }: { src: string; title: string; organModel: boolean }) {
+function ModelFrame({ src, title, organModel, frameRef }: { src: string; title: string; organModel: boolean; frameRef?: Ref<HTMLIFrameElement> }) {
   const observer = useRef<ResizeObserver | null>(null);
   useEffect(() => () => observer.current?.disconnect(), []);
 
-  return <iframe className="case-model-frame" src={src} title={title + ' etkileşimli modeli'}
+  return <iframe ref={frameRef} className="case-model-frame" src={src} title={title + ' etkileşimli modeli'}
     onLoad={({ currentTarget: frame }) => {
       observer.current?.disconnect();
       const doc = frame.contentDocument;
@@ -94,8 +94,8 @@ function ModelFrame({ src, title, organModel }: { src: string; title: string; or
     }} />;
 }
 
-export function InlineModel({ id, page, title, embolismView = false, organModel = false, guidance }: {
-  id: string; page: string; title: string; embolismView?: boolean; organModel?: boolean; guidance?: SceneLink;
+export function InlineModel({ id, page, title, embolismView = false, organModel = false, guidance, frameRef }: {
+  id: string; page: string; title: string; embolismView?: boolean; organModel?: boolean; guidance?: SceneLink; frameRef?: Ref<HTMLIFrameElement>;
 }) {
   const recording = recordings[id];
   const available = hasWebGL2();
@@ -124,6 +124,6 @@ export function InlineModel({ id, page, title, embolismView = false, organModel 
         <video className="case-model-video" aria-label={title + ' sessiz kaydı'} controls playsInline muted preload="metadata"
           autoPlay={Boolean(guidance) && !matchMedia('(prefers-reduced-motion: reduce)').matches}
           src={alternate && variant ? variant[2] : recording} /></>
-      : <ModelFrame src={page + '?' + params} title={title} organModel={organModel} />}
+      : <ModelFrame src={page + '?' + params} title={title} organModel={organModel} frameRef={frameRef} />}
   </>;
 }

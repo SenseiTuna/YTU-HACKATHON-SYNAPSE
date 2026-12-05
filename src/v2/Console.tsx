@@ -11,6 +11,8 @@ import { categories, pathologies, pathologyCount, regions, type Pathology } from
 import { PathologySection } from './PathologySection';
 import { CaseReading } from './CaseReading';
 import { InlineModel, modelPages } from './InlineModel';
+import { isControlledModel, type SceneCommand } from './sceneControls';
+import { executeSceneCommands } from './sceneControlsBridge';
 import { caseGuides } from './caseGuides';
 import { OrganControls, OrganDetails, OrganMapLink, organRoute, readOrganRoute } from './OrganExplorer';
 import { organs, type OrganId } from './organCatalog';
@@ -204,6 +206,14 @@ export default function Console() {
   const modelId = pathology?.id ?? selection?.id;
   const caseName = modelId ? caseGuides[modelId]?.title ?? selection?.name ?? pathology?.name : undefined;
   const modelPage = modelId && modelPages[modelId];
+  const modelFrame = useRef<HTMLIFrameElement>(null);
+  function controlScene(commands: SceneCommand[], signal: AbortSignal) {
+    const frame = modelFrame.current;
+    if (!frame || !isControlledModel(modelId)) return Promise.resolve(false);
+    const route = window.location.hash;
+    return executeSceneCommands(frame, modelId, commands, signal,
+      () => modelFrame.current === frame && window.location.hash === route);
+  }
   const preset = readScenePreset(new URLSearchParams(query).get('sahne'));
   const guidance = preset && scenePresets[preset].model === modelId ? scenePresets[preset] : undefined;
   const organMap = atlas && !pathology;
@@ -442,7 +452,7 @@ export default function Console() {
           </div>}
           {modelPage && organMap && organControls}
           {modelPage && modelId
-            ? <><InlineModel key={modelId + (embolismView ? '-route' : '') + (guidance ? preset : '')} id={modelId} page={modelPage} embolismView={embolismView} organModel={organMap} guidance={guidance}
+            ? <><InlineModel key={modelId + (embolismView ? '-route' : '') + (guidance ? preset : '')} id={modelId} page={modelPage} embolismView={embolismView} organModel={organMap} guidance={guidance} frameRef={modelFrame}
                 title={caseGuides[modelId]?.title ?? selection?.name ?? pathology!.name} />
                 {organ && <a className="organ-map-link" href={organRoute(organ.id, undefined, system)}>Organ görünümüne dön</a>}</>
             : <><div className="panel-strip">
@@ -505,7 +515,7 @@ export default function Console() {
     </main>
     <AssistantTerminal key={(account?.id ?? 'guest') + '/' + recordRevision} caseId={modelId}
       caseName={caseName} account={account} launch={assistantLaunch}
-      telemetry={!atlas && useRecord ? summary : undefined} onTelemetryFocus={focusTelemetry} />
+      telemetry={!atlas && useRecord ? summary : undefined} onTelemetryFocus={focusTelemetry} onSceneControl={controlScene} />
     {dialog && <DataDialog close={() => setDialog(false)} onLoad={(data, name, review) => {
       setRecordRevision(value => value + 1); setAutomaticReview(review);
       setSamples(data); setUseRecord(true); setTelemetryFocus(undefined); setFile(name); setCursor(data.length - 1); setDialog(false); window.location.hash = 'telemetri';

@@ -9,6 +9,7 @@ import { getTelemetryOrgan, telemetryChannels, telemetryOrgans, type TelemetryOr
 import { clearHistory, listHistory, saveHistoryTurn, type AccountSession, type NewTurn, type SavedTurn } from './accountLibrary';
 import { ExplanationLevelSelect } from './ExplanationLevelSelect';
 import { readExplanationLevel, type ExplanationLevel } from './explanationLevel';
+import { isControlledModel, readSceneCommands, type SceneCommand } from './sceneControls';
 import './assistant.css';
 
 const emergencySource = 'https://orduiasb.saglik.gov.tr/TR-178704/112-acil-yardim-hangi-durumlarda-aranmali.html';
@@ -218,8 +219,9 @@ const guestLevelKey = 'vitruvian-explanation-level';
 
 const clampPanelWidth = (width: number) => Math.min(maximumPanelWidth, Math.max(minimumPanelWidth, width));
 
-export function AssistantTerminal({ caseId, caseName, telemetry, launch, account, onTelemetryFocus }: {
+export function AssistantTerminal({ caseId, caseName, telemetry, launch, account, onTelemetryFocus, onSceneControl }: {
   caseId?: string; caseName?: string; telemetry?: TelemetrySummary; launch: number; account?: AccountSession; onTelemetryFocus: FocusTelemetry;
+  onSceneControl: (commands: SceneCommand[], signal: AbortSignal) => Promise<boolean>;
 }) {
   const [open, setOpen] = useState(false);
   const [width, setWidth] = useState(380);
@@ -298,11 +300,39 @@ export function AssistantTerminal({ caseId, caseName, telemetry, launch, account
   async function send(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     const question = draft.trim();
-    if (!assistantEnabled || !question || controller.current || saving || unsaved) return;
+    if (!question || controller.current || saving || unsaved) return;
+    const commands = readSceneCommands(question);
+    if (!assistantEnabled && !commands) {
+      setError('Asistan bağlantısı henüz yapılandırılmadı.');
+      return;
+    }
     const request = new AbortController();
     const routeAtSend = window.location.hash;
     const mentions = findDiseaseMentions(question);
     const telemetryForTurn = attached ? telemetry : undefined;
+    if (commands) {
+      controller.current = request;
+      setPending(true);
+      setError('');
+      try {
+        const available = isControlledModel(caseId) && mentions.every(mention => mention.id === caseId);
+        const success = available && await onSceneControl(commands, request.signal);
+        if (request.signal.aborted || window.location.hash !== routeAtSend) return;
+        const text = !available
+          ? 'Bu komut için Parkinson, aort darlığı veya astımın ilgili 3B modelini aç.'
+          : !success ? 'Sahne komutu uygulanamadı. Etkileşimli 3B görünümün açık olduğunu kontrol et.'
+          : commands.map(command => ({
+            'zoom-in': 'Kamera yakınlaştırıldı.',
+            pause: 'Animasyon duraklatıldı.',
+            compare: 'Sağlıklı ve hastalıklı görünümler yan yana gösteriliyor.',
+          })[command]).join(' ');
+        setTurns(previous => [...previous, { question, answer: { text, sources: [] }, measurementContext: false }].slice(-12));
+        setDraft('');
+      } finally {
+        if (!request.signal.aborted) { setPending(false); controller.current = null; }
+      }
+      return;
+    }
     const skipFocus = declinesScene(question);
     const localScene = skipFocus || measurementContext ? undefined :
       mentions.length === 1 ? findCaseScene(mentions[0].id, question) :
@@ -405,7 +435,7 @@ export function AssistantTerminal({ caseId, caseName, telemetry, launch, account
         <button className="motion-button" onClick={() => void persistTurn(unsaved)}>Tekrar kaydet</button>
         <button className="motion-button" onClick={() => setUnsaved(undefined)}>Kaydetmeden devam et</button>
       </div>}
-      {assistantEnabled ? <form className="assistant-form" onSubmit={send}>
+      {assistantEnabled || isControlledModel(caseId) ? <form className="assistant-form" onSubmit={send}>
         <ExplanationLevelSelect value={explanationLevel} disabled={pending} onChange={level => {
           setLevelOverride(level);
           if (!account) {

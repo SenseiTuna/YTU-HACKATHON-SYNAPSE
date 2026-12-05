@@ -1,3 +1,4 @@
+import { useEmbeddedSceneControls } from '../../v2/sceneControlsBridge';
 import { Canvas, useThree } from '@react-three/fiber';
 import { Focus, Minus, Pause, Play, Plus, RotateCcw, RotateCw } from 'lucide-react';
 import { Component, useEffect, useLayoutEffect, useMemo, useRef, useState, type Dispatch, type PointerEvent, type ReactNode, type RefObject, type SetStateAction } from 'react';
@@ -330,7 +331,20 @@ function Preview() {
     setPlaying(true);
   }
 
-  const grid = <div className="parkinson-specimens" data-pair={variants.length === 2} data-view={frame.view}
+  useEmbeddedSceneControls(inline && !capture, 'parkinson', command => {
+    if (command === 'zoom-in') {
+      setPose(p => ({ ...p, zoom: clamp(p.zoom * 1.18, .72, 2.15) }));
+    } else {
+      setPlaying(false);
+      setImpulsing(false);
+      if (command === 'compare') {
+        setStory(false);
+        setFrame(current => ({ ...current, view: 'pathway', loss: 1 }));
+      }
+    }
+  });
+
+  const grid = <div className="parkinson-specimens" data-zoom={pose.zoom} data-pair={variants.length === 2} data-view={frame.view}
     data-loss={frame.loss} data-phase={frame.phase} data-particles={frame.particles} data-playing={playing}
     data-impulsing={impulsing} data-time-ms={story ? clock.current : undefined}>
     {variants.map(diseased => <Specimen key={String(diseased)} model={{ ...frame, loss: diseased ? frame.loss : 0, diseased }}
