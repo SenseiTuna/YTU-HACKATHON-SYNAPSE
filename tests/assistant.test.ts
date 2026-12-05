@@ -98,6 +98,17 @@ test('asistan ölçümü iyi veya normal diye sınıflandırırsa yanıtı doğr
   assert.equal(answer.model, undefined);
 });
 
+test('English measurement responses keep the numeric summary and safe explanation in English', async () => {
+  const result = await worker.fetch(request({ locale: 'en', kind: 'review', telemetry }), {
+    ...env, AI: { run: async () => ({ response: 'The measurements look good and normal.' }) },
+  });
+  const answer = await result.json();
+  assert.equal(result.status, 200);
+  assert.match(answer.text, /Pulse: 3 recordings\. Average 72 bpm/);
+  assert.match(answer.text, /heartbeats per minute/);
+  assert.doesNotMatch(answer.text, /normal|iyi|atım/);
+});
+
 test('katalog otuz beş modeli kapsar ve büyütülen model erişimi doğru rotaları üretir', async () => {
   assert.equal(new Set(Object.values(scenePresets).map(scene => scene.model)).size, 35);
   assert.equal(readScenePreset('https://example.com/'), undefined);

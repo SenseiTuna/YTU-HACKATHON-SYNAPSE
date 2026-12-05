@@ -1,5 +1,6 @@
 import type { TelemetrySample } from './telemetry';
 import { telemetryChannels, type TelemetryChannel } from './telemetryChannels';
+import { appLanguage } from './locale';
 
 const endpoint = import.meta.env.VITE_ASSISTANT_URL?.trim() || (import.meta.env.DEV ? '/api/assistant' : '');
 export const assistantEnabled = Boolean(endpoint);
@@ -36,7 +37,7 @@ type AssistantRequest = { kind: 'chat'; caseId?: string; messages: AssistantMess
 export async function askAssistant(body: AssistantRequest, signal: AbortSignal): Promise<AssistantAnswer> {
   if (!endpoint) throw new Error('Asistan bağlantısı henüz yapılandırılmadı.');
   const response = await fetch(endpoint, {
-    method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body),
+    method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ ...body, locale: appLanguage }),
     signal: AbortSignal.any([signal, AbortSignal.timeout(45_000)]),
   });
   if (!response.ok) {

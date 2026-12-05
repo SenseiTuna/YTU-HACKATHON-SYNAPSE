@@ -4,6 +4,7 @@ import { findNamedCase } from './caseMatching';
 import { caseGuides } from './caseGuides';
 import { organRoute } from './OrganExplorer';
 import { organCases, organs } from './organCatalog';
+import { pathologies } from './pathologies';
 import { findCaseScene } from './scenePresets';
 
 const normalize = (text: string) => text.toLocaleLowerCase('tr').normalize('NFKD')
@@ -18,13 +19,14 @@ export function relatedAtlasOrgans(question: string) {
   const normalized = ' ' + normalize(question) + ' ';
   return organEntries.filter(item => item.names.some(name => name.length >= 4 && normalized.includes(' ' + name + ' '))).slice(0, 2);
 }
-const caseEntries = organCases.flatMap(item => {
+const remainingCases = pathologies.filter(item => !organCases.some(organCase => organCase.id === item.id));
+const caseEntries = [...organCases, ...remainingCases].flatMap(item => {
   const scene = findCaseScene(item.id);
   if (!scene) return [];
   const title = caseGuides[item.id]?.title ?? item.name;
   return [{
     id: item.id, title, label: 'Hastalık modeli', href: scene.href,
-    names: [title, item.name, ...item.structures].map(normalize),
+    names: [title, item.name, ...('structures' in item ? item.structures : [])].map(normalize),
   }];
 });
 

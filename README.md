@@ -2,9 +2,11 @@
 
 Vitruvian, Synapse ekibinin YTU Startup House & Meta Student Hackathon için geliştirdiği Türkçe anatomi ve hastalık atlasıdır. Beş vücut sistemini, 35 etkileşimli hastalık modelini, klinik kaynakları ve Meta Llama destekli sağlık asistanını aynı uygulamada bir araya getirir.
 
-[Vitruvian v2’yi aç](https://senseituna.github.io/YTU-HACKATHON-SYNAPSE/v2/#atlas) · [Canlı Telemetri](https://senseituna.github.io/YTU-HACKATHON-SYNAPSE/v2/#telemetri) · [İlk sürüm](https://senseituna.github.io/YTU-HACKATHON-SYNAPSE/)
+[Vitruvian v2’yi aç](https://senseituna.github.io/YTU-HACKATHON-SYNAPSE/v2/#atlas) · [English](https://senseituna.github.io/YTU-HACKATHON-SYNAPSE/v2/en/#atlas) · [Canlı Telemetri](https://senseituna.github.io/YTU-HACKATHON-SYNAPSE/v2/#telemetri) · [İlk sürüm](https://senseituna.github.io/YTU-HACKATHON-SYNAPSE/)
 
 ## Uygulamada neler var?
+
+Üst çubuktaki **EN / TR** bağlantısı açık organı veya vakayı koruyarak dili değiştirir. İngilizce sürüm atlası, model kontrollerini, klinik açıklamaları, telemetriyi ve hesap ekranlarını kapsar. Kullanıcıların yazdığı kayıtlı sohbetler kendi dillerinde gösterilir. [English README](README.en.md)
 
 | Bölüm | Kullanım |
 | --- | --- |
@@ -94,6 +96,8 @@ Derlemede `VITE_SUPABASE_URL` ve `VITE_SUPABASE_PUBLISHABLE_KEY` değerlerini ay
 
 [Favori ve geçmiş migrasyonunu](supabase/migrations/20261205100000_create_account_library.sql) SQL Editor’da bir kez çalıştır. Hologramda veya hastalık atlasında yıldız düğmesi açık organı ya da modeli hesaba kaydeder. Kaydedilenler **Profilim → Favoriler** altında açılır veya kaldırılır.
 
+[Üyelik migrasyonu](supabase/migrations/20261205110000_create_memberships.sql) üyelik dönemini ve ileride kullanılabilecek özellik yetkilerini tutar. Kullanıcılar kendi üyelik kayıtlarını okuyabilir. Yetkilerin yönetimi sunucu tarafına ayrılmıştır. **Profilim → Üyelik** bölümünde açık erişim veya mevcut üyelik durumu görünür. Bu aşamada Vitruvian’ın mevcut özellikleri ücretsiz erişime açıktır.
+
 Asistanın **Yeni sohbetleri hesabıma kaydet** seçeneği başlangıçta kapalıdır. Açtığında tamamlanan yeni soru ve yanıtlar hesabına kaydedilir. **Sohbet geçmişi** kayıtları, kaynakları ve varsa model bağlantısını gösterir. Buradan bir kaydı ya da tüm geçmişi silebilirsin. Ölçüm özeti kullanılan sohbetler ve o konuşmadaki takip soruları geçmişe eklenmez. **Yeni sohbet** etkin konuşma bağlamını temizler.
 
 ## Mimari ve yeni vaka ekleme
@@ -137,7 +141,7 @@ timestamp,bpm,systolic,diastolic,spo2,hrv,resistance,ecg
 
 ~~~sh
 npm test
-npm run build
+npm run build:site
 npx playwright install chromium
 npm run test:e2e
 ~~~

@@ -100,6 +100,7 @@ svg { flex: none; vertical-align: middle; }
 @keyframes link-status { 50% { opacity: .45; } }
 .hud-button, .icon-button { display: inline-flex; justify-content: center; align-items: center; gap: 8px; min-height: 40px; border: 1px solid var(--line); background: var(--surface-raised); color: var(--text); padding: 0 12px; white-space: nowrap; }
 .icon-button { width: 40px; padding: 0; }
+.language-toggle { width: auto; padding: 0 8px; gap: 4px; font-size: .7rem; }
 .hud-button:hover, .icon-button:hover, .hud-button.primary { background: var(--cyan-wash); border-color: var(--blue); color: var(--cyan-soft); }
 .hud-button.primary { font-weight: 650; }
 
@@ -298,6 +299,7 @@ h1 { font-size: clamp(1.8rem, 3.1vw, 2.72rem); font-weight: 600; letter-spacing:
   .lens { min-height: 485px; }
 }
 @media (max-width: 600px) {
+  .language-toggle svg { display: none; }
   .command-inner { flex-wrap: wrap; gap: 0 8px; min-height: 0; padding-top: 12px; }
   .command-tabs { display: grid; grid-template-columns: 1fr 1fr; width: 100%; order: 3; margin-top: 8px; }
   .command-tabs a { white-space: normal; justify-content: center; min-height: 48px; padding: 8px 4px; font-size: .75rem; gap: 4px; }

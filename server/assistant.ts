@@ -21,6 +21,23 @@ Yalnızca listelenen ölçüm türlerini kullan. Uygulama dosyanın sayıların�
 Etkinlik ortalaması tekil nabız ölçümü değildir. SpO₂ varsa kandaki oksijen doygunluğu tahmini olduğunu ve sensör ölçümünün yanılabileceğini belirt. HRV varsa atımlar arasındaki süre değişkenliği olarak açıkla. Sistolik ve diyastolik değerlerin aynı anda ölçüldüğünü varsayma.
 Ölçüm yorumunda bir hastalığı kişiye bağlama ve değerleri iyi, kötü veya normal diye sınıflandırma. Organ görünümü anatomi şemasıdır.`;
 
+const englishTelemetryInstructions = `Explain the recorded measurement types in plain English. Describe the organ's role and what the file cannot tell us.
+The app displays the numbers separately. Do not invent numbers, thresholds, trends, symptoms, measurements, diagnoses, or a personal risk class.
+Pulse oximetry estimates blood oxygen saturation and sensor readings can be inaccurate. HRV describes variation in time between heartbeats. An activity average is different from a single pulse reading. The hologram is an anatomical illustration.`;
+
+const englishLabels: Record<TelemetryChannel, string> = {
+  bpm: 'Pulse', activityBpm: 'Average activity pulse', systolic: 'Systolic blood pressure',
+  diastolic: 'Diastolic blood pressure', spo2: 'Oxygen saturation (SpO₂)', hrv: 'Heart rate variability (HRV)',
+};
+const englishMeaning: Record<TelemetryChannel, string> = {
+  bpm: 'Pulse is the number of heartbeats per minute.',
+  activityBpm: 'Average activity pulse summarizes the heart rate recorded during an activity.',
+  systolic: 'Systolic pressure is the pressure in the arteries when the heart contracts.',
+  diastolic: 'Diastolic pressure is the pressure in the arteries when the heart relaxes between beats.',
+  spo2: 'SpO₂ estimates blood oxygen saturation. The lungs help oxygenate the blood, and sensor readings can be inaccurate.',
+  hrv: 'Heart rate variability describes variation in time between heartbeats.',
+};
+
 function record(value: unknown): Record<string, unknown> | undefined {
   return value && typeof value === 'object' && !Array.isArray(value) ? value as Record<string, unknown> : undefined;
 }
@@ -47,8 +64,14 @@ function readSummary(value: unknown) {
   return { sampleCount, metrics: [...metrics.values()] };
 }
 
-function describeTelemetry(summary: NonNullable<ReturnType<typeof readSummary>>) {
-  const number = new Intl.NumberFormat('tr-TR', { maximumFractionDigits: 2 });
+function describeTelemetry(summary: NonNullable<ReturnType<typeof readSummary>>, english: boolean) {
+  const number = new Intl.NumberFormat(english ? 'en-US' : 'tr-TR', { maximumFractionDigits: 2 });
+  const unitFor = (unit: string) => english && unit === 'atım/dk' ? 'bpm' : unit;
+  if (english) return summary.metrics.map(({ channel, unit, min, max, mean, count }) =>
+    count === 1 ? `${englishLabels[channel]}: one recording at ${number.format(mean)} ${unitFor(unit)}.`
+      : `${englishLabels[channel]}: ${number.format(count)} recordings. Average ${number.format(mean)} ${unitFor(unit)}` +
+        (min === max ? '.' : `, range ${number.format(min)}–${number.format(max)} ${unitFor(unit)}.`),
+  ).join('\n');
   return summary.metrics.map(({ label, unit, min, max, mean, count }) =>
     count === 1 ? `${label} için bir kayıt var: ${number.format(mean)} ${unit}.`
       : `${label} için ${number.format(count)} kayıt var. Ortalama ${number.format(mean)} ${unit}` +
@@ -65,11 +88,15 @@ const measurementMeaning: Record<TelemetryChannel, string> = {
   hrv: 'HRV, kalp atımları arasındaki sürenin ne kadar değiştiğini ifade eder.',
 };
 
-function usableTelemetryExplanation(text: string, requiresOximeterContext: boolean) {
-  const plain = text.toLocaleLowerCase('tr').replace(/\[k\d+\]|sp[o0][2₂]/g, '');
-  const hasIllustratedLimits = /tahmin|yaklaşık/.test(plain) && /sensör|cihaz/.test(plain) && /sapma|yanıl|hata|ölçüm sınır/.test(plain);
-  return (!requiresOximeterContext || hasIllustratedLimits) &&
-    !/\p{N}|normal|\biyi|kötü|ideal|tehlike|endişe veric|sağlıklı|hipoksemi|hipertansiyon|aritmi|düşük|yüksek|yeterli|mükemmel/u.test(plain);
+function usableTelemetryExplanation(text: string, requiresOximeterContext: boolean, english: boolean) {
+  const plain = text.toLocaleLowerCase(english ? 'en' : 'tr').replace(/\[k\d+\]|sp[o0][2₂]/g, '');
+  const hasIllustratedLimits = english
+    ? /estimat|approximat/.test(plain) && /sensor|device/.test(plain) && /inaccur|error|limit/.test(plain)
+    : /tahmin|yaklaşık/.test(plain) && /sensör|cihaz/.test(plain) && /sapma|yanıl|hata|ölçüm sınır/.test(plain);
+  const classification = english
+    ? /\b(?:normal|good|bad|healthy|dangerous|ideal|low|high|excellent|adequate|hypertension|hypoxemia|arrhythmia)\b/
+    : /normal|\biyi|kötü|ideal|tehlike|endişe veric|sağlıklı|hipoksemi|hipertansiyon|aritmi|düşük|yüksek|yeterli|mükemmel/;
+  return (!requiresOximeterContext || hasIllustratedLimits) && !/\p{N}/u.test(plain) && !classification.test(plain);
 }
 
 function readMessages(value: unknown): Message[] | undefined {
@@ -116,6 +143,7 @@ export default {
       body += decoder.decode();
       const input = record(JSON.parse(body));
       if (!input || (input.kind !== 'review' && input.kind !== 'chat')) return reply(400, {});
+      const english = input.locale === 'en';
       const summary = readSummary(input.telemetry);
       const messages = input.kind === 'chat' ? readMessages(input.messages) : [];
       if (!messages || ((input.kind === 'review' || input.telemetry !== undefined) && !summary)) return reply(400, {});
@@ -144,22 +172,30 @@ export default {
       }
       const sources = [...allSources].map(([url, title]) => ({ url, title }));
       const userInput: Message[] = input.kind === 'review'
-        ? [{ role: 'user', content: 'Dosyadaki ölçümleri, ilgili organların rolünü ve eksik bağlamı en fazla üç kısa paragrafta açıkla.' }]
+        ? [{ role: 'user', content: english
+          ? 'In simple English, explain the recorded measurement types, the organs involved, and the missing context.'
+          : 'Dosyadaki ölçümleri, ilgili organların rolünü ve eksik bağlamı en fazla üç kısa paragrafta açıkla.' }]
         : messages;
       const system = instructions +
         (namedCase ? '\nKullanıcının söz ettiği hastalık atlas kataloğunda şu vakaya karşılık gelir: ' + namedCase.title + '. Önce sorusunu bu vakanın klinik bilgilerine dayanarak yanıtla.' : '') +
         (context.length ? '\nAtlas vaka bilgisi: ' + JSON.stringify(context) : '') +
         (sources.length ? '\nAtıf numaraları: ' + JSON.stringify(sources.map(({ title }, index) => [index + 1, title])) : '') +
-        (summary ? '\n' + telemetryInstructions + '\nDosyada bulunan ölçüm türleri: ' +
-          JSON.stringify(summary.metrics.map(({ label, unit, organ }) => ({ label, unit, organ }))) +
-          '\nÖzet; ölçüm koşulu, örnek sıralaması, belirtiler veya tıbbi öykü içermiyor.' : '');
+        (english && !summary ? '\nAnswer in clear English unless the user explicitly requests another language. Translate Turkish atlas context before using it.' : '') +
+        (summary ? '\n' + (english ? englishTelemetryInstructions : telemetryInstructions) + '\n' +
+          JSON.stringify(summary.metrics.map(({ channel, label, unit, organ }) => english
+            ? { label: englishLabels[channel], unit: unit === 'atım/dk' ? 'bpm' : unit, organ: channel === 'spo2' ? 'Lungs' : 'Heart' }
+            : { label, unit, organ })) +
+          (english ? '\nThe file summary has no measurement conditions, sample order, symptoms, or medical history.'
+            : '\nÖzet; ölçüm koşulu, örnek sıralaması, belirtiler veya tıbbi öykü içermiyor.') : '');
       const { text, scene } = await generateWithLlama(env.AI, [{ role: 'system', content: system }, ...userInput],
         input.kind === 'review' ? 300 : 450,
         mentions.length > 1 ? [] : cases.slice(0, 1).map(entry => entry.id), Boolean(namedCase));
-      const generated = !summary || usableTelemetryExplanation(text, summary.metrics.some(metric => metric.channel === 'spo2'));
-      const explanation = !generated && summary ? summary.metrics.map(metric => measurementMeaning[metric.channel]).join(' ') +
-        '\n\nÖlçüm koşulları ve örneklerin sırası bu özette yer almaz.' : text;
-      const result = formatSources((summary ? describeTelemetry(summary) + '\n\n' : '') + explanation, sources);
+      const generated = !summary || usableTelemetryExplanation(text, summary.metrics.some(metric => metric.channel === 'spo2'), english);
+      const explanation = !generated && summary
+        ? summary.metrics.map(metric => (english ? englishMeaning : measurementMeaning)[metric.channel]).join(' ') +
+          (english ? '\n\nThe summary does not include measurement conditions or the order of samples.'
+            : '\n\nÖlçüm koşulları ve örneklerin sırası bu özette yer almaz.') : text;
+      const result = formatSources((summary ? describeTelemetry(summary, english) + '\n\n' : '') + explanation, sources);
       const references = [...result.sources, ...sources.filter(source => !result.sources.some(ref => ref.url === source.url))];
       if (summary) references.push(emergencySource);
       if (input.kind === 'chat' && !sources.length) references.push(healthTopics);

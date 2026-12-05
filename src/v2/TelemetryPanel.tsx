@@ -1,8 +1,9 @@
 import { useEffect, useRef } from 'react';
 import { Activity, ArrowDownRight, Gauge, HeartPulse, Waves } from 'lucide-react';
 import { profiles, pulsePressure, type TelemetrySample } from './telemetry';
+import { formatLocale } from './locale';
 
-export const number = new Intl.NumberFormat('tr-TR', { maximumFractionDigits: 1 });
+export const number = new Intl.NumberFormat(formatLocale, { maximumFractionDigits: 1 });
 
 function demoTrace(bpm: number) {
   const beatLength = 180 * 68 / bpm;
@@ -100,7 +101,7 @@ export function TelemetryPanel({ profile, setProfile, samples, cursor, setCursor
       </div>
       <Waveform samples={samples} position={cursor} bpm={current.bpm} moving={moving} />
       {!demo && <label className="record-scrub">Ölçüm zamanı
-        <time dateTime={samples[cursor].timestamp}>{new Date(samples[cursor].timestamp).toLocaleString('tr-TR')}</time>
+        <time dateTime={samples[cursor].timestamp}>{new Date(samples[cursor].timestamp).toLocaleString(formatLocale)}</time>
         <input type="range" min={0} max={samples.length - 1} value={cursor} disabled={samples.length < 2}
           onChange={(event) => setCursor(Number(event.target.value))} />
       </label>}

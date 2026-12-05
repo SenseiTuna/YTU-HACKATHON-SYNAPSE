@@ -4,7 +4,7 @@ import {
 } from 'react';
 import {
   Activity, ArrowDown, ArrowLeft, ArrowRight, ArrowUp, ArrowUpRight, CircleDot, Crosshair, Focus,
-  Layers3, Minus, Moon, Pause, Play, Plus, Radio, RotateCcw, ScanLine, ShieldAlert, Sun, Upload, Wifi, X,
+  Languages, Layers3, Minus, Moon, Pause, Play, Plus, Radio, RotateCcw, ScanLine, ShieldAlert, Sun, Upload, Wifi, X,
 } from 'lucide-react';
 import { useCardiacCycle } from '../atlas/useCardiacCycle';
 import { categories, pathologies, pathologyCount, regions, type Pathology } from './pathologies';
@@ -23,6 +23,7 @@ import { FavoriteButton, useFavorites } from './Favorites';
 import type { AccountSession } from './accountLibrary';
 import { parseTelemetry, profiles, type TelemetrySample } from './telemetry';
 import { telemetryOrgans, type TelemetryOrgan } from './telemetryChannels';
+import { english, languageUrl, rememberLanguage } from './locale';
 import type { ScanLayers } from './ScannerScene';
 import './hud.css';
 
@@ -363,6 +364,11 @@ export default function Console() {
         </nav>
         <div className="command-status">
           <span><i aria-hidden="true" /> Sistem çevrimiçi</span>
+          <a className="icon-button language-toggle" href={languageUrl(english ? 'tr' : 'en')}
+            lang={english ? 'tr' : 'en'} hrefLang={english ? 'tr' : 'en'}
+            aria-label={english ? 'Türkçe' : 'English'} onClick={() => rememberLanguage(english ? 'tr' : 'en')}>
+            <Languages size={15} aria-hidden="true" /><b>{english ? 'TR' : 'EN'}</b>
+          </a>
           <button type="button" className="icon-button" aria-label="Açık tema" aria-pressed={lightTheme}
             title={lightTheme ? 'Koyu temaya geç' : 'Açık temaya geç'} onClick={() => setLightTheme(value => !value)}>
             {lightTheme ? <Moon size={17} /> : <Sun size={17} />}

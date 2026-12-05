@@ -9,8 +9,9 @@
   "scripts": {
     "dev": "vite --host 0.0.0.0",
     "build": "tsc --noEmit && vite build",
+    "build:site": "npm run build && vite build --mode english --outDir dist/en --emptyOutDir",
     "preview": "vite preview --host 0.0.0.0",
-    "deploy": "npm run build && gh-pages --dist dist --dest v2 --message \"Vitruvian v2 telemetri önizlemesini yayımla\"",
+    "deploy": "npm run build:site && gh-pages --dist dist --dest v2 --message \"Vitruvian v2 sürümünü yayımla\"",
     "test": "node --disable-warning=ExperimentalWarning --experimental-strip-types --test tests/*.test.ts",
     "test:e2e": "playwright test"
   },

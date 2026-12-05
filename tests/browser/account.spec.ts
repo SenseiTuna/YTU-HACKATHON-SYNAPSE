@@ -38,7 +38,7 @@ test('kayıt, giriş, profil düzenleme ve çıkış atlas içinde çalışır',
       return route.fulfill({ headers, json: { user } });
     }
     if (url.pathname === '/auth/v1/logout') return route.fulfill({ status: 204, headers });
-    if (url.pathname === '/rest/v1/favorites') return route.fulfill({ headers, json: [] });
+    if (['/rest/v1/favorites', '/rest/v1/account_memberships'].includes(url.pathname)) return route.fulfill({ headers, json: [] });
     if (url.pathname === '/rest/v1/profiles') {
       expect(request.headers().authorization).toBe('Bearer test-access');
       if (request.method() === 'POST') {

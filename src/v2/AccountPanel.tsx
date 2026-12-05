@@ -3,19 +3,21 @@ import { UserRound, X } from 'lucide-react';
 import { useEffect, useRef, useState, type Dispatch, type FormEvent, type SetStateAction } from 'react';
 import { FavoriteList, type FavoritesState } from './Favorites';
 import type { AccountSession } from './accountLibrary';
+import { appLanguage, languageUrl, rememberLanguage, siteHome } from './locale';
+import { MembershipPanel } from './MembershipPanel';
 import './account.css';
 
 const supabase = createClient(import.meta.env.VITE_SUPABASE_URL, import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY, {
   auth: { flowType: 'pkce', skipAutoInitialize: true },
 });
-const returnUrl = new URL(import.meta.env.BASE_URL, window.location.href).href;
+const returnUrl = siteHome().href;
 const callback = new URLSearchParams(window.location.search);
 const hasCallback = callback.has('code') || callback.has('error');
 type Mode = 'login' | 'register' | 'forgot' | 'recover';
 type Theme = 'system' | 'light' | 'dark';
-type Profile = { display_name: string; username: string | null; theme: Theme };
-const defaultProfile: Profile = { display_name: '', username: null, theme: 'system' };
-const profileColumns = 'display_name,username,theme';
+type Profile = { display_name: string; username: string | null; theme: Theme; language: 'tr' | 'en' };
+const defaultProfile: Profile = { display_name: '', username: null, theme: 'system', language: appLanguage };
+const profileColumns = 'display_name,username,theme,language';
 const titles = {
   login: 'Giriş yap', register: 'Kayıt ol', forgot: 'Şifremi unuttum', recover: 'Yeni şifre belirle',
 };
@@ -38,6 +40,7 @@ function ProfileForm({ user, setLightTheme }: { user: User; setLightTheme: (ligh
   const [notice, setNotice] = useState('');
   const [busy, setBusy] = useState(false);
   const [hasProfile, setHasProfile] = useState(false);
+  const [languageChanged, setLanguageChanged] = useState(false);
   const [attempt, setAttempt] = useState(0);
 
   useEffect(() => {
@@ -76,6 +79,10 @@ function ProfileForm({ user, setLightTheme }: { user: User; setLightTheme: (ligh
       setProfile(next);
       setLightTheme(isLightTheme(next.theme));
       setNotice('Profil kaydedildi.');
+      if (languageChanged && next.language !== appLanguage) {
+        rememberLanguage(next.language);
+        window.location.assign(languageUrl(next.language));
+      }
     } catch { setError('Bağlantı kurulamadı. Tekrar dene.'); }
     finally { setBusy(false); }
   }
@@ -98,6 +105,13 @@ function ProfileForm({ user, setLightTheme }: { user: User; setLightTheme: (ligh
           <label>Tema<select value={profile.theme}
             onChange={event => setProfile({ ...profile, theme: event.target.value as Theme })}>
             <option value="system">Cihaz teması</option><option value="dark">Koyu</option><option value="light">Açık</option>
+          </select></label>
+          <label>Dil<select value={profile.language}
+            onChange={event => {
+              setLanguageChanged(true);
+              setProfile({ ...profile, language: event.target.value as Profile['language'] });
+            }}>
+            <option value="tr" lang="tr">Türkçe</option><option value="en" lang="en">English</option>
           </select></label>
           <button className="hud-button primary">{busy ? 'Kaydediliyor…' : 'Profili kaydet'}</button>
         </fieldset>
@@ -213,6 +227,7 @@ export default function AccountPanel({ setLightTheme, setAccount, favorites }: {
         {notice && <p role="status">{notice}</p>}
         {user === undefined ? <p role="status">Oturum kontrol ediliyor…</p> : showProfile ? <>
           <ProfileForm key={user.id} user={user} setLightTheme={setLightTheme} />
+          <MembershipPanel key={'membership/' + user.id} account={{ id: user.id, client: supabase }} />
           <FavoriteList favorites={favorites} close={() => setOpen(false)} />
           <button type="button" className="hud-button" disabled={busy} onClick={() => void signOut()}>Çıkış yap</button>
         </> : <form onSubmit={submit} className="account-form">

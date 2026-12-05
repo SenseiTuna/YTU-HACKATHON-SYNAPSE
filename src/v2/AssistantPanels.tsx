@@ -4,12 +4,13 @@ import { askAssistant, assistantEnabled, type AssistantAnswer, type AssistantMes
 import { findCaseScene, findFocusedScene, readSceneLink } from './scenePresets';
 import { declinesScene, findDiseaseMentions } from './caseMatching';
 import { relatedAtlasOrgans } from './AtlasSearch';
+import { formatLocale, sourceTitle } from './locale';
 import { getTelemetryOrgan, telemetryChannels, telemetryOrgans, type TelemetryOrgan } from './telemetryChannels';
 import { clearHistory, listHistory, saveHistoryTurn, type AccountSession, type NewTurn, type SavedTurn } from './accountLibrary';
 import './assistant.css';
 
 const emergencySource = 'https://orduiasb.saglik.gov.tr/TR-178704/112-acil-yardim-hangi-durumlarda-aranmali.html';
-const number = new Intl.NumberFormat('tr-TR', { maximumFractionDigits: 1 });
+const number = new Intl.NumberFormat(formatLocale, { maximumFractionDigits: 1 });
 type FocusTelemetry = (organ: TelemetryOrgan, reveal?: boolean) => void;
 
 function Answer({ answer, question }: { answer: AssistantAnswer; question?: string }) {
@@ -25,8 +26,8 @@ function Answer({ answer, question }: { answer: AssistantAnswer; question?: stri
       {inline.map(({ end, index, url, title }) => {
         const excerpt = chars.slice(cursor, end).join('');
         cursor = end!;
-        return <Fragment key={index}>{excerpt}<a className="assistant-citation" href={url} title={title}
-          aria-label={'Kaynak ' + (index + 1) + ' · ' + title} target="_blank" rel="noreferrer">[{index + 1}]</a></Fragment>;
+        return <Fragment key={index}>{excerpt}<a className="assistant-citation" href={url} title={sourceTitle(title)}
+          aria-label={'Kaynak ' + (index + 1) + ' · ' + sourceTitle(title)} target="_blank" rel="noreferrer">[{index + 1}]</a></Fragment>;
       })}
       {chars.slice(cursor).join('')}
     </p>
@@ -37,7 +38,7 @@ function Answer({ answer, question }: { answer: AssistantAnswer; question?: stri
     </nav>}
     {answer.sources.length > 0 && <ul className="assistant-sources" aria-label="Yanıt kaynakları">
       {answer.sources.map(({ title, url }, index) => <li key={url + index}><a href={url} target="_blank" rel="noreferrer">
-        {index + 1}. {title} <ArrowUpRight size={13} /></a></li>)}
+        {index + 1}. {sourceTitle(title)} <ArrowUpRight size={13} /></a></li>)}
     </ul>}
     {answer.model && <small className="assistant-note" title={answer.model}>
       {answer.model === '@cf/meta/llama-3.3-70b-instruct-fp8-fast' ? 'Meta Llama 3.3 70B · Cloudflare Workers AI' : answer.model}
@@ -116,7 +117,7 @@ type Turn = {
   navigation?: { from: string } & ({ href: string } | { organ: TelemetryOrgan });
 };
 
-const historyDate = new Intl.DateTimeFormat('tr-TR', { dateStyle: 'medium', timeStyle: 'short' });
+const historyDate = new Intl.DateTimeFormat(formatLocale, { dateStyle: 'medium', timeStyle: 'short' });
 
 function ConversationHistory({ account, clearCurrent }: { account: AccountSession; clearCurrent: () => void }) {
   const [items, setItems] = useState<SavedTurn[]>();

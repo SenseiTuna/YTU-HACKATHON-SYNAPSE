@@ -1,0 +1,27 @@
+# Vitruvian
+
+Vitruvian is a Turkish and English anatomy and disease atlas developed by Synapse for the YTU Startup House & Meta Student Hackathon. It combines an interactive hologram, 35 disease models, clinical explanations, telemetry, and a Meta Llama–powered assistant.
+
+[Open the English atlas](https://senseituna.github.io/YTU-HACKATHON-SYNAPSE/v2/en/#atlas) · [Open telemetry](https://senseituna.github.io/YTU-HACKATHON-SYNAPSE/v2/en/#telemetri) · [Turkish documentation](README.md)
+
+## Using Vitruvian
+
+- Search for an organ, anatomical structure, or disease. Select a result to open it in the same atlas. Use the language toggle to keep the current view while switching languages.
+- Open **Health Assistant** to ask about a condition. When the answer is ready, a matching disease can open in the hologram with its animation. Source links appear alongside answers.
+- Use **Import data** to open a timestamped CSV or JSON file, an Apple Health XML export, or a TCX file containing timed heart-rate samples. If you opt in, Cloudflare receives the measurement summary and Vitruvian highlights the relevant organ. Raw files stay in the browser.
+- Sign in to save favorites and optionally save new chats to your account. **My profile → Membership** shows your membership status. Vitruvian is currently free to use.
+
+## Build and deploy
+
+Use Node.js 22.12 or later.
+
+```sh
+npm ci
+npm test
+npm run build:site
+npm run preview
+```
+
+The Turkish release is in `dist/` and the English release is in `dist/en/`. Set the public deployment variables in [.env.example](.env.example) before building. Apply the Supabase migrations in order for account features. The [membership migration](supabase/migrations/20261205110000_create_memberships.sql) creates membership and entitlement tables. Users can read their own rows. The database retains control over grant creation. See the [deployment guide](README.md#yayım) for GitHub Pages and Cloudflare Workers.
+
+The English text catalog lives in [localization/en.json](localization/en.json). Run `node --experimental-strip-types scripts/localization-keys.ts` to list translation candidates when adding product copy.

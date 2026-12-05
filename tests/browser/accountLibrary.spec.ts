@@ -27,7 +27,7 @@ test('favoriler ve isteğe bağlı sohbet geçmişi hesapla gider, farklı hesab
     const userId = request.headers().authorization?.slice('Bearer test-'.length);
     expect(Object.values(users)).toContain(userId);
     if (request.method() !== 'POST') expect(url.searchParams.get('user_id')).toBe('eq.' + userId);
-    if (url.pathname === '/rest/v1/profiles') return route.fulfill({ headers, json: [] });
+    if (['/rest/v1/profiles', '/rest/v1/account_memberships'].includes(url.pathname)) return route.fulfill({ headers, json: [] });
     if (url.pathname === '/rest/v1/favorites') {
       if (request.method() === 'POST') {
         const row = request.postDataJSON() as Favorite;

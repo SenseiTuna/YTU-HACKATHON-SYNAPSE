@@ -5,10 +5,13 @@ import { ClinicalReading } from './CaseReading';
 import type { ReactNode } from 'react';
 
 export const systemNames = ['Dolaşım', 'Solunum', 'Sindirim', 'Boşaltım', 'Sinir'];
+const systemIds = ['circulatory', 'respiratory', 'digestive', 'urinary', 'nervous'];
+const olderSystemIds = ['dolasim', 'solunum', 'sindirim', 'bosaltim', 'sinir'];
 
 export function organRoute(organ?: OrganId, caseId?: string, system?: string) {
   const path = organ ? '/organ/' + organ + (caseId ? '/' + caseId : '') : '';
-  return '#atlas' + path + (system ? '?sistem=' + encodeURIComponent(system) : '');
+  const filter = system && systemIds[systemNames.indexOf(system)];
+  return '#atlas' + path + (filter ? '?sistem=' + filter : '');
 }
 
 export function readOrganRoute(route: string) {
@@ -16,7 +19,9 @@ export function readOrganRoute(route: string) {
   const [, segment, organId, caseId] = path.split('/');
   const organ = segment === 'organ' ? organs.find(item => item.id === organId) : undefined;
   const selection = organCases.find(item => item.id === caseId && organ && item.organs.includes(organ.id));
-  const filter = new URLSearchParams(query).get('sistem') ?? '';
+  const argument = new URLSearchParams(query).get('sistem') ?? '';
+  const legacy = argument.toLocaleLowerCase('tr').normalize('NFKD').replace(/\p{M}/gu, '').replaceAll('ı', 'i');
+  const filter = systemNames[systemIds.indexOf(argument)] ?? systemNames[olderSystemIds.indexOf(legacy)] ?? argument;
   const system = systemNames.includes(filter) && (!organ || organ.system === filter) ? filter : '';
   return { organ, selection, system };
 }
