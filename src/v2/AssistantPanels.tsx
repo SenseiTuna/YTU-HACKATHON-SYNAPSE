@@ -1,8 +1,9 @@
-import { Fragment, useEffect, useRef, useState, type FormEvent } from 'react';
-import { Activity, ArrowUpRight, ChevronDown, Send, Terminal, X } from 'lucide-react';
+import { Fragment, useEffect, useRef, useState, type CSSProperties, type FormEvent } from 'react';
+import { Activity, ArrowUpRight, ChevronDown, GripVertical, Maximize2, Minimize2, Send, Terminal, X } from 'lucide-react';
 import { askAssistant, assistantEnabled, type AssistantAnswer, type AssistantMessage, type TelemetrySummary } from './assistantClient';
 import { findCaseScene, findFocusedScene, readSceneLink } from './scenePresets';
 import { declinesScene, findDiseaseMentions } from './caseMatching';
+import { relatedAtlasOrgans } from './AtlasSearch';
 import { clearHistory, listHistory, saveHistoryTurn, type AccountSession, type NewTurn, type SavedTurn } from './accountLibrary';
 import './assistant.css';
 
@@ -11,8 +12,9 @@ const labels = { bpm: 'Nabız', activityBpm: 'Etkinlik nabzı', systolic: 'Sisto
 const units = { bpm: 'atım/dk', activityBpm: 'atım/dk', systolic: 'mmHg', diastolic: 'mmHg', spo2: '%', hrv: 'ms' };
 const number = new Intl.NumberFormat('tr-TR', { maximumFractionDigits: 1 });
 
-function Answer({ answer }: { answer: AssistantAnswer }) {
+function Answer({ answer, question }: { answer: AssistantAnswer; question?: string }) {
   const scene = readSceneLink(answer.scene);
+  const organs = question ? relatedAtlasOrgans(question) : [];
   const chars = Array.from(answer.text);
   const inline = answer.sources.map((source, index) => ({ ...source, index }))
     .filter(source => typeof source.end === 'number' && source.end > 0 && source.end <= chars.length)
@@ -30,6 +32,9 @@ function Answer({ answer }: { answer: AssistantAnswer }) {
     </p>
     {scene && <a className="motion-button" href={scene.href}>
       {scene.title} <ArrowUpRight size={14} /></a>}
+    {organs.length > 0 && <nav className="assistant-organ-links" aria-label="İlgili organlar">
+      {organs.map(organ => <a className="motion-button" key={organ.id} href={organ.href}>{organ.title} <ArrowUpRight size={14} /></a>)}
+    </nav>}
     {answer.sources.length > 0 && <ul className="assistant-sources" aria-label="Yanıt kaynakları">
       {answer.sources.map(({ title, url }, index) => <li key={url + index}><a href={url} target="_blank" rel="noreferrer">
         {index + 1}. {title} <ArrowUpRight size={13} /></a></li>)}
@@ -151,7 +156,7 @@ function ConversationHistory({ account, clearCurrent }: { account: AccountSessio
               <button className="motion-button" aria-label="Bu sohbet kaydını sil" disabled={pending}
                 onClick={() => void remove(item.id)}>Sil</button>
             </div>
-            <p className="assistant-question">{item.question}</p><Answer answer={item.answer} />
+            <p className="assistant-question">{item.question}</p><Answer answer={item.answer} question={item.question} />
           </article>)}
         </div>
         {more && <button className="motion-button" disabled={pending} onClick={() => void load(items.at(-1))}>
@@ -174,10 +179,17 @@ function Thinking({ label = 'Düşünüyor…' }: { label?: string }) {
   </div>;
 }
 
+const minimumPanelWidth = 320;
+const maximumPanelWidth = 500;
+const clampPanelWidth = (width: number) => Math.min(maximumPanelWidth, Math.max(minimumPanelWidth, width));
+
 export function AssistantTerminal({ caseId, caseName, telemetry, launch, account }: {
   caseId?: string; caseName?: string; telemetry?: TelemetrySummary; launch: number; account?: AccountSession;
 }) {
   const [open, setOpen] = useState(false);
+  const [width, setWidth] = useState(380);
+  const [expanded, setExpanded] = useState(false);
+  const resize = useRef<{ x: number; width: number; pointer: number } | null>(null);
   const [turns, setTurns] = useState<Turn[]>([]);
   const [draft, setDraft] = useState('');
   const [share, setShare] = useState(false);
@@ -283,16 +295,41 @@ export function AssistantTerminal({ caseId, caseName, telemetry, launch, account
     }
   }
 
-  return <section className="hud-panel assistant-terminal" aria-labelledby="assistant-title" id="assistant-terminal" data-open={open}
+  return <section className="hud-panel assistant-terminal" aria-labelledby="assistant-title" id="assistant-terminal"
+    data-open={open} data-expanded={expanded} style={{ '--assistant-width': width + 'px' } as CSSProperties}
     onKeyDown={event => {
       if (event.key !== 'Escape' || !open) return;
       setOpen(false);
       toggle.current?.focus();
     }}>
+    {open && <div className="assistant-resize" role="separator" tabIndex={0} aria-orientation="vertical" aria-controls="assistant-panel"
+      aria-label="Asistan paneli genişliği" aria-valuemin={minimumPanelWidth} aria-valuemax={maximumPanelWidth} aria-valuenow={width}
+      onPointerDown={event => {
+        if (event.button !== 0) return;
+        event.currentTarget.setPointerCapture(event.pointerId);
+        resize.current = { x: event.clientX, width, pointer: event.pointerId };
+      }}
+      onPointerMove={event => {
+        const start = resize.current;
+        if (start?.pointer === event.pointerId) setWidth(clampPanelWidth(start.width + start.x - event.clientX));
+      }}
+      onLostPointerCapture={() => { resize.current = null; }}
+      onKeyDown={event => {
+        const step = { ArrowLeft: 20, ArrowRight: -20, Home: -maximumPanelWidth, End: maximumPanelWidth }[event.key];
+        if (step === undefined) return;
+        event.preventDefault();
+        setWidth(value => clampPanelWidth(value + step));
+      }}><GripVertical size={16} aria-hidden="true" /></div>}
+    <div className="assistant-header">
     <button ref={toggle} type="button" className="assistant-toggle" aria-expanded={open} aria-controls="assistant-panel"
       onClick={() => setOpen(value => !value)}>
       <Terminal size={17} /><span id="assistant-title">Sağlık Asistanı</span>{open ? <X size={16} /> : <ChevronDown size={16} />}
     </button>
+    {open && <button className="icon-button assistant-expand" type="button" aria-label={expanded ? 'Paneli alçalt' : 'Paneli genişlet'}
+      aria-controls="assistant-panel" aria-pressed={expanded} onClick={() => setExpanded(value => !value)}>
+      {expanded ? <Minimize2 size={16} /> : <Maximize2 size={16} />}
+    </button>}
+    </div>
     {open && <div id="assistant-panel" className="assistant-body">
       {account && <div className="assistant-history-meta">
         <button type="button" className="motion-button" aria-pressed={historyOpen} disabled={pending || saving}
@@ -304,7 +341,7 @@ export function AssistantTerminal({ caseId, caseName, telemetry, launch, account
       {caseName && <p className="assistant-context">Açık vaka · <strong>{caseName}</strong></p>}
       <p className="assistant-safety">Bilgi amaçlıdır. Acil bir durumda <a href={emergencySource} target="_blank" rel="noreferrer">Türkiye’de 112’yi ara</a>.</p>
       <div className="assistant-log" ref={log} role="log" aria-label="Asistan konuşması">
-        {turns.map(({ question, answer }, index) => <div className="assistant-turn" key={index}><p className="assistant-question">{question}</p><Answer answer={answer} /></div>)}
+        {turns.map(({ question, answer }, index) => <div className="assistant-turn" key={index}><p className="assistant-question">{question}</p><Answer answer={answer} question={question} /></div>)}
         {pending && <div className="assistant-turn">
           <p className="assistant-question">{draft.trim()}</p>
           <Thinking />

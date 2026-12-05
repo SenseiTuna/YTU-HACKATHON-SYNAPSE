@@ -106,6 +106,16 @@ svg { flex: none; vertical-align: middle; }
 .console { padding-block: 24px 12px; }
 .console-head { display: flex; align-items: end; justify-content: space-between; gap: 16px; margin-bottom: 20px; }
 .console-head > div:first-child { min-width: 0; }
+.console-head-actions { display: flex; flex-wrap: wrap; align-items: center; justify-content: end; gap: 8px 16px; }
+.atlas-search form { padding: 14px; display: grid; gap: 10px; }
+.atlas-search input { width: 100%; min-height: 42px; padding: 8px 10px; border: 1px solid var(--line); background: var(--surface-raised); color: var(--text); font: inherit; }
+.atlas-search p { margin: 0; color: var(--muted); font-size: .8rem; }
+.atlas-search ul { list-style: none; margin: 0; padding: 0; max-height: min(44dvh, 350px); overflow: auto; }
+.atlas-search li + li { border-top: 1px solid var(--line-dim); }
+.atlas-search a { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 9px 6px; }
+.atlas-search a:hover { background: var(--cyan-wash); }
+.atlas-search small { display: block; margin-top: 3px; color: var(--muted); }
+.atlas-search a svg { flex: none; color: var(--cyan-soft); }
 .mode-path { display: flex; align-items: center; gap: 8px; color: var(--cyan-soft); margin-bottom: 8px; font-size: .73rem; }
 h1 { font-size: clamp(1.8rem, 3.1vw, 2.72rem); font-weight: 600; letter-spacing: -.055em; line-height: 1.05; overflow-wrap: break-word; min-width: 0; }
 .source-state { display: flex; align-items: center; gap: 8px; min-width: 160px; max-width: 200px; border-left: 1px solid var(--line); padding-left: 12px; color: var(--blue); }
@@ -289,6 +299,10 @@ h1 { font-size: clamp(1.8rem, 3.1vw, 2.72rem); font-weight: 600; letter-spacing:
   .command-tabs a { white-space: normal; justify-content: center; min-height: 48px; padding: 8px 4px; font-size: .75rem; gap: 4px; }
   .console { padding-block: 16px 4px; }
   .console-head { align-items: start; margin-bottom: 12px; }
+  .console-head-actions { gap: 6px; }
+  .console-head-actions .source-state { max-width: none; }
+  .atlas-search-trigger { padding-inline: 8px; }
+  .atlas-search input { font-size: 16px; }
   .source-state { min-width: 0; width: 114px; max-width: 38%; gap: 4px; padding-left: 8px; }
   .source-state strong { font-size: .69rem; white-space: normal; }
   .source-state span { font-size: .69rem; font-variant-numeric: tabular-nums; }

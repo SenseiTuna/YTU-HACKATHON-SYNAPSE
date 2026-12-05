@@ -16,6 +16,7 @@ import { OrganControls, OrganDetails, OrganMapLink, organRoute, readOrganRoute }
 import { organs, type OrganId } from './organCatalog';
 import { TelemetryPanel, number } from './TelemetryPanel';
 import { AssistantTerminal, TelemetryReview } from './AssistantPanels';
+import { AtlasSearch } from './AtlasSearch';
 import { assistantEnabled, summarizeTelemetry } from './assistantClient';
 import { readScenePreset, scenePresets } from './scenePresets';
 import { FavoriteButton, useFavorites } from './Favorites';
@@ -344,12 +345,16 @@ export default function Console() {
       </div>
     </header>
 
+    <div className="console-workspace">
     <main id="main" className="console" tabIndex={-1}>
       <div className="console-head">
         <div><span className="mode-path"><Radio size={13} />{atlas ? 'Anatomi / ' + (pathology ? 'Dolaşım' : organ?.system ?? (system || 'Tüm sistemler')) : 'Dolaşım / Canlı tarama'}</span>
           <h1>{atlas ? 'Patoloji ve Hastalık Atlası' : 'Dolaşım telemetrisi'}</h1></div>
-        {!atlas && <div className="source-state"><Wifi size={16} /><div><strong>{uploaded ? 'Dosya kaydı etkin' : 'Saat bağlantısı yok'}</strong>
-          <span title={file}>{uploaded ? file : 'Yerel tarama konsolu'}</span></div></div>}
+        <div className="console-head-actions">
+          <AtlasSearch />
+          {!atlas && <div className="source-state"><Wifi size={16} /><div><strong>{uploaded ? 'Dosya kaydı etkin' : 'Saat bağlantısı yok'}</strong>
+            <span title={file}>{uploaded ? file : 'Yerel tarama konsolu'}</span></div></div>}
+        </div>
       </div>
       <div className={'hud-layout' + (organMap ? ' organ-map-layout' : '')}>
         <aside className="hud-side hud-controls">
@@ -462,6 +467,7 @@ export default function Console() {
     </main>
     <AssistantTerminal key={(account?.id ?? 'guest') + '/' + recordRevision} caseId={modelId}
       caseName={caseName} account={account} launch={assistantLaunch} telemetry={!atlas && useRecord ? summary : undefined} />
+    </div>
     {dialog && <DataDialog close={() => setDialog(false)} onLoad={(data, name, review) => {
       setRecordRevision(value => value + 1); setAutomaticReview(review);
       setSamples(data); setUseRecord(true); setFile(name); setCursor(data.length - 1); setDialog(false); window.location.hash = 'telemetri';

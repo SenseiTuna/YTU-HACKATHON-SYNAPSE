@@ -10,6 +10,7 @@ Vitruvian, Synapse ekibinin YTU Startup House & Meta Student Hackathon için gel
 | --- | --- |
 | Organ haritası | Hologramda bir organa tıkla. Organın görevi, Latince yapı adları ve ilgili hastalıklar açılır. Sistem filtresi üst üste gelen organları ayırır. |
 | Hastalık atlası | Dolaşımda 15, solunumda 5, sindirimde 6, boşaltımda 5 ve sinir sisteminde 4 vaka var. Model, sağlıklı ve hastalıklı karşılaştırmalarla birlikte ilgili vakaya ait klinik açıklamaları gösterir. |
+| Atlas araması | **Atlas'ta ara** düğmesi organ, yapı veya hastalık adıyla çalışır. Latince anatomi terimleri ve kataloğun tanıdığı yazım farklılıkları da eşleşir. |
 | 3B gezinme | Yatay sürükle veya görünüm düğmelerini kullan. Tekerlek ya da artı/eksiyle yakınlaş. Yakın görünümde dikey sürükleme, yukarı/aşağı düğmeleri ve `Page Up` / `Page Down` kamerayı kaydırır. |
 | Canlı Telemetri | Sentetik profilleri veya içe aktarılan CSV, JSON ve Apple Sağlık XML kayıtlarını gösterir. Hologramda organ seçimi telemetri içinde kalır. |
 | Sağlık Asistanı | Genel anatomi sorularını ve açık vakayı yanıtlar. Atlasla eşleşen sorularda klinik kaynaklar gösterilir. Bir vakayı modelde görmek istediğini yazarsan asistan ilgili 3B görünümü açabilir. |
@@ -27,6 +28,8 @@ Hastalık sayfalarında nedenler, patofizyoloji, belirtiler, tanısal yaklaşım
 Asistan, 35 vakada [tanımlı anatomik odaklardan](src/v2/modelFocus.ts) ilgili olanı açar ve sahnenin kendi animasyonunu başlatır. Örneğin sistit mesane kesitini, piyelonefrit böbrek odağını, aort darlığı kapak kesitini açar. Bir modelde birden fazla görünüm varsa desteklenen terimler soruya uygun görünümü seçer. Sahne başlığında izlenen yapı belirtilir. Azaltılmış hareket tercihinde odak açık gelir ve oynatma düğmesi kullanılabilir.
 
 Yanıt beklenirken sohbet **Düşünüyor…** durumunu gösterir. Yanıt ekranda göründükten sonra atlas eşleşen modeli açar ve sahne animasyonunu başlatır. Llama yalnızca metin döndürdüğünde model yerel vaka kataloğundan seçilir. Yanıt beklenirken başka bir sayfaya geçersen uygulama bulunduğun sayfada kalır. Üst çubuktaki tema düğmesi açık ve koyu görünüm arasında geçiş yapar. Tercih tarayıcıda saklanır ve hologram koyu bir sahnede gösterilir.
+
+Masaüstünde asistan, hologramın yanında açılır. Sol kenarını sürükleyerek veya kenara odaklanıp ok tuşlarına basarak genişliğini değiştir. Dar ekranda asistan altta açılır ve okuma alanını büyüten bir düğme sunar. Yanıtta, atlasla eşleşen organlara doğrudan bağlantı gösterilebilir.
 
 Uygulama hastalık adını kendi atlas kataloğunda eşleştirir. `Amfizem`, `KOAH nedir?` ve `anfizem nedir?` aynı vaka görünümünü açar. `multiple scleroz nedir` sorusu Multipl Skleroz’a eşleşir. Asistan vaka bilgilerini ve klinik kaynaklarını yanıta ekler. Katalog, yeni vakaların ekrandaki adlarını otomatik olarak aramaya dahil eder. Yazım farkı tek bir vakaya karşılık geldiğinde düzeltilir. Birden fazla vaka anıldığında asistan tek bir modeli kendiliğinden seçmez. Alternatif adlar ve kısaltmalar [vaka eşleştirme kaydında](src/v2/caseMatching.ts) tanımlanır.
 

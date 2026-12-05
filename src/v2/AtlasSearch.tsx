@@ -1,0 +1,77 @@
+import { ArrowUpRight, Search, X } from 'lucide-react';
+import { useRef, useState } from 'react';
+import { findNamedCase } from './caseMatching';
+import { caseGuides } from './caseGuides';
+import { organRoute } from './OrganExplorer';
+import { organCases, organs } from './organCatalog';
+import { findCaseScene } from './scenePresets';
+
+const normalize = (text: string) => text.toLocaleLowerCase('tr').normalize('NFKD')
+  .replace(/\p{M}/gu, '').replaceAll('ı', 'i').replace(/[^a-z0-9]+/g, ' ').trim();
+
+const organEntries = organs.map(organ => ({
+  id: organ.id, title: organ.name, label: organ.system + ' · Organ', href: organRoute(organ.id),
+  names: [organ.name, organ.latin, ...organ.structures.flatMap(name => name.split(/[()]/))].map(normalize).filter(Boolean),
+}));
+
+export function relatedAtlasOrgans(question: string) {
+  const normalized = ' ' + normalize(question) + ' ';
+  return organEntries.filter(item => item.names.some(name => name.length >= 4 && normalized.includes(' ' + name + ' '))).slice(0, 2);
+}
+const caseEntries = organCases.flatMap(item => {
+  const scene = findCaseScene(item.id);
+  if (!scene) return [];
+  const title = caseGuides[item.id]?.title ?? item.name;
+  return [{
+    id: item.id, title, label: 'Hastalık modeli', href: scene.href,
+    names: [title, item.name, ...item.structures].map(normalize),
+  }];
+});
+
+function search(text: string) {
+  const query = normalize(text);
+  if (query.length < 2) return [];
+  const named = findNamedCase(text)?.id;
+  return [...organEntries, ...caseEntries].flatMap(item => {
+    const names = item.names;
+    const rank = item.id === named || names[0] === query ? 0
+      : names[0].startsWith(query) ? 1 : names.some(name => name.includes(query)) ? 2 : undefined;
+    return rank === undefined ? [] : [{ item, rank }];
+  }).sort((a, b) => a.rank - b.rank || a.item.title.localeCompare(b.item.title, 'tr')).map(({ item }) => item);
+}
+
+export function AtlasSearch() {
+  const dialog = useRef<HTMLDialogElement>(null);
+  const input = useRef<HTMLInputElement>(null);
+  const [query, setQuery] = useState('');
+  const results = search(query);
+  return <>
+    <button className="hud-button atlas-search-trigger" type="button" onClick={() => {
+      dialog.current?.showModal();
+      input.current?.focus();
+    }}>
+      <Search size={16} /> Atlas'ta ara
+    </button>
+    <dialog ref={dialog} className="hud-dialog atlas-search" aria-labelledby="atlas-search-title" onClose={() => setQuery('')}>
+      <div className="panel-strip">
+        <strong id="atlas-search-title">Atlas'ta ara</strong>
+        <button className="icon-button" type="button" aria-label="Aramayı kapat" onClick={() => dialog.current?.close()}><X size={17} /></button>
+      </div>
+      <form onSubmit={event => {
+        event.preventDefault();
+        if (!results[0]) return;
+        window.location.hash = results[0].href;
+        dialog.current?.close();
+      }}>
+        <input ref={input} type="search" aria-label="Organ, yapı veya hastalık ara" placeholder="Organ, yapı veya hastalık" maxLength={120}
+          value={query} onChange={event => setQuery(event.target.value)} />
+        {query.trim().length >= 2 && <p role="status">{results.length ? results.length + ' sonuç' : 'Eşleşen organ veya model bulunamadı.'}</p>}
+        {results.length > 0 && <ul aria-label="Atlas arama sonuçları">
+          {results.map(item => <li key={item.id}><a href={item.href} onClick={() => dialog.current?.close()}>
+            <span>{item.title}<small>{item.label}</small></span><ArrowUpRight size={15} />
+          </a></li>)}
+        </ul>}
+      </form>
+    </dialog>
+  </>;
+}
