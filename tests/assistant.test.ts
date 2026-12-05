@@ -4,6 +4,8 @@ import worker from '../server/assistant.ts';
 import { llamaModel } from '../server/llama.ts';
 import { retrieveCases } from '../server/retrieval.ts';
 import { readScenePreset, scenePresets } from '../src/v2/scenePresets.ts';
+import { pathologies } from '../src/v2/pathologies.ts';
+import { organCases } from '../src/v2/organCatalog.ts';
 
 const origin = 'https://senseituna.github.io';
 const allow = { limit: async () => ({ success: true }) };
@@ -29,6 +31,8 @@ test('atlas seçimini, Türkçe soruyu ve İngilizce vaka adını kaynak katalo�
   assert.equal(retrieveCases('Aort darlığında kapak neden daha az açılır?')[0]?.id, 'aortic');
   assert.deepEqual(retrieveCases('Aort darlığında kapak neden daha az açılır?', 'parkinson').map(entry => entry.id), ['aortic']);
   assert.equal(retrieveCases('Yüksek tansiyon nasıl gelişir?')[0]?.id, 'hypertension');
+  assert.equal(retrieveCases('Kalp krizini modelde göster.')[0]?.id, 'infarction');
+  assert.equal(retrieveCases('Explain a heart attack.')[0]?.id, 'infarction');
   assert.equal(retrieveCases('Peki bu neye yol açar?', 'parkinson')[0]?.id, 'parkinson');
 });
 
@@ -97,5 +101,34 @@ test('sahne önerisini yalnızca getirilen vakaya uygun araç çağrısından ü
   assert.deepEqual(calls.at(-1), []);
   const otherScene = await worker.fetch(request({ kind: 'chat', messages: [{ role: 'user', content: 'Aort darlığı modelini göster.' }] }),
     { ...env, AI: { run: async () => ({ response: 'Test', tool_calls: [{ name: 'show_scene', arguments: { preset: 'parkinson-pathway' } }] }) } });
-  assert.equal((await otherScene.json()).scene, undefined);
+  assert.equal((await otherScene.json()).scene, 'aortic-valve');
+});
+
+test('kalp krizi isteği model araç çağrısını atladığında da atlas bağlantısı ve klinik kaynaklar döner', async () => {
+  const query = 'kalp krizi nedir belirtileri açıkla ve modellemesini göster';
+  const response = await worker.fetch(request({ kind: 'chat', messages: [{ role: 'user', content: query }] }), env);
+  assert.equal(response.status, 200);
+  const answer = await response.json();
+  assert.equal(answer.scene, 'infarction');
+  assert(answer.sources.some((source: { url: string }) => source.url.includes('nhlbi.nih.gov/health/heart-attack')));
+  const textOnly = await worker.fetch(request({ kind: 'chat', messages: [
+    { role: 'user', content: 'Kalp krizi belirtilerini göster.' },
+  ] }), env);
+  assert.equal((await textOnly.json()).scene, undefined);
+  const declined = await worker.fetch(request({ kind: 'chat', messages: [
+    { role: 'user', content: 'Kalp krizi modelini gösterme, sadece belirtilerini anlat.' },
+  ] }), env);
+  assert.equal((await declined.json()).scene, undefined);
+});
+
+test('35 vakanın ekrandaki adları, Llama yalnızca metin döndürdüğünde de kendi modellerini açar', async () => {
+  const cases = [...pathologies, ...organCases.filter(entry => !entry.existing)];
+  assert.equal(cases.length, 35);
+  for (const entry of cases) {
+    const result = await worker.fetch(request({ kind: 'chat', messages: [
+      { role: 'user', content: entry.name + ' modelini göster' },
+    ] }), env);
+    const answer = await result.json();
+    assert.equal(scenePresets[answer.scene]?.model, entry.id, entry.name);
+  }
 });

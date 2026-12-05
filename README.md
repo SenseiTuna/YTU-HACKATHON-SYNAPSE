@@ -12,7 +12,7 @@ Vitruvian, Synapse ekibinin YTU Startup House & Meta Student Hackathon için gel
 | Hastalık atlası | Dolaşımda 15, solunumda 5, sindirimde 6, boşaltımda 5 ve sinir sisteminde 4 vaka var. Model, sağlıklı ve hastalıklı karşılaştırmalarla birlikte ilgili vakaya ait klinik açıklamaları gösterir. |
 | 3B gezinme | Yatay sürükle veya görünüm düğmelerini kullan. Tekerlek ya da artı/eksiyle yakınlaş. Yakın görünümde dikey sürükleme, yukarı/aşağı düğmeleri ve `Page Up` / `Page Down` kamerayı kaydırır. |
 | Canlı Telemetri | Sentetik profilleri veya içe aktarılan CSV, JSON ve Apple Sağlık XML kayıtlarını gösterir. Hologramda organ seçimi telemetri içinde kalır. |
-| Sağlık Asistanı | Genel anatomi sorularını ve açık vakayı yanıtlar. Atlasla eşleşen sorularda klinik kaynaklar gösterilir. Bir vakayı modelde görmek istediğini yazarsan asistan ilgili 3B görünümün bağlantısını sunabilir. |
+| Sağlık Asistanı | Genel anatomi sorularını ve açık vakayı yanıtlar. Atlasla eşleşen sorularda klinik kaynaklar gösterilir. Bir vakayı modelde görmek istediğini yazarsan asistan ilgili 3B görünümü açabilir. |
 | Ölçüm ön değerlendirmesi | Dosya yüklerken açık onay verirsen özet, sağlık asistanına gönderilir. Ayrı onayla aynı özet sohbete de eklenebilir. |
 
 Hastalık sayfalarında nedenler, patofizyoloji, belirtiler, tanısal yaklaşım, komplikasyonlar ve kaynaklar bulunur. Her modelin oynatma ve karşılaştırma kontrolleri vaka içinde yer alır. Tam vücut taramasında WebGL yoksa Canvas görünümü, vaka modellerinde mevcutsa sessiz kayıt açılır. Azaltılmış hareket tercihi animasyonların ilk açılış davranışını etkiler.
@@ -20,11 +20,13 @@ Hastalık sayfalarında nedenler, patofizyoloji, belirtiler, tanısal yaklaşım
 ## İki dakikalık demo
 
 1. Atlası ve sağ alttaki **Sağlık Asistanı** panelini aç. “Parkinson’da dopamin neden azalır? Modelde nigrostriatal yolu göster.” diye sor.
-2. Önerilen bağlantıya tıkla. Sağlıklı ve Parkinson görünümleri aynı sahnede açılır. “Peki bu hücreler azaldığında hareket nasıl etkilenir?” sorusu açık vakayı ve konuşma bağlamını kullanır.
-3. “Aort darlığında kapak neden daha az açılır? Kapak kesitini göster.” diye sor. Bağlantı doğrudan eğik kapak kesitini açar.
+2. Sağlıklı ve Parkinson görünümleri aynı sahnede açılır. “Peki bu hücreler azaldığında hareket nasıl etkilenir?” sorusu açık vakayı ve konuşma bağlamını kullanır.
+3. “Aort darlığında kapak neden daha az açılır? Kapak kesitini göster.” diye sor. Asistan doğrudan eğik kapak kesitini açar.
 4. Standart model açılışını görmek için “Astımda bronşlar neden daralır? Astım modelini göster.” diye sor. Astım modeli kendi yerleşik kamera ve animasyon kontrolleriyle açılır.
 
-Parkinson ve aort darlığı anatomik ayrıntıya açılan özel görünümlere sahiptir. Diğer vakaların bağlantıları modelin normal başlangıç görünümüne gider. Asistan bağlantıyı sunar ve kullanıcı tıklayınca atlas geçişi yapar.
+Parkinson ve aort darlığı anatomik ayrıntıya açılan özel görünümlere sahiptir. Diğer vakalar normal başlangıç görünümünde açılır. Asistanın yanıttaki bağlantısı görünümü yeniden açmak için kullanılabilir.
+
+Eşleşen vaka ve açık bir model isteği olduğunda model, Llama yalnızca metin döndürse bile vaka kataloğundan açılır. Yanıt beklenirken başka bir sayfaya geçersen yeni sayfada kalırsın ve bağlantı sohbette görünür. Yanıt beklenirken sohbet **Düşünüyor…** durumunu gösterir. Üst çubuktaki tema düğmesi açık ve koyu görünüm arasında geçiş yapar. Tercih tarayıcıda saklanır ve hologram koyu bir sahnede gösterilir.
 
 ## Model, veri ve kaynaklar
 

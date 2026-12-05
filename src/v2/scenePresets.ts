@@ -24,3 +24,10 @@ export const scenePresets: Readonly<Record<string, SceneLink>> = {
 export function readScenePreset(value: unknown): string | undefined {
   return typeof value === 'string' && Object.hasOwn(scenePresets, value) ? value : undefined;
 }
+
+export function readSceneLink(value: unknown) {
+  const preset = readScenePreset(value);
+  if (!preset) return;
+  const scene = scenePresets[preset];
+  return { ...scene, href: scene.route + (scene.view ? '?sahne=' + preset : '') };
+}

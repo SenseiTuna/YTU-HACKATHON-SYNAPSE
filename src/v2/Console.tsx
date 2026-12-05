@@ -1,10 +1,10 @@
 import {
-  lazy, Suspense, useCallback, useEffect, useEffectEvent, useMemo, useRef, useState, useSyncExternalStore,
+  lazy, Suspense, useCallback, useEffect, useEffectEvent, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore,
   type KeyboardEvent, type PointerEvent,
 } from 'react';
 import {
   Activity, ArrowDown, ArrowLeft, ArrowRight, ArrowUp, ArrowUpRight, CircleDot, Crosshair, Focus,
-  Layers3, Minus, Pause, Play, Plus, Radio, RotateCcw, ScanLine, ShieldAlert, Upload, Wifi, X,
+  Layers3, Minus, Moon, Pause, Play, Plus, Radio, RotateCcw, ScanLine, ShieldAlert, Sun, Upload, Wifi, X,
 } from 'lucide-react';
 import { useCardiacCycle } from '../atlas/useCardiacCycle';
 import { categories, pathologies, pathologyCount, regions, type Pathology } from './pathologies';
@@ -36,6 +36,7 @@ function watchRoute(update: () => void) {
 }
 
 const getRoute = () => window.location.hash;
+const themePreference = 'vitruvian-theme';
 const motionPreference = '(prefers-reduced-motion: reduce)';
 const irregularCycle = [4100, 5600, 3350, 5050];
 const clampZoom = (value: number) => Math.max(.83, Math.min(2.65, value));
@@ -158,6 +159,16 @@ function PathologyPanel({ pathology, cycle }: { pathology: Pathology; cycle: Ret
 }
 
 export default function Console() {
+  const [lightTheme, setLightTheme] = useState(() => {
+    try { return localStorage.getItem(themePreference) === 'light'; }
+    catch { return false; }
+  });
+  useLayoutEffect(() => {
+    document.documentElement.dataset.theme = lightTheme ? 'light' : 'dark';
+    document.querySelector('meta[name="theme-color"]')?.setAttribute('content', lightTheme ? '#edf3f7' : '#040609');
+    try { localStorage.setItem(themePreference, lightTheme ? 'light' : 'dark'); }
+    catch { /* Apply the theme for this session when storage is unavailable. */ }
+  }, [lightTheme]);
   const route = useSyncExternalStore(watchRoute, getRoute);
   const atlas = route.startsWith('#atlas');
   const [routePath, query] = route.split('?');
@@ -316,6 +327,10 @@ export default function Console() {
         </nav>
         <div className="command-status">
           <span><i aria-hidden="true" /> Sistem çevrimiçi</span>
+          <button type="button" className="icon-button" aria-label="Açık tema" aria-pressed={lightTheme}
+            title={lightTheme ? 'Koyu temaya geç' : 'Açık temaya geç'} onClick={() => setLightTheme(value => !value)}>
+            {lightTheme ? <Moon size={17} /> : <Sun size={17} />}
+          </button>
           <button type="button" className="hud-button" aria-label="Veri bağla" onClick={() => setDialog(true)}><Upload size={16} /><span>Veri bağla</span></button>
         </div>
       </div>

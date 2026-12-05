@@ -31,6 +31,42 @@
   font-synthesis: none;
 }
 
+:root[data-theme="light"] {
+  --background: #edf3f7;
+  --surface: #ffffff;
+  --surface-raised: #f0f6fb;
+  --line: #bacbd8;
+  --line-dim: #d6e1ea;
+  --text: #173044;
+  --muted: #466276;
+  --cyan: #006c7e;
+  --cyan-soft: #075e70;
+  --cyan-wash: #e0f3f6;
+  --blue: #1475a3;
+  --amber: #944710;
+  --amber-wash: #fff0dd;
+  --red: #a52143;
+  --focus: #006d9d;
+  --shadow: rgb(18 36 50 / .45);
+  color-scheme: light;
+}
+
+/* The luminous geometry is rendered against a fixed dark stage. */
+:root[data-theme="light"] .lens {
+  --background: #040609;
+  --surface: #080c12;
+  --surface-raised: #0b141e;
+  --line: #1d3040;
+  --line-dim: #132230;
+  --text: #e1eef4;
+  --muted: #97adbc;
+  --cyan-soft: #84e9f5;
+  --cyan-wash: #082932;
+  --blue: #0ea5e9;
+  --focus: #8fefff;
+  color-scheme: dark;
+}
+
 * { box-sizing: border-box; }
 html, body { min-height: 100%; overflow-x: clip; }
 body { margin: 0; font-size: .9rem; }

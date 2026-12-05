@@ -1,7 +1,7 @@
 import { Fragment, useEffect, useRef, useState, type FormEvent } from 'react';
 import { Activity, ArrowUpRight, ChevronDown, Send, Terminal, X } from 'lucide-react';
 import { askAssistant, assistantEnabled, type AssistantAnswer, type AssistantMessage, type TelemetrySummary } from './assistantClient';
-import { readScenePreset, scenePresets } from './scenePresets';
+import { readSceneLink } from './scenePresets';
 import './assistant.css';
 
 const emergencySource = 'https://orduiasb.saglik.gov.tr/TR-178704/112-acil-yardim-hangi-durumlarda-aranmali.html';
@@ -10,8 +10,7 @@ const units = { bpm: 'atım/dk', activityBpm: 'atım/dk', systolic: 'mmHg', dias
 const number = new Intl.NumberFormat('tr-TR', { maximumFractionDigits: 1 });
 
 function Answer({ answer }: { answer: AssistantAnswer }) {
-  const preset = readScenePreset(answer.scene);
-  const scene = preset ? scenePresets[preset] : undefined;
+  const scene = readSceneLink(answer.scene);
   const chars = Array.from(answer.text);
   const inline = answer.sources.map((source, index) => ({ ...source, index }))
     .filter(source => typeof source.end === 'number' && source.end > 0 && source.end <= chars.length)
@@ -27,7 +26,7 @@ function Answer({ answer }: { answer: AssistantAnswer }) {
       })}
       {chars.slice(cursor).join('')}
     </p>
-    {scene && <a className="motion-button" href={scene.route + (scene.view ? '?sahne=' + preset : '')}>
+    {scene && <a className="motion-button" href={scene.href}>
       {scene.title} <ArrowUpRight size={14} /></a>}
     {answer.sources.length > 0 && <ul className="assistant-sources" aria-label="Yanıt kaynakları">
       {answer.sources.map(({ title, url }, index) => <li key={url + index}><a href={url} target="_blank" rel="noreferrer">
@@ -63,7 +62,7 @@ export function TelemetryReview({ summary, automatic, hidden }: { summary: Telem
           <dd>{number.format(metric.min)}{metric.min !== metric.max && '–' + number.format(metric.max)} {units[metric.channel]}</dd></div>)}
       </dl>}
       <div aria-live="polite" aria-busy={pending}>
-        {pending && <p role="status">Ölçüm özeti değerlendiriliyor…</p>}
+        {pending && <Thinking label="Ölçüm özeti değerlendiriliyor…" />}
         {error && <p role="alert">{error}</p>}
         {answer && <Answer answer={answer} />}
       </div>
@@ -78,6 +77,13 @@ export function TelemetryReview({ summary, automatic, hidden }: { summary: Telem
 }
 
 type Turn = { question: string; answer: AssistantAnswer };
+
+function Thinking({ label = 'Düşünüyor…' }: { label?: string }) {
+  return <div className="assistant-thinking" role="status">
+    <span>{label}</span>
+    <div className="assistant-skeleton" aria-hidden="true"><i /><i /><i /></div>
+  </div>;
+}
 
 export function AssistantTerminal({ caseId, caseName, telemetry, launch }: {
   caseId?: string; caseName?: string; telemetry?: TelemetrySummary; launch: number;
@@ -101,13 +107,14 @@ export function AssistantTerminal({ caseId, caseName, telemetry, launch }: {
     }
   }, [launch]);
   useEffect(() => () => controller.current?.abort(), []);
-  useEffect(() => { if (log.current) log.current.scrollTop = log.current.scrollHeight; }, [turns]);
+  useEffect(() => { if (log.current) log.current.scrollTop = log.current.scrollHeight; }, [turns, pending]);
 
   async function send(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     const question = draft.trim();
     if (!assistantEnabled || !question || controller.current) return;
     const request = new AbortController();
+    const routeAtSend = window.location.hash;
     controller.current = request;
     setError('');
     setPending(true);
@@ -124,6 +131,8 @@ export function AssistantTerminal({ caseId, caseName, telemetry, launch }: {
       if (request.signal.aborted) return;
       setTurns(previous => [...previous, { question, answer }].slice(-12));
       setDraft('');
+      const scene = readSceneLink(answer.scene);
+      if (scene && window.location.hash === routeAtSend) window.location.hash = scene.href;
     } catch (failure) {
       if (!request.signal.aborted) setError((failure as Error).message);
     } finally {
@@ -147,9 +156,12 @@ export function AssistantTerminal({ caseId, caseName, telemetry, launch }: {
     {open && <div id="assistant-panel" className="assistant-body">
       {caseName && <p className="assistant-context">Açık vaka · <strong>{caseName}</strong></p>}
       <p className="assistant-safety">Bilgi amaçlıdır. Acil bir durumda <a href={emergencySource} target="_blank" rel="noreferrer">Türkiye’de 112’yi ara</a>.</p>
-      <div className="assistant-log" ref={log} role="log" aria-label="Asistan konuşması" aria-busy={pending}>
+      <div className="assistant-log" ref={log} role="log" aria-label="Asistan konuşması">
         {turns.map(({ question, answer }, index) => <div className="assistant-turn" key={index}><p className="assistant-question">{question}</p><Answer answer={answer} /></div>)}
-        {pending && <p role="status">Yanıt hazırlanıyor…</p>}
+        {pending && <div className="assistant-turn">
+          <p className="assistant-question">{draft.trim()}</p>
+          <Thinking />
+        </div>}
       </div>
       {error && <p role="alert">{error}</p>}
       {assistantEnabled ? <form className="assistant-form" onSubmit={send}>

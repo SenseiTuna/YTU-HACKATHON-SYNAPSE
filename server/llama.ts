@@ -31,8 +31,16 @@ function requestedPreset(result: object) {
 
 function asksForScene(question: string) {
   const text = question.toLocaleLowerCase('tr');
-  return /göster|\bshow\b|\bvisuali[sz]e\b/.test(text) ||
-    (/(?:model|görünüm|sahne|3b|3d|kapak kesiti)/.test(text) && /\baç|\bopen\b/.test(text));
+  if (/\b(gösterme(?:den)?|açma(?:dan)?|do not (?:show|open)|don['’]t (?:show|open))\b/.test(text)) return false;
+  return /model|görünüm|sahne|3b|3d|kesit|atlas|hologram/.test(text) &&
+    /göster|\bshow\b|\bvisuali[sz]e\b|\baç|\bopen\b/.test(text);
+}
+
+function readText(result: unknown) {
+  if (result && typeof result === 'object' && 'response' in result && typeof result.response === 'string') {
+    return result.response.trim();
+  }
+  return '';
 }
 
 export async function generateWithLlama(ai: WorkersAI, messages: Message[], maxTokens: number, caseIds: string[]) {
@@ -43,19 +51,19 @@ export async function generateWithLlama(ai: WorkersAI, messages: Message[], maxT
   const tool = {
     ...sceneTool, parameters: { ...sceneTool.parameters, properties: { preset: { type: 'string', enum: presets } } },
   };
-  const input = { messages, max_tokens: maxTokens, temperature: .2 };
+  const defaultScene = presets.length === 1 ? presets[0] : undefined;
+  const groundedMessages: Message[] = defaultScene ? [{ role: 'system', content: messages[0].content +
+    '\nArayüz şu 3B görünümü açabilir: ' + scenePresets[defaultScene].title +
+    '. Görünümde kullanıcının hangi anatomik yapı veya değişime bakacağını kısaca açıkla.' }, ...messages.slice(1)] : messages;
+  const input = { messages: groundedMessages, max_tokens: maxTokens, temperature: .2 };
   let result = await ai.run(llamaModel, { ...input, ...(presets.length ? { tools: [tool] } : {}) });
   const suggested = result && typeof result === 'object' ? requestedPreset(result) : undefined;
-  const scene = suggested && presets.includes(suggested) ? suggested : undefined;
-  if (scene) {
-    result = await ai.run(llamaModel, {
-      ...input,
-      messages: [{ role: 'system', content: messages[0].content +
-        '\nArayüz şu 3B görünüme giden bir düğme gösterecek: ' + scenePresets[scene].title +
-        '. Son paragrafta görünümde kullanıcının hangi anatomik yapı veya değişime bakacağını bir cümleyle açıkla.' }, ...messages.slice(1)],
-    });
+  const validSuggestion = suggested && presets.includes(suggested) ? suggested : undefined;
+  const scene = validSuggestion ?? defaultScene;
+  if (scene && (validSuggestion || !readText(result))) {
+    result = await ai.run(llamaModel, input);
   }
-  if (!result || typeof result !== 'object' || !('response' in result) ||
-    typeof result.response !== 'string' || !result.response.trim()) throw new Error('Llama did not return text');
-  return { text: result.response.trim(), scene };
+  const text = readText(result);
+  if (!text) throw new Error('Llama did not return text');
+  return { text, scene };
 }

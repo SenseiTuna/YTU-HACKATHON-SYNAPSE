@@ -1,7 +1,7 @@
 .assistant-terminal {
   position: fixed; z-index: 12; inset: auto max(12px, env(safe-area-inset-right)) max(12px, env(safe-area-inset-bottom)) auto;
   width: min(410px, calc(100% - 24px)); max-height: min(680px, calc(100dvh - 24px));
-  display: flex; flex-direction: column; box-shadow: 0 12px 44px #0009;
+  display: flex; flex-direction: column; box-shadow: 0 12px 44px var(--shadow);
 }
 .assistant-terminal[data-open="false"] { width: auto; }
 .assistant-toggle {
@@ -21,6 +21,17 @@
 .assistant-turn { display: grid; gap: 8px; padding-block: 8px; border-top: 1px solid var(--line); }
 .assistant-question { padding: 6px 9px; border-left: 2px solid var(--blue); background: var(--surface-raised); overflow-wrap: anywhere; }
 .assistant-answer { white-space: pre-wrap; overflow-wrap: anywhere; }
+.assistant-thinking { display: grid; gap: 8px; padding: 7px 0 8px; color: var(--muted); }
+.assistant-skeleton { display: grid; gap: 6px; }
+.assistant-skeleton i {
+  display: block; width: 92%; height: 6px; border-radius: 999px;
+  background: linear-gradient(100deg, var(--line-dim) 25%, var(--cyan-wash) 50%, var(--line-dim) 75%);
+  background-size: 200% 100%; animation: assistant-shimmer 1.7s ease-in-out infinite;
+}
+.assistant-skeleton i:nth-child(2) { width: 81%; }
+.assistant-skeleton i:nth-child(3) { width: 57%; }
+@keyframes assistant-shimmer { from { background-position: 100% 0; } to { background-position: -100% 0; } }
+@media (prefers-reduced-motion: reduce) { .assistant-skeleton i { animation: none; } }
 .assistant-sources { margin: 4px 0 0; padding: 0; display: grid; gap: 6px; list-style: none; }
 .assistant-sources a { display: inline-flex; align-items: center; gap: 4px; overflow-wrap: anywhere; }
 .assistant-sources svg { flex: none; }

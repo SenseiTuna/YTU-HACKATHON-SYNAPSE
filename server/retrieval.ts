@@ -1,27 +1,58 @@
 import { clinicalProfiles } from '../src/v2/clinicalProfiles.ts';
 import { organCases } from '../src/v2/organCatalog.ts';
 import { caseGuides } from '../src/v2/caseGuides.ts';
+import { pathologies } from '../src/v2/pathologies.ts';
 
 const aliases: Partial<Record<string, string[]>> = {
   parkinson: ['dopamin azalması', 'dopaminerjik hücre', 'substantia nigra', 'nigrostriatal'],
   aortic: ['aort darlığı', 'aortic stenosis', 'valva aortae'],
   mitral: ['mitral yetersizliği', 'mitral regurgitation', 'valva mitralis'],
+  coronary: ['koroner damar hastalığı', 'koroner kalp hastalığı', 'coronary artery disease'],
+  infarction: ['miyokard enfarktüsü', 'miyokart enfarktüsü', 'myocardial infarction', 'heart attack'],
+  failure: ['kalp yetersizliği', 'heart failure'],
+  arrhythmia: ['atriyal fibrilasyon', 'atrial fibrillation', 'ritim bozukluğu'],
+  congenital: ['doğuştan kalp hastalığı', 'konjenital kalp hastalığı', 'congenital heart disease', 'ventriküler septal defekt', 'vsd'],
   hypertension: ['yüksek tansiyon', 'hypertension'],
+  atherosclerosis: ['damar sertliği', 'atherosclerosis'],
+  pad: ['periferik damar hastalığı', 'peripheral artery disease', 'bacak atardamar darlığı'],
+  aneurysm: ['aort anevrizması', 'aort balonlaşması', 'aortic aneurysm'],
+  varicose: ['varisli damar', 'varicose veins'],
+  venous: ['toplardamar yetmezliği', 'chronic venous insufficiency'],
+  dvt: ['derin ven trombozu', 'deep vein thrombosis', 'dvt'],
   stroke: ['inme', 'stroke', 'felç'],
   asthma: ['astım', 'asthma'],
   pneumonia: ['zatürre', 'pneumonia'],
+  emphysema: ['amfizem', 'koah', 'copd', 'emphysema'],
+  pneumothorax: ['akciğer sönmesi', 'pneumothorax'],
+  'pulmonary-embolism': ['akciğer embolisi', 'akciğere pıhtı atması', 'pulmonary embolism'],
+  gerd: ['mide reflüsü', 'reflü', 'gerd', 'gastroesophageal reflux'],
+  'gastritis-ulcer': ['gastrit', 'mide ülseri', 'peptik ülser', 'peptic ulcer'],
+  gallstones: ['safra kesesi taşı', 'kolelitiazis', 'cholelithiasis'],
+  'fatty-liver': ['karaciğer yağlanması', 'hepatik steatoz', 'fatty liver disease', 'masld'],
+  ibs: ['huzursuz bağırsak sendromu', 'irritable bowel syndrome', 'ibs'],
+  'bowel-obstruction': ['bağırsak tıkanması', 'ileus', 'intestinal obstruction'],
+  'kidney-stone': ['böbrek taşı', 'nefrolitiazis', 'nephrolithiasis'],
+  uti: ['idrar yolu iltihabı', 'sistit', 'piyelonefrit', 'urinary tract infection', 'uti'],
+  'chronic-kidney-disease': ['kronik böbrek yetmezliği', 'chronic kidney disease', 'ckd'],
+  'polycystic-kidney': ['polikistik böbrek', 'polycystic kidney disease', 'adpkd'],
+  'vesicoureteral-reflux': ['idrar reflüsü', 'vezikoüreteral reflü', 'vesicoureteral reflux'],
+  epilepsy: ['sara hastalığı', 'sara', 'fokal nöbet', 'epilepsy'],
+  'multiple-sclerosis': ['multipl skleroz', 'multiple sclerosis', 'ms'],
+  radiculopathy: ['radikülopati', 'bel fıtığı', 'boyun fıtığı', 'radiculopathy'],
 };
 
 const normalize = (text: string) => text.toLocaleLowerCase('tr').normalize('NFKD')
   .replace(/\p{M}/gu, '').replaceAll('ı', 'i').replace(/[^a-z0-9]+/g, ' ').trim();
-const caseSuffix = '(?:da|de|ta|te|nda|nde|dan|den|tan|ten|ndan|nden|nin|nun|in|un|na|ne)?';
+const caseSuffix = '(?:da|de|ta|te|nda|nde|dan|den|tan|ten|ndan|nden|nin|nun|in|un|na|ne|ni|nu|yi|yu)?';
 
 const catalog = Object.entries(clinicalProfiles).map(([id, profile]) => {
   const organCase = organCases.find(entry => entry.id === id);
+  const pathology = pathologies.find(entry => entry.id === id);
   const guide = caseGuides[id];
   const title = guide?.title ?? organCase?.name ?? id;
-  const names = new Set([title, organCase?.name ?? '', id.replaceAll('-', ' '), ...(aliases[id] ?? [])]
+  const names = new Set([title, organCase?.name ?? '', pathology?.name ?? '', id.replaceAll('-', ' ')]
     .flatMap(name => [name, ...name.split(/[·()/]/)]).map(normalize).filter(name => name.length >= 4));
+  for (const alias of aliases[id] ?? []) names.add(normalize(alias));
   const queries = [...names].map(name => ({ length: name.length, pattern: new RegExp('(?:^| )' + name + caseSuffix + '(?: |$)') }));
   return { id, title, queries, structures: organCase?.structures ?? guide?.structures, profile };
 });
