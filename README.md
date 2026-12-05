@@ -24,7 +24,7 @@ Hastalık sayfalarında nedenler, patofizyoloji, belirtiler, tanısal yaklaşım
 3. “Aort darlığında kapak neden daha az açılır? Kapak kesitini göster.” diye sor. Asistan doğrudan eğik kapak kesitini açar.
 4. Standart model açılışını görmek için “Astımda bronşlar neden daralır? Astım modelini göster.” diye sor. Astım modeli kendi yerleşik kamera ve animasyon kontrolleriyle açılır.
 
-Parkinson ve aort darlığı anatomik ayrıntıya açılan özel görünümlere sahiptir. Diğer vakalar normal başlangıç görünümünde açılır. Asistanın yanıttaki bağlantısı görünümü yeniden açmak için kullanılabilir.
+Asistan, 35 vakada [tanımlı anatomik odaklardan](src/v2/modelFocus.ts) ilgili olanı açar ve sahnenin kendi animasyonunu başlatır. Örneğin sistit mesane kesitini, piyelonefrit böbrek odağını, aort darlığı kapak kesitini açar. Bir modelde birden fazla görünüm varsa desteklenen terimler soruya uygun görünümü seçer. Sahne başlığında izlenen yapı belirtilir. Azaltılmış hareket tercihinde odak açık gelir ve oynatma düğmesi kullanılabilir.
 
 Eşleşen vaka ve açık bir model isteği olduğunda model, Llama yalnızca metin döndürse bile vaka kataloğundan açılır. Yanıt beklenirken başka bir sayfaya geçersen yeni sayfada kalırsın ve bağlantı sohbette görünür. Yanıt beklenirken sohbet **Düşünüyor…** durumunu gösterir. Üst çubuktaki tema düğmesi açık ve koyu görünüm arasında geçiş yapar. Tercih tarayıcıda saklanır ve hologram koyu bir sahnede gösterilir.
 

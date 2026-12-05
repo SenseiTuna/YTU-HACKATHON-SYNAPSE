@@ -22,7 +22,7 @@ const phaseNames = {
 function Preview() {
   const [position, setPosition] = useState(initialPosition)
   const [approach, setApproach] = useState(reduced.matches || blind || timeValue !== null || query.has('inline') ? -1 : 0)
-  const [running, setRunning] = useState(false)
+  const [running, setRunning] = useState(query.get('guided') === '1' && !reduced.matches && !blind)
   const [ready, setReady] = useState(false)
   const [markers, setMarkers] = useState(false)
   const [particles, setParticles] = useState(!blind)
@@ -44,7 +44,7 @@ function Preview() {
     setPosition(live.current); setApproach(-1); setTransition(false); setRunning(true)
   }, [])
   useEffect(() => {
-    if (!running) return
+    if (!running || !ready) return
     let last: number | undefined
     let frame: number
     const tick = (now: number) => {
@@ -63,7 +63,7 @@ function Preview() {
       cancelAnimationFrame(frame)
       document.removeEventListener('visibilitychange', resetClock)
     }
-  }, [running])
+  }, [running, ready])
   const enter = () => {
     if (reduced.matches) seek(END_SYSTOLE)
     else setTransition(true)

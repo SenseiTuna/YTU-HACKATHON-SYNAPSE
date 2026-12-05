@@ -14,8 +14,11 @@ const shots = ['Omurilik','Akson demeti','Tek akson'];
 declare global { interface Window { msPreview?: {seek: (p: Partial<State>) => void} } }
 
 function Viewer() {
-  const inline=new URLSearchParams(location.search).get('inline')==='1';
-  const [s,set] = useState<State>(() => ({...initial,playing:inline && !matchMedia('(prefers-reduced-motion: reduce)').matches}));
+  const query = new URLSearchParams(location.search);
+  const inline = query.get('inline') === '1';
+  const guided = inline && query.get('guided') === '1';
+  const [s,set] = useState<State>(() => ({...initial, mode:query.get('mode') === 'block' ? 'block' : 'delay',
+    detail: guided ? 2 : 0, playing:inline && !matchMedia('(prefers-reduced-motion: reduce)').matches}));
   const [orbit,setOrbit] = useState(frontal);
   const seek = useCallback((p: Partial<State>) => set(v=>({...v,...p})),[]);
   useEffect(()=>{

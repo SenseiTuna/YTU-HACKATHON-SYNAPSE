@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { Box, Film } from 'lucide-react';
 import embeddedStyles from './embeddedModel.css?inline';
+import type { SceneLink } from './scenePresets';
 import mitralClip from '../../teslim/mitral/sessiz-onizleme.webm?url';
 import aorticClip from '../../artifacts/aortic/sessiz.webm?url';
 import coronaryClip from '../../models/coronary/media/silent.mp4?url';
@@ -93,14 +94,20 @@ function ModelFrame({ src, title, organModel }: { src: string; title: string; or
     }} />;
 }
 
-export function InlineModel({ id, page, title, embolismView = false, organModel = false, sceneView }: {
-  id: string; page: string; title: string; embolismView?: boolean; organModel?: boolean; sceneView?: 'pathway' | 'valve';
+export function InlineModel({ id, page, title, embolismView = false, organModel = false, guidance }: {
+  id: string; page: string; title: string; embolismView?: boolean; organModel?: boolean; guidance?: SceneLink;
 }) {
   const recording = recordings[id];
   const available = hasWebGL2();
   const [video, setVideo] = useState(!available && Boolean(recording));
-  const [alternate, setAlternate] = useState(embolismView);
+  const [alternate, setAlternate] = useState(embolismView || guidance?.params?.mode === 'route' || guidance?.params?.scene === 'ulcer' || guidance?.params?.scene === 'upper');
   const variant = recordingVariants[id];
+  const params = new URLSearchParams('inline=1' + (embolismView ? '&mode=route' : openingViews[id] ?? ''));
+  if (guidance) {
+    params.set('guided', '1');
+    if (guidance.view) params.set('scene', guidance.view);
+    for (const [key, value] of Object.entries(guidance.params ?? {})) params.set(key, value);
+  }
   return <>
     <div className="panel-strip">
       <h2><Box size={16} /> {title}</h2>
@@ -108,14 +115,15 @@ export function InlineModel({ id, page, title, embolismView = false, organModel 
         {video ? <Box size={15} /> : <Film size={15} />}{video ? '3B modele dön' : 'Sessiz kayıt'}
       </button>}
     </div>
+    {!video && guidance?.focus && <p className="model-focus-caption"><Box size={14} aria-hidden="true" /><span>Model odağı</span> {guidance.focus}</p>}
     {video && recording
       ? <>{variant && <div className="phase-switch" role="group" aria-label="Kayıt seçimi">
           <button aria-pressed={!alternate} onClick={() => setAlternate(false)}>{variant[0]}</button>
           <button aria-pressed={alternate} onClick={() => setAlternate(true)}>{variant[1]}</button>
         </div>}
         <video className="case-model-video" aria-label={title + ' sessiz kaydı'} controls playsInline muted preload="metadata"
+          autoPlay={Boolean(guidance) && !matchMedia('(prefers-reduced-motion: reduce)').matches}
           src={alternate && variant ? variant[2] : recording} /></>
-      : <ModelFrame src={page + '?inline=1' + (embolismView ? '&mode=route' : openingViews[id] ?? '') +
-          (sceneView ? '&scene=' + sceneView : '')} title={title} organModel={organModel} />}
+      : <ModelFrame src={page + '?' + params} title={title} organModel={organModel} />}
   </>;
 }

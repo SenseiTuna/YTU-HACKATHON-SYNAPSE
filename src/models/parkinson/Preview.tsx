@@ -196,7 +196,7 @@ function Preview() {
   const [frame, setFrame] = useState<Frame>(() => pathwayPreset ? { ...initialFrame, view: 'pathway', loss: 1, phase: .42 } : initialFrame);
   const [story, setStory] = useState(() => inline && !pathwayPreset && !motionPreference.matches);
   const [playing, setPlaying] = useState(() => inline && !pathwayPreset && !motionPreference.matches);
-  const [impulsing, setImpulsing] = useState(false);
+  const [impulsing, setImpulsing] = useState(pathwayPreset && params.get('guided') === '1' && !motionPreference.matches);
   const [reduced, setReduced] = useState(motionPreference.matches);
   const [pose, setPose] = useState<Pose>(initialPose);
   const [labels, setLabels] = useState(!capture && params.get('labels') !== '0');

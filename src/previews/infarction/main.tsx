@@ -21,7 +21,7 @@ const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
 const initial = Math.min(1, Math.max(0, Number(search.get('frame') ?? (reducedMotion.matches ? .603 : 0)) || 0));
 function App() {
   const [phase, setPhase] = useState(initial);
-  const [playing, setPlaying] = useState(false);
+  const [playing, setPlaying] = useState(() => !bare && search.get('guided') === '1' && !reducedMotion.matches);
   const [diseased, setDiseased] = useState(search.get('sample') !== 'healthy');
   const [view, setView] = useState<ModelView>('sequence');
   const clock = useRef(initial);

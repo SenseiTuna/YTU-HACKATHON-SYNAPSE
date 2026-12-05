@@ -183,7 +183,7 @@ export default function Console() {
   const modelId = pathology?.id ?? selection?.id;
   const modelPage = modelId && modelPages[modelId];
   const preset = readScenePreset(new URLSearchParams(query).get('sahne'));
-  const sceneView = preset && scenePresets[preset].model === modelId ? scenePresets[preset].view : undefined;
+  const guidance = preset && scenePresets[preset].model === modelId ? scenePresets[preset] : undefined;
   const organMap = atlas && !pathology;
   const visibleOrgans = useMemo(() => system ? organs.filter(item => item.system === system || selection?.organs.includes(item.id)).map(item => item.id) : undefined, [system, selection]);
   const selectOrgan = useCallback((id?: OrganId) => {
@@ -386,7 +386,7 @@ export default function Console() {
         <section className="hud-panel scanner" ref={scanner}>
           {modelPage && organMap && organControls}
           {modelPage && modelId
-            ? <><InlineModel key={modelId + (embolismView ? '-route' : '') + (sceneView ?? '')} id={modelId} page={modelPage} embolismView={embolismView} organModel={organMap} sceneView={sceneView}
+            ? <><InlineModel key={modelId + (embolismView ? '-route' : '') + (guidance ? preset : '')} id={modelId} page={modelPage} embolismView={embolismView} organModel={organMap} guidance={guidance}
                 title={caseGuides[modelId]?.title ?? selection?.name ?? pathology!.name} />
                 {organ && <a className="organ-map-link" href={organRoute(organ.id, undefined, system)}>Organ görünümüne dön</a>}</>
             : <><div className="panel-strip">

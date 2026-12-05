@@ -7,8 +7,23 @@ test('asistanın Parkinson bağlantısı aynı hologramda eşlenmiş nigrostriat
   await expect(comparison).toHaveAttribute('data-view', 'pathway');
   await expect(comparison).toHaveAttribute('data-loss', '1');
   await expect(comparison.locator('canvas')).toHaveCount(2);
-  await frame.getByRole('button', { name: 'Oynat', exact: true }).click();
-  await expect(comparison).toHaveAttribute('data-playing', 'true');
+  await expect(comparison).toHaveAttribute('data-impulsing', 'true');
+  await expect(comparison).not.toHaveAttribute('data-phase', '0.42');
+});
+
+test('sistit odağı doğrudan mesane kesitinde hareket eder; azaltılmış hareket ayarında bekler', async ({ page }) => {
+  await page.goto('./#atlas/organ/bladder/uti?sahne=uti-bladder');
+  await expect(page.locator('.model-focus-caption')).toContainText('Mesane duvarı');
+  const frame = page.frameLocator('.scanner iframe');
+  const model = frame.locator('[data-site="cystitis"]');
+  await expect(model).toHaveAttribute('data-detail', '1');
+  await expect.poll(async () => Number(await model.getAttribute('data-time'))).toBeGreaterThan(0.1);
+
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.reload();
+  await expect(model).toHaveAttribute('data-detail', '1');
+  await expect(model).toHaveAttribute('data-time', '0');
+  await expect(frame.getByRole('button', { name: 'Oynat', exact: true })).toBeVisible();
 });
 
 test('aort sahne bağlantısı kapak kesitini açar ve farklı modele uygulanmaz', async ({ page }) => {

@@ -1,4 +1,4 @@
-import { readScenePreset, scenePresets } from '../src/v2/scenePresets.ts';
+import { findCaseScene, findFocusedScene, readScenePreset, scenePresets } from '../src/v2/scenePresets.ts';
 import { declinesScene } from '../src/v2/caseMatching.ts';
 
 export const llamaModel = '@cf/meta/llama-3.3-70b-instruct-fp8-fast';
@@ -45,16 +45,18 @@ function readText(result: unknown) {
 export async function generateWithLlama(ai: WorkersAI, messages: Message[], maxTokens: number, caseIds: string[], namedCase: boolean) {
   const latest = messages.at(-1);
   const question = latest?.content.toLocaleLowerCase('tr') ?? '';
-  const presets = latest?.role === 'user' && !declinesScene(question) && (namedCase || asksForScene(question))
-    ? Object.entries(scenePresets).filter(([, scene]) => caseIds.includes(scene.model)).map(([id]) => id)
-    : [];
+  const presets = latest?.role === 'user' && !declinesScene(question)
+    ? caseIds.flatMap(id => {
+      const scene = namedCase || asksForScene(question) ? findCaseScene(id, question) : findFocusedScene(id, question);
+      return scene ? [scene.id] : [];
+    }) : [];
   const tool = {
     ...sceneTool, parameters: { ...sceneTool.parameters, properties: { preset: { type: 'string', enum: presets } } },
   };
   const defaultScene = presets.length === 1 ? presets[0] : undefined;
   const groundedMessages: Message[] = defaultScene ? [{ role: 'system', content: messages[0].content +
-    '\nArayüz şu 3B görünümü açabilir: ' + scenePresets[defaultScene].title +
-    '. Görünümde kullanıcının hangi anatomik yapı veya değişime bakacağını kısaca açıkla.' }, ...messages.slice(1)] : messages;
+    '\nArayüzde açılan anatomik odak: ' + (scenePresets[defaultScene].focus ?? scenePresets[defaultScene].title) +
+    '. Açıklamayı kullanıcının sorusuna ve bu odakta görülen anatomik değişime bağla.' }, ...messages.slice(1)] : messages;
   const input = { messages: groundedMessages, max_tokens: maxTokens, temperature: .2 };
   let result = await ai.run(llamaModel, { ...input, ...(presets.length ? { tools: [tool] } : {}) });
   const suggested = result && typeof result === 'object' ? requestedPreset(result) : undefined;

@@ -137,6 +137,8 @@ h1 { font-size: clamp(1.8rem, 3.1vw, 2.72rem); font-weight: 600; letter-spacing:
 .target-pressure small { color: var(--muted); font-size: .69rem; }
 
 .scanner { position: relative; }
+.model-focus-caption { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; padding: 8px 12px; background: var(--cyan-wash); color: var(--text); font-size: .78rem; }
+.model-focus-caption > span, .model-focus-caption > svg { color: var(--cyan-soft); }
 .lens { position: relative; isolation: isolate; display: grid; min-height: 580px; min-height: clamp(500px, 68svh, 760px); overflow: clip; touch-action: pan-y; cursor: grab; background: radial-gradient(ellipse at 50% 52%, var(--haze), var(--clear) 73%), var(--background); }
 .lens:active { cursor: grabbing; }
 .lens[data-pannable="true"] { touch-action: none; }

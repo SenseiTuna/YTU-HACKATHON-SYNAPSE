@@ -13,6 +13,7 @@ const params = new URLSearchParams(location.search);
 const blind = params.get('blind') === '1';
 const sample = params.get('sample');
 const motion = matchMedia('(prefers-reduced-motion: reduce)');
+const guided = params.get('guided') === '1' && !blind && !motion.matches;
 const unit = (n: number) => Number.isFinite(n) ? Math.min(1, Math.max(0, n)) : 0;
 const views: Record<View, string> = { body: 'Vücutta konum', overview: 'Karıncık ve aort', section: 'Kısa eksen' };
 const tourBeatStart = 8000;
@@ -30,7 +31,7 @@ function initialFrame(): Frame {
   return {
     view: query === 'section' || query === 'overview' || query === 'body' ? query : motion.matches ? 'section' : 'body',
     phase: unit(Number(params.get('phase'))),
-    remodeling: params.has('remodeling') ? unit(Number(params.get('remodeling'))) : 1,
+    remodeling: params.has('remodeling') ? unit(Number(params.get('remodeling'))) : guided ? 0 : 1,
   };
 }
 const labelForPhase = (p: number) => p === 0 || p === 1 ? 'Diyastol sonu' : phaseAt(p) === 'pumping' ? 'Sistol' : 'Diyastol';
@@ -44,9 +45,9 @@ function Preview() {
   const [guides, setGuides] = useState(params.get('guides') !== '0');
   const [labels, setLabels] = useState(false);
   const [structure, setStructure] = useState<Structure>('myocardium');
-  const [playing, setPlaying] = useState<Operation | null>(null);
+  const [playing, setPlaying] = useState<Operation | null>(guided ? 'years' : null);
   const [finished, setFinished] = useState<Operation | null>(null);
-  const resume = useRef<Run | null>(null);
+  const resume = useRef<Run | null>(guided ? { operation: 'years', elapsed: 0 } : null);
   const immediate = useRef(blind);
   useLayoutEffect(() => {
     setSectionStart(previousView.current === 'overview' && frame.view === 'section' ? performance.now() : null);

@@ -5,6 +5,7 @@ import { Scene, type Frame, type Orbit } from './Scene';
 const query = new URLSearchParams(location.search);
 const blind = query.get('blind')==='1', capture = query.get('capture')==='1';
 const inline = query.get('inline') === '1';
+const initialShot = inline && query.get('guided') === '1' ? .30 : 0;
 const neutral:Orbit={yaw:0,pitch:0,zoom:1};
 const clamp=(n:number)=>Math.max(0,Math.min(1,n));
 const smooth=(n:number)=>clamp(n)**2*(3-2*clamp(n));
@@ -16,13 +17,13 @@ function shot(t:number):Frame {
 }
 interface CaptureAPI {setModelShot?:(t:number)=>void;setModelFrame?:(f:Partial<Frame>)=>void}
 export default function Preview(){
-  const [frame,setFrame]=useState<Frame>(()=>reduce()?{phase:0,level:.5,growth:1,context:0}:shot(0));
+  const [frame,setFrame]=useState<Frame>(()=>reduce()?{phase:0,level:.5,growth:1,context:0}:shot(initialShot));
   const [orbit,setOrbit]=useState(neutral);
   const [playing,play]=useState(inline && !reduce());
   const [labels,setLabels]=useState(false);
   const [flow,setFlow]=useState(true);
   const [guided,guide]=useState(true);
-  const elapsed=useRef(0);
+  const elapsed=useRef(initialShot);
   const api=window as Window & CaptureAPI;
   const manual=useCallback((values:Partial<Frame>)=>{
     play(false);guide(false);setFrame(old=>({...old,context:0,...values}));

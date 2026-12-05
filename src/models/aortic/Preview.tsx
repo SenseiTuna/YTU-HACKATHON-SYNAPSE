@@ -49,7 +49,7 @@ export default function Preview() {
   const [frame, setFrame] = useState(initialFrame);
   const [orbit, setOrbit] = useState(neutralOrbit);
   const [labels, setLabels] = useState(valvePreset);
-  const [playing, setPlaying] = useState(blind && !capture && !reducedMotion().matches);
+  const [playing, setPlaying] = useState((blind || (valvePreset && options.get('guided') === '1')) && !capture && !reducedMotion().matches);
   const [guided, setGuided] = useState((!reducedMotion().matches && !options.has('inline')) || capture);
   const elapsed = useRef(0);
   const manualPhase = useRef(frame.phase);

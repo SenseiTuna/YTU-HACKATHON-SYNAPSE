@@ -39,7 +39,7 @@ test('asistan beklerken soruyu ve düşünüyor durumunu gösterir, yanıtla bir
   await expect(terminal.getByRole('log')).toContainText('Kalp krizi nedir ve modelini göster');
   release();
   await expect(terminal.getByRole('status')).toHaveCount(0);
-  await expect(page).toHaveURL(/#atlas\/infarction$/);
+  await expect(page).toHaveURL(/#atlas\/infarction\?sahne=infarction$/);
   await expect(terminal.getByRole('link', { name: 'Kalp krizi', exact: true })).toBeVisible();
   await expect(page.frameLocator('.scanner iframe').locator('canvas').first()).toBeVisible();
 });
@@ -64,7 +64,7 @@ test('amfizem yazım hatalı sorusunda atlas cevabı beklemeden doğru vakaya ge
     test.skip(!await question.count(), 'Asistan uç noktası üretim derlemesinde yapılandırılmalı.');
     await question.fill('anfizemi açıkla');
     await terminal.getByRole('button', { name: 'Gönder', exact: true }).click();
-    await expect(page).toHaveURL(/#atlas\/organ\/lungs\/emphysema$/);
+    await expect(page).toHaveURL(/#atlas\/organ\/lungs\/emphysema\?sahne=emphysema$/);
     await expect(terminal.getByRole('status')).toHaveText('Düşünüyor…');
     await expect(page.frameLocator('.scanner iframe').locator('canvas').first()).toBeVisible();
     release();

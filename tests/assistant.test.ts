@@ -4,7 +4,7 @@ import worker from '../server/assistant.ts';
 import { llamaModel } from '../server/llama.ts';
 import { retrieveCases } from '../server/retrieval.ts';
 import { findDiseaseMentions, findNamedCase } from '../src/v2/caseMatching.ts';
-import { readScenePreset, scenePresets } from '../src/v2/scenePresets.ts';
+import { findCaseScene, readScenePreset, scenePresets } from '../src/v2/scenePresets.ts';
 import { pathologies } from '../src/v2/pathologies.ts';
 import { organCases } from '../src/v2/organCatalog.ts';
 
@@ -131,11 +131,20 @@ test('35 vakanın ekrandaki adları, Llama yalnızca metin döndürdüğünde de
     ] }), env);
     const answer = await result.json();
     assert.equal(scenePresets[answer.scene]?.model, entry.id, entry.name);
+    assert(scenePresets[answer.scene]?.focus, entry.name);
     const nameOnly = await worker.fetch(request({ kind: 'chat', messages: [
       { role: 'user', content: entry.name },
     ] }), env);
     assert.equal(scenePresets[(await nameOnly.json()).scene]?.model, entry.id, entry.name);
   }
+});
+
+test('aynı hastalık paketindeki farklı anatomik odaklar sorudan seçilir', () => {
+  assert.equal(findCaseScene('uti', 'Sistit nasıl gelişir?')?.params?.scene, 'cystitis');
+  assert.equal(findCaseScene('uti', 'Piyelonefritte ne olur?')?.params?.scene, 'pyelonephritis');
+  assert.equal(findCaseScene('radiculopathy', 'Boyun fıtığı')?.params?.region, 'cervical');
+  assert.equal(findCaseScene('gastritis-ulcer', 'Midede peptik ülser')?.params?.scene, 'ulcer');
+  assert.equal(findCaseScene('multiple-sclerosis', 'İletim bloğu nasıl olur?')?.params?.mode, 'block');
 });
 
 test('hastalık adı, kısaltma ve soru içindeki yazım hatası aynı atlas modelini ve klinik kaynakları açar', async () => {

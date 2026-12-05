@@ -12,10 +12,13 @@ declare global { interface Window { gallstonesPreview?: {seek: (p: Partial<State
 const initial: State = {detail: 0, site: 'free', time: 0, clean: false, labels: false, particles: true, playing: false};
 const frontal = {yaw: 0, pitch: 0, zoom: 1};
 const motion = matchMedia('(prefers-reduced-motion: reduce)');
-const inline = new URLSearchParams(location.search).get('inline') === '1';
+const query = new URLSearchParams(location.search);
+const inline = query.get('inline') === '1';
+const requestedSite = query.get('site');
+const inlineSite: Site = requestedSite === 'common' || requestedSite === 'free' ? requestedSite : 'cystic';
 function Viewer() {
   const [state, set] = useState<State>(() => inline
-    ? {...initial, site: 'cystic', detail: 1, playing: !motion.matches}
+    ? {...initial, site: inlineSite, detail: 1, playing: !motion.matches}
     : initial);
   const [orbit, setOrbit] = useState(frontal);
   const travel = useRef(0);

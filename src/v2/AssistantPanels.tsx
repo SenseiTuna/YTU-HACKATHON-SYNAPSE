@@ -1,7 +1,7 @@
 import { Fragment, useEffect, useRef, useState, type FormEvent } from 'react';
 import { Activity, ArrowUpRight, ChevronDown, Send, Terminal, X } from 'lucide-react';
 import { askAssistant, assistantEnabled, type AssistantAnswer, type AssistantMessage, type TelemetrySummary } from './assistantClient';
-import { findCaseScene, readSceneLink } from './scenePresets';
+import { findCaseScene, findFocusedScene, readSceneLink } from './scenePresets';
 import { declinesScene, findDiseaseMentions } from './caseMatching';
 import './assistant.css';
 
@@ -123,7 +123,9 @@ export function AssistantTerminal({ caseId, caseName, telemetry, launch }: {
     const request = new AbortController();
     const routeAtSend = window.location.hash;
     const mentions = findDiseaseMentions(question);
-    const localScene = mentions.length === 1 && !declinesScene(question) ? findCaseScene(mentions[0].id) : undefined;
+    const localScene = declinesScene(question) ? undefined :
+      mentions.length === 1 ? findCaseScene(mentions[0].id, question) :
+        !mentions.length && caseId ? findFocusedScene(caseId, question) : undefined;
     controller.current = request;
     setError('');
     setPending(true);
