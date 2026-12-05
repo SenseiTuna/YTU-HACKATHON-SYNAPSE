@@ -40,13 +40,14 @@ test('WebGL kamera, tekerlek ve termal katman kontrolleri çalışır', async ({
   await lens.hover({ position: { x: 115, y: 90 } });
   await page.mouse.wheel(0, -142);
   await expect(lens).not.toHaveAttribute('data-zoom', '1');
+  await page.getByRole('combobox', { name: 'Organ veya bölge' }).selectOption('heart');
   const picture = await canvas.screenshot();
   await page.getByRole('checkbox', { name: 'Termal ısı haritası' }).uncheck();
   await expect(page.getByRole('checkbox', { name: 'Termal ısı haritası' })).not.toBeChecked();
   expect(picture.equals(await canvas.screenshot())).toBe(false);
   await page.getByRole('button', { name: 'Organ Zoom' }).click();
   await expect(lens).toHaveAttribute('data-focus', 'true');
-  await expect(page.locator('.scanner > .panel-strip h2')).toHaveText('Sol karıncık');
+  await expect(page.locator('.scanner > .panel-strip h2')).toHaveText('Kalp');
 });
 
 test('atlas her iki kapak evresini ve üç kategorinin kesitlerini açar', async ({ page }) => {

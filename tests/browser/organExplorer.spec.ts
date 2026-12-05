@@ -5,6 +5,7 @@ const heart: Point = [.18, .10, .39];
 const rightLung: Point = [-.79, .55, .24];
 const leftLung: Point = [.79, .55, .24];
 const rightKidney: Point = [-.53, -1.14, -.26];
+const brain: Point = [.25, 3.02, .16];
 
 // Project a known surface landmark into the displayed full-body camera.
 // Mouse and touch go through the actual canvas and the application's picking handler.
@@ -18,11 +19,14 @@ async function screenPoint(canvas: Locator, [x, y, z]: Point, degrees = 0) {
   const horizontal = x * Math.cos(radians) + z * Math.sin(radians);
   const depth = z * Math.cos(radians) - x * Math.sin(radians);
   const tilt = Math.atan2(3.1, 19);
+  const lens = canvas.locator('xpath=ancestor::div[contains(@class,"lens")]').first();
+  const zoom = Number(await lens.getAttribute('data-zoom'));
+  const pan = Number(await lens.getAttribute('data-pan'));
   const height = Math.max(12.75, 11.3 * rect.height / rect.width);
-  const scale = rect.height / height;
+  const scale = rect.height * zoom / height;
   return {
     x: rect.width / 2 + horizontal * scale,
-    y: rect.height / 2 - ((y + 2.25) * Math.cos(tilt) - depth * Math.sin(tilt)) * scale,
+    y: rect.height / 2 - ((y + 2.25) * Math.cos(tilt) - depth * Math.sin(tilt) - pan * height) * scale,
   };
 }
 
@@ -43,8 +47,10 @@ for (const renderer of ['WebGL', 'Canvas 2D']) {
     await page.goto('./#telemetri');
     await expect(page.locator(renderer === 'WebGL' ? '.lens canvas[data-engine]' : '.lens canvas.anatomy-fallback')).toBeVisible();
     await selectSurface(page, heart, hasTouch);
+    await expect(page).toHaveURL(/#telemetri$/);
     const panel = page.getByRole('region', { name: 'Organ incelemesi' });
     await expect(panel.getByRole('heading', { name: 'Kalp', exact: true })).toBeVisible();
+    await expect(panel).toContainText('sol karıncık ise aort');
     await expect(panel.locator('.organ-structures')).toContainText('Valvae cordis');
     await panel.getByRole('link', { name: 'Mitral kapak yetersizliği' }).click();
     await expect(page).toHaveURL(/#atlas\/mitral$/);
@@ -67,6 +73,51 @@ for (const renderer of ['WebGL', 'Canvas 2D']) {
     await selectSurface(page, rightKidney, hasTouch, 180);
     await expect(panel.getByRole('heading', { name: 'Böbrekler', exact: true })).toBeVisible();
     await expect(panel.locator('.organ-structures')).toContainText('Pelvis renalis');
+  });
+}
+
+for (const renderer of ['WebGL', 'Canvas 2D']) {
+  test(renderer + ' canlı telemetride yakınlaştırdıktan sonra beyne kaydırır ve rotayı korur', async ({ page, hasTouch }) => {
+    if (renderer === 'Canvas 2D') {
+      await page.addInitScript(() => Object.defineProperty(window, 'WebGL2RenderingContext', { value: undefined }));
+    }
+    await page.goto('./#telemetri');
+    const lens = page.locator('.lens');
+    const canvas = lens.locator('canvas');
+    if (!hasTouch) {
+      await canvas.hover({ position: await screenPoint(canvas, heart) });
+      await expect(lens.locator('.organ-hover')).toContainText('Kalp');
+    }
+    const zoom = page.getByRole('button', { name: 'Yakınlaştır', exact: true });
+    for (let i = 0; i < 9; i++) await zoom.click();
+    expect((await screenPoint(canvas, brain)).y).toBeLessThan(0);
+    await page.getByRole('button', { name: 'Yukarı kaydır' }).click();
+    for (let i = 0; i < 3; i++) await lens.press('PageUp');
+    const bounds = (await canvas.boundingBox())!;
+    const x = bounds.x + bounds.width / 2;
+    const y = bounds.y + bounds.height * .38;
+    const before = Number(await lens.getAttribute('data-pan'));
+    if (hasTouch) {
+      const input = await page.context().newCDPSession(page);
+      await input.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x, y }] });
+      await input.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [{ x, y: y + 42 }] });
+      await input.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+      await input.detach();
+    } else {
+      await page.mouse.move(x, y);
+      await page.mouse.down();
+      await page.mouse.move(x, y + 64, { steps: 8 });
+      await page.mouse.up();
+    }
+    await expect.poll(async () => Number(await lens.getAttribute('data-pan'))).toBeGreaterThan(before);
+    await expect(page.getByRole('combobox', { name: 'Organ veya bölge' })).toHaveValue('');
+    await selectSurface(page, brain, hasTouch);
+    await expect(page).toHaveURL(/#telemetri$/);
+    await expect(page.getByRole('region', { name: 'Organ incelemesi' })).toContainText('Beyin');
+    await expect(page.getByRole('link', { name: /Parkinson/i }).first()).toBeVisible();
+    await page.getByRole('button', { name: 'Kamerayı sıfırla' }).click();
+    await expect(lens).toHaveAttribute('data-pan', '0');
+    await expect(lens).toHaveAttribute('data-zoom', '1');
   });
 }
 

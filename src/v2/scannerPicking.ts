@@ -6,6 +6,7 @@ import type { OrganId } from './organCatalog';
 export interface BodyCameraSettings {
   angle: number; zoom: number; focused: boolean; focus: Point;
   framing?: readonly [width: number, height: number];
+  verticalPan?: number;
 }
 
 export function positionBodyCamera(camera: OrthographicCamera, width: number, height: number, settings: BodyCameraSettings) {
@@ -20,6 +21,8 @@ export function positionBodyCamera(camera: OrthographicCamera, width: number, he
   camera.top=span/2; camera.bottom=-camera.top;
   camera.position.set(x,center[1]+(settings.focused ? .8 : 3.1),z+19);
   camera.lookAt(x,center[1],z);
+  const pan = (settings.verticalPan ?? 0) * span * settings.zoom;
+  camera.position.addScaledVector(new Vector3(0, 1, 0).applyQuaternion(camera.quaternion), pan);
   camera.updateProjectionMatrix();
   camera.updateMatrixWorld();
 }
@@ -68,9 +71,20 @@ export function pickOrgan(group: Group, camera: OrthographicCamera, x:number, y:
   return ray.intersectObjects(meshes,false)[0]?.object.userData.organ as OrganId | undefined;
 }
 
-export function watchOrganGesture(canvas:HTMLCanvasElement, pick:(x:number,y:number)=>OrganId|undefined, select:(id:OrganId)=>void){
+export function watchOrganGesture(canvas:HTMLCanvasElement, pick:(x:number,y:number)=>OrganId|undefined, select:(id:OrganId)=>void, hover:(id?:OrganId)=>void){
   let press:{ pointer:number; x:number; y:number }|undefined;
+  const clearHover=()=>hover();
+  const organAt=(e:PointerEvent)=>{
+    const rect=canvas.getBoundingClientRect();
+    const x=(e.clientX-rect.left)/rect.width, y=(e.clientY-rect.top)/rect.height;
+    if(x<0||x>1||y<0||y>1)return;
+    return pick(2*x-1,1-2*y);
+  };
+  const hoverAt=(e:PointerEvent)=>{
+    if(e.pointerType!=='touch' && e.buttons===0)hover(organAt(e));
+  };
   const down=(e:PointerEvent)=>{
+    clearHover();
     if(e.isPrimary && e.button===0)press={pointer:e.pointerId,x:e.clientX,y:e.clientY};
     else press=undefined;
   };
@@ -83,13 +97,12 @@ export function watchOrganGesture(canvas:HTMLCanvasElement, pick:(x:number,y:num
     move(e);
     if(!press)return;
     press=undefined;
-    const rect=canvas.getBoundingClientRect();
-    const x=(e.clientX-rect.left)/rect.width, y=(e.clientY-rect.top)/rect.height;
-    if(x<0||x>1||y<0||y>1)return;
-    const organ=pick(2*x-1,1-2*y);
+    const organ=organAt(e);
     if(organ)select(organ);
   };
   canvas.addEventListener('pointerdown',down);
+  canvas.addEventListener('pointermove',hoverAt);
+  canvas.addEventListener('pointerleave',clearHover);
   window.addEventListener('pointermove',move,true);
   window.addEventListener('pointerup',up,true);
   window.addEventListener('pointercancel',cancel,true);
@@ -98,6 +111,8 @@ export function watchOrganGesture(canvas:HTMLCanvasElement, pick:(x:number,y:num
   return ()=>{
     delete canvas.dataset.organPicking;
     canvas.removeEventListener('pointerdown',down);
+    canvas.removeEventListener('pointermove',hoverAt);
+    canvas.removeEventListener('pointerleave',clearHover);
     window.removeEventListener('pointermove',move,true); window.removeEventListener('pointerup',up,true);
     window.removeEventListener('pointercancel',cancel,true); window.removeEventListener('blur',cancel);
   };

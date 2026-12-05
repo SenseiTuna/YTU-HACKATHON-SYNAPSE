@@ -103,6 +103,9 @@ h1 { font-size: clamp(1.8rem, 3.1vw, 2.72rem); font-weight: 600; letter-spacing:
 .scanner { position: relative; }
 .lens { position: relative; isolation: isolate; display: grid; min-height: 580px; min-height: clamp(500px, 68svh, 760px); overflow: clip; touch-action: pan-y; cursor: grab; background: radial-gradient(ellipse at 50% 52%, var(--haze), var(--clear) 73%), var(--background); }
 .lens:active { cursor: grabbing; }
+.lens[data-pannable="true"] { touch-action: none; }
+.organ-hover { position: absolute; z-index: 2; inset: auto 72px 20px; justify-self: center; display: grid; gap: 2px; padding: 7px 12px; border: 1px solid var(--line); background: var(--surface); color: var(--cyan-soft); text-align: center; pointer-events: none; max-width: calc(100% - 144px); }
+.organ-hover small { color: var(--muted); overflow-wrap: anywhere; }
 .lens canvas { display: block; }
 .lens > div:has(> div > canvas), .lens > canvas, .lens > div:has(> canvas) { position: absolute !important; inset: 0; width: 100%; height: 100%; }
 .scan-reticle { position: absolute; inset: 0; pointer-events: none; background-image: repeating-linear-gradient(0deg, var(--scan-grid) 0 1px, var(--clear) 1px 34px), repeating-linear-gradient(90deg, var(--scan-grid) 0 1px, var(--clear) 1px 34px); mask-image: radial-gradient(ellipse, var(--background), var(--clear) 96%); }

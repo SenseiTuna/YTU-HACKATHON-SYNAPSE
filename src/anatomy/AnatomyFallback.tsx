@@ -42,6 +42,7 @@ interface FallbackProps {
   heartFocus?: boolean
   heartWindow?: boolean
   heartDimmed?: boolean
+  neutralOrgans?: boolean
   onCanvas?: (canvas: HTMLCanvasElement | null) => void
   onMark: (system: OrganSystem, x: number, y: number, width: number, height: number) => void
 }
@@ -382,10 +383,11 @@ export default function AnatomyFallback(props: FallbackProps) {
         drawWire(backContext, body.wire, wire, '#4bd9cd', false, 0.23 * bodyStrength)
         drawWire(backContext, body.contours, contours, '#66efe1', false, 0.42 * bodyStrength)
         backContext.lineWidth = 1.6
-        drawWire(backContext, body.arteries, arteries, '#76e3b3', false, bodyStrength)
-        drawWire(backContext, body.veins, veins, '#b398ed', false, bodyStrength)
-        drawWire(backContext, body.arteries, arteries, '#76e3b3', true, bodyStrength)
-        drawWire(backContext, body.veins, veins, '#b398ed', true, bodyStrength)
+        const vesselStrength = props.neutralOrgans ? .19 : bodyStrength
+        drawWire(backContext, body.arteries, arteries, '#76e3b3', false, vesselStrength)
+        drawWire(backContext, body.veins, veins, '#b398ed', false, vesselStrength)
+        drawWire(backContext, body.arteries, arteries, '#76e3b3', true, vesselStrength)
+        drawWire(backContext, body.veins, veins, '#b398ed', true, vesselStrength)
         if (props.organSurfaces?.length) drawAnatomy(backContext, props.organSurfaces, project, angle)
         frontContext.lineWidth = 0.77
         drawWire(frontContext, body.wire, wire, '#4bd9cd', true, 0.23 * bodyStrength)
@@ -395,9 +397,9 @@ export default function AnatomyFallback(props: FallbackProps) {
       context.drawImage(backCanvas, 0, 0, width, height)
       if (props.showHeart !== false) {
         props.poseVessels?.(scale)
-        const opacity = props.heartDimmed ? .12 : props.heartFocus ? .28 : props.organMap ? .94 : .75
+        const opacity = props.neutralOrgans ? .23 : props.heartDimmed ? .12 : props.heartFocus ? .28 : props.organMap ? .94 : .75
         drawAnatomy(context, heart.map(part => ({ ...part,
-          opacity: !props.heartDimmed && (part.coronary || part.geometry.name) ? .94 : opacity,
+          opacity: !props.neutralOrgans && !props.heartDimmed && (part.coronary || part.geometry.name) ? .94 : opacity,
         })), heartProject, angle, 0, !props.organMap)
         if (props.heartFocus) drawInterior(context, heartProject, angle, heartCaseFlow, unit * BODY_HEART_SCALE, cycleClock)
       }

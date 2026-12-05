@@ -90,7 +90,7 @@ export function TelemetryPanel({ profile, setProfile, samples, cursor, setCursor
   const pressure = pulsePressure(current);
   const bpmValues = demo ? [] : samples.slice(0, cursor + 1).flatMap(({ bpm }) => bpm === undefined ? [] : [bpm]);
   const range = bpmValues.reduce(({ low, high }, bpm) => ({ low: Math.min(low, bpm), high: Math.max(high, bpm) }), { low: Infinity, high: -Infinity });
-  return <aside className="hud-side hud-data">
+  return <div className="hud-side hud-data">
     <section className="hud-panel">
       <div className="panel-strip"><h2><HeartPulse size={16} /> Biyometrik akış</h2><span className={demo ? 'tag-demo' : 'tag-record'}>{demo ? 'Sentetik profil' : 'Dosya kaydı'}</span></div>
       <div className="hero-metric">
@@ -136,5 +136,5 @@ export function TelemetryPanel({ profile, setProfile, samples, cursor, setCursor
         </div>
       </div>
     </section>
-  </aside>;
+  </div>;
 }

@@ -156,14 +156,26 @@ export default function Console() {
   const [routePath, query] = route.split('?');
   const pathology = atlas ? pathologies.find((item) => routePath === '#atlas/' + item.id) : undefined;
   const embolismView = pathology?.id === 'dvt' && new URLSearchParams(query).get('mode') === 'route';
-  const { organ, selection, system } = readOrganRoute(route);
+  const { organ: atlasOrgan, selection, system: atlasSystem } = readOrganRoute(route);
+  const [liveOrgan, setLiveOrgan] = useState<OrganId>();
+  const [liveSystem, setLiveSystem] = useState('');
+  const [hoveredOrgan, setHoveredOrgan] = useState<OrganId>();
+  const organ = atlas ? atlasOrgan : organs.find(item => item.id === liveOrgan);
+  const system = atlas ? atlasSystem : liveSystem;
   const modelId = pathology?.id ?? selection?.id;
   const modelPage = modelId && modelPages[modelId];
   const organMap = atlas && !pathology;
   const visibleOrgans = useMemo(() => system ? organs.filter(item => item.system === system || selection?.organs.includes(item.id)).map(item => item.id) : undefined, [system, selection]);
-  const selectOrgan = useCallback((id: OrganId) => {
-    window.location.hash = organRoute(id, undefined, organs.some(item => item.id === id && item.system === system) ? system : '');
-  }, [system]);
+  const selectOrgan = useCallback((id?: OrganId) => {
+    setHoveredOrgan(undefined);
+    if (atlas) window.location.hash = organRoute(id, undefined, !id || organs.some(item => item.id === id && item.system === system) ? system : '');
+    else setLiveOrgan(id);
+  }, [atlas, system]);
+  function selectSystem(next: string) {
+    if (atlas) window.location.hash = organRoute(undefined, undefined, next);
+    else { setLiveSystem(next); setLiveOrgan(undefined); }
+  }
+  const organControls = <OrganControls organ={organ} system={system} onSystemChange={selectSystem} onOrganChange={selectOrgan} />;
   const [profile, setProfile] = useState(0);
   const [samples, setSamples] = useState<TelemetrySample[]>([]);
   const [useRecord, setUseRecord] = useState(false);
@@ -172,6 +184,7 @@ export default function Console() {
   const [dialog, setDialog] = useState(false);
   const [angle, setAngle] = useState(0);
   const [zoom, setZoom] = useState(1);
+  const [verticalPan, setVerticalPan] = useState(0);
   const [focus, setFocus] = useState(false);
   const [heartCutaway, setHeartCutaway] = useState(false);
   const [noWebGL, setNoWebGL] = useState(false);
@@ -185,11 +198,13 @@ export default function Console() {
       scanner.current?.scrollIntoView({ block: 'start' });
     }
   }, [selection, modelPage]);
-  const drag = useRef<{ x: number; id: number } | null>(null);
+  const drag = useRef<{ x: number; y: number; id: number; moved: boolean } | null>(null);
   const current = useRecord ? samples[cursor] : profiles[profile];
   const atlasHeart = organMap && organ?.id === 'heart';
   const bpm = !atlas ? current.bpm ?? null : atlasHeart ? profiles[0].bpm : null;
   const focusedHeart = focus && organ?.id === 'heart';
+  const canPan = zoom > 1 || focus || verticalPan !== 0;
+  const hover = organs.find(item => item.id === hoveredOrgan);
   useEffect(() => { if (!focusedHeart) setHeartCutaway(false); }, [focusedHeart]);
 
   useEffect(() => {
@@ -203,6 +218,8 @@ export default function Console() {
     cycle.reset();
     setFocus(false);
     setZoom(1);
+    setVerticalPan(0);
+    setHoveredOrgan(undefined);
   }, [modelPage, atlas, system, cycle.reset]);
 
   const wheel = useEffectEvent((event: WheelEvent) => {
@@ -212,6 +229,7 @@ export default function Console() {
     if (next === zoom) return;
     event.preventDefault();
     setZoom(next);
+    setHoveredOrgan(undefined);
   });
 
   useEffect(() => {
@@ -221,7 +239,12 @@ export default function Console() {
     return () => element?.removeEventListener('wheel', handle);
   }, [modelPage]);
 
-  function resetCamera() { setAngle(0); setZoom(1); setFocus(false); }
+  function resetCamera() { setAngle(0); setZoom(1); setFocus(false); setVerticalPan(0); setHoveredOrgan(undefined); }
+  function toggleFocus() { setFocus(!focus); setZoom(1); setVerticalPan(0); setHoveredOrgan(undefined); }
+  function panCamera(distance: number) {
+    setVerticalPan(value => Math.max(-.65, Math.min(.65, value + distance)));
+    setHoveredOrgan(undefined);
+  }
   function keyCamera(event: KeyboardEvent<HTMLDivElement>) {
     if (event.target !== event.currentTarget) return;
     switch (event.key) {
@@ -231,6 +254,8 @@ export default function Console() {
       case '+': setZoom((value) => clampZoom(value + .15)); break;
       case 'ArrowDown':
       case '-': setZoom((value) => clampZoom(value - .15)); break;
+      case 'PageUp': panCamera(.19 / zoom); break;
+      case 'PageDown': panCamera(-.19 / zoom); break;
       case 'Home': resetCamera(); break;
       default: return;
     }
@@ -239,14 +264,21 @@ export default function Console() {
   function startDrag(event: PointerEvent<HTMLDivElement>) {
     if (event.target instanceof Element && event.target.closest('button')) return;
     if (event.pointerType === 'mouse' && event.button !== 0) return;
-    drag.current = { id: event.pointerId, x: event.clientX };
+    if (!event.isPrimary) return;
+    drag.current = { id: event.pointerId, x: event.clientX, y: event.clientY, moved: false };
     event.currentTarget.setPointerCapture(event.pointerId);
   }
   function rotate(event: PointerEvent<HTMLDivElement>) {
-    if (drag.current?.id !== event.pointerId) return;
-    const movement = event.clientX - drag.current.x;
-    drag.current.x = event.clientX;
-    setAngle((value) => value + movement * .56);
+    const active = drag.current;
+    if (!active || active.id !== event.pointerId) return;
+    const dx = event.clientX - active.x;
+    const dy = event.clientY - active.y;
+    if (!active.moved && Math.hypot(dx, dy) <= 6) return;
+    active.x = event.clientX;
+    active.y = event.clientY;
+    active.moved = true;
+    if (dx) setAngle(value => value + dx * .56);
+    if (canPan && dy) panCamera(dy / (Math.max(1, event.currentTarget.clientHeight) * zoom));
   }
 
   const target = regions[pathology?.region ?? 'heart'];
@@ -289,8 +321,8 @@ export default function Console() {
             <div className="panel-strip"><h2><Crosshair size={16} /> Kamera yönü</h2><span className="mono">{String(compass).padStart(3, '0')}°</span></div>
             <div className="camera-preset">
               {angleSteps.map(({ label, name, angle, Icon }) => <button key={label} title={name} aria-label={name} aria-pressed={!focus && compass === angle}
-                onClick={() => { setAngle(angle); setFocus(false); setZoom(1); }}><Icon size={15} />{label}</button>)}
-              <button className="organ-camera" disabled={organMap && !organ} aria-pressed={focus} onClick={() => { setFocus(!focus); setZoom(1); }}>
+                onClick={() => { resetCamera(); setAngle(angle); }}><Icon size={15} />{label}</button>)}
+              <button className="organ-camera" disabled={!pathology && !organ} aria-pressed={focus} onClick={toggleFocus}>
                 <Focus size={16} />{focus ? 'Tam vücuda dön' : organMap ? 'Seçili organa yaklaş' : 'Organ Zoom'}
               </button>
             </div>
@@ -300,15 +332,17 @@ export default function Console() {
             <div className="layer-list">
               {([
                 ['vessels', 'Damar ağı'], ['thermal', 'Termal ısı haritası'], ['skeleton', 'İskelet ve anatomik çizgiler'],
-              ] as const).filter(([key]) => !organMap || key !== 'thermal').map(([key, label]) => <label key={key}><input type="checkbox" checked={layers[key]} disabled={noWebGL} onChange={() => setLayer(key)} />
+              ] as const).filter(([key]) => !organMap || key !== 'thermal').map(([key, label]) => <label key={key}
+                title={key === 'thermal' && !atlas && !organ ? 'Isı haritası için bir organ seç' : undefined}>
+                <input type="checkbox" checked={layers[key]} disabled={noWebGL || (key === 'thermal' && !atlas && !organ)} onChange={() => setLayer(key)} />
                 <span>{label}</span></label>)}
             </div>
           </section>
           <section className="hud-panel target-panel">
             <div className="panel-strip"><h2><Focus size={16} /> Anatomik odak</h2></div>
             <div className="target-body">
-              <strong>{organ?.name ?? (organMap ? 'Tam vücut' : target.name)}</strong>
-              {organ ? <span lang="la">{organ.latin}</span> : !organMap && <>
+              <strong>{organ?.name ?? (pathology ? target.name : 'Tam vücut')}</strong>
+              {organ ? <span lang="la">{organ.latin}</span> : pathology && <>
               <dl className="coordinates">{target.point.map((value, index) => <div key={index}><dt>{'XYZ'[index]}</dt><dd>{value >= 0 ? '+' : ''}{value.toFixed(2)}</dd></div>)}</dl>
               <span>Model koordinatları</span>
               </>}
@@ -320,7 +354,7 @@ export default function Console() {
         </aside>
 
         <section className="hud-panel scanner" ref={scanner}>
-          {modelPage && organMap && <OrganControls organ={organ} system={system} />}
+          {modelPage && organMap && organControls}
           {modelPage && modelId
             ? <><InlineModel key={modelId + (embolismView ? '-route' : '')} id={modelId} page={modelPage} embolismView={embolismView} organModel={organMap}
                 title={caseGuides[modelId]?.title ?? selection?.name ?? pathology!.name} />
@@ -332,36 +366,43 @@ export default function Console() {
                 <Layers3 size={15} /> Kalp iç kesiti</button>
               : <span>{noWebGL ? 'Canvas görünümü' : '3B hologram'}</span>}
           </div>
-          {organMap && <OrganControls organ={organ} system={system} />}
-          <div className="lens" ref={stage} tabIndex={0} data-angle={compass} data-focus={focus} data-zoom={zoom}
-            aria-label="Tarama modeli. Bir organı tıklayarak seç. Sürükleyerek döndür. Tekerlek veya yukarı ve aşağı tuşlarıyla ölçeği değiştir."
+          {(organMap || !atlas) && organControls}
+          <div className="lens" ref={stage} tabIndex={0} data-angle={compass} data-focus={focus} data-zoom={zoom} data-pan={verticalPan} data-pannable={canPan}
+            aria-label="Tarama modeli. Bir organı tıklayarak seç. Yatay sürükleyerek döndür, yakın görünümde dikey sürükleyerek kaydır. Tekerlek veya artı ve eksiyle yakınlaştır. Page Up ve Page Down ile dikey kaydır."
             onKeyDown={keyCamera} onPointerDown={startDrag} onPointerMove={rotate}
             onPointerUp={() => { drag.current = null; }} onPointerCancel={() => { drag.current = null; }} onLostPointerCapture={() => { drag.current = null; }}>
             <div className="scan-reticle" aria-hidden="true" />
             <div className="scan-brackets" aria-hidden="true"><i /><i /><i /><i /></div>
             <div className="lens-coordinates" aria-hidden="true"><span>0°</span><span>90°</span><span>180°</span><span>270°</span></div>
             <Suspense fallback={<span className="scanner-loading">Model hazırlanıyor…</span>}>
-              <ScannerScene angle={angle} zoom={zoom} focused={focus} layers={layers} bpm={bpm}
+              <ScannerScene angle={angle} zoom={zoom} verticalPan={verticalPan} focused={focus} layers={layers} bpm={bpm}
               moving={liveMotion} thermalLevel={uploaded || organMap ? 0 : profiles[profile].level}
-                organMap={organMap} showHeartInterior={organMap ? focusedHeart && heartCutaway : undefined} selectedOrgan={organ?.id} relatedOrgans={selection?.organs}
-                visibleOrgans={visibleOrgans} onSelectOrgan={selectOrgan}
+                organMap={organMap} showHeartInterior={organ ? focusedHeart && heartCutaway : undefined} selectedOrgan={organ?.id} relatedOrgans={selection?.organs}
+                visibleOrgans={visibleOrgans} onSelectOrgan={pathology ? undefined : selectOrgan} onHoverOrgan={pathology ? undefined : setHoveredOrgan}
                 pathology={pathology} cycleClock={cycle.clock} subscribeCycle={pathology ? cycle.subscribe : undefined}
                 heartFlow={{ caseId, phase: cycle.phase, revealed: true }} onFallback={setNoWebGL} />
             </Suspense>
             <div className="zoom-toolbar">
               {organ && <button className="icon-button" aria-label={focus ? 'Tüm vücudu göster' : organ.name + ' odağına yaklaş'}
                 title={focus ? 'Tüm vücudu göster' : organ.name + ' odağına yaklaş'} aria-pressed={focus}
-                onClick={() => { setFocus(!focus); setZoom(1); }}><Focus size={17} /></button>}
+                onClick={toggleFocus}><Focus size={17} /></button>}
+              {canPan && <>
+                <button className="icon-button" aria-label="Yukarı kaydır" onClick={() => panCamera(.19 / zoom)}><ArrowUp size={17} /></button>
+                <button className="icon-button" aria-label="Aşağı kaydır" onClick={() => panCamera(-.19 / zoom)}><ArrowDown size={17} /></button>
+              </>}
               <button className="icon-button" aria-label="Yakınlaştır" disabled={zoom >= 2.65} onClick={() => setZoom(clampZoom(zoom + .18))}><Plus size={18} /></button>
               <button className="icon-button" aria-label="Uzaklaştır" disabled={zoom <= .83} onClick={() => setZoom(clampZoom(zoom - .18))}><Minus size={18} /></button>
               <button className="icon-button" aria-label="Kamerayı sıfırla" onClick={resetCamera}><RotateCcw size={16} /></button>
             </div>
             <span className="lens-scale mono">%{Math.round(zoom * 100)}</span>
+            {!pathology && hover && <span className="organ-hover"><strong>{hover.name}</strong><small lang="la">{hover.latin}</small></span>}
           </div>
           <div className="scanner-footer">
             {organMap ? <span className="organ-hint">{selection ? 'Vaka anatomisi · ' + selection.name : 'Organı seçmek için dokun, döndürmek için sürükle.'}</span> :
               <div className="heat-legend"><i aria-hidden="true" /><span>{pathology ? (pathology.id === 'dvt' ? 'Termal odak ve olası emboli rotası' : 'Patoloji odağı') : uploaded ? 'Nabızla senkronize tarama' : 'Simülasyon yükü'}</span></div>}
-            {organ && <button className="motion-button" onClick={() => document.getElementById('organ-diseases')?.focus()}>Hastalıkları göster <ArrowRight size={15} /></button>}
+            {organ && <button className="motion-button" onClick={() => document.getElementById(atlas ? 'organ-diseases' : 'organ-heading')?.focus()}>
+              {atlas ? 'Hastalıkları göster' : 'Organ bilgilerini göster'} <ArrowRight size={15} />
+            </button>}
             {atlasHeart && <button className="motion-button" onClick={() => setMoving(!moving)}>
               {moving ? <Pause size={15} /> : <Play size={15} />}{moving ? 'Temsili atımı duraklat' : 'Temsili atımı oynat'}</button>}
             {!atlas && <button className="motion-button" onClick={() => setMoving(!moving)}>{moving ? <Pause size={15} /> : <Play size={15} />}{moving ? 'Duraklat' : 'Oynat'}</button>}
@@ -369,10 +410,10 @@ export default function Console() {
           </>}
           {pathology && <CaseReading key={pathology.id} pathology={pathology} />}
         </section>
-        {organMap ? <OrganDetails organ={organ} selection={selection} system={system} /> :
-          pathology ? <PathologyPanel pathology={pathology} cycle={cycle} /> : <TelemetryPanel profile={profile} samples={useRecord ? samples : []}
+        {pathology ? <PathologyPanel pathology={pathology} cycle={cycle} /> :
+          <OrganDetails organ={organ} selection={selection} system={system} telemetry={!atlas && <TelemetryPanel profile={profile} samples={useRecord ? samples : []}
           setProfile={(value) => { setUseRecord(false); setProfile(value); }} cursor={cursor} setCursor={setCursor} moving={moving}
-          restoreRecord={!useRecord && samples.length > 0 ? () => setUseRecord(true) : undefined} />}
+          restoreRecord={!useRecord && samples.length > 0 ? () => setUseRecord(true) : undefined} />} />}
       </div>
       <footer className="console-footer"><span><Activity size={14} /> Vitruvian v2.4</span><span>Tarayıcıda işlenen ölçümler</span></footer>
     </main>

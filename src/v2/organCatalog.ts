@@ -10,6 +10,7 @@ export interface Organ {
   name: string;
   latin: string;
   system: OrganSystem;
+  description: string;
   structures: readonly string[];
 }
 
@@ -23,34 +24,49 @@ export interface OrganCase {
 
 export const organs: Organ[] = [
   { id: 'heart', name: 'Kalp', latin: 'Cor', system: 'Dolaşım',
+    description: 'Sağ karıncık kanı akciğerlere, sol karıncık ise aort yoluyla vücuda pompalar. Kapaklar kanın geri kaçmasını önler.',
     structures: ['Atria cordis (kulakçıklar)', 'Ventriculi cordis (karıncıklar)', 'Valvae cordis (kalp kapakları)', 'Arteriae coronariae (koroner atardamarlar)'] },
   { id: 'lungs', name: 'Akciğerler', latin: 'Pulmones', system: 'Solunum',
+    description: 'Alveollerde oksijen solunan havadan kana, karbondioksit ise kandan dışarı verilen havaya geçer.',
     structures: ['Lobi pulmonis (akciğer lobları)', 'Alveoli pulmonis (hava kesecikleri)', 'Arteriae pulmonales (akciğer atardamarları)'] },
   { id: 'airways', name: 'Soluk borusu ve bronşlar', latin: 'Trachea et bronchi', system: 'Solunum',
+    description: 'Soluk borusu iki ana bronşa ayrılır. Bronşlar ve daha küçük bronşçuklar havayı akciğerlerin derinindeki alveollere taşır.',
     structures: ['Trachea (soluk borusu)', 'Carina tracheae (soluk borusunun çatallanma sırtı)', 'Bronchi principales (ana bronşlar)', 'Bronchioli (bronşçuklar)'] },
   { id: 'pleura', name: 'Akciğer zarı', latin: 'Pleura', system: 'Solunum',
+    description: 'İki yaprak arasındaki ince sıvı tabakası, soluk alıp verirken akciğer yüzeyinin göğüs duvarına karşı düşük sürtünmeyle kaymasını sağlar.',
     structures: ['Pleura visceralis (akciğeri örten yaprak)', 'Pleura parietalis (göğüs duvarını döşeyen yaprak)', 'Cavitas pleuralis (plevra boşluğu)'] },
   { id: 'esophagus', name: 'Yemek borusu', latin: 'Oesophagus', system: 'Sindirim',
+    description: 'Kasların dalga biçimindeki kasılması lokmayı mideye taşır. Alt uçtaki sfinkter mide içeriğinin yukarı kaçmasını sınırlar.',
     structures: ['Oesophagus (yemek borusu)', 'Hiatus oesophageus (diyaframdaki geçiş)', 'Cardia (mide girişi)'] },
   { id: 'stomach', name: 'Mide', latin: 'Gaster', system: 'Sindirim',
+    description: 'Mide besinleri kas hareketleriyle karıştırır. Asit ve pepsin protein sindirimini başlatır, pilor ise içeriğin ince bağırsağa geçişini düzenler.',
     structures: ['Cardia (mide girişi)', 'Corpus gastricum (mide gövdesi)', 'Antrum pyloricum (pilor antrumu)', 'Pylorus (mide çıkışı)'] },
   { id: 'liver', name: 'Karaciğer', latin: 'Hepar', system: 'Sindirim',
+    description: 'Karaciğer emilen besinleri işler, bazı plazma proteinlerini üretir ve yağların sindirimine yardımcı olan safrayı salgılar.',
     structures: ['Lobulus hepatis (karaciğer lobülü)', 'Hepatocytus (karaciğer hücresi)', 'Ductus hepaticus communis (ortak karaciğer kanalı)'] },
   { id: 'gallbladder', name: 'Safra kesesi ve yolları', latin: 'Vesica biliaris', system: 'Sindirim',
+    description: 'Safra kesesi karaciğerin ürettiği safrayı depolar ve yoğunlaştırır. Safra kanalları safrayı onikiparmak bağırsağına taşır.',
     structures: ['Vesica biliaris (safra kesesi)', 'Ductus cysticus (kese kanalı)', 'Ductus choledochus (ana safra kanalı)', 'Duodenum (onikiparmak bağırsağı)'] },
   { id: 'intestines', name: 'Bağırsaklar', latin: 'Intestinum tenue et intestinum crassum', system: 'Sindirim',
+    description: 'İnce bağırsakta sindirimin ve besin emiliminin büyük bölümü gerçekleşir. Kalın bağırsak kalan içeriğin suyunu emer ve dışkıyı şekillendirir.',
     structures: ['Duodenum (onikiparmak bağırsağı)', 'Jejunum ve ileum (ince bağırsak bölümleri)', 'Colon (kolon)', 'Plexus myentericus (bağırsak duvarındaki sinir ağı)'] },
   { id: 'kidneys', name: 'Böbrekler', latin: 'Renes', system: 'Boşaltım',
+    description: 'Nefronlar kanı süzer, gerekli maddelerin bir bölümünü geri emer ve idrarı oluşturur. Böbrekler sıvı, elektrolit ve asit-baz dengesine katkı sağlar.',
     structures: ['Cortex renalis (böbrek kabuğu)', 'Medulla renalis (böbrek özü)', 'Nephron (nefron)', 'Pelvis renalis (böbrek havuzcuğu)'] },
   { id: 'ureters', name: 'Üreterler', latin: 'Ureteres', system: 'Boşaltım',
+    description: 'Üreterlerin kas duvarı idrarı böbrek havuzcuğundan mesaneye taşır. Mesane duvarı içindeki eğimli geçiş, idrarın geri akmasını sınırlar.',
     structures: ['Pelvis renalis (böbrek havuzcuğu)', 'Ureter (böbrekten mesaneye uzanan kanal)', 'Pars intramuralis ureteris (üreterin mesane duvarından geçen bölümü)'] },
   { id: 'bladder', name: 'Mesane', latin: 'Vesica urinaria', system: 'Boşaltım',
+    description: 'Mesane idrarı depolar. İdrar yaparken duvarındaki detrusor kası kasılır ve idrar üretradan dışarı çıkar.',
     structures: ['Trigonum vesicae (mesane üçgeni)', 'Ostia ureterum (üreter ağızları)', 'Musculus detrusor vesicae (mesane kası)', 'Urethra (idrarı dışarı taşıyan kanal)'] },
   { id: 'brain', name: 'Beyin', latin: 'Encephalon', system: 'Sinir',
+    description: 'Beyin duyusal bilgiyi işler, hareketleri planlar ve düzenler. Beyin sapı solunum gibi yaşamsal işlevlerin kontrolüne katılır.',
     structures: ['Cortex cerebri (beyin kabuğu)', 'Substantia alba (beyaz cevher)', 'Substantia nigra (kara madde)', 'Striatum (çizgili cisim)'] },
   { id: 'spinal-cord', name: 'Omurilik', latin: 'Medulla spinalis', system: 'Sinir',
+    description: 'Omurilik beyinle vücut arasında duyu ve hareket sinyallerini iletir. Bazı refleks yanıtlarını da kendi devreleri içinde düzenler.',
     structures: ['Medulla spinalis (omurilik)', 'Substantia alba (beyaz cevher)', 'Conus medullaris (omuriliğin alt ucu)', 'Cauda equina (alt uçtan aşağı uzanan sinir kökleri)'] },
   { id: 'nerves', name: 'Sinir kökleri ve çevresel sinirler', latin: 'Radices nervorum spinalium et nervi peripherici', system: 'Sinir',
+    description: 'Duyu lifleri çevreden omuriliğe bilgi taşır. Motor lifler ise merkezî sinir sisteminin komutlarını kaslara iletir.',
     structures: ['Radices nervorum spinalium (spinal sinir kökleri)', 'Plexus brachialis (kol sinir ağı)', 'Plexus lumbosacralis (bel ve sakrum sinir ağı)', 'Nervus ischiadicus (siyatik sinir)'] },
 ];
 
