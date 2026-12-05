@@ -1,3 +1,4 @@
+import { findAtlasKnowledge } from '../src/v2/atlasKnowledge.ts';
 import { readExplanationLevel } from '../src/v2/explanationLevel.ts';
 import { generateWithLlama, llamaModel, type Message, type WorkersAI } from './llama.ts';
 import { formatSources, scopeClinicalConversation } from './retrieval.ts';
@@ -181,6 +182,12 @@ export default {
         ? scopeClinicalConversation(messages, typeof input.caseId === 'string' ? input.caseId : undefined)
         : { cases: [], mentions: [], messages: messages.slice(-1) };
       const { mentions, cases } = scoped;
+      const generalQuestion = scoped.messages.find(message => message.role === 'user')?.content ?? '';
+      const latestQuestion = messages.at(-1)?.content ?? '';
+      const latestAtlas = findAtlasKnowledge(latestQuestion);
+      const anatomy = !summary && !cases.length
+        ? latestAtlas.organs.length ? latestAtlas : findAtlasKnowledge(generalQuestion)
+        : { processes: [], organs: [] };
       const namedCase = mentions.length === 1 ? cases[0] : undefined;
       const allSources = new Map<string, string>();
       const context = cases.map(({ title, structures, profile }) => {
@@ -194,6 +201,10 @@ export default {
         const source = telemetryChannels[metric.channel].source;
         allSources.set(source.url, source.title);
       }
+      for (const entry of [...anatomy.processes, ...anatomy.organs]) allSources.set(entry.source.url, entry.source.title);
+      const copd = !summary && cases.some(entry => entry.id === 'emphysema');
+      if (copd) allSources.set('https://www.nhlbi.nih.gov/sites/default/files/publications/lung_health_basics_fact_sheet.pdf',
+        'NHLBI · KOAH, amfizem ve kronik bronşit');
       const sources = [...allSources].map(([url, title]) => ({ url, title }));
       const userInput: Message[] = input.kind === 'review'
         ? [{ role: 'user', content: english
@@ -203,6 +214,13 @@ export default {
       const system = instructions +
         (namedCase ? '\nKullanıcının söz ettiği hastalık atlas kataloğunda şu vakaya karşılık gelir: ' + namedCase.title + '. Önce sorusunu bu vakanın klinik bilgilerine dayanarak yanıtla.' : '') +
         (context.length ? '\nAtlas vaka bilgisi: ' + JSON.stringify(context) : '') +
+        (anatomy.organs.length ? '\nAtlas anatomi ve fizyoloji bilgisi: ' + JSON.stringify({
+          organs: anatomy.organs.map(({ name, latin, description, structures, source }) =>
+            ({ name, latin, description, structures, source: sources.findIndex(item => item.url === source.url) + 1 })),
+          processes: anatomy.processes.map(({ id, description, source }) =>
+            ({ id, description, source: sources.findIndex(item => item.url === source.url) + 1 })),
+        }) : '') +
+        (copd ? '\nKOAH kalıcı hava akımı kısıtlanması ile seyreden bir hastalıktır. Amfizem alveol duvarlarındaki hasarı ifade eder ve KOAH tablosunun bir bileşeni olabilir. Kronik bronşit de eşlik edebilir. Atlasın 3B modeli amfizem örneğini gösterir. Bu ayrım için NHLBI kaynağını kullan.' : '') +
         (sources.length ? '\nAtıf numaraları: ' + JSON.stringify(sources.map(({ title }, index) => [index + 1, title])) : '') +
         (english ? '\nAnswer in clear English unless the user explicitly requests another language. Translate Turkish atlas context before using it.'
           : '\nKullanıcı açıkça başka bir dil istemedikçe Türkçe yanıt ver.') +

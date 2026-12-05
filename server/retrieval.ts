@@ -14,7 +14,7 @@ export function getClinicalCase(id: string) {
 
 function questionTopic(question: string) {
   const mentions = findDiseaseMentions(question).map(entry => entry.id);
-  const asksForDefinition = /\b(?:nedir|ne ise yarar|what (?:is|are)|what does .+ do)\b/.test(normalizeQuestion(question));
+  const asksForDefinition = /\b(?:nedir|ne ise yarar|nasil calisir|gorevi ne|what (?:is|are)|what does .+ do|how does .+ work)\b/.test(normalizeQuestion(question));
   const id = mentions.length || asksForDefinition ? undefined : findContextCase(question);
   return { mentions, ids: id ? [id] : mentions };
 }

@@ -109,9 +109,48 @@ test('topic changes drop old clinical profiles and old turns, while real follow-
     assert.equal(answer.sources.length, 0);
     if (scenario.general) {
       assert.equal(answer.scene, undefined);
-      assert(answer.furtherReading.every((item: { url: string }) => item.url === 'https://medlineplus.gov/healthtopics.html'));
+      const expectedSource = /liver|digestion/i.test(scenario.question)
+        ? 'https://openstax.org/books/anatomy-and-physiology-2e/pages/23-6-accessory-organs-in-digestion-the-liver-pancreas-and-gallbladder'
+        : 'https://medlineplus.gov/healthtopics.html';
+      assert(answer.furtherReading.some((item: { url: string }) => item.url === expectedSource), scenario.question);
     }
   }
+});
+
+test('atlas kaynakları organ, Latince yapı ve mekanizma sorularında hastalık sahnesi açmadan kullanılır', async () => {
+  for (const [question, section, context] of [
+    ['Valva aortae nedir?', '19-3-cardiac-cycle', /Aort|aort/i],
+    ['What is the role of the liver?', '23-6-accessory-organs', /Karaciğer/],
+    ['Alveollerde gaz değişimi nasıl gerçekleşir?', '22-4-gas-exchange', /gas-exchange/],
+    ['How does glomerular filtration work?', '25-5-physiology-of-urine-formation', /filtration/],
+    ['What happens at a chemical synapse?', '12-5-communication-between-neurons', /synapse/],
+  ] as const) {
+    const response = await worker.fetch(request({
+      kind: 'chat', caseId: 'parkinson', messages: [{ role: 'user', content: question }],
+    }), { ...env, AI: { async run(_, input) {
+      assert.match(input.messages[0].content, /Atlas anatomi ve fizyoloji bilgisi/);
+      assert.match(input.messages[0].content, context);
+      assert.doesNotMatch(input.messages[0].content, /Atlas vaka bilgisi|Parkinson/);
+      return { response: 'Test açıklaması. [K1]' };
+    } } });
+    assert.equal(response.status, 200, question);
+    const answer = await response.json();
+    assert.equal(answer.scene, undefined);
+    assert(answer.sources.some((source: { url: string }) => source.url.includes(section)), question);
+  }
+});
+
+test('KOAH ve amfizem için ilgili vaka gelir ve aralarındaki fark modele açıklanır', async () => {
+  const response = await worker.fetch(request({
+    kind: 'chat', messages: [{ role: 'user', content: 'KOAH ile amfizem arasındaki fark nedir?' }],
+  }), { ...env, AI: { async run(_, input) {
+    assert.match(input.messages[0].content, /Amfizem alveol duvarlarındaki hasarı ifade eder ve KOAH tablosunun bir bileşeni olabilir/);
+    assert.match(input.messages[0].content, /Kronik bronşit/);
+    return { response: 'Kapsamlar farklıdır.' };
+  } } });
+  assert.equal(response.status, 200);
+  const result = await response.json();
+  assert(result.furtherReading.some((source: { url: string }) => source.url.includes('lung_health_basics')));
 });
 
 test('Meta Llama modeline atlas bağlamını ekler ve yalnızca gerçek kaynak işaretlerini çözer', async () => {

@@ -33,6 +33,8 @@ Parkinson, aort darlığı veya astım modeli açıkken sohbetten “Biraz daha 
 
 Sohbette **Anlatım seviyesi** menüsünden Sade, Standart veya Akademik anlatımı seçebilirsin. Oturum açtıysan profil ekranında yeni sohbetler için varsayılan seviyeyi kaydedebilirsin. Misafir tercihi tarayıcıda saklanır.
 
+Asistana bir organı, Latince yapı adını veya fizyolojik mekanizmayı sorabilirsin. Örneğin “Valva aortae ne işe yarar?”, “Alveollerde gaz değişimi nasıl olur?” veya “Glomerüler filtrasyon nasıl çalışır?” soruları atlas bilgisini ve ilgili kaynakları getirir.
+
 Asistan, yanıt içinde atıf yapılan bağlantıları **Atıf yapılan kaynaklar** altında, diğer ilgili bağlantıları **Ek okuma** altında gösterir. Yeni bir konuya geçildiğinde eski vakanın klinik bilgileri yanıt bağlamından çıkarılır.
 
 Yanıt beklenirken sohbet **Düşünüyor…** durumunu gösterir. Yanıt ekranda göründükten sonra atlas eşleşen modeli açar ve sahne animasyonunu başlatır. Llama yalnızca metin döndürdüğünde model yerel vaka kataloğundan seçilir. Yanıt beklenirken başka bir sayfaya geçersen uygulama bulunduğun sayfada kalır. Üst çubuktaki tema düğmesi açık ve koyu görünüm arasında geçiş yapar. Tercih tarayıcıda saklanır ve hologram koyu bir sahnede gösterilir.
@@ -103,6 +105,8 @@ Kurulumda Supabase SQL Editor’dan profil migrasyonunu çalıştır. Authentica
 Derlemede `VITE_SUPABASE_URL` ve `VITE_SUPABASE_PUBLISHABLE_KEY` değerlerini ayarla. Üst çubuktaki hesap düğmesi e-posta ile kayıt, giriş ve şifre sıfırlamayı açar. Giriş yaptıktan sonra profil adını, kullanıcı adını ve temayı düzenleyebilir veya mevcut oturumdan çıkabilirsin. [Ortam değişkenleri](.env.example)
 
 [Favori ve geçmiş migrasyonunu](supabase/migrations/20261205100000_create_account_library.sql) SQL Editor’da bir kez çalıştır. Hologramda veya hastalık atlasında yıldız düğmesi açık organı ya da modeli hesaba kaydeder. Kaydedilenler **Profilim → Favoriler** altında açılır veya kaldırılır.
+
+[Sohbet oturumları migrasyonunu](supabase/migrations/20261205120000_create_chat_sessions.sql) önceki hesap migrasyonlarından sonra uygula. Kaydetmeyi açtığında sohbet, ilk kayıtlı sorunun adıyla oluşturulur. **Sohbet geçmişi** bölümünde oturuma devam edebilir, adını değiştirebilir veya oturumu silebilirsin. Önceki tekil kayıtlar **Eski sohbet kayıtları** altında erişilebilir.
 
 [Üyelik migrasyonu](supabase/migrations/20261205110000_create_memberships.sql) üyelik dönemini ve ileride kullanılabilecek özellik yetkilerini tutar. Kullanıcılar kendi üyelik kayıtlarını okuyabilir. Yetkilerin yönetimi sunucu tarafına ayrılmıştır. **Profilim → Üyelik** bölümünde açık erişim veya mevcut üyelik durumu görünür. Bu aşamada Vitruvian’ın mevcut özellikleri ücretsiz erişime açıktır.
 

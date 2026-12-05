@@ -6,11 +6,12 @@ import { declinesScene, findDiseaseMentions } from './caseMatching';
 import { relatedAtlasOrgans } from './AtlasSearch';
 import { english, formatLocale, formatPercent, sourceTitle } from './locale';
 import { getTelemetryOrgan, telemetryChannels, telemetryOrgans, type TelemetryOrgan } from './telemetryChannels';
-import { clearHistory, listHistory, saveHistoryTurn, type AccountSession, type NewTurn, type SavedTurn } from './accountLibrary';
+import { clearHistory, listHistory, saveHistoryTurn, type AccountSession, type ChatSession, type SessionTurn, type SavedTurn } from './accountLibrary';
 import { ExplanationLevelSelect } from './ExplanationLevelSelect';
 import { readExplanationLevel, type ExplanationLevel } from './explanationLevel';
 import { isControlledModel, readSceneCommands, type SceneCommand } from './sceneControls';
 import { groupAssistantSources } from './assistantSources';
+import { ConversationSessions } from './ConversationSessions';
 import './assistant.css';
 
 const emergencySource = 'https://orduiasb.saglik.gov.tr/TR-178704/112-acil-yardim-hangi-durumlarda-aranmali.html';
@@ -136,7 +137,7 @@ type Turn = {
 
 const historyDate = new Intl.DateTimeFormat(formatLocale, { dateStyle: 'medium', timeStyle: 'short' });
 
-function ConversationHistory({ account, clearCurrent }: { account: AccountSession; clearCurrent: () => void }) {
+function LegacyConversationHistory({ account, goBack }: { account: AccountSession; goBack: () => void }) {
   const [items, setItems] = useState<SavedTurn[]>();
   const [more, setMore] = useState(false);
   const [pending, setPending] = useState(false);
@@ -171,28 +172,26 @@ function ConversationHistory({ account, clearCurrent }: { account: AccountSessio
   }, [account]);
 
   async function remove(turnId?: string) {
-    if (pending || (!turnId && !window.confirm('Hesabındaki tüm sohbet geçmişi silinsin mi?'))) return;
+    if (pending || (!turnId && !window.confirm('Hesabındaki eski sohbet kayıtlarının tümü silinsin mi?'))) return;
     setPending(true);
     setError('');
     try {
       await clearHistory(account, turnId);
       setItems(previous => turnId ? previous?.filter(item => item.id !== turnId) : []);
-      if (!turnId) {
-        setMore(false);
-        clearCurrent();
-      }
+      if (!turnId) setMore(false);
     } catch { setError('Sohbet geçmişi silinemedi. Tekrar dene.'); }
     finally { setPending(false); }
   }
 
-  return <section className="assistant-history" aria-label="Kayıtlı sohbet geçmişi" aria-busy={pending}>
+  return <section className="assistant-history" aria-label="Eski sohbet kayıtları" aria-busy={pending}>
+    <button type="button" className="motion-button" onClick={goBack}>Kayıtlı sohbetlere dön</button>
     {error && <p role="alert">{error}</p>}
     {!items ? pending ? <p role="status">Sohbet geçmişi yükleniyor…</p>
       : <button className="motion-button" onClick={() => void load()}>Tekrar yükle</button>
       : <>
         {items.length === 0 && !more && <p>Kayıtlı sohbet yok. Kaydetmeyi açtığında yeni yanıtlar burada görünür.</p>}
         {(items.length > 0 || more) && <button className="motion-button" disabled={pending}
-          onClick={() => void remove()}>Tüm geçmişi sil</button>}
+          onClick={() => void remove()}>Tüm eski kayıtları sil</button>}
         <div className="assistant-history-list">
           {items.map(item => <article className="assistant-turn" key={item.id}>
             <div className="assistant-history-meta">
@@ -250,8 +249,14 @@ export function AssistantTerminal({ caseId, caseName, telemetry, launch, account
   const [pending, setPending] = useState(false);
   const [error, setError] = useState('');
   const [historyOpen, setHistoryOpen] = useState(false);
+  const [legacyHistory, setLegacyHistory] = useState(false);
+  const [activeSession, setActiveSession] = useState<ChatSession>();
+  const [olderPage, setOlderPage] = useState<SavedTurn>();
+  const [loadingOlder, setLoadingOlder] = useState(false);
+  const olderRequest = useRef<AbortController | null>(null);
+  const scrollBeforePrepend = useRef<{ top: number; height: number } | null>(null);
   const [saving, setSaving] = useState(false);
-  const [unsaved, setUnsaved] = useState<NewTurn>();
+  const [unsaved, setUnsaved] = useState<SessionTurn>();
   const historyPreference = account && 'vitruvian-save-chat/' + account.id;
   const [historyEnabled, setHistoryEnabled] = useState(() => {
     try { return Boolean(historyPreference && localStorage.getItem(historyPreference) === 'yes'); }
@@ -272,9 +277,15 @@ export function AssistantTerminal({ caseId, caseName, telemetry, launch, account
       requestAnimationFrame(() => (input.current ?? toggle.current)?.focus());
     }
   }, [launch]);
-  useEffect(() => () => controller.current?.abort(), []);
+  useEffect(() => () => { controller.current?.abort(); olderRequest.current?.abort(); }, []);
   useEffect(() => { if (!telemetry) setShare(false); }, [telemetry]);
-  useEffect(() => { if (log.current) log.current.scrollTop = log.current.scrollHeight; }, [turns, pending]);
+  useEffect(() => {
+    const panel = log.current;
+    if (!panel) return;
+    const previous = scrollBeforePrepend.current;
+    scrollBeforePrepend.current = null;
+    panel.scrollTop = previous ? previous.top + panel.scrollHeight - previous.height : panel.scrollHeight;
+  }, [turns, pending]);
   useEffect(() => {
     if (!navigation) return;
     let nextFrame = 0;
@@ -299,13 +310,65 @@ export function AssistantTerminal({ caseId, caseName, telemetry, launch, account
     catch { /* This choice still applies for the current session. */ }
   }
 
-  async function persistTurn(turn: NewTurn) {
+  async function persistTurn(saved: SessionTurn) {
     if (!account) return;
     setSaving(true);
     setUnsaved(undefined);
-    try { await saveHistoryTurn(account, turn); }
-    catch { setUnsaved(turn); }
+    try {
+      await saveHistoryTurn(account, saved);
+      if (saved.newTitle) setActiveSession({ id: saved.sessionId, title: saved.newTitle, updated_at: new Date().toISOString() });
+    }
+    catch { setUnsaved(saved); }
     finally { setSaving(false); }
+  }
+
+  function resetChat() {
+    olderRequest.current?.abort();
+    olderRequest.current = null;
+    setLoadingOlder(false);
+    setOlderPage(undefined);
+    scrollBeforePrepend.current = null;
+    setActiveSession(undefined);
+    setTurns([]);
+    setDraft('');
+    setError('');
+    setShare(false);
+    setHadMeasurements(false);
+    setUnsaved(undefined);
+  }
+
+  function resumeChat(session: ChatSession, items: SavedTurn[], more: boolean) {
+    resetChat();
+    setActiveSession(session);
+    setOlderPage(more ? items.at(-1) : undefined);
+    setTurns(items.slice().reverse().map(({ question, answer }) => ({ question, answer, caseIdAtSend: caseId })));
+    setHistoryOpen(false);
+  }
+
+  async function loadOlder() {
+    if (!account || !activeSession || !olderPage || olderRequest.current) return;
+    const work = new AbortController();
+    olderRequest.current = work;
+    setLoadingOlder(true);
+    setError('');
+    try {
+      const result = await listHistory(account, olderPage, work.signal, activeSession.id);
+      if (work.signal.aborted) return;
+      setOlderPage(result.more ? result.items.at(-1) : undefined);
+      const panel = log.current;
+      if (panel) scrollBeforePrepend.current = { top: panel.scrollTop, height: panel.scrollHeight };
+      setTurns(previous => [
+        ...result.items.slice().reverse().map(({ question, answer }) => ({ question, answer, caseIdAtSend: caseId })),
+        ...previous,
+      ]);
+    } catch {
+      if (!work.signal.aborted) setError('Eski mesajlar yüklenemedi.');
+    } finally {
+      if (olderRequest.current === work) {
+        olderRequest.current = null;
+        setLoadingOlder(false);
+      }
+    }
   }
 
   function stopAnswer(event: MouseEvent<HTMLButtonElement>) {
@@ -345,7 +408,7 @@ export function AssistantTerminal({ caseId, caseName, telemetry, launch, account
             pause: 'Animasyon duraklatıldı.',
             compare: 'Sağlıklı ve hastalıklı görünümler yan yana gösteriliyor.',
           })[command]).join(' ');
-        setTurns(previous => [...previous, { question, answer: { text, sources: [] } }].slice(-12));
+        setTurns(previous => [...previous, { question, answer: { text, sources: [] } }].slice(activeSession ? 0 : -12));
         setDraft('');
       } finally {
         if (!request.signal.aborted) { setPending(false); controller.current = null; }
@@ -387,10 +450,14 @@ export function AssistantTerminal({ caseId, caseName, telemetry, launch, account
         question, answer: telemetryForTurn ? { ...answer, scene: undefined } : displayedAnswer,
         navigation, caseIdAtSend: caseId, startsModelContext: changedModel,
         telemetry: telemetryForTurn,
-      }].slice(-12));
+      }].slice(activeSession ? 0 : -12));
       setDraft('');
       if (historyEnabled && !hadMeasurements && !telemetryForTurn) {
-        void persistTurn({ id: crypto.randomUUID(), question, answer: displayedAnswer });
+        void persistTurn({
+          sessionId: activeSession?.id ?? crypto.randomUUID(),
+          newTitle: activeSession ? null : Array.from(question).slice(0, 80).join('').trim(),
+          turn: { id: crypto.randomUUID(), question, answer: displayedAnswer },
+        });
       }
     } catch (failure) {
       if (!request.signal.aborted) setError((failure as Error).message);
@@ -440,13 +507,21 @@ export function AssistantTerminal({ caseId, caseName, telemetry, launch, account
     {open && <div id="assistant-panel" className="assistant-body">
       {(account || turns.length > 0) && <div className="assistant-history-meta">
         {account && <button type="button" className="motion-button" aria-pressed={historyOpen} disabled={pending || saving}
-          onClick={() => setHistoryOpen(value => !value)}>{historyOpen ? 'Sohbete dön' : 'Sohbet geçmişi'}</button>}
+          onClick={() => { setLegacyHistory(false); setHistoryOpen(value => !value); }}>{historyOpen ? 'Sohbete dön' : 'Sohbet geçmişi'}</button>}
         {!historyOpen && turns.length > 0 && <button type="button" className="motion-button" disabled={pending || saving}
-          onClick={() => { setTurns([]); setDraft(''); setError(''); setShare(false); setHadMeasurements(false); setUnsaved(undefined); }}>Yeni sohbet</button>}
+          onClick={resetChat}>Yeni sohbet</button>}
       </div>}
-      {historyOpen && account ? <ConversationHistory account={account} clearCurrent={() => { setTurns([]); setUnsaved(undefined); setShare(false); setHadMeasurements(false); }} /> : <>
+      {historyOpen && account ? legacyHistory
+        ? <LegacyConversationHistory account={account} goBack={() => setLegacyHistory(false)} />
+        : <ConversationSessions account={account} onOpen={resumeChat} showLegacy={() => setLegacyHistory(true)}
+          onDelete={id => { if (id === activeSession?.id) resetChat(); }}
+          onRename={(id, title) => setActiveSession(previous => previous?.id === id ? { ...previous, title } : previous)} />
+        : <>
+      {activeSession && <p className="assistant-context">{activeSession.title}</p>}
       {caseName && <p className="assistant-context">Açık vaka · <strong>{caseName}</strong></p>}
       <p className="assistant-safety">Bilgi amaçlıdır. Acil bir durumda <a href={emergencySource} target="_blank" rel="noreferrer">Türkiye’de 112’yi ara</a>.</p>
+      {olderPage && <button type="button" className="motion-button" disabled={loadingOlder || pending}
+        onClick={() => void loadOlder()}>Daha eski mesajları yükle</button>}
       <div className="assistant-log" ref={log} role="log" aria-label="Asistan konuşması">
         {turns.map(({ question, answer, telemetry }, index) => <div className="assistant-turn" key={index}>
           <p className="assistant-question">{question}</p><Answer answer={answer} question={telemetry ? undefined : question} />

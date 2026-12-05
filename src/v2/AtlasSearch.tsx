@@ -1,5 +1,6 @@
 import { ArrowUpRight, Search, X } from 'lucide-react';
 import { useRef, useState } from 'react';
+import { findAtlasKnowledge } from './atlasKnowledge';
 import { findNamedCase } from './caseMatching';
 import { caseGuides } from './caseGuides';
 import { organRoute } from './OrganExplorer';
@@ -16,8 +17,8 @@ const organEntries = organs.map(organ => ({
 }));
 
 export function relatedAtlasOrgans(question: string) {
-  const normalized = ' ' + normalize(question) + ' ';
-  return organEntries.filter(item => item.names.some(name => name.length >= 4 && normalized.includes(' ' + name + ' '))).slice(0, 2);
+  return findAtlasKnowledge(question).organs.slice(0, 2)
+    .flatMap(organ => organEntries.find(entry => entry.id === organ.id) ?? []);
 }
 const remainingCases = pathologies.filter(item => !organCases.some(organCase => organCase.id === item.id));
 const caseEntries = [...organCases, ...remainingCases].flatMap(item => {
@@ -34,10 +35,11 @@ function search(text: string) {
   const query = normalize(text);
   if (query.length < 2) return [];
   const named = findNamedCase(text)?.id;
+  const related = new Set<string>(relatedAtlasOrgans(text).map(organ => organ.id));
   return [...organEntries, ...caseEntries].flatMap(item => {
     const names = item.names;
     const rank = item.id === named || names[0] === query ? 0
-      : names[0].startsWith(query) ? 1 : names.some(name => name.includes(query)) ? 2 : undefined;
+      : names[0].startsWith(query) ? 1 : names.some(name => name.includes(query)) ? 2 : related.has(item.id) ? 3 : undefined;
     return rank === undefined ? [] : [{ item, rank }];
   }).sort((a, b) => a.rank - b.rank || a.item.title.localeCompare(b.item.title, 'tr')).map(({ item }) => item);
 }

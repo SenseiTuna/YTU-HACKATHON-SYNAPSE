@@ -11,6 +11,10 @@ test('atlas araması Latince yapı adından organa ve yazım hatalı hastalıkta
   await expect(page).toHaveURL(/#atlas\/organ\/bladder$/);
   await expect(trigger).toBeFocused();
   await trigger.click();
+  await search.fill('glomerular filtration');
+  await page.getByRole('link', { name: /Böbrekler.*Organ/ }).click();
+  await expect(page).toHaveURL(/#atlas\/organ\/kidneys$/);
+  await trigger.click();
   await search.fill('sonuç yok xyz');
   await expect(page.getByText('Eşleşen organ veya model bulunamadı.')).toBeVisible();
   await search.fill('multiple scleroz');

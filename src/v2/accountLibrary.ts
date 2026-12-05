@@ -8,6 +8,8 @@ export type AccountSession = { id: string; client: SupabaseClient; explanationLe
 export type Favorite = { kind: 'organ' | 'case'; target_id: string };
 export type SavedTurn = { id: string; question: string; answer: AssistantAnswer; created_at: string };
 export type NewTurn = Omit<SavedTurn, 'created_at'>;
+export type ChatSession = { id: string; title: string; updated_at: string };
+export type SessionTurn = { sessionId: string; newTitle: string | null; turn: NewTurn };
 
 export function favoriteKey(favorite: Favorite) {
   return favorite.kind + '/' + favorite.target_id;
@@ -41,9 +43,11 @@ function readStoredAnswer(value: unknown): AssistantAnswer | undefined {
   };
 }
 
-export async function listHistory(account: AccountSession, before: SavedTurn | undefined, signal: AbortSignal) {
+export async function listHistory(account: AccountSession, before: SavedTurn | undefined, signal: AbortSignal, sessionId?: string) {
   const query = account.client.from('chat_turns').select('id,question,answer,created_at')
     .eq('user_id', account.id).order('created_at', { ascending: false }).order('id', { ascending: false }).limit(21);
+  if (sessionId) query.eq('session_id', sessionId);
+  else query.is('session_id', null);
   if (before) query.or(`created_at.lt.${before.created_at},and(created_at.eq.${before.created_at},id.lt.${before.id})`);
   const { data, error } = await query.abortSignal(signal);
   if (error) throw error;
@@ -54,14 +58,38 @@ export async function listHistory(account: AccountSession, before: SavedTurn | u
   return { items: rows.slice(0, 20), more: rows.length > 20 };
 }
 
-export async function saveHistoryTurn(account: AccountSession, turn: NewTurn) {
-  const { error } = await account.client.from('chat_turns').upsert({ user_id: account.id, ...turn },
-    { onConflict: 'id', ignoreDuplicates: true });
+export async function listChatSessions(account: AccountSession, before: ChatSession | undefined, signal: AbortSignal) {
+  const query = account.client.from('chat_sessions').select('id,title,updated_at').eq('user_id', account.id)
+    .order('updated_at', { ascending: false }).order('id', { ascending: false }).limit(21);
+  if (before) query.or(`updated_at.lt.${before.updated_at},and(updated_at.eq.${before.updated_at},id.lt.${before.id})`);
+  const { data, error } = await query.abortSignal(signal);
+  if (error) throw error;
+  const rows = (data ?? []) as ChatSession[];
+  return { items: rows.slice(0, 20), more: rows.length > 20 };
+}
+
+export async function saveHistoryTurn(account: AccountSession, { sessionId, newTitle, turn }: SessionTurn) {
+  const { error } = await account.client.rpc('save_chat_session_turn', {
+    p_session_id: sessionId, p_title: newTitle, p_turn_id: turn.id,
+    p_question: turn.question, p_answer: turn.answer,
+  });
+  if (error) throw error;
+}
+
+export async function renameChatSession(account: AccountSession, id: string, title: string) {
+  const { error } = await account.client.from('chat_sessions').update({ title })
+    .eq('user_id', account.id).eq('id', id).select('id').single();
+  if (error) throw error;
+}
+
+export async function deleteChatSession(account: AccountSession, id: string) {
+  const { error } = await account.client.from('chat_sessions').delete()
+    .eq('user_id', account.id).eq('id', id);
   if (error) throw error;
 }
 
 export async function clearHistory(account: AccountSession, turnId?: string) {
-  const query = account.client.from('chat_turns').delete().eq('user_id', account.id);
+  const query = account.client.from('chat_turns').delete().eq('user_id', account.id).is('session_id', null);
   const { error } = await (turnId ? query.eq('id', turnId) : query);
   if (error) throw error;
 }
