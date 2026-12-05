@@ -150,12 +150,19 @@ test('ölçüm açıklaması doğrulanmış organ ve kaynakları kullanır, kiş
       assert.match(prompt, /"organ":"Kalp"/);
       assert.match(prompt, /"organ":"Akciğerler"/);
       assert.doesNotMatch(prompt, /Atlas vaka bilgisi|gizli\.tcx|"mean"|"min"/);
+      assert.equal(input.messages.length, 2);
+      assert.doesNotMatch(JSON.stringify(input.messages), /ÖLÇÜM-ÖZEL-YANIT|Önceki kişisel ölçüm/);
+      assert.match(input.messages[1].content, /hipertansiyon/);
       return { response: 'Kayıt örnekleri farklı ölçümleri özetliyor. [K1]' };
     },
   };
   const result = await worker.fetch(request({
     kind: 'chat', caseId: 'hypertension', telemetry: { ...mixed, filename: 'gizli.tcx' },
-    messages: [{ role: 'user', content: 'Bu değerler hipertansiyon olduğumu gösteriyor mu?' }],
+    messages: [
+      { role: 'user', content: 'Önceki kişisel ölçüm' },
+      { role: 'assistant', content: 'ÖLÇÜM-ÖZEL-YANIT' },
+      { role: 'user', content: 'Bu değerler hipertansiyon olduğumu gösteriyor mu?' },
+    ],
   }), { ...env, AI: mock });
   assert.equal(result.status, 200);
   const answer = await result.json();

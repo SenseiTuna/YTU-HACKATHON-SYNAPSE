@@ -61,3 +61,83 @@ test('Garmin TCX zaman damgalı nabız örneklerini okur', async ({ page }) => {
   await expect(page.getByTestId('bpm')).toHaveText('83 atım/dk');
   await expect(page.getByText('Dosya kaydı etkin', { exact: true })).toBeVisible();
 });
+
+test('paylaşım kapatıldığında ölçüm soruları ve yanıtları takip isteğine eklenmez', async ({ page }) => {
+  const requests: { telemetry?: unknown; messages: { role: string; content: string }[] }[] = [];
+  await page.route('**/api/assistant', async route => {
+    if (route.request().method() === 'OPTIONS') return route.fulfill({ status: 204, headers: cors });
+    const body = route.request().postDataJSON();
+    requests.push(body);
+    return route.fulfill({ headers: cors, json: {
+      text: requests.length === 1 ? 'ÖLÇÜM-ÖZEL-YANIT' : 'Genel yanıt ' + requests.length, sources: [],
+    } });
+  });
+  await page.goto('./#telemetri');
+  await page.getByRole('button', { name: 'Veri bağla' }).click();
+  const automatic = page.getByRole('checkbox', { name: /Yükleyince asistan/ });
+  test.skip(!await automatic.count(), 'Asistan uç noktası derlemede yapılandırılmalı.');
+  await page.getByLabel('Telemetri dosyası').setInputFiles({
+    name: 'ornek.csv', mimeType: 'text/csv', buffer: Buffer.from('timestamp,bpm,spo2\n2026-12-05T09:00:00Z,72,97'),
+  });
+  const terminal = page.getByRole('region', { name: 'Sağlık Asistanı' });
+  await terminal.getByRole('button', { name: 'Sağlık Asistanı' }).click();
+  const share = terminal.getByRole('checkbox', { name: 'Ölçüm özetini bu sohbete ekle' });
+  const privateQuestion = 'Dosyamdaki nabız ölçümü ne anlama geliyor?';
+  const publicQuestion = 'Kalp kapakları ne işe yarar?';
+  const followup = 'Peki nasıl açılır?';
+  const send = async (question: string, response: string) => {
+    await terminal.getByLabel('Sorunu yaz').fill(question);
+    await terminal.getByRole('button', { name: 'Gönder', exact: true }).click();
+    await expect(terminal.getByText(response, { exact: true })).toBeVisible();
+  };
+  await share.check();
+  await send(privateQuestion, 'ÖLÇÜM-ÖZEL-YANIT');
+  await share.uncheck();
+  await expect(terminal.getByText(/Ölçüm paylaşımı kapalı/)).toBeVisible();
+  await send(publicQuestion, 'Genel yanıt 2');
+  await send(followup, 'Genel yanıt 3');
+  expect(requests.map(body => Boolean(body.telemetry))).toEqual([true, false, false]);
+  expect(requests[1].messages).toEqual([{ role: 'user', content: publicQuestion }]);
+  expect(requests[2].messages).toEqual([
+    { role: 'user', content: publicQuestion },
+    { role: 'assistant', content: 'Genel yanıt 2' },
+    { role: 'user', content: followup },
+  ]);
+  await expect(terminal.getByText('ÖLÇÜM-ÖZEL-YANIT', { exact: true })).toBeVisible();
+});
+
+test('misafir bekleyen yanıtı durdurup yeni sohbet açabilir', async ({ page }) => {
+  let release!: () => void;
+  const first = new Promise<void>(resolve => { release = resolve; });
+  let calls = 0;
+  await page.route('**/api/assistant', async route => {
+    if (route.request().method() === 'OPTIONS') return route.fulfill({ status: 204, headers: cors });
+    if (++calls === 1) {
+      await first;
+      await route.fulfill({ headers: cors, json: { text: 'İptal edilen yanıt.', sources: [] } }).catch(() => {});
+    } else {
+      await route.fulfill({ headers: cors, json: { text: 'Yeni yanıt.', sources: [] } });
+    }
+  });
+  await page.goto('./#atlas');
+  const terminal = page.getByRole('region', { name: 'Sağlık Asistanı' });
+  await terminal.getByRole('button', { name: 'Sağlık Asistanı' }).click();
+  const draft = terminal.getByLabel('Sorunu yaz');
+  const submit = terminal.getByRole('button', { name: 'Gönder', exact: true });
+  test.skip(!await draft.count(), 'Asistan uç noktası derlemede yapılandırılmalı.');
+  const question = 'Akciğerler nasıl çalışır?';
+  await draft.fill(question);
+  await submit.click();
+  await expect.poll(() => calls).toBe(1);
+  await terminal.getByRole('button', { name: 'Yanıtı durdur' }).click();
+  release();
+  await expect(draft).toHaveValue(question);
+  await expect(submit).toBeEnabled();
+  await draft.fill('Kalp nasıl çalışır?');
+  await submit.click();
+  await expect(terminal.getByText('Yeni yanıt.', { exact: true })).toBeVisible();
+  await expect(terminal.getByText('İptal edilen yanıt.', { exact: true })).toHaveCount(0);
+  await terminal.getByRole('button', { name: 'Yeni sohbet', exact: true }).click();
+  await expect(terminal.getByText('Yeni yanıt.', { exact: true })).toHaveCount(0);
+  await expect(draft).toHaveValue('');
+});

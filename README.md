@@ -37,6 +37,8 @@ Asistan, yanıt içinde atıf yapılan bağlantıları **Atıf yapılan kaynakla
 
 Yanıt beklenirken sohbet **Düşünüyor…** durumunu gösterir. Yanıt ekranda göründükten sonra atlas eşleşen modeli açar ve sahne animasyonunu başlatır. Llama yalnızca metin döndürdüğünde model yerel vaka kataloğundan seçilir. Yanıt beklenirken başka bir sayfaya geçersen uygulama bulunduğun sayfada kalır. Üst çubuktaki tema düğmesi açık ve koyu görünüm arasında geçiş yapar. Tercih tarayıcıda saklanır ve hologram koyu bir sahnede gösterilir.
 
+**Yanıtı durdur** bekleyen yanıtı kapatıp taslağa geri döner. **Yeni sohbet** mevcut konuşmayı sıfırlar ve misafir kullanımında da çalışır. Ölçüm paylaşımını kapattığında önceki ölçüm soruları ve yanıtları yeni isteklere eklenmez.
+
 Asistan ekranın sağ alt köşesinde, içeriğin üzerinde açılır. Sol kenarını sürükleyerek veya kenara odaklanıp ok tuşlarına basarak genişliğini değiştir. Dar ekranda asistan altta açılır ve okuma alanını büyüten bir düğme sunar. Yanıtta, atlasla eşleşen organlara doğrudan bağlantı gösterilebilir.
 
 Uygulama hastalık adını kendi atlas kataloğunda eşleştirir. `Amfizem`, `KOAH nedir?` ve `anfizem nedir?` aynı vaka görünümünü açar. `multiple scleroz nedir` sorusu Multipl Skleroz’a eşleşir. Asistan vaka bilgilerini ve klinik kaynaklarını yanıta ekler. Katalog, yeni vakaların ekrandaki adlarını otomatik olarak aramaya dahil eder. Yazım farkı tek bir vakaya karşılık geldiğinde düzeltilir. Birden fazla vaka anıldığında asistan tek bir modeli kendiliğinden seçmez. Alternatif adlar ve kısaltmalar [vaka eşleştirme kaydında](src/v2/caseMatching.ts) tanımlanır.

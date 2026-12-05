@@ -128,7 +128,6 @@ export function TelemetryReview({ summary, automatic, hidden, onFocus }: {
 type Turn = {
   question: string;
   answer: AssistantAnswer;
-  measurementContext: boolean;
   caseIdAtSend?: string;
   startsModelContext?: boolean;
   telemetry?: TelemetrySummary;
@@ -264,7 +263,7 @@ export function AssistantTerminal({ caseId, caseName, telemetry, launch, account
   const firstLaunch = useRef(launch);
   const attached = Boolean(share && telemetry?.metrics.length);
   const navigation = turns.at(-1)?.navigation;
-  const measurementContext = attached || turns.slice(-3).some(turn => turn.measurementContext);
+  const hadMeasurements = turns.some(turn => Boolean(turn.telemetry));
   const applyTelemetryFocus = useEffectEvent((organ: TelemetryOrgan) => onTelemetryFocus(organ));
   useEffect(() => {
     if (launch && launch !== firstLaunch.current) {
@@ -274,6 +273,7 @@ export function AssistantTerminal({ caseId, caseName, telemetry, launch, account
     }
   }, [launch]);
   useEffect(() => () => controller.current?.abort(), []);
+  useEffect(() => { if (!telemetry) setShare(false); }, [telemetry]);
   useEffect(() => { if (log.current) log.current.scrollTop = log.current.scrollHeight; }, [turns, pending]);
   useEffect(() => {
     if (!navigation) return;
@@ -308,6 +308,13 @@ export function AssistantTerminal({ caseId, caseName, telemetry, launch, account
     finally { setSaving(false); }
   }
 
+  function stopAnswer() {
+    controller.current?.abort();
+    controller.current = null;
+    setPending(false);
+    requestAnimationFrame(() => input.current?.focus());
+  }
+
   async function send(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     const question = draft.trim();
@@ -337,7 +344,7 @@ export function AssistantTerminal({ caseId, caseName, telemetry, launch, account
             pause: 'Animasyon duraklatıldı.',
             compare: 'Sağlıklı ve hastalıklı görünümler yan yana gösteriliyor.',
           })[command]).join(' ');
-        setTurns(previous => [...previous, { question, answer: { text, sources: [] }, measurementContext: false }].slice(-12));
+        setTurns(previous => [...previous, { question, answer: { text, sources: [] } }].slice(-12));
         setDraft('');
       } finally {
         if (!request.signal.aborted) { setPending(false); controller.current = null; }
@@ -345,7 +352,7 @@ export function AssistantTerminal({ caseId, caseName, telemetry, launch, account
       return;
     }
     const skipFocus = declinesScene(question);
-    const localScene = !skipFocus && !measurementContext && mentions.length === 1
+    const localScene = !skipFocus && !telemetryForTurn && mentions.length === 1
       ? findCaseScene(mentions[0].id, question) : undefined;
     controller.current = request;
     setError('');
@@ -355,7 +362,9 @@ export function AssistantTerminal({ caseId, caseName, telemetry, launch, account
     const changedModel = Boolean(latest && caseId && latest.caseIdAtSend !== caseId
       && readSceneLink(latest.answer.scene)?.model !== caseId);
     const boundary = priorTurns.map(turn => turn.startsModelContext).lastIndexOf(true);
-    const recentTurns = changedModel ? [] : priorTurns.slice(Math.max(boundary, priorTurns.length - 3, 0));
+    const lastMeasurement = priorTurns.map(turn => Boolean(turn.telemetry)).lastIndexOf(true);
+    const recentTurns = changedModel || telemetryForTurn
+      ? [] : priorTurns.slice(Math.max(boundary, lastMeasurement + 1, priorTurns.length - 3));
     const messages: AssistantMessage[] = recentTurns.flatMap(turn => [
       { role: 'user', content: turn.question },
       { role: 'assistant', content: turn.answer.text.slice(0, 2600) },
@@ -367,18 +376,18 @@ export function AssistantTerminal({ caseId, caseName, telemetry, launch, account
         ...(telemetryForTurn ? { telemetry: telemetryForTurn } : {}),
       }, request.signal);
       if (request.signal.aborted) return;
-      const scene = measurementContext || skipFocus ? undefined : localScene ?? readSceneLink(answer.scene);
+      const scene = telemetryForTurn || skipFocus ? undefined : localScene ?? readSceneLink(answer.scene);
       const organ = !skipFocus && telemetryForTurn ? getTelemetryOrgan(telemetryForTurn.metrics, question) : undefined;
       const destination = organ ? { organ } : scene ? { href: scene.href } : undefined;
       const navigation = destination && window.location.hash === routeAtSend ? { ...destination, from: routeAtSend } : undefined;
       const displayedAnswer = scene ? { ...answer, scene: scene.id } : answer;
       setTurns(previous => [...previous, {
-        question, answer: measurementContext ? { ...answer, scene: undefined } : displayedAnswer,
-        navigation, measurementContext, caseIdAtSend: caseId, startsModelContext: changedModel,
+        question, answer: telemetryForTurn ? { ...answer, scene: undefined } : displayedAnswer,
+        navigation, caseIdAtSend: caseId, startsModelContext: changedModel,
         telemetry: telemetryForTurn,
       }].slice(-12));
       setDraft('');
-      if (historyEnabled && !measurementContext) {
+      if (historyEnabled && !telemetryForTurn) {
         void persistTurn({ id: crypto.randomUUID(), question, answer: displayedAnswer });
       }
     } catch (failure) {
@@ -427,11 +436,11 @@ export function AssistantTerminal({ caseId, caseName, telemetry, launch, account
     </button>}
     </div>
     {open && <div id="assistant-panel" className="assistant-body">
-      {account && <div className="assistant-history-meta">
-        <button type="button" className="motion-button" aria-pressed={historyOpen} disabled={pending || saving}
-          onClick={() => setHistoryOpen(value => !value)}>{historyOpen ? 'Sohbete dön' : 'Sohbet geçmişi'}</button>
+      {(account || turns.length > 0) && <div className="assistant-history-meta">
+        {account && <button type="button" className="motion-button" aria-pressed={historyOpen} disabled={pending || saving}
+          onClick={() => setHistoryOpen(value => !value)}>{historyOpen ? 'Sohbete dön' : 'Sohbet geçmişi'}</button>}
         {!historyOpen && turns.length > 0 && <button type="button" className="motion-button" disabled={pending || saving}
-          onClick={() => { setTurns([]); setDraft(''); setError(''); setShare(false); }}>Yeni sohbet</button>}
+          onClick={() => { setTurns([]); setDraft(''); setError(''); setShare(false); setUnsaved(undefined); }}>Yeni sohbet</button>}
       </div>}
       {historyOpen && account ? <ConversationHistory account={account} clearCurrent={() => { setTurns([]); setUnsaved(undefined); setShare(false); }} /> : <>
       {caseName && <p className="assistant-context">Açık vaka · <strong>{caseName}</strong></p>}
@@ -469,11 +478,16 @@ export function AssistantTerminal({ caseId, caseName, telemetry, launch, account
           value={draft} onChange={event => setDraft(event.target.value)} placeholder={caseName ? 'Bu hastalık modelinde ne oluyor?' : 'Bir hastalık, belirti veya test hakkında sor…'} />
         {!!telemetry?.metrics.length && <label className="assistant-option"><input type="checkbox" checked={share} disabled={pending}
           onChange={event => setShare(event.target.checked)} /> Ölçüm özetini bu sohbete ekle</label>}
+        {hadMeasurements && !attached && <p className="assistant-note">
+          Ölçüm paylaşımı kapalı. Önceki ölçüm konuşması yeni isteklere eklenmez.
+        </p>}
         {account && <label className="assistant-option"><input type="checkbox" checked={historyEnabled} disabled={pending || saving}
           onChange={event => changeHistoryPreference(event.target.checked)} /> Yeni sohbetleri hesabıma kaydet</label>}
-        {account && historyEnabled && <p className="assistant-note">Yazdığın soru ve asistanın yanıtı hesabına kaydedilir. Ölçüm özeti kullanılan konuşmalar hesap geçmişine eklenmez.</p>}
+        {account && historyEnabled && <p className="assistant-note">Yazdığın soru ve asistanın yanıtı hesabına kaydedilir. Ölçüm özeti eklenen soru ve yanıtlar hesaba kaydedilmez.</p>}
         <p className="assistant-note">Soru ve sohbet bağlamı Cloudflare Workers AI’ya gider. İsim, kimlik veya iletişim bilgisi yazma.</p>
-        <button className="hud-button primary" disabled={pending || saving || Boolean(unsaved) || !draft.trim()}><Send size={15} /> Gönder</button>
+        {pending
+          ? <button type="button" className="hud-button" onClick={stopAnswer}>Yanıtı durdur</button>
+          : <button className="hud-button primary" disabled={saving || Boolean(unsaved) || !draft.trim()}><Send size={15} /> Gönder</button>}
       </form> : <p role="status">Asistan bağlantısı henüz yapılandırılmadı. Vaka kaynaklarını klinik açıklamanın altında bulabilirsin.</p>}
       </>}
     </div>}

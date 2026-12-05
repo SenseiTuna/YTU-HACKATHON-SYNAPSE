@@ -177,11 +177,10 @@ export default {
       const ip = request.headers.get('CF-Connecting-IP') ?? 'local';
       if (!(await env.ASSISTANT_LIMIT.limit({ key: ip })).success ||
           !(await env.SERVICE_LIMIT.limit({ key: 'vitruvian-assistant' })).success) return reply(429, {});
-      const scoped = input.kind === 'chat'
-        ? scopeClinicalConversation(messages, summary ? undefined : typeof input.caseId === 'string' ? input.caseId : undefined)
-        : { cases: [], mentions: [], messages };
-      const { mentions } = scoped;
-      const cases = summary ? [] : scoped.cases;
+      const scoped = input.kind === 'chat' && !summary
+        ? scopeClinicalConversation(messages, typeof input.caseId === 'string' ? input.caseId : undefined)
+        : { cases: [], mentions: [], messages: messages.slice(-1) };
+      const { mentions, cases } = scoped;
       const namedCase = mentions.length === 1 ? cases[0] : undefined;
       const allSources = new Map<string, string>();
       const context = cases.map(({ title, structures, profile }) => {
