@@ -1,0 +1,89 @@
+agiz-dis|dental-caries|Diş çürüğü|—
+https://www.who.int/news-room/fact-sheets/detail/oral-health|DSÖ, ağız sağlığı
+Tedavisiz daimi diş çürüğü küresel hastalık yükünde en yaygın durumlar arasındadır. Ağız sağlığı için ilk model önerisidir.
+Diş yüzeyindeki erken mineral kaybı nasıl derin bir kaviteye dönüşebilir?
+Dens molaris (azı dişi), enamelum (mine), dentinum (dentin), pulpa dentis (diş özü), oklüzal fissür.
+Aynı diş ve ışıkta sağlam fissürle plak birikebilen fissürü karşılaştır. Kesitte mine-dentin sınırı ve pulpayı görünür yap.
+Biyofilm altında tekrarlayan asit atakları ve aradaki remineralizasyonu ayrı evrelerle göster. Net mineral kaybında önce yüzey altı lezyon, sonra seçilen ilerleyici örnekte kavitasyon ve dentine yayılım görülsün.
+İzleyici erken lezyonla madde kaybı oluşmuş kaviteyi ayırabilmeli. Diş bir öğünde oyulmasın ve her başlangıç lezyonu zorunlu olarak pulpayı tutmasın.
+
+agiz-dis|periodontitis|Periodontitis|—
+https://www.who.int/news-room/fact-sheets/detail/oral-health|DSÖ, periodontal hastalık yükü
+Şiddetli periodontal hastalık da dünya ölçeğinde çok kişiyi etkiler. Çürükten farklı olarak dişi taşıyan dokular hedeflenir.
+Dişin kronu sağlam dururken desteği nasıl azalır?
+Gingiva (diş eti), ligamentum periodontale (periodontal bağ), cementum (sement), os alveolare (alveol kemiği).
+Aynı kesitte mine-sement sınırını sabit referans yap. Sağlıklı sulkus, bağ lifleri ve alveoler kret yüksekliğini karşılaştırma için koru.
+Önce yalnız diş eti inflamasyonunu, sonra duyarlı bir bireyde ataşman kaybı, cep derinleşmesi ve alveol kemiği kaybını ayrı evrelere yerleştir. Uzun süreli değişim sırasında diş yüzeyi sabit kalsın.
+İzleyici diş eti şişmesini gerçek ataşman kaybından ayırabilmeli. Her gingivit olgusunu otomatik olarak periodontitise ilerletme.
+
+kadin-ureme|endometriosis|Endometriozis|98
+https://www.who.int/news-room/fact-sheets/detail/endometriosis|DSÖ, endometriozis
+Üreme çağındaki kadınların yaklaşık onda birini etkilediği tahmin edilir. Pelvisteki anatomik konumu karşılaştırmayla anlaşılır.
+Pelvisteki bir endometriozis odağı normal endometriumdan konumuyla nasıl ayırt edilir?
+Uterus (rahim), endometrium (rahim iç tabakası), ovarium (yumurtalık), peritoneum pelvis (pelvis peritonu), excavatio rectouterina (rektouterin çukur).
+Sagittal pelviste uterus lümenini, rektumu ve overi yerinde göster. Normal endometriumu seçip sonra örnek bir peritoneal endometriozis odağına geç.
+Döngü boyunca odakta inflamatuvar değişimin olabileceğini göster. Daha uzun vadeli yapışıklık örneğinde overin komşu yüzeylere göre hareketini azalt; bunu basit bir aç/kapat katmanına bağla.
+İzleyici ektopik odağı rahim iç tabakasından ayırabilmeli. Retrograd menstrüasyonu kanıtlanmış tek köken, lezyon büyüklüğünü de ağrı şiddeti ölçüsü yapma.
+
+kadin-ureme|polycystic-ovary-syndrome|Polikistik over sendromu|259
+https://www.who.int/news-room/fact-sheets/detail/polycystic-ovary-syndrome|DSÖ, polikistik over sendromu
+Üreme çağında sık rastlanan endokrin bozukluklardan biridir. Seçilen örnek ovülasyon düzensizliğini görünür kılar.
+Bir overde çok sayıda küçük folikül bulunurken ovülasyon neden aksayabilir?
+Ovarium (yumurtalık), folliculi ovarici (over folikülleri), oocytus (oosit), corpus luteum (sarı cisim).
+İki overin aynı ölçekte kesitini göster. Kontrolde folikül gelişimi, baskın folikül, ovülasyon ve corpus luteum sürekliliğini izle.
+Seçilmiş anovulatuvar döngüde küçük antral foliküllerin gelişiminin duraklamasını ve baskın folikül seçiminin aksamasını canlandır. Androjen ve insülin etkilerini nitel bir açıklama katmanında tut.
+İzleyici folikülleri dev basit kistlerle karıştırmamalı. Tek ultrason görüntüsüyle PKOS tanısı veya her döngüde kesin anovülasyon gösterme.
+
+erkek-ureme|benign-prostatic-hyperplasia|Benign prostat hiperplazisi|43
+https://www.niddk.nih.gov/health-information/urologic-diseases/prostate-problems/enlarged-prostate-benign-prostatic-hyperplasia|NIDDK, benign prostat hiperplazisi
+Yaş ilerledikçe erkeklerde sıklaşır. Üriner semptomlarla üreme sistemine ait bir organı aynı sahnede buluşturur.
+Prostatın hangi bölgesindeki büyüme idrar çıkış direncini artırabilir?
+Prostata (prostat), pars prostatica urethrae (üretranın prostat içi kısmı), vesica urinaria (mesane), prostatın geçiş zonu.
+Orta hat pelvisinde mesane boynu ve üretrayı izle, sonra prostat içinden aksiyel kesit al. Kontrolde lümen boyunca akışı göster.
+Geçiş zonunda iyi huylu nodüler büyümeyi aylar-yıllar ölçeğinde aç. Ardından aynı işeme evresinde dar lümeni ve mesaneden çıkışın güçleşmesini göster; artık idrarı olası alternatif final olarak sun.
+İzleyici prostat içindeki darlıkla üreter taşını ayırabilmeli. Hiperplaziyi kansere dönüşen zorunlu basamak veya prostat büyüklüğünü yakınmaların kesin belirleyicisi yapma.
+
+erkek-ureme|varicocele|Varikosel|318
+https://www.hopkinsmedicine.org/health/conditions-and-diseases/varicocele|Johns Hopkins Medicine, varikosel
+Erişkin erkeklerin yaklaşık %15'inde görülür; birçoğunda belirti yoktur.
+Testisin üstünde hangi damar ağı genişler ve ayakta neden daha belirgin olabilir?
+Testis, funiculus spermaticus (spermatik kordon), plexus pampiniformis (pampiniform ven ağı), vena testicularis sinistra (sol testiküler ven).
+Sol spermatik kordonu vücut yönleriyle aç. İnce testiküler arteri ve çevresindeki venöz ağı aynı karede izlet. Sol testiküler venin sol renal vene drenajını göster.
+Yatış ve ayağa kalkış görünümlerinde örnek venöz reflüyle genişleyip kıvrımlanan pleksusu karşılaştır. Kanın arterde aynı yönde kaldığını göster; sağlıklı tarafta akımı referans tut.
+İzleyici genişlemenin testisin içinde bir kitle olmadığını gösterebilmeli. Her varikoselde infertilite veya testiküler arter tıkanması canlandırma.
+
+goz|axial-myopia|Miyopi · aksiyel örnek|183
+https://www.nei.nih.gov/eye-health-information/eye-conditions-and-diseases/nearsightedness-myopia|ABD Ulusal Göz Enstitüsü, miyopi
+Sık görülen kırma kusurlarındandır; aksiyel uzunluk değişiminin optik etkisi doğrudan karşılaştırılabilir.
+Uzak bir noktadan gelen ışık retinaya göre nerede odaklanır?
+Cornea (saydam tabaka), lens (göz merceği), retina (ağ tabaka), bulbus oculi (göz küresi).
+Eş kırıcı güce ve gevşemiş akomodasyona sahip iki gözün optik eksenini hizala. Uzak cisimden paralel ışınları kornea ve mercekten geçir.
+Eksen uzunluğu fazla örnekte ışınların retina önünde kesişip retinaya dağılmış ulaştığını göster. Seçilebilir eksi mercek, odağı geriye retina üzerine alsın.
+İzleyici odağın hangi tarafta kaldığını göz yüzeyinden ve ışın yönünden çıkarabilmeli. Miyopiyi katarakt gibi bulanık mercekle veya bütün miyopileri uzun gözle açıklama.
+
+goz|age-related-cataract|Yaşa bağlı katarakt|178
+https://www.nei.nih.gov/eye-health-information/eye-conditions-and-diseases/cataracts|ABD Ulusal Göz Enstitüsü, katarakt
+İleri yaşta sıklaşır ve görme kaybının önde gelen nedenlerindendir; kırma kusurundan farklı bir optik mekanizması vardır.
+Gözün uzunluğu aynı kaldığı hâlde görüntünün kontrastı neden düşer?
+Cornea (kornea), iris, lens (mercek), capsula lentis (mercek kapsülü), retina (ağ tabaka).
+Aynı sahneye bakan iki gözü eksenleri boyunca kes. Işığın sağlam korneadan geçip birinde saydam, diğerinde opasiteler içeren doğal merceğe ulaştığını göster.
+Nükleer katarakt örneğinde mercek içinde artan ışık saçılımı ve azalan kontrastı ayrı görüş penceresine taşı. Yaşla gelişimi uzun zaman ölçeğinde oynat, kamerayı gözden uzakta sabit tut.
+İzleyici opasitenin göz bebeğinde veya retinada değil mercekte olduğunu gösterebilmeli. Erken evreyi tamamen beyaz, ışık geçirmeyen disk gibi çizme.
+
+kulak|acute-otitis-media|Akut orta kulak iltihabı|241
+https://www.nidcd.nih.gov/health/ear-infections-children|NIDCD, çocuklarda orta kulak enfeksiyonları
+Çocuklarda orta kulak enfeksiyonu sıktır; NIDCD'ye göre altı çocuktan beşi üçüncü yaş gününe kadar en az bir kez kulak enfeksiyonu geçirir.
+Kulak zarı niçin dış kulak yoluna doğru bombeleşir?
+Membrana tympanica (kulak zarı), cavitas tympani (orta kulak boşluğu), tuba auditiva (işitme tüpü), malleus (çekiç).
+Dış kulak yolu, zar ve hava dolu orta kulağı aynı kesitte göster; nazofarenkse uzanan tüpü kapatıp aç. Sağlıklı zarın sesle hareketini izle.
+Üst solunum yolu hastalığını izleyebilen havalanma bozukluğuna, ardından akut inflamasyonlu orta kulakta sıvı birikimi ve zarın bombeleşmesine geç. Aynı uyarıda zar hareketi azalsın.
+İzleyici sıvıyı zarın arkasında bulmalı ve zar dışındaki kulak kirinden ayırmalı. Her orta kulak efüzyonunu akut enfeksiyon veya her vakayı zar perforasyonu yapma.
+
+kulak|posterior-canal-bppv|Benign paroksismal pozisyonel vertigo · arka kanal|42
+https://pubmed.ncbi.nlm.nih.gov/17135456/|Almanya erişkin toplum çalışması, BPPV
+Almanya'daki erişkin toplum çalışmasında BPPV'nin bir yıllık prevalansı %1,6, yaşam boyu prevalansı %2,4 bulundu. Sahne arka kanal kanalolitiazisini örnekler. [NIDCD, denge bozuklukları](https://www.nidcd.nih.gov/health/balance-disorders)
+Baş durmuşken iç kulakta hareket duyusu nasıl kısa süre devam edebilir?
+Utriculus (utrikül), ductus semicircularis posterior (arka yarım daire kanalı), ampulla membranacea (membranöz ampulla), cupula (kupula), otokoniler.
+İç kulağı uzaydaki yönleriyle sabitle; yerçekimi okunu ekranla değil dünya koordinatıyla ilişkilendir. Sağlıklı utrikülde otokoniler makula üzerinde kalsın.
+Serbest parçacıkları bir arka kanal içinde göster. Örnek baş pozisyon değişince yerçekimiyle hareket eden parçacıklar endolenf hareketini ve geçici kupula sapmasını tetiklesin; parçacıklar durunca yanıt sönsün.
+İzleyici parçacığın başlangıç organını ve takıldığı kanalı ayırabilmeli. Kafatası dönünce yerçekimi de dönmesin; sürekli kristal yağışı veya kişiye yönelik manevra öğretimi ekleme.

@@ -1,0 +1,80 @@
+dolasim|Kalp ve dolaşım|4|XII · kalp, arterler, kapillerler, venler|11
+Kalp (*cor*), perikart, dört boşluk, septumlar; triküspit, pulmoner, mitral ve aort kapakları; koroner dolaşım; aorta ve dalları; pulmoner gövde ve venler; venae cavae, portal, derin ve yüzeyel ven sistemleri.
+Endokart, miyokart, epikart; sinoatriyal ve atriyoventriküler düğümler, His-Purkinje sistemi; kapak yaprakçığı, papiller kas, kordon, damar intiması-mediyası-adventisyası, arteriyol, kapiller, venül ve anastomoz. İletim, basınç ve akım üç ayrı olaydır.
+Kalp ve ana damarların yönleri ile koroner ostiumları sabitle. Venöz dönüş ve pulmoner-sistemik ayrımı için anatomik sağ/sol işaretleri kullan. Kanın yönünü damar renginden bağımsız göster.
+solunum|Solunum sistemi|3|VI–VII · hava yolları, akciğerler, göğüs boşluğu|12; uyku için 07
+Burun ve paranazal sinüsler, yutak, gırtlak, trakea, ana/lober/segmental bronşlar; akciğer lobları, fissürler ve bronkopulmoner segmentler; visseral ve pariyetal plevra. Diyafram ve interkostal kaslar solunum pompasına katılır.
+Ses kıvrımları, epiglot, karina, bronşiyol, terminal ve respiratuvar bronşiyoller, alveoler kanal/kese, tip I ve II pnömosit, sürfaktan, kapiller ve alveol-kapiller bariyer.
+Kafa-boyundan alveole bir hava yolu çiz. Havanın lümeni ile kanın kapillerini, plevral aralıkla alveol içini ayrı hedefler yap.
+sindirim|Sindirim ve hepatobiliyer sistem|3|V, X · sindirim kanalı, yardımcı organlar ve karın-pelvis boşluğu|13
+Yutak, özofagus, mide, duodenum, jejunum, ileum; çekum ve apendiks, kolon segmentleri, rektum ve anal kanal. Karaciğer, safra kesesi, intra/ekstrahepatik safra yolları ve ekzokrin pankreas. Ağız ve tükürük bezleri ağız-diş bölümünde de geçer.
+Mukozadan serozaya duvar tabakaları, villus ve kript, enterik pleksuslar, özofagus-mide ve ileoçekal geçişler; karaciğer lobülü, portal alan, sinüzoid, hepatosit, safra kanalikülü; pankreas asinüsü, pankreatik kanal ve majör papilla.
+Periton yaprakları, mezenter, omentum, retroperitoneal organlar ve portal sistem komşuluğunu koru. Portal kan ve safra yönleri farklıdır.
+uriner|Böbrek ve idrar yolları|3|VIII, X · üriner sistem ve pelvik komşuluklar|16
+Böbrekler (*renes*), üreterler, mesane ve üretra; adrenal bez komşudur, endokrin başlığındadır. Korteks, medulla, piramit, papilla, kaliksler, pelvis renalis ve hilus.
+Nefron, glomerül ve kapsülü, podosit, mezangium, tübül segmentleri, Henle kulpu, jukstaglomerüler aygıt, toplayıcı kanal; peritübüler kapiller, vasa recta; ürotelyum, detrüsör, mesane trigonu ve çıkış sfinkterleri.
+Renal kan akımı, glomerüler filtrat, tübüler geri emilim ve üreterden idrar geçişini dört ayrı yön olarak tanımla. Pelvik taban desteği için komşu üreme organlarına bağlan.
+sinir|Merkezî, periferik ve otonom sinir sistemi|5|XIV · sinir sistemi|08; biliş ve davranış için 06
+Serebral hemisferler ve loblar, insula, bazal çekirdekler, hipokampus, amigdala; talamus, hipotalamus; orta beyin, pons, medulla oblongata, serebellum, omurilik; 12 çift kraniyal sinir, spinal kökler, pleksuslar ve periferik sinirler; sempatik/parasempatik ganglionlar.
+Dura-araknoid-pia, ventriküller, koroid pleksus, BOS yolları, beyin arteriyel halkası, venöz sinüsler; kortikal katman, ak madde traktları, nöron, akson, miyelin, Ranvier düğümü, sinaps, astrosit, mikroglia, oligodendrosit ve Schwann hücresi.
+Santral ve periferik miyelini, kök ve distal tuzak basısını, sinyal yayılımı ile kalıcı yapısal lezyonu ayrı göster. Kraniyal sinir hedeflerini göz, kulak, yüz, farinks ve visseral organlarla ilişkilendir.
+kemik-eklem|İskelet ve eklem sistemi|2|II–III · kemikler ve eklemler|15; kırıklar için 22
+Kafatası ve yüz kemikleri, mandibula, hyoid; servikal, torakal, lomber vertebralar, sakrum ve koksiks; kaburga ve sternum. Omuz kuşağı, üst ekstremite ve el; pelvis, alt ekstremite ve ayak. Sütürler, omurga eklemleri, temporomandibüler, omuz, dirsek, el bileği, kalça, diz ve ayak bileği eklemleri.
+Kompakt/trabeküler kemik, periost, osteon, osteoblast/osteoklast/osteosit, büyüme plağı; eklem kıkırdağı, kapsül, sinovya, bağ, menisküs, labrum, intervertebral disk ve fasetler.
+Kemik yüzeyleri, eklem hareket ekseni ve yük aktarımını aynı koordinatlarda tut. Tek tek kemik çıkıntıları, yüzler ve eklem bağları için numaralı TA2 dizinine in.
+kas-tendon|Kas, tendon ve fasya sistemi|2|IV · kas sistemi|15; motor innervasyon için 08
+Baş-boyun, çiğneme ve mimik kasları; gövde, solunum, sırt ve karın duvarı; omuz kuşağı, kol, önkol ve el; kalça, uyluk, bacak ve ayak; perine ve pelvik taban kasları. Aponevroz, tendon, tendon kılıfı, fasya, bursa ve retinakulumlar.
+Kas lifi, fasikül, sarkomer, motor ünite, nöromüsküler kavşak; kas iğciği, Golgi tendon organı, entezis; epimisyum, perimisyum, endomisyum ve kollajen demetleri.
+Bir kası yalnız adıyla kaydetme. Başlangıç, sonlanma, innervasyon, hareket ekseni ve komşu damar-sinir paketi için model düğümü aç; tendonu kas gövdesi ve bursa ile karıştırma.
+deri|Deri ve deri ekleri|5|XVI · örtü sistemi|14
+Deri (*cutis*), kıl ve kıl folikülü, yağ ve ter bezleri, tırnak aygıtı; deri altı doku, yüzeyel damar ve duyusal reseptörler. Meme bezi hem örtü hem üreme sistemiyle ilişkilidir.
+Epidermis ve katları, papiller/retiküler dermis, bazal membran, keratinosit, melanosit, Langerhans hücresi, pilosebase ünite ve cilt bariyeri. Stratum lucidum kalın deride değerlendirilir.
+Lezyonun dağılımını ve başladığı tabakayı ayrı hedef yap. Farklı ten renklerinde görünümü ve şekil/doku ipuçlarını koru.
+endokrin|Endokrin, beslenme ve metabolizma|4|XI · endokrin organlar; pankreas ve gonadlar ayrıca III. kısımda|05
+Hipotalamus, hipofiz, epifiz, tiroid, paratiroid, adrenal korteks ve medulla, pankreas adacıkları, gonadlar ve plasenta; kas, karaciğer, yağ dokusu ve böbreğin metabolik/endokrin rolleri.
+Hipofizer portal dolaşım, tiroid folikülü/kolloid, paratiroid esas hücreleri, adrenal zonlar, kromafin hücre, alfa/beta hücresi, adiposit, hormon reseptörü ve geri bildirim döngüsü.
+Organ kesitine hedef dokuyu ekle. Hormon salımı, kandaki taşınma, reseptör yanıtı ve uzun vadeli doku değişimi aynı hızda oynatılmamalı.
+kan|Kan ve kan yapıcı dokular|4|XII–XIII · dolaşım ve lenfoid organlar; hücre düzeyi için histoloji|03
+Kırmızı kemik iliği, kemik iliği sinüzoidleri, dolaşan kan ve plazma, dalağın kırmızı pulpası; karaciğerin pıhtılaşma proteinleri, böbreğin eritropoietin üretimi ve bağırsağın besin emilimi.
+Hematopoietik kök hücre, eritroid/myeloid/lenfoid öncüller, eritrosit, retikülosit, megakaryosit, trombosit, granülositler, monosit, lenfosit. Hemoglobin, fibrin, endotel ve primer/sekonder hemostaz.
+Olgunlaşma günlerini damar içindeki saniyelerden ayır. Kan hücrelerinin boyutlarını aynı yayma ölçeğinde karşılaştır ve klinik örneği yalnızca görüntüden tanımlama.
+lenf-bagisiklik|Lenfatik sistem ve bağışıklık|4|XII–XIII · büyük lenf damarları ve lenfoid organlar|04
+Lenf kapillerleri, toplayıcı damarlar, lenf düğümleri, ductus thoracicus ve sağ lenfatik kanal; timus, dalak, tonsiller, bağırsakla ilişkili lenfoid doku ve kemik iliği.
+Afferent/efferent lenf damarı, düğüm sinüsleri, korteks/parakorteks, germinal merkez; dalakta beyaz/kırmızı pulpa, timusta korteks/medulla. T ve B hücreleri, plazma hücresi, mast hücresi, makrofaj, dendritik hücre, antikor ve kompleman.
+Drenajın dokudan venöz açıya yönünü koru. İmmün yanıtı yerel organ bulgusu ve sistemik yanıttan ayır; alerjik riniti ayrıca solunumla ilişkilendir.
+agiz-dis|Ağız, diş ve çene|3|V · ağız ve tükürük bezleri; kemik/eklem için II. kısım|13
+Dudaklar, yanak, ağız tabanı, dil, sert/yumuşak damak, gingiva; süt ve daimi diş grupları; parotis, submandibüler ve sublingual bezler ile kanalları. Mandibula/maksilla ve temporomandibüler eklem.
+Mine, dentin, sement, pulpa, kök kanalı ve apikal açıklık, periodontal bağ ve alveol kemiği; dil papillaları, tat tomurcuğu, tükürük asinüsü. Çiğneme kasları ve trigeminal dallar.
+Aynı dişte kron, boyun ve kökü, çevresindeki diş eti ve kemik desteğiyle birlikte tanımla. Hem ağız içi görünüm hem kesit üret.
+kadin-ureme|Kadın üreme sistemi ve meme|3|IX–X · genital sistem ve pelvik boşluk; meme için V. kısım|16–18; tümörler için 02
+Over, uterin tüp ve fimbrialar, uterusun fundus/korpus/serviksi, vajina, vulva, klitoris ve vestibüler bezler; memenin lobül, kanal, papilla ve lenf drenajı.
+Folikül, oosit, korpus luteum; endometrium, miyometrium, servikal transformasyon zonu, pelvik damarlar ve bağlar; meme duktus duvarında epitel, miyoepitel ve bazal membran.
+Pelvik komşulukları ve sağ/solu koru. Normal döngü, hastalığın değişimi ve gebeliği ayrı zaman ölçeklerine yerleştir.
+erkek-ureme|Erkek üreme sistemi|3|IX–X · genital sistem ve pelvik boşluk|16–17; tümörler için 02
+Testis ve epididim, skrotum, spermatik kordon, ductus deferens, seminal bezler, ejakülatuvar kanallar, prostat, bulbouretral bezler, penis ve üretra.
+Seminifer tübül, Sertoli ve Leydig hücreleri, rete testis, pampiniform pleksus, prostat zonları, korpus kavernozum ve spongiozum. Pelvik taban ve inguinal kanal cerrahi komşulukları.
+Üreter, üretra ve deferent kanalı başlangıç ve bitişlerinden izle. Prostatın geçiş ve periferik zonlarını aynı renkle tek parça yapma.
+goz|Görme sistemi|5|XV · duyu organları; optik yollar için XIV|09
+Göz küresi, kornea, sklera, koroid, iris, siliyer cisim, lens, retina, optik sinir; konjonktiva, göz kapakları, lakrimal aygıt, orbita, ekstraoküler kaslar ve damarları.
+Ön/arka kamara, aköz hümör akımı, trabeküler ağ ve Schlemm kanalı; vitreus, makula/fovea, optik disk, fotoreseptörler, retinal pigment epiteli; kiazma ve görme korteksi.
+Işık yolu ile nöral uyarı yolunu ayır. Görme alanı gösterirken retinotopi ve hangi göze/hangi yarı alana ait olduğu belirtilsin.
+kulak|İşitme ve denge sistemi|5|XV · duyu organları|10
+Dış kulak, kulak zarı, orta kulak boşluğu, çekiç-örs-üzengi, östaki tüpü, oval ve yuvarlak pencereler; koklea, vestibül, utrikül, sakkül ve üç yarım daire kanalı; vestibülokoklear sinir.
+Perilenf/endolenf, baziler membran, Corti organı, iç/dış tüylü hücreler; makula, otokoniler, krista ampullaris ve kupula. Mastoid hava hücrelerini orta kulakla ilişkilendir.
+Sesi dış kulaktan kokleaya, ardından sinir yollarına taşı. Denge modelinde baş koordinatlarını ve yerçekimi vektörünü ayrı tut.
+gebelik|Gebelik, plasenta ve yenidoğan|3|IX–X · anne anatomisi; gelişim için embriyoloji|18–20
+Plasenta, göbek kordonu, amniyon ve koryon, uterus ve doğum kanalı; fetal kalp, karaciğer ve akciğer, duktus venozus, foramen ovale, duktus arteriozus ve doğum sonrası kapanışları.
+Koryon villusu, intervillöz aralık, fetoplasental kapiller, trofoblast, germ yaprakları, nöral tüp, faringeal arklar ve organogenez. Bebeğin haftası ve doğum sonrası yaşı model parametresi olmalı.
+Yenidoğanı küçültülmüş erişkin gibi üretme. Anne ve fetüs kanını ayrı dolaşımlar olarak koru; gebelik haftasını ve olağan varyasyonu belirt.
+ruh|Ruh sağlığı, davranış ve işlevsellik|5|XIV · sinir anatomisi, davranışın klinik temsili|06–07
+Sinir ve endokrin sistemlerin bağlamı, duyusal işlemleme, uyku ve otonom bedensel yanıtlar. Klinik başlıklar arasında depresif, anksiyete, bipolar, psikotik, yeme, madde kullanımı ve nörogelişimsel bozukluklar bulunur.
+Öznel bildirim, davranış gözlemi, işlevsellik ve biyolojik hipotez ayrı katmanlardır. Doğrudan görülen bir doku lezyonu olmayan durumlar için zaman ve işlev sahnesi uygundur.
+Tek bir beyin görüntüsü, yüz ifadesi veya nörotransmiter miktarıyla tanı temsili yapma. Gözlem ile yorumun sınırı etiketsiz sahnede de anlaşılır olmalı.
+onkoloji|Onkoloji ve doku invazyonu|1|I · düzlem ve sınırlar; ilgili organın TA2 bölümünü de kullan|02
+Organ kökeni ve histoloji birlikte kaydedilir. Sık solid tümörler için meme, akciğer, kolorektum, prostat ve serviks; hematolojik tümörler için ilik, lenf düğümleri ve kan.
+Bazal membran, epitel, stroma, vasküler/lenfatik invazyon, bölgesel lenf düğümü, uzak organ. Displazi, in situ hastalık, lokal invazyon ve metastaz ayrı kavramlardır.
+Primer organın sağlıklı tabakalarını önce göster. Derece, evre ve prognozu renk veya kitle büyüklüğünden üretme.
+enfeksiyon|Enfeksiyonlar ve çoklu organ yanıtı|4|XIII · konak savunması; etkilenen organın TA2 bölümüyle eşleştir|01; organ tutulumları ilgili bölümde de bulunur
+Hava yolu, bağırsak, deri, kan, meninks, üriner sistem ve diğer organlarda konak-doku düzeyindeki değişimler; lokal inflamasyon, sistemik yanıt, sepsis ve organ disfonksiyonu.
+Epitel bariyeri, mukus ve siller, yerleşik immün hücre, mikrodolaşım, ödem ve eksüda. Etkenin adı, klinik sendrom ve etkilenen organ ayrı alanlarda tutulmalı.
+Patojen üretimi yerine hastada gözlenen doku tepkisini ve işlev kaybını modelle. Aynı bulgunun farklı tanılarda görülebildiğini koru.

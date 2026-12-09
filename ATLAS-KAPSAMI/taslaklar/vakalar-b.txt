@@ -1,0 +1,116 @@
+kemik-eklem|knee-osteoarthritis|Diz osteoartriti|237
+https://www.who.int/news-room/fact-sheets/detail/osteoarthritis|DSÖ, osteoartrit
+Diz, osteoartritin en sık etkilediği eklemdir. Hareketli kesit radyografideki eklem aralığı daralmasını anlamayı kolaylaştırır.
+Yük taşıyan iki yüzey diz bükülürken nasıl karşılaşır?
+Femur (uyluk kemiği), tibia (kaval kemiği), cartilago articularis (eklem kıkırdağı), meniscus medialis (iç menisküs).
+Medial bölmeyi aç. Aynı diz açısı ve yük yönünde normal kıkırdak yüzeyleri ile menisküsün konumunu göster; yandan projeksiyona tek hareketle dön.
+Hastalıklı örnekte bölgesel kıkırdak incelmesi, subkondral değişim ve kenar osteofitlerini katmanlarla aç. Haftalar ve yıllara yayılan değişimleri tek fleksiyon döngüsünden ayır.
+İzleyici kemiğin kendisiyle grafide dolaylı izlenen kıkırdak mesafesini ayırabilmeli. Her olguda tüm yüzeyleri çıplak kemik veya şiddetle orantılı ağrı şeklinde sunma.
+
+kemik-eklem|osteoporosis|Osteoporoz|239
+https://www.niams.nih.gov/health-topics/osteoporosis|NIAMS, osteoporoz
+Yaşla ve özellikle menopoz sonrasında kırılganlık kırıkları açısından önem kazanan yaygın kemik hastalığı.
+Dış biçimi benzer iki omur aynı yükü neden farklı taşır?
+Corpus vertebrae (omur gövdesi), substantia spongiosa (süngerimsi kemik), substantia compacta (kompakt kemik), trabeculae osseae (kemik kirişçikleri).
+Eş boyutlu iki omurun gövdesinden eş düzlem ve ölçekli kesit al. Kontrolde yük doğrultusuna bağlanan trabeküler ağı izlet.
+Hastalıklı mikro yapıda trabeküllerin incelmesi ve bağlantı kaybını, ardından düşük enerjili örnek bir yükte oluşabilecek kompresyon deformitesini ayrı sahnede aç. Kemiği mineral yağan bir boşluk gibi eritme.
+Renkleri kapatınca ağ bağlantılarının farkı görülebilmeli. Kırığı olası sonuç olarak seçilebilir yap; kemik mineral yoğunluğu veya gerçek kırılma kuvveti uydurma.
+
+kas-tendon|rotator-cuff-tear|Rotator manşet yırtığı|—
+https://orthoinfo.aaos.org/en/diseases--conditions/rotator-cuff-tears/|AAOS, rotator manşet yırtıkları
+Erişkinde omuz ağrısı ve işlev kaybının sık nedenlerindendir; belirti vermeyen yırtıklar da olabilir.
+Omuz kaldırılırken kasın çekişi kemiğe hangi noktadan aktarılır?
+Musculus supraspinatus (supraspinatus kası), tuberculum majus humeri (humerusun büyük tüberkülü), acromion (akromiyon), bursa subacromialis (subakromiyal bursa).
+Skapula ile humerusu aynı düzlemde tut, akromiyonu kesilebilir yap. Sağlam supraspinatus tendonunu kas liflerinden kemikteki yapışma yüzüne kadar izlet.
+Fokal tam kat yırtık örneğinde eklem tarafından bursal yüze geçen açıklığı görünür kıl. Aynı hareket sırasında ayrılmış tendon bölümündeki gerilim aktarımını sağlam liflerden ayır.
+İzleyici tendonun koptuğu noktayı kas gövdesi veya bursayla karıştırmamalı. Fokal yırtık bütün omuz hareketini sıfırlamasın, semptom şiddeti hesaplanmasın.
+
+kas-tendon|lateral-elbow-tendinopathy|Lateral dirsek tendinopatisi|—
+https://orthoinfo.aaos.org/en/diseases--conditions/tennis-elbow-lateral-epicondylitis/|AAOS, lateral epikondilalji
+Tekrarlayan kavrama ve el bileği ekstansiyonuyla ilişkili sık bir dış dirsek yakınması; sporcu olmayanlarda da görülür.
+El bileği hareketi neden dirseğin dış yüzündeki tendon başlangıcını yükler?
+Epicondylus lateralis humeri (humerusun dış epikondili), musculus extensor carpi radialis brevis (kısa radyal el bileği ekstansörü), ortak ekstansör tendon.
+Önkolun dış yanını ve bileği aynı karede göster; tendonu distal kasa, sonra proksimal yapışma yerine kadar izle. Sağlıklı kolda bilek ekstansiyonu sırasında çekiş yönünü işaretle.
+Hastalıklı örnekte yapışmaya yakın tendon lif demetlerinin düzensizliğini yakın planda göster; kol hareketi aynı kalsın. Tekrarlı yüklenme ile kronik doku değişimi farklı zamanlarda sunulsun.
+İzleyici ağrı odağının bilekten uzakta oluşabildiğini açıklayabilmeli. Dirsek eklem kıkırdağında aşınma, zorunlu tam kopma veya her evrede yoğun akut inflamasyon çizme.
+
+kas-tendon|nonspecific-low-back-pain|Özgül olmayan bel ağrısı|212
+https://www.who.int/news-room/fact-sheets/detail/low-back-pain|DSÖ, bel ağrısı
+Türkiye Sağlık Araştırması 2025’te 15 yaş ve üzerindekilerin %24,3’ü son 12 ayda bel bölgesi sorunu bildirdi. Bu geniş başlığın mekanik ağrı ve disk sorunları dahil çeşitli nedenleri vardır. [TÜİK, Türkiye Sağlık Araştırması 2025](https://veriportali.tuik.gov.tr/tr/press/53990/metadata)
+Sinir kökünde belirgin bası olmadan ağrı ve hareket kısıtlılığı nasıl anlatılır?
+Vertebrae lumbales (bel omurları), disci intervertebrales (omurlar arası diskler), musculus multifidus (multifidus kası), pelvis (leğen).
+Ayakta ve öne eğilirken omurga-pelvis hareketini eşzamanlı göster. Omur, disk, faset eklemi ve kasları ayrı seçilebilir yap. Sinir kökünün çevresindeki boşluğu koru.
+Yakınması olan kişinin örnek koruyucu hareketini daha kısa hareket açıklığıyla canlandır. Ağrının bildirildiği bölgeyi dış görünümde işaretle; doku düzeyinde zorunlu bir hasar odağı tanımlama.
+İzleyici hareket farkını tarif ederken ağrının kaynağını görüntüden kesinleştiremediğini söyleyebilmeli. Mevcut disk fıtığı/radikülopati sahnesini yeniden üretme.
+
+deri|acne-vulgaris|Akne vulgaris|10
+https://www.niams.nih.gov/health-topics/acne|NIAMS, akne
+Özellikle ergenlik ve genç erişkinlikte sık görülen pilosebase ünite hastalığı.
+Yüzeydeki küçük bir kabarıklık derinin hangi bölümünde başlar?
+Folliculus pili (kıl folikülü), glandula sebacea (yağ bezi), epidermis (üst deri), dermis (alt deri).
+Aynı deri bölgesinden iki oblik kesitte kıl, sebum kanalı ve deri yüzeyi aynı hizada olsun. Kontrolde folikül içeriği yüzeye çıkabilsin.
+Foliküler keratin ve sebum birikimini, kapalı komedonu ve bunun inflamatuvar papüle dönüşebilen bir örneğini ayrı evrelerde göster. Ter bezi kanalını komşuda değişmeden bırak.
+İzleyici tıkacın folikülde başladığını ve inflamasyonun her komedonda zorunlu olmadığını anlayabilmeli. Açık komedonun koyu ucunu kir tabakası şeklinde gösterme.
+
+deri|atopic-dermatitis|Atopik dermatit|74
+https://www.niams.nih.gov/health-topics/atopic-dermatitis|NIAMS, atopik dermatit
+Özellikle çocuklukta yaygın, ataklarla seyreden inflamatuvar deri hastalığı.
+Aynı ortamda bir deri örneğinden neden daha fazla su kaybolur?
+Epidermis (üst deri), stratum corneum (boynuzsu tabaka), keratinositler ve hücreler arası lipit tabakaları.
+Dirsek kıvrımından yüzey görünümünü koruyarak epidermise in. Kontrolde korneosit ve lipit katmanları düzenli, dışa su geçişi sınırlı olsun.
+Bariyer bütünlüğündeki azalmayla göreli su kaybını, hassasiyeti ve inflamasyonu ayrı katmanlarda göster. Kaşıma sonrası yüzey bozulmasını isteğe bağlı ekle; farklı cilt tonlarında dokusal fark seçilsin.
+Renk kalkınca pürtüklü yüzey ve bariyer farkı ayırt edilebilmeli. Hücreler arasını dev deliklere çevirmeden bariyerin geçirgenliğini anlat; tek bir alerjeni her vakanın nedeni sayma.
+
+endokrin|type-2-diabetes|Tip 2 diabetes mellitus|76
+https://www.who.int/news-room/fact-sheets/detail/diabetes|DSÖ, diyabet
+Dünya çapında diyabet olgularının büyük çoğunluğunu tip 2 oluşturur. Türkiye'deki anketlerin tüm diyabet tiplerini içeren oranı doğrudan tip 2 prevalansı değildir.
+Yemekten sonra insülin dolaşırken glikoz neden kanda daha uzun kalabilir?
+Pancreas (pankreas), insulae pancreaticae (pankreas adacıkları), beta hücresi, iskelet kası lifi, hücre zarı ve GLUT4 taşıyıcısı.
+Bir öğünden sonra pankreastan kapillere ve kas hücresinin yüzeyine geç. Kontrolde insülin sinyaliyle taşıyıcıların zara alınmasını ve glikozun hücreye geçişini ayrı biçimlerle izle.
+İnsülin direnci örneğinde aynı sinyale azalmış yanıt ver; telafi edici salgıyı ve yıllar içinde beta hücre işlevinin azalabildiği evreyi ayrı oynat. Hepatik glikoz üretimini ek bir pencere olarak sun.
+İzleyici insülin ile glikozu ve hücre içiyle damarı ayırabilmeli. Başlangıçta bütün beta hücrelerini yok etme, filtrelenemeyen dev glikoz parçaları veya gerçek hasta glikoz eğrisi üretme.
+
+endokrin|hashimoto-hypothyroidism|Primer hipotiroidi · Hashimoto örneği|147, 304
+https://www.niddk.nih.gov/health-information/endocrine-diseases/hypothyroidism|NIDDK, hipotiroidi
+ABD'de 12 yaş ve üzerindekilerin yaklaşık %5'inde hipotiroidi vardır; bu sayı sadece Hashimoto olgularını saymaz.
+Hipofiz tiroidi daha çok uyardığı hâlde hormon çıktısı nasıl azalır?
+Glandula thyroidea (tiroid), folliculus thyroideus (tiroid folikülü), hypophysis (hipofiz), folikül epiteli ve kolloid.
+Boynun önündeki tiroidi yerinde göster, sonra kolloid dolu foliküle yaklaş. Ayrı küçük görünümde hipofizden TSH ve tiroidden tiroid hormonu yönlerini izle.
+Hashimoto tiroiditinde kronik lenfosit infiltrasyonu ve işlevsel folikül kaybını göster. Belirgin primer hipotiroidi fazında azalan hormon geri bildirimiyle TSH uyarısı artsın.
+İzleyici sorunun seçilen evrede hipofizde değil, tiroid yanıtında olduğunu gösterebilmeli. Her hastada aynı boyutta guatr, tek atımda atrofi veya zorunlu hipertiroidi çizme.
+
+kan|iron-deficiency-anemia|Demir eksikliği anemisi|67
+https://www.nhlbi.nih.gov/health/anemia/iron-deficiency-anemia|NHLBI, demir eksikliği anemisi
+Demir eksikliği anemisi, aneminin en sık türüdür. Üst sindirim sistemi kanaması veya menstrüel kayıp olası bağlamlardan biridir.
+Eritrosit üretimi sürerken hücreler neden daha küçük ve daha az hemoglobinli olabilir?
+Medulla ossium rubra (kırmızı kemik iliği), eritroblast, eritrosit, hemoglobin ve demir deposu.
+Kemik iliği adacığı ile aynı büyütmede iki periferik yayma alanını eşleştir. Normal eritropoezde hemoglobin birikimi ve olgun eritrositlerin çıkışı görünsün.
+Depoların tükenmesini, hemoglobin sentezindeki azalmayı ve ilerlemiş örnekte mikrositoz ile santral solukluk artışını ardışık göster. Aynı eritrositi dolaşımda aniden küçültme.
+Etiketsiz iki yaymada izleyici boyut ve solukluk farkını seçebilmeli. Bütün erken eksikliklerde mikrositoz veya her mikrositik hücrede demir eksikliği tanısı ima etme.
+
+kan|b12-deficiency-anemia|B12 eksikliğine bağlı megaloblastik anemi|211
+https://www.nhlbi.nih.gov/health/anemia/vitamin-b12-deficiency-anemia|NHLBI, B12 eksikliği anemisi
+B12 eksikliği ileri yaşta veya emilim bozukluğunda özellikle önemlidir; eksikliği olan herkeste anemi gelişmez. [NIH, nüfusa göre B12 durumu](https://ods.od.nih.gov/factsheets/VitaminB12-HealthProfessional/)
+Gereken vitamin bağırsaktan alınamazsa kemik iliğinde hangi olgunlaşma basamağı aksar?
+Gaster (mide), parietal hücre, ileum terminale (terminal ileum), eritroblast ve nötrofil.
+Midedeki parietal hücreden salgılanan intrinsik faktörü izle. Duodenumda serbestleşen B12 ile bağlansın ve kompleks terminal ileuma taşınsın. Karşılaştırmanın bu örneğinde intrinsik faktör eksikliğine bağlı azalmış emilimi seç; makro ölçekte kaybolan maddeyi hücresel kesite bağla.
+Kemik iliğinde DNA sentezindeki aksamanın çekirdek olgunlaşmasını geciktirmesini göster. İleri örnekte dolaşıma makro-ovalosit ve hipersegmente nötrofil görünümünü ekle.
+İzleyici olgunlaşmamış hücrenin çekirdeğini ve yaymadaki hücreleri ayırabilmeli. Periferde normal eritrosite çekirdek ekleme; yayma bulgularını yalnızca B12'ye özgü sayma.
+
+lenf-bagisiklik|allergic-rhinitis|Alerjik rinit|22
+https://www.nhs.uk/conditions/allergic-rhinitis/|NHS, alerjik rinit
+Alerjen maruziyetiyle sık görülen üst hava yolu yakınması; atlasın astım modeli alt solunum yollarındaki farklı bir olayı gösterir.
+Burun içi açıklığı birkaç dakika içinde nasıl daralabilir?
+Cavitas nasi (burun boşluğu), concha nasalis inferior (alt burun konkası), nazal mukoza, mast hücresi ve küçük damarlar.
+Nazal hava yolunu koronal kesitte göster. Duyarlanmış bireyin mukozasında yüzey IgE'si bulunan mast hücresini ayrı mikroskobik pencerede yerleştir.
+Örnek polenle yeniden karşılaşma sonrası mediyatör salınımı, damarsal geçirgenlik, konka şişmesi ve sulu sekresyonu sırayla izle. Sağlıklı tarafta aynı konum ve solukta açık hava yolu kalsın.
+İzleyici daralmanın kemik büyümesinden değil mukoza değişiminden geldiğini göstermeli. İlk maruziyette anında duyarlanma, bakteri istilası veya bronş içi mukus tıkacı çizme.
+
+lenf-bagisiklik|secondary-lymphedema|Sekonder üst ekstremite lenfödemi|207
+https://www.cancer.gov/about-cancer/treatment/side-effects/lymphedema/lymphedema-hp-pdq|ABD Ulusal Kanser Enstitüsü, lenfödem
+Aksiller lenfatikleri etkileyen meme kanseri tedavisinden sonra belirgin risk taşıyan bir grupta sıklaşır; sıklık uygulamaya ve izlem süresine bağlıdır.
+Toplardamar açıkken bir kolda interstisyel sıvı neden birikir?
+Vasa lymphatica (lenf damarları), nodi lymphoidei axillares (koltuk altı lenf düğümleri), dermis, deri altı doku ve aksiller ven.
+El sırtından aksillaya uzanan yüzeyel lenf yollarını, arter ve venden ayrı çiz. Kontrolde doku sıvısının lenf kapillerine, oradan toplayıcılara katılmasını izle.
+Cerrahi veya radyoterapi sonrası drenaj kapasitesi azalmış bir örnekte geri dönüş yavaşlasın. Kol kesitinde sıvının damar dışında biriktiğini göster; geç fibrozisi ayrı zaman ölçeğine taşı.
+İzleyici aksiller venin açık kaldığını ve şişliğin neden yalnızca koltuk altında olmadığını açıklayabilmeli. Her kanser tedavisi sonrasında kesin gelişim veya lipödem canlandırma.

@@ -1,0 +1,89 @@
+gebelik|gestational-diabetes|Gestasyonel diyabet|122
+https://www.cdc.gov/diabetes/about/gestational-diabetes.html|CDC, gestasyonel diyabet
+CDC'ye göre ABD'deki gebeliklerin yıllık yaklaşık %5–9'u etkilenir. Tip 2 diyabet paketinden farklı olarak plasenta ve anne-fetüs dolaşımları merkezde olmalı.
+Anne ve fetüsün kanı birbirine karışmadan maternal hiperglisemi fetüsü nasıl etkileyebilir?
+Placenta (plasenta), villi chorionici (koryon villusları), spatium intervillosum (intervillöz aralık), anne ve fetüs pankreası; umbilikal ven.
+Maternal kanın villus çevresinde, fetal kanın villus kapillerinde aktığını göster. Gebelikte artan insülin ihtiyacını karşılayan örnekle karşılayamayan örneği kıyasla.
+Glikozun plasentadan geçişini ve fetüsün kendi insülin salgısı yanıtını ayrı sembollerle anlat. İsteğe bağlı uzun süreli görünümde artmış fetal büyüme olasılığını göster.
+İzleyici fetüsteki insülinin hangi pankreastan geldiğini söyleyebilmeli. Maternal insülini glikozla aynı şekilde plasentadan geçirme veya her fetüsü makrozomik gösterme.
+
+gebelik|neonatal-jaundice|Yenidoğan sarılığı · fizyolojik örnek|331
+https://www.nice.org.uk/guidance/cg98/chapter/Recommendations|NICE CG98, yenidoğan sarılığı
+Yaşamın ilk haftasında sık karşılaşılan bir bulgudur. Zamanında doğmuş bebek için fizyolojik örnek seçilir.
+Yaşamın ilk günlerinde eritrosit yıkım ürünü neden geçici olarak birikir?
+Eritrosit, hepar (karaciğer), hepatosit, bilirubin, albumin, canaliculus bilifer (safra kanalikülü).
+Doğum sonrasını günler ölçeğinde göster. Eritrositlerden açığa çıkan hemin yıkımını, konjuge olmayan bilirubinin albümine bağlı taşınmasını ve hepatosit tarafından alınmasını izle.
+Olgunlaşmakta olan konjugasyon kapasitesini, görece yüksek bilirubin üretimiyle karşılaştır; safraya atılan konjuge bilirubini ayrı simgele. Cilt görünümünü tek karar ölçütü yapma.
+İzleyici süreci mekanik safra yolu tıkanıklığından ayırabilmeli. İlk 24 saatteki sarılığı olağan fizyolojik örneğe katma; deri renginden bilirubin değeri veya tedavi eşiği çıkarma.
+
+ruh|panic-disorder|Panik bozukluğu · atak ve beklenti döngüsü|245
+https://www.nimh.nih.gov/health/publications/panic-disorder-when-fear-overwhelms|NIMH, panik bozukluğu
+Tekrarlayan beklenmedik ataklarla giden, birinci basamak ve ruh sağlığı eğitiminde karşılaşılan bir bozukluk. Sıklık bağlamı için [NIMH, ABD erişkinleri](https://www.nimh.nih.gov/health/statistics/panic-disorder).
+Kısa süreli bedensel uyarılma ile sonraki atağa ilişkin kalıcı kaygı nasıl ayrılır?
+Cor (kalp), diaphragma (diyafram), otonom sinir sistemi; kişi tarafından bildirilen algı ile anatomik yapı için ayrı görünüm.
+Hafif fiziksel etkinlik örneğinde çarpıntı hissiyle atağa eşlik edebilen çarpıntıyı benzer hareketlerle göster. Algısal anlamı ve korkuyu ikinci görünümde kişinin bildirimi olarak işle.
+Örnek atağın dakikalar içindeki yükselme ve sönmesini, sonrasındaki haftalarda yeniden atak beklentisi ve kaçınma davranışıyla ayrı zaman çizelgesinde ilişkilendir.
+İzleyici tek bir panik atağın panik bozuklukla eşit olmadığını ayırabilmeli. Kalp hızından psikiyatrik tanı çıkarma; tek bir beyin bölgesini kesine yakın “bozuk merkez” olarak çizme.
+
+ruh|depressive-episode|Depresif dönem · işlevsellik ve zaman|68
+https://www.who.int/news-room/fact-sheets/detail/depression|DSÖ, depresif bozukluk
+Yaygın ruhsal bozukluklardan biridir. Bir doku lezyonuna indirgenemeyen hastalıklar için kullanılabilecek temsil biçimini sınar.
+Bir günün yorgunluğu ile haftalara yayılan ilgi kaybı aynı görünümde nasıl ayrılır?
+Beden silüeti, uyku-uyanıklık ritmi, günlük etkinlikler ve kişinin bildirdiği duygu durumu; bunlar farklı bilgi türleridir.
+İki 3B günlük yaşam sahnesinde benzer bir kişiyi farklı günlerde izle. Birinde dinlenmeyle dönen günlük işlev, seçilen depresif dönem örneğinde süren ilgi kaybı, uyku değişikliği ve işlev kaybı olsun.
+Takvimi haftalara aç; tek bir belirtiye tıklanınca bunun kişinin bildiriminden mi yoksa gözlenen etkinlikten mi geldiği görülsün. Kişinin yüz ifadesini tanısal gösterge olarak puanlama.
+İzleyici süre ve işlevsellik farkını gösterebilmeli. “Düşük serotonin deposu”, sabit beyin lezyonu veya hasta fotoğrafından tanı üreten bir görünüm kullanma.
+
+onkoloji|invasive-breast-carcinoma|İnvaziv meme karsinomu · duktal örnek|213
+https://www.who.int/news-room/fact-sheets/detail/breast-cancer|DSÖ, meme kanseri
+Meme kanseri kadınlarda en sık tanı alan kanserlerden biridir. Bu veri hastalık grubuna aittir; sahne duktal bir örnektir.
+İn situ bir odak hangi anatomik sınırı aştığında invaziv olur?
+Glandula mammaria (meme bezi), ductus lactifer (süt kanalı), epitel, bazal membran, stroma ve lenf damarı.
+Memede kanal-lobül ilişkisini yerleştir. Bir kanalı büyüt; sağlıklı duvar, kanal içinde sınırlı proliferasyon ve bazal membranı aynı kesit ve ölçekte göster.
+Ayrı bir invaziv örnekte hücre kümelerinin bazal membran dışına stromaya uzanmasını göster. Bölgesel lenf yolunu anatomik bağlam için aç; düğüm tutulumunu isteğe bağlı ayrı senaryo yap.
+İzleyici in situ ile invaziv örnek arasındaki sınırı yalnız hücre rengine bakmadan göstermeli. Her in situ lezyonun mutlaka ilerlediği veya invazyonla eşzamanlı metastaz olduğu izlenimini verme.
+
+onkoloji|colorectal-adenocarcinoma|Kolorektal adenokarsinom · adenom örneği|188
+https://www.who.int/news-room/fact-sheets/detail/colorectal-cancer|DSÖ, kolorektal kanser
+Dünya çapında sık tanı alan kanserlerdendir. Polip, invazyon ve mekanik bağırsak tıkanıklığı arasındaki ayrımı öğretir.
+Mukoza ile sınırlı adenom ve submukozaya invazyon arasındaki sınır nerede?
+Colon sigmoideum (sigmoid kolon), tunica mucosa (mukoza), lamina muscularis mucosae (mukozanın kas tabakası), tela submucosa (submukoza).
+İç yüzeyden görülen bir polibi duvar kesitiyle eşleştir. Normal kriptler, adenomatöz epitel ve mukozanın kas tabakasını ayrı izlenebilir katmanlarda koru.
+Seçilen adenom-karsinom yolunda yıllara yayılan ilerlemeyi örnekle; invaziv bezlerin muskularis mukozayı aşarak submukozaya yayılmasını aynı düzlemde göster.
+İzleyici sınır aşımının yerini, lümenin daralmasından bağımsız seçebilmeli. Her polip kansere dönüşmesin ve tüm kanserleri bu tek yolaktan türetme.
+
+enfeksiyon|seasonal-influenza|Mevsimsel influenza|153
+https://www.who.int/news-room/fact-sheets/detail/influenza-(seasonal)|DSÖ, mevsimsel influenza
+Dünya çapında her yıl yüksek hastalık yükü oluşturan mevsimsel enfeksiyondur. Bronşit sahnesinden farklı olarak hava yolu savunması ve sistemik belirtiler birlikte gösterilir.
+Boğaz ve büyük hava yollarındaki hastalık neden tüm vücutta hissedilebilir?
+Nazofarinks, trachea (soluk borusu), silli epitel, lamina propria ve konak inflamatuvar yanıtı.
+Üst hava yolunda sağlam epitelin mukusu yutağa taşımasını göster. Karşılaştırma için enfeksiyondan etkilenmiş epitelde silya işlevinin bölgesel azalmasını ve mukozal inflamasyonu yakın plana al.
+Günler ölçeğindeki konak yanıtını ateş, kas ağrısı ve halsizliğin bildirildiği beden görünümüne bağla. Yerel epitel etkisi ile sistemik yanıt kamera geçişinde ayrı kalsın.
+İzleyici tüm kasların enfekte edilmeden kas ağrısı yaşanabileceğini anlatabilmeli. Etken çoğaltma veya yayma adımları yerine hastanın anatomi ve bulgularına odaklan; pnömoniyi zorunlu final yapma.
+
+enfeksiyon|viral-gastroenteritis|Akut viral gastroenterit · norovirüs örneği|108
+https://www.cdc.gov/norovirus/data-research/index.html|CDC, norovirüs yükü
+Norovirüs akut kusma ve ishalin önde gelen nedenlerindendir. Hastalık yükü etkene ve yaş grubuna göre değişir.
+İnce bağırsakta sıvı dengesinin değişmesi bütün bedenin sıvı durumunu nasıl etkiler?
+Intestinum tenue (ince bağırsak), villi intestinales (bağırsak villusları), enterosit, kapiller ve lümen.
+Sağlıklı kesitte emilim ve sekresyon yönlerini ayrı sembollerle göster. İkinci örnekte akut hastalık sırasında lümende kalan sıvı ve hızlanan geçişi karşılaştır.
+Bir bağırsak kesitinden saatler içinde süren dışkı ve kusma kayıplarının bedensel sıvı dengesine etkisine çık. Dehidrasyonu seçilebilir sonuç olarak göster; hızlandırılmış süreç ile gerçek zamanlı peristaltizmi ayır.
+İzleyici lümene sıvı kaybını kanama veya mekanik tıkanmayla karıştırmamalı. Etkenin üretimi veya bulaştırılması yerine konak dokusu ve sıvı dengesine odaklan.
+
+sinir|tension-type-headache|Gerilim tipi baş ağrısı|121
+https://ichd-3.org/2-tension-type-headache/|Uluslararası Baş Ağrısı Derneği, gerilim tipi baş ağrısı
+Çok yaygın bir birincil baş ağrısıdır. Migrenle aynı anlama gelmez; parankim hasarı olmadan klinik örüntüyü gösterebilmek önemlidir.
+İki yanlı, baskı tarzındaki ağrı nasıl tarif edilir ve görüntü hangi bilgiyi veremez?
+Musculus temporalis (şakak kası), venter frontalis musculi occipitofrontalis (oksipitofrontal kasın alın karnı), ense ve perikraniyal yumuşak dokular.
+Nötr 3B baş üzerinde kişinin bildirdiği iki taraflı ağrı dağılımını anatomiden bağımsız, açılıp kapanabilen bir yüzey alanı olarak göster. Örnek kesitlerde perikraniyal hassasiyetin eşlik edebileceğini belirt.
+Bir epizodun başlama, sürme ve sonlanmasını zaman şeridinde anlat. Durağan yapısal görünümü bozmadan başı döndür; karşı tarafta yakınmasız örneği tut.
+İzleyici bildirim alanını bir beyin lezyonu olarak yorumlamamalı. Kas spazmını veya stresi tüm olguların kanıtlanmış tek mekanizması gibi sunma.
+
+endokrin|obesity|Obezite · yağ dokusu ve enerji dengesi|230
+https://www.who.int/news-room/fact-sheets/detail/obesity-and-overweight|DSÖ, obezite ve fazla kilo
+Yaygın, kronik ve çok etmenli bir hastalıktır. Tip 2 diyabet ve hepatosteatoz sahneleriyle bağlantılı olsa da ayrı bir model gerektirir.
+Yağ dokusunun dağılımı ve hücre boyutu aynı şey mi?
+Tela subcutanea (deri altı doku), omentum majus (büyük omentum), visseral yağ dokusu, adiposit, hipotalamus.
+Benzer beden dış hatlarıyla başlayıp aynı düzlemdeki karın kesitini aç. Subkutan ve visseral depoları ayrı göster; seçilmiş depodan mikroskobik ölçeğe geç.
+Uzun dönemde seçilen örnekte adiposit hacim artışını, depolar arasındaki dağılım farkından ayrı canlandır. İştah ve enerji kullanımını etkileyen biyolojik, çevresel ve sosyal etmenleri ayrı seçilebilir bağlam olarak tut.
+İzleyici dış görünümden yağ dağılımı, bireysel sorumluluk veya tanı çıkarılamayacağını görebilmeli. Tek bir öğünle yağ dokusu büyümesi veya her bireyde zorunlu diyabet gösterme.

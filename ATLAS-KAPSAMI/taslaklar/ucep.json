@@ -1,0 +1,2054 @@
+{
+ "1": [
+  "Abortus",
+  "A",
+  "Ürogenital",
+  "56"
+ ],
+ "2": [
+  "Adenoid hipertrofi",
+  "ÖnT",
+  "Solunum",
+  "56"
+ ],
+ "3": [
+  "Adrenokortikal yetmezlik",
+  "ÖnT-A",
+  "Endokrin",
+  "56"
+ ],
+ "4": [
+  "Agorafobi/özgül fobiler",
+  "ÖnT",
+  "Sinir‐Davranış",
+  "56"
+ ],
+ "5": [
+  "Ailevi akdeniz ateşi",
+  "ÖnT-İ",
+  "Multisistem",
+  "56"
+ ],
+ "6": [
+  "Akciğer dışı mesleksel hastalıklar",
+  "ÖnT-K-İ",
+  "Multisistem",
+  "56"
+ ],
+ "7": [
+  "Akciğer tümörleri",
+  "ÖnT-K",
+  "Solunum",
+  "56"
+ ],
+ "8": [
+  "Akciğer ödemi*",
+  "A",
+  "Solunum-Dolaşım",
+  "56"
+ ],
+ "9": [
+  "Akciğer tüberkülozu*",
+  "TT-K-İ",
+  "Solunum",
+  "56"
+ ],
+ "10": [
+  "Akne vulgaris/rozasea*",
+  "TT-İ",
+  "Deri-Yumuşak Doku",
+  "56"
+ ],
+ "11": [
+  "Akut böbrek hasarı",
+  "T-A-K",
+  "Boşaltım",
+  "56"
+ ],
+ "12": [
+  "Akut glomerulonefrit",
+  "T-A",
+  "Boşaltım",
+  "56"
+ ],
+ "13": [
+  "Akut hepatitler",
+  "T-K",
+  "Gastrointestinal",
+  "56"
+ ],
+ "14": [
+  "Akut karın sendrom*",
+  "T-A",
+  "Gastrointestinal",
+  "56"
+ ],
+ "15": [
+  "Akut koroner sendromlar*",
+  "T-A-K",
+  "Dolaşım",
+  "56"
+ ],
+ "16": [
+  "Akut pankreatit",
+  "A",
+  "Gastrointestinal",
+  "56"
+ ],
+ "17": [
+  "Akut romatizmal ateş",
+  "T-K",
+  "Multisistem",
+  "56"
+ ],
+ "18": [
+  "Akut ve travma sonrası stres bozukluğu",
+  "ÖnT-A",
+  "Sinir‐Davranış",
+  "56"
+ ],
+ "19": [
+  "Alkol ve madde kullanım bozuklukları",
+  "ÖnT-K",
+  "Sinir‐Davranış",
+  "56"
+ ],
+ "20": [
+  "Alkol ve madde kullanımı ile ilgili acil durumlar*",
+  "A-K",
+  "Sinir‐Davranış",
+  "56"
+ ],
+ "21": [
+  "Alerjik reaksiyon*",
+  "TT-A",
+  "Multisistem",
+  "56"
+ ],
+ "22": [
+  "Alerjik rinit*",
+  "TT-K",
+  "Solunum",
+  "56"
+ ],
+ "23": [
+  "Alopesi",
+  "ÖnT",
+  "Deri-Yumuşak Doku",
+  "56"
+ ],
+ "24": [
+  "Alt gastrointestinal kanama*",
+  "T-A",
+  "Gastrointestinal",
+  "56"
+ ],
+ "25": [
+  "Alzheimer hastalığı",
+  "ÖnT-K-İ",
+  "Sinir-Davranış",
+  "57"
+ ],
+ "26": [
+  "Anafilaksi*",
+  "A-K",
+  "Multisistem",
+  "57"
+ ],
+ "27": [
+  "Anal fissür*",
+  "TT",
+  "Gastrointestinal",
+  "57"
+ ],
+ "28": [
+  "Aort anevrizması",
+  "ÖnT",
+  "Dolaşım",
+  "57"
+ ],
+ "29": [
+  "Aort disseksiyonu",
+  "A",
+  "Dolaşım",
+  "57"
+ ],
+ "30": [
+  "Apandisit*",
+  "A",
+  "Gastrointestinal",
+  "57"
+ ],
+ "31": [
+  "Aplastik anemi",
+  "ÖnT",
+  "Hematopoetik",
+  "57"
+ ],
+ "32": [
+  "Artrit*",
+  "T",
+  "Kas-İskelet",
+  "57"
+ ],
+ "33": [
+  "Asit",
+  "T",
+  "Multisistem",
+  "57"
+ ],
+ "34": [
+  "Asit‐baz denge bozuklukları*",
+  "A",
+  "Multisistem",
+  "57"
+ ],
+ "35": [
+  "Astım*",
+  "TT-A-K-İ",
+  "Solunum",
+  "57"
+ ],
+ "36": [
+  "Ataksik bozukluklar",
+  "ÖnT",
+  "Sinir-Davranış",
+  "57"
+ ],
+ "37": [
+  "Avitaminoz*",
+  "ÖnT-K",
+  "Multisistem",
+  "57"
+ ],
+ "38": [
+  "Bası yaraları",
+  "TT-K-İ",
+  "Deri-Yumuşak Doku",
+  "57"
+ ],
+ "39": [
+  "Baş‐boyun tümörleri",
+  "ÖnT-K",
+  "Multisistem",
+  "57"
+ ],
+ "40": [
+  "Bedensel belirti bozukluğu* (Somatizasyon/konversiyon)",
+  "ÖnT",
+  "Sinir‐Davranış",
+  "57"
+ ],
+ "41": [
+  "Behçet hastalığı",
+  "ÖnT",
+  "Multisistem",
+  "57"
+ ],
+ "42": [
+  "Benign paroksismal pozisyonel vertigo*",
+  "TT",
+  "Duyu",
+  "57"
+ ],
+ "43": [
+  "Benign prostat hipertrofisi*",
+  "ÖnT",
+  "Ürogenital",
+  "57"
+ ],
+ "44": [
+  "Besin zehirlenmesi*",
+  "A-K",
+  "Multisistem",
+  "57"
+ ],
+ "45": [
+  "Bilişsel (kognitif) bozukluklar (Demans)*",
+  "ÖnT K-İ",
+  "Sinir‐Davranış",
+  "57"
+ ],
+ "46": [
+  "Bipolar bozukluk*",
+  "ÖnT-A-K-İ",
+  "Sinir‐Davranış",
+  "57"
+ ],
+ "47": [
+  "Boğmaca",
+  "TT-A-K",
+  "Solunum",
+  "57"
+ ],
+ "48": [
+  "Böbreğin kistik hastalıkları",
+  "ÖnT",
+  "Boşaltım",
+  "57"
+ ],
+ "49": [
+  "Böbrek anomalileri",
+  "ÖnT",
+  "Boşaltım",
+  "57"
+ ],
+ "50": [
+  "Böbrek tümörleri",
+  "ÖnT",
+  "Ürogenital-Boşaltım",
+  "58"
+ ],
+ "51": [
+  "Bronşiektaziler",
+  "ÖnT-K-İ",
+  "Solunum",
+  "58"
+ ],
+ "52": [
+  "Bronşiolit*",
+  "T-A",
+  "Solunum",
+  "58"
+ ],
+ "53": [
+  "Bruselloz",
+  "TT-K",
+  "Multisistem",
+  "58"
+ ],
+ "54": [
+  "Büllöz hastalıklar",
+  "ÖnT",
+  "Deri-Yumuşak Doku",
+  "58"
+ ],
+ "55": [
+  "Cinsel işlev bozuklukları",
+  "ÖnT",
+  "Multisistem",
+  "58"
+ ],
+ "56": [
+  "Cinsel kimlik bozuklukları",
+  "ÖnT",
+  "Sinir‐Davranış",
+  "58"
+ ],
+ "57": [
+  "Cinsel yolla bulaşan enfeksiyonlar",
+  "TT-K-İ",
+  "Ürogenital",
+  "58"
+ ],
+ "58": [
+  "Crush yaralanması",
+  "T-A-K",
+  "Multisistem",
+  "58"
+ ],
+ "59": [
+  "Cushing hastalığı",
+  "ÖnT",
+  "Endokrin",
+  "58"
+ ],
+ "60": [
+  "Çıkık*",
+  "T-A-K",
+  "Kas-İskelet",
+  "58"
+ ],
+ "61": [
+  "Çocukluk çağı solid tümörleri",
+  "ÖnT",
+  "Multisistem",
+  "58"
+ ],
+ "62": [
+  "Çocukta fonksiyonel kabızlık*",
+  "TT-K-İ",
+  "Gastrointestinal",
+  "58"
+ ],
+ "63": [
+  "D vitamini eksikliği*",
+  "TT-K-İ",
+  "Multisistem",
+  "58"
+ ],
+ "64": [
+  "Dehidratasyon*",
+  "TT-A-K",
+  "Multisistem",
+  "58"
+ ],
+ "65": [
+  "Dekompresyon hastalığı",
+  "A",
+  "Multisistem",
+  "58"
+ ],
+ "66": [
+  "Deliryum",
+  "T-A-K-İ",
+  "Sinir‐Davranış",
+  "58"
+ ],
+ "67": [
+  "Demir eksikliği anemisi*",
+  "TT-A-K-İ",
+  "Hematopoetik",
+  "58"
+ ],
+ "68": [
+  "Depresyon*",
+  "T-K-İ",
+  "Sinir‐Davranış",
+  "58"
+ ],
+ "69": [
+  "Deri tümörleri*",
+  "ÖnT-K",
+  "Deri-Yumuşak Doku",
+  "58"
+ ],
+ "70": [
+  "Deri ve yumuşak doku enfeksiyonları, abseleri*",
+  "TT-K",
+  "Deri-Yumuşak Doku",
+  "58"
+ ],
+ "71": [
+  "Deri yaralanmaları*",
+  "A",
+  "Deri-Yumuşak Doku",
+  "58"
+ ],
+ "72": [
+  "Derin ven trombozu",
+  "ÖnT-K",
+  "Dolaşım",
+  "58"
+ ],
+ "73": [
+  "Derinin paraziter hastalıkları",
+  "TT-K",
+  "Deri-Yumuşak Doku",
+  "58"
+ ],
+ "74": [
+  "Dermatit (atopik, kontakt, seboreik, bebek bezi)*",
+  "TT-K-İ",
+  "Deri-Yumuşak Doku",
+  "58"
+ ],
+ "75": [
+  "Diabetes insipitus",
+  "ÖnT",
+  "Endokrin",
+  "58"
+ ],
+ "76": [
+  "Diabetes mellitus ve komplikasyonları*",
+  "TT-A-K-İ",
+  "Multisistem",
+  "59"
+ ],
+ "77": [
+  "Diafragma hernileri",
+  "ÖnT",
+  "Gastrointestinal",
+  "59"
+ ],
+ "78": [
+  "Difteri",
+  "ÖnT-K",
+  "Multisistem",
+  "59"
+ ],
+ "79": [
+  "Dikkat eksikliği ve hiperaktivite bozukluğu*",
+  "ÖnT",
+  "Sinir‐Davranış",
+  "59"
+ ],
+ "80": [
+  "Disk hernileri*",
+  "T-K",
+  "Multisistem",
+  "59"
+ ],
+ "81": [
+  "Dislipidemi",
+  "TT-K-İ",
+  "Multisistem",
+  "59"
+ ],
+ "82": [
+  "Disosiyatif bozukluklar",
+  "ÖnT",
+  "Sinir‐Davranış",
+  "59"
+ ],
+ "83": [
+  "Divertiküler hastalıklar",
+  "ÖnT",
+  "Gastrointestinal",
+  "59"
+ ],
+ "84": [
+  "Diyabetik anne bebeği",
+  "T-K",
+  "Multisistem",
+  "59"
+ ],
+ "85": [
+  "Doğum travması",
+  "ÖnT-K",
+  "Multisistem",
+  "59"
+ ],
+ "86": [
+  "Doğumda asfiksi",
+  "A-K",
+  "Multisistem",
+  "59"
+ ],
+ "87": [
+  "Doğumda fetal distres",
+  "A-K",
+  "Solunum",
+  "59"
+ ],
+ "88": [
+  "Doğuştan metabolik hastalıklar",
+  "ÖnT-K-İ",
+  "Multisistem",
+  "59"
+ ],
+ "89": [
+  "Doğuştan yapısal anomaliler",
+  "T-K",
+  "Multisistem",
+  "59"
+ ],
+ "90": [
+  "Donmalar (soğuktan)",
+  "A",
+  "Multisistem",
+  "59"
+ ],
+ "91": [
+  "Döküntülü enfeksiyöz hastalıklar*",
+  "TT-K",
+  "Multisistem",
+  "59"
+ ],
+ "92": [
+  "Eklampsi, preeklampsi, HELLP sendromu",
+  "T-A-K",
+  "Multisistem",
+  "59"
+ ],
+ "93": [
+  "Ekstrapulmoner tüberküloz",
+  "ÖnT",
+  "Multisistem",
+  "59"
+ ],
+ "94": [
+  "Ekstremite travması/kırıkları*",
+  "T-A",
+  "Kas-İskelet",
+  "59"
+ ],
+ "95": [
+  "Ekstremitede varis /Venöz Yetmezlik*",
+  "ÖnT-K",
+  "Multisistem",
+  "59"
+ ],
+ "96": [
+  "Ektopik gebelik",
+  "ÖnT",
+  "Ürogenital",
+  "59"
+ ],
+ "97": [
+  "Endokardit",
+  "ÖnT-K",
+  "Dolaşım",
+  "59"
+ ],
+ "98": [
+  "Endometriyozis",
+  "ÖnT",
+  "Ürogenital",
+  "59"
+ ],
+ "99": [
+  "Enterik ateş",
+  "A-K",
+  "Multisistem",
+  "59"
+ ],
+ "100": [
+  "Epilepsi*",
+  "ÖnT-A-K-İ",
+  "Sinir‐Davranış",
+  "60"
+ ],
+ "101": [
+  "Esansiyel hipertansiyon*",
+  "TT-A-K-İ",
+  "Dolaşım",
+  "60"
+ ],
+ "102": [
+  "Esansiyel tremor",
+  "ÖnT",
+  "Sinir‐Davranış",
+  "60"
+ ],
+ "103": [
+  "Fasial paralizi*",
+  "T-A",
+  "Sinir‐Davranış",
+  "60"
+ ],
+ "104": [
+  "Febril konvülsiyon*",
+  "TT-A-K",
+  "Sinir‐Davranış",
+  "60"
+ ],
+ "105": [
+  "Feokromositoma",
+  "ÖnT",
+  "Endokrin",
+  "60"
+ ],
+ "106": [
+  "Fibromiyalji*",
+  "T",
+  "Kas-İskelet",
+  "60"
+ ],
+ "107": [
+  "Fimosis ve parafimosis",
+  "T",
+  "Ürogenital",
+  "60"
+ ],
+ "108": [
+  "Gastroenteritler*",
+  "TT-A-K",
+  "Gastrointestinal",
+  "60"
+ ],
+ "109": [
+  "Gastroinstestinal konjenital anomaliler",
+  "A",
+  "Gastrointestinal",
+  "60"
+ ],
+ "110": [
+  "Gastrointestinal sistem tümörleri",
+  "ÖnT-K",
+  "Gastrointestinal",
+  "60"
+ ],
+ "111": [
+  "Gastrointestinal sistem motilite bozuklukları",
+  "ÖnT",
+  "Gastrointestinal",
+  "60"
+ ],
+ "112": [
+  "Gastrointestinal sistem parazitozları*",
+  "TT-K",
+  "Gastrointestinal",
+  "60"
+ ],
+ "113": [
+  "Gastro‐özefageal reflü*",
+  "TT-K-İ",
+  "Gastrointestinal",
+  "60"
+ ],
+ "114": [
+  "Gazlı gangren",
+  "A",
+  "Multisistem",
+  "60"
+ ],
+ "115": [
+  "Gebelikte RH uyuşmazlığı",
+  "ÖnT-K",
+  "Ürogenital",
+  "60"
+ ],
+ "116": [
+  "Geçici iskemik atak*",
+  "A",
+  "Sinir‐Davranış",
+  "60"
+ ],
+ "117": [
+  "Gelişimsel kalça displazisi (kalça çıkığı)",
+  "ÖnT-K",
+  "Kas-İskelet",
+  "60"
+ ],
+ "118": [
+  "Genital enfeksiyonlar*",
+  "TT-K",
+  "Ürogenital",
+  "60"
+ ],
+ "119": [
+  "Ürogenital sistem travması",
+  "A",
+  "Ürogenital",
+  "60"
+ ],
+ "120": [
+  "Geriatrik sendromlar (kırılganlık, sarkopeni, düşme, vb.)*",
+  "ÖnT-A-K-İ",
+  "Multisistem",
+  "60"
+ ],
+ "121": [
+  "Gerilim tipi başağrısı*",
+  "TT",
+  "Sinir‐Davranış",
+  "60"
+ ],
+ "122": [
+  "Gestasyonel diyabet",
+  "T-K-İ",
+  "Endokrin",
+  "60"
+ ],
+ "123": [
+  "Glokom",
+  "ÖnT",
+  "Duyu",
+  "60"
+ ],
+ "124": [
+  "Göz travması (fiziksel, kimyasal)",
+  "A-K",
+  "Duyu",
+  "61"
+ ],
+ "125": [
+  "Göz yaşı kanal tıkanıklığı",
+  "ÖnT",
+  "Duyu",
+  "61"
+ ],
+ "126": [
+  "Guatr*",
+  "T-K-İ",
+  "Endokrin",
+  "61"
+ ],
+ "127": [
+  "Guillain‐Barré sendromu",
+  "ÖnT",
+  "Sinir‐Davranış",
+  "61"
+ ],
+ "128": [
+  "Gut hastalığı",
+  "ÖnT-K",
+  "Multisistem",
+  "61"
+ ],
+ "129": [
+  "Hemoglobinopatiler*",
+  "ÖnT-K",
+  "Hematopoetik",
+  "61"
+ ],
+ "130": [
+  "Hemolitik anemi",
+  "ÖnT",
+  "Hematopoetik",
+  "61"
+ ],
+ "131": [
+  "Hemolitik üremik sendrom/ trombotik trombositopenik purpura",
+  "ÖnT",
+  "Multisistem",
+  "61"
+ ],
+ "132": [
+  "Hemokromatozis",
+  "ÖnT",
+  "Multisistem",
+  "61"
+ ],
+ "133": [
+  "Hemoroid*",
+  "TT-K",
+  "Gastrointestinal",
+  "61"
+ ],
+ "134": [
+  "Henoch‐Schönlein purpurası",
+  "T",
+  "Multisistem",
+  "61"
+ ],
+ "135": [
+  "Hepatik koma",
+  "A",
+  "Gastrointestinal",
+  "61"
+ ],
+ "136": [
+  "Hepatosteatoz",
+  "ÖnT",
+  "Gastrointestinal",
+  "61"
+ ],
+ "137": [
+  "HIV enfeksiyonu",
+  "ÖnT-K",
+  "Multisistem",
+  "61"
+ ],
+ "138": [
+  "Hidrosefali",
+  "ÖnT",
+  "Sinir‐Davranış",
+  "61"
+ ],
+ "139": [
+  "Hidrosel",
+  "T",
+  "Ürogenital",
+  "61"
+ ],
+ "140": [
+  "Hiperemezis gravidarum*",
+  "TT-A",
+  "Ürogenital",
+  "61"
+ ],
+ "141": [
+  "Hiperparatiroidizm",
+  "ÖnT",
+  "Endokrin",
+  "61"
+ ],
+ "142": [
+  "Hipertiroidizm",
+  "T-A-İ",
+  "Endokrin",
+  "61"
+ ],
+ "143": [
+  "Hipofiz bozuklukları",
+  "ÖnT",
+  "Endokrin",
+  "61"
+ ],
+ "144": [
+  "Hipoglisemi*",
+  "A",
+  "Endokrin",
+  "61"
+ ],
+ "145": [
+  "Hipoparatiroidizm",
+  "ÖnT",
+  "Endokrin",
+  "61"
+ ],
+ "146": [
+  "Hipospadiasis, epispadiasis",
+  "T",
+  "Ürogenital",
+  "61"
+ ],
+ "147": [
+  "Hipotiroidizm",
+  "TT-İ",
+  "Endokrin",
+  "61"
+ ],
+ "148": [
+  "Hipotonik bebek",
+  "ÖnT",
+  "Sinir‐Davranış",
+  "61"
+ ],
+ "149": [
+  "İlaç yan etkileri*",
+  "T-A-K-İ",
+  "Multisistem",
+  "61"
+ ],
+ "150": [
+  "İletişim bozuklukları (kekemelik, artikülasyon bozukluğu, sosyal iletişim bozukluğu, dil bozukluğu)",
+  "ÖnT",
+  "Sinir‐Davranış",
+  "61"
+ ],
+ "151": [
+  "İleus*",
+  "A",
+  "Gastrointestinal",
+  "62"
+ ],
+ "152": [
+  "İnflamatuar barsak hastalığı",
+  "ÖnT",
+  "Gastrointestinal",
+  "62"
+ ],
+ "153": [
+  "İnfluenza*",
+  "TT-K",
+  "Multisistem",
+  "62"
+ ],
+ "154": [
+  "İnme*",
+  "A-K-İ",
+  "Sinir‐Davranış",
+  "62"
+ ],
+ "155": [
+  "İnterstisyel akciğer hastalıkları",
+  "ÖnT-K",
+  "Solunum",
+  "62"
+ ],
+ "156": [
+  "İntrakraniyal kanamalar*",
+  "A",
+  "Sinir‐Davranış",
+  "62"
+ ],
+ "157": [
+  "İntrauterin büyüme geriliği",
+  "ÖnT-K",
+  "Multisistem",
+  "62"
+ ],
+ "158": [
+  "İntrauterin enfeksiyonlar",
+  "ÖnT-K",
+  "Multisistem",
+  "62"
+ ],
+ "159": [
+  "İnvajinasyon",
+  "A",
+  "Gastrointestinal",
+  "62"
+ ],
+ "160": [
+  "İrritabl barsak hastalığı*",
+  "ÖnT-K-İ",
+  "Gastrointestinal",
+  "62"
+ ],
+ "161": [
+  "İyonlaştırıcı olan/iyonlaştırıcı olmayan radyasyon maruziyeti",
+  "ÖnT-K",
+  "Multisistem",
+  "62"
+ ],
+ "162": [
+  "K vitamini yetersizliği",
+  "A-K",
+  "Multisistem",
+  "62"
+ ],
+ "163": [
+  "Kabakulak",
+  "TT-K",
+  "Multisistem",
+  "62"
+ ],
+ "164": [
+  "Kafa içi basınç artması sendromu (KİBAS; akut serebrovasküler olaylar)",
+  "A",
+  "Sinir‐Davranış",
+  "62"
+ ],
+ "165": [
+  "Kafa içi yer kaplayan lezyonlar",
+  "ÖnT",
+  "Sinir‐Davranış",
+  "62"
+ ],
+ "166": [
+  "Kafa travması",
+  "A",
+  "Sinir‐Davranış",
+  "62"
+ ],
+ "167": [
+  "Kalp kapak hastalıkları",
+  "ÖnT-K",
+  "Dolaşım",
+  "62"
+ ],
+ "168": [
+  "Kalp ritm bozuklukları*",
+  "T-A-İ",
+  "Dolaşım",
+  "62"
+ ],
+ "169": [
+  "Kalp yetersizliği*",
+  "T-A-K-İ",
+  "Dolaşım",
+  "62"
+ ],
+ "170": [
+  "Kan uyuşmazlıkları*",
+  "ÖnT-K",
+  "Hematopoetik",
+  "62"
+ ],
+ "171": [
+  "Kan ve ürünleri transfüzyon komplikasyonları",
+  "T-A",
+  "Multisistem",
+  "62"
+ ],
+ "172": [
+  "Kanama bozuklukları (hemofili, trombositopeni, vb)",
+  "ÖnT-K-İ",
+  "Hematopoetik",
+  "62"
+ ],
+ "173": [
+  "Karaciğer sirozu",
+  "ÖnT-K",
+  "Gastrointestinal",
+  "62"
+ ],
+ "174": [
+  "Kardiyo‐pulmoner arrest*",
+  "A",
+  "Dolaşım",
+  "63"
+ ],
+ "175": [
+  "Karın travmaları*",
+  "A",
+  "Multisistem",
+  "63"
+ ],
+ "176": [
+  "Kas hastalıkları (miyopatiler)",
+  "ÖnT",
+  "Sinir‐Davranış",
+  "63"
+ ],
+ "177": [
+  "Kasık karın duvarı hernileri*",
+  "T-A",
+  "Gastrointestinal",
+  "63"
+ ],
+ "178": [
+  "Katarakt",
+  "ÖnT",
+  "Duyu",
+  "63"
+ ],
+ "179": [
+  "Katılma nöbeti",
+  "T",
+  "Sinir‐Davranış",
+  "63"
+ ],
+ "180": [
+  "Kemik tümörleri",
+  "ÖnT",
+  "Kas-İskelet",
+  "63"
+ ],
+ "181": [
+  "Keratit",
+  "ÖnT",
+  "Duyu",
+  "63"
+ ],
+ "182": [
+  "Kırım‐kongo kanamalı ateşi",
+  "T-A-K",
+  "Multisistem",
+  "63"
+ ],
+ "183": [
+  "Kırma kusurları",
+  "ÖnT",
+  "Duyu",
+  "63"
+ ],
+ "184": [
+  "Kist hidatik hastalığı",
+  "ÖnT-K",
+  "Multisistem",
+  "63"
+ ],
+ "185": [
+  "Kistik fibroz",
+  "ÖnT-K",
+  "Multisistem",
+  "63"
+ ],
+ "186": [
+  "Kişilik bozuklukları",
+  "ÖnT",
+  "Sinir‐Davranış",
+  "63"
+ ],
+ "187": [
+  "Kolesistit, kolelitiazis",
+  "ÖnT",
+  "Gastrointestinal",
+  "63"
+ ],
+ "188": [
+  "Kolorektal tümörler",
+  "ÖnT-K",
+  "Gastrointestinal",
+  "63"
+ ],
+ "189": [
+  "Koma",
+  "A",
+  "Multisistem",
+  "63"
+ ],
+ "190": [
+  "Kompartman sendromu",
+  "A",
+  "Multisistem",
+  "63"
+ ],
+ "191": [
+  "Konjenital adrenal hiperplazi",
+  "ÖnT",
+  "Endokrin",
+  "63"
+ ],
+ "192": [
+  "Konjenital hipotiroidizm",
+  "TT-K-İ",
+  "Endokrin",
+  "63"
+ ],
+ "193": [
+  "Konjenital kalp hastalıkları",
+  "ÖnT",
+  "Dolaşım",
+  "63"
+ ],
+ "194": [
+  "Konjonktivit*",
+  "TT-K",
+  "Duyu",
+  "63"
+ ],
+ "195": [
+  "Kromozom hastalıkları (sık görülen)",
+  "ÖnT-K",
+  "Multisistem",
+  "63"
+ ],
+ "196": [
+  "Kronik böbrek hastalığı*",
+  "T‐A‐K‐İ",
+  "Boşaltım",
+  "63"
+ ],
+ "197": [
+  "Kronik glomerulonefrit",
+  "ÖnT",
+  "Boşaltım",
+  "63"
+ ],
+ "198": [
+  "Kronik hepatit",
+  "ÖnT-K",
+  "Gastrointestinal",
+  "63"
+ ],
+ "199": [
+  "Kronik Koroner Arter hastalığı*",
+  "ÖnT-K-İ",
+  "Dolaşım",
+  "63"
+ ],
+ "200": [
+  "Kronik Obstrüktif Akciğer hastalığı*",
+  "TT-A-K-İ",
+  "Solunum",
+  "64"
+ ],
+ "201": [
+  "Kronik pankreatit",
+  "ÖnT-K",
+  "Gastrointestinal",
+  "64"
+ ],
+ "202": [
+  "Kuduz",
+  "ÖnT-K",
+  "Multisistem",
+  "64"
+ ],
+ "203": [
+  "Kulak zarı perforasyonu",
+  "T",
+  "Duyu",
+  "64"
+ ],
+ "204": [
+  "Laringeal obstrüksiyon",
+  "A",
+  "Solunum",
+  "64"
+ ],
+ "205": [
+  "Leishmaniasis",
+  "ÖnT-K",
+  "Multisistem",
+  "64"
+ ],
+ "206": [
+  "Lenfoproliferatif hastalıklar",
+  "ÖnT",
+  "Hematopoetik",
+  "64"
+ ],
+ "207": [
+  "Lenfödem/lipödem",
+  "ÖnT-K-İ",
+  "Dolaşım",
+  "64"
+ ],
+ "208": [
+  "Lösemiler",
+  "ÖnT",
+  "Hematopoetik",
+  "64"
+ ],
+ "209": [
+  "Malabsorbsiyon",
+  "ÖnT",
+  "Gastrointestinal",
+  "64"
+ ],
+ "210": [
+  "Malnutrisyon",
+  "TT-K-İ",
+  "Multisistem",
+  "64"
+ ],
+ "211": [
+  "Megaloblastik anemi",
+  "TT-K-İ",
+  "Multisistem",
+  "64"
+ ],
+ "212": [
+  "Mekanik bel ağrısı*",
+  "TT-K",
+  "Kas-İskelet",
+  "64"
+ ],
+ "213": [
+  "Meme hastalıkları ve tümörleri",
+  "ÖnT-K",
+  "Multisistem",
+  "64"
+ ],
+ "214": [
+  "Meniere hastalığı",
+  "ÖnT",
+  "Duyu",
+  "64"
+ ],
+ "215": [
+  "Meningokokal hastalıklar",
+  "A-K",
+  "Multisistem",
+  "64"
+ ],
+ "216": [
+  "Merkezi sinir sistemi enfeksiyonları",
+  "A",
+  "Sinir‐Davranış",
+  "64"
+ ],
+ "217": [
+  "Mesane tümörleri",
+  "ÖnT-K",
+  "Ürogenital",
+  "64"
+ ],
+ "218": [
+  "Mesleksel akciğer hastalıkları",
+  "ÖnT-K-İ",
+  "Multisistem",
+  "64"
+ ],
+ "219": [
+  "Metabolik sendrom*",
+  "T-K-İ",
+  "Multisistem",
+  "64"
+ ],
+ "220": [
+  "Migren*",
+  "T-A-K-İ",
+  "Sinir‐Davranış",
+  "64"
+ ],
+ "221": [
+  "Miyeloproliferatif hastalıklar",
+  "ÖnT",
+  "Hematopoetik",
+  "64"
+ ],
+ "222": [
+  "Miyokardit/kardiyomiyopati",
+  "ÖnT",
+  "Dolaşım",
+  "64"
+ ],
+ "223": [
+  "Moniliyazis",
+  "TT-K",
+  "Gastrointestinal",
+  "64"
+ ],
+ "224": [
+  "Multipl skleroz",
+  "ÖnT",
+  "Sinir-Davranış",
+  "64"
+ ],
+ "225": [
+  "Myastenia gravis ve kolinerjik kriz",
+  "A",
+  "Sinir-Davranış",
+  "64"
+ ],
+ "226": [
+  "Nefrotik sendrom",
+  "T",
+  "Boşaltım",
+  "64"
+ ],
+ "227": [
+  "Nöral tüp defektleri",
+  "T-K",
+  "Sinir‐Davranış",
+  "65"
+ ],
+ "228": [
+  "Nörojenik mesane",
+  "ÖnT",
+  "Ürogenital",
+  "65"
+ ],
+ "229": [
+  "Nörokutanöz hastalıklar",
+  "ÖnT",
+  "Sinir‐Davranış",
+  "65"
+ ],
+ "230": [
+  "Obezite*",
+  "T‐K‐İ",
+  "Multisistem",
+  "65"
+ ],
+ "231": [
+  "Obsesif‐kompulsif bozukluk",
+  "ÖnT",
+  "Sinir‐Davranış",
+  "65"
+ ],
+ "232": [
+  "Obstrüktif üropati",
+  "A",
+  "Ürogenital-Boşaltım",
+  "65"
+ ],
+ "233": [
+  "Omurga şekil bozuklukları",
+  "T-K",
+  "Kas-İskelet",
+  "65"
+ ],
+ "234": [
+  "Omurga yaralanmaları",
+  "A",
+  "Kas-İskelet",
+  "65"
+ ],
+ "235": [
+  "Onkolojik aciller",
+  "A",
+  "Multisistem",
+  "65"
+ ],
+ "236": [
+  "Optik nevrit",
+  "ÖnT",
+  "Duyu",
+  "65"
+ ],
+ "237": [
+  "Osteoartrit*",
+  "TT-K-İ",
+  "Kas-İskelet",
+  "65"
+ ],
+ "238": [
+  "Osteomyelit",
+  "ÖnT",
+  "Kas-İskelet",
+  "65"
+ ],
+ "239": [
+  "Osteoporoz",
+  "ÖnT-K",
+  "Multisistem",
+  "65"
+ ],
+ "240": [
+  "Otitis eksterna*",
+  "TT-K",
+  "Duyu",
+  "65"
+ ],
+ "241": [
+  "Otitis media*",
+  "TT-K",
+  "Duyu",
+  "65"
+ ],
+ "242": [
+  "Otizm spektrum bozukluğu",
+  "ÖnT",
+  "Sinir‐Davranış",
+  "65"
+ ],
+ "243": [
+  "Otoskleroz",
+  "ÖnT",
+  "Duyu",
+  "65"
+ ],
+ "244": [
+  "Over tümörleri",
+  "ÖnT",
+  "Ürogenital",
+  "65"
+ ],
+ "245": [
+  "Panik bozukluk*",
+  "ÖnT",
+  "Sinir‐Davranış",
+  "65"
+ ],
+ "246": [
+  "Parkinson hastalığı",
+  "ÖnT",
+  "Sinir‐Davranış",
+  "65"
+ ],
+ "247": [
+  "Pelvik Ağrı sendromu",
+  "ÖnT-İ",
+  "Ürogenital",
+  "65"
+ ],
+ "248": [
+  "Pelvik Enflamatuvar hastalık",
+  "T-K",
+  "Ürogenital",
+  "65"
+ ],
+ "249": [
+  "Peptik hastalıklar (ülser, gastrit)*",
+  "TT‐K‐İ",
+  "Gastrointestinal",
+  "65"
+ ],
+ "250": [
+  "Perianal abse",
+  "T",
+  "Multisistem",
+  "65"
+ ],
+ "251": [
+  "Periferik arter hastalığı",
+  "ÖnT- A",
+  "Dolaşım",
+  "65"
+ ],
+ "252": [
+  "Periferik nöropati",
+  "ÖnT",
+  "Sinir‐Davranış",
+  "65"
+ ],
+ "253": [
+  "Perikard hastalıkları",
+  "ÖnT",
+  "Dolaşım",
+  "65"
+ ],
+ "254": [
+  "Peritonit",
+  "A",
+  "Gastrointestinal",
+  "66"
+ ],
+ "255": [
+  "Pilor stenozu",
+  "ÖnT",
+  "Gastrointestinal",
+  "66"
+ ],
+ "256": [
+  "Plevral hastalıklar",
+  "ÖnT",
+  "Solunum",
+  "66"
+ ],
+ "257": [
+  "Pnömoniler*",
+  "TT-K",
+  "Solunum",
+  "66"
+ ],
+ "258": [
+  "Pnömotoraks*",
+  "A",
+  "Solunum",
+  "66"
+ ],
+ "259": [
+  "Polikistik Over sendromu",
+  "ÖnT",
+  "Ürogenital",
+  "66"
+ ],
+ "260": [
+  "Polimiyaljiya romatika",
+  "ÖnT",
+  "Kas-İskelet",
+  "66"
+ ],
+ "261": [
+  "Polimiyozit ve dermatomiyozit",
+  "ÖnT",
+  "Multisistem",
+  "66"
+ ],
+ "262": [
+  "Poliomyelit",
+  "ÖnT-K",
+  "Sinir‐Davranış",
+  "66"
+ ],
+ "263": [
+  "Polisitemi",
+  "T",
+  "Hematopoetik",
+  "66"
+ ],
+ "264": [
+  "Portal hipertansiyon",
+  "ÖnT",
+  "Gastrointestinal",
+  "66"
+ ],
+ "265": [
+  "Prematürelik",
+  "T-K",
+  "Multisistem",
+  "66"
+ ],
+ "266": [
+  "Premenstrüel sendrom",
+  "ÖnT",
+  "Ürogenital",
+  "66"
+ ],
+ "267": [
+  "Primer immün yetmezlikler",
+  "ÖnT",
+  "Multisistem",
+  "66"
+ ],
+ "268": [
+  "Prostat kanseri",
+  "ÖnT-K",
+  "Ürogenital",
+  "66"
+ ],
+ "269": [
+  "Psöriasis, liken planus, Pitriazis rosea",
+  "T",
+  "Deri-Yumuşak Doku",
+  "66"
+ ],
+ "270": [
+  "Pulmoner emboli*",
+  "A‐K-İ",
+  "Solunum-Dolaşım",
+  "66"
+ ],
+ "271": [
+  "Pulmoner hipertansiyon",
+  "ÖnT",
+  "Solunum-Dolaşım",
+  "66"
+ ],
+ "272": [
+  "Reaktif dermatozlar (eritema nodosum, eritema multiforme)",
+  "T",
+  "Deri-Yumuşak Doku",
+  "66"
+ ],
+ "273": [
+  "Reynaud hastalığı",
+  "ÖnT",
+  "Multisistem",
+  "66"
+ ],
+ "274": [
+  "Riskli gebelik",
+  "ÖnT-K",
+  "Ürogenital",
+  "66"
+ ],
+ "275": [
+  "Romatoid artrit",
+  "ÖnT",
+  "Multisistem",
+  "66"
+ ],
+ "276": [
+  "Sarkoidoz",
+  "ÖnT",
+  "Multisistem",
+  "66"
+ ],
+ "277": [
+  "Sekonder hipertansiyon",
+  "ÖnT",
+  "Multisistem",
+  "66"
+ ],
+ "278": [
+  "Sepsis*",
+  "A",
+  "Multisistem",
+  "67"
+ ],
+ "279": [
+  "Septum deviasyonu",
+  "ÖnT",
+  "Solunum",
+  "67"
+ ],
+ "280": [
+  "Serebral palsi",
+  "ÖnT",
+  "Sinir‐Davranış",
+  "67"
+ ],
+ "281": [
+  "Serviks tümörleri",
+  "ÖnT-K",
+  "Ürogenital",
+  "67"
+ ],
+ "282": [
+  "Sıcak çarpması",
+  "A",
+  "Multisistem",
+  "67"
+ ],
+ "283": [
+  "Sıtma",
+  "ÖnT-K",
+  "Multisistem",
+  "67"
+ ],
+ "284": [
+  "Sıvı ve elektrolit denge bozuklukları*",
+  "T‐A‐K",
+  "Multisistem",
+  "67"
+ ],
+ "285": [
+  "Sistemik lupus eritematosus",
+  "ÖnT",
+  "Multisistem",
+  "67"
+ ],
+ "286": [
+  "Sjögren sendromu",
+  "ÖnT",
+  "Multisistem",
+  "67"
+ ],
+ "287": [
+  "Skleroderma",
+  "ÖnT",
+  "Multisistem",
+  "67"
+ ],
+ "288": [
+  "Solunum yetmezliği*",
+  "A",
+  "Solunum",
+  "67"
+ ],
+ "289": [
+  "Sorunlu doğum eylemi",
+  "A",
+  "Ürogenital",
+  "67"
+ ],
+ "290": [
+  "Sosyal anksiyete bozukluğu",
+  "ÖnT",
+  "Sinir‐Davranış",
+  "67"
+ ],
+ "291": [
+  "Spinal Kord Bası sendromu",
+  "ÖnT",
+  "Sinir‐Davranış",
+  "67"
+ ],
+ "292": [
+  "Spondiloartropatiler",
+  "ÖnT",
+  "Kas-İskelet",
+  "67"
+ ],
+ "293": [
+  "Stomatit",
+  "TT",
+  "Gastrointestinal",
+  "67"
+ ],
+ "294": [
+  "Şarbon",
+  "ÖnT-K",
+  "Deri-Yumuşak Doku",
+  "67"
+ ],
+ "295": [
+  "Şaşılık",
+  "ÖnT",
+  "Duyu",
+  "67"
+ ],
+ "296": [
+  "Şizofreni ve diğer psikotik bozukluklar*",
+  "ÖnT-A-K",
+  "Sinir‐Davranış",
+  "67"
+ ],
+ "297": [
+  "Şok*",
+  "A",
+  "Multisistem",
+  "67"
+ ],
+ "298": [
+  "Tenosinovitler",
+  "TT",
+  "Kas-İskelet",
+  "67"
+ ],
+ "299": [
+  "Testis torsiyonu",
+  "A",
+  "Ürogenital",
+  "67"
+ ],
+ "300": [
+  "Testis tümörü",
+  "ÖnT",
+  "Ürogenital",
+  "67"
+ ],
+ "301": [
+  "Tetanoz",
+  "T-A-K",
+  "Multisistem",
+  "67"
+ ],
+ "302": [
+  "Tik bozuklukları",
+  "ÖnT",
+  "Sinir‐Davranış",
+  "67"
+ ],
+ "303": [
+  "Tiroid tümörleri",
+  "ÖnT",
+  "Endokrin",
+  "67"
+ ],
+ "304": [
+  "Tiroiditler",
+  "ÖnT",
+  "Endokrin",
+  "68"
+ ],
+ "305": [
+  "Tortikolis",
+  "T",
+  "Kas-İskelet",
+  "68"
+ ],
+ "306": [
+  "Travma ve yaralanmalar",
+  "A",
+  "Multisistem",
+  "68"
+ ],
+ "307": [
+  "Tromboflebit",
+  "T-K",
+  "Dolaşım",
+  "68"
+ ],
+ "308": [
+  "Tubulointerstisyel hastalıklar",
+  "ÖnT",
+  "Boşaltım",
+  "68"
+ ],
+ "309": [
+  "Uterus tümörleri",
+  "ÖnT",
+  "Ürogenital",
+  "68"
+ ],
+ "310": [
+  "Uyku bozuklukları*",
+  "ÖnT",
+  "Multisistem",
+  "68"
+ ],
+ "311": [
+  "Uyku‐apne sendromu",
+  "ÖnT",
+  "Multisistem",
+  "68"
+ ],
+ "312": [
+  "Üriner sistem enfeksiyonları*",
+  "TT-K",
+  "Ürogenital-Boşaltım",
+  "68"
+ ],
+ "313": [
+  "Üriner sistem taş hastalığı",
+  "T-A-K",
+  "Ürogenital-Boşaltım",
+  "68"
+ ],
+ "314": [
+  "Ürtiker ve anjioödem*",
+  "TT-A-K",
+  "Multisistem",
+  "68"
+ ],
+ "315": [
+  "Üst gastrointestinal kanama*",
+  "T-A",
+  "Gastrointestinal",
+  "68"
+ ],
+ "316": [
+  "Üst solunum yolu enfeksiyonları*",
+  "TT-K",
+  "Solunum",
+  "68"
+ ],
+ "317": [
+  "Üveit",
+  "ÖnT",
+  "Duyu",
+  "68"
+ ],
+ "318": [
+  "Varikosel",
+  "ÖnT",
+  "Ürogenital",
+  "68"
+ ],
+ "319": [
+  "Vasküler malformasyon/ hemanjiyom",
+  "ÖnT",
+  "Dolaşım",
+  "68"
+ ],
+ "320": [
+  "Vaskülit",
+  "ÖnT",
+  "Multisistem",
+  "68"
+ ],
+ "321": [
+  "Vazovagal senkop",
+  "ÖnT-K",
+  "Dolaşım",
+  "68"
+ ],
+ "322": [
+  "Vestibuler nörit",
+  "ÖnT",
+  "Duyu",
+  "68"
+ ],
+ "323": [
+  "Vitiligo",
+  "T",
+  "Deri-Yumuşak Doku",
+  "68"
+ ],
+ "324": [
+  "Wilson hastalığı",
+  "ÖnT",
+  "Multisistem",
+  "68"
+ ],
+ "325": [
+  "Yabancı cisim ilişkili problemler*",
+  "T-A-K",
+  "Multisistem",
+  "68"
+ ],
+ "326": [
+  "Yanıklar*",
+  "TT‐A",
+  "Multisistem",
+  "68"
+ ],
+ "327": [
+  "Yarık damak, yarık dudak",
+  "T",
+  "Gastrointestinal",
+  "68"
+ ],
+ "328": [
+  "Yaygın anksiyete bozukluğu",
+  "ÖnT",
+  "Sinir‐Davranış",
+  "68"
+ ],
+ "329": [
+  "Yaygın damar içi pıhtılaşması",
+  "A",
+  "Multisistem",
+  "68"
+ ],
+ "330": [
+  "Yeme bozuklukları",
+  "ÖnT",
+  "Sinir‐Davranış",
+  "68"
+ ],
+ "331": [
+  "Yenidoğan sarılığı*",
+  "T-K",
+  "Multisistem",
+  "69"
+ ],
+ "332": [
+  "Yenidoğanda gastrointestinal sistem malformasyonları",
+  "A",
+  "Gastrointestinal",
+  "69"
+ ],
+ "333": [
+  "Yenidoğanda konjonktivit",
+  "TT-K",
+  "Duyu",
+  "69"
+ ],
+ "334": [
+  "Yenidoğanda konvulsiyon",
+  "A-K",
+  "Sinir‐Davranış",
+  "69"
+ ],
+ "335": [
+  "Yenidoğanda metabolik bozukluklar",
+  "ÖnT-K",
+  "Multisistem",
+  "69"
+ ],
+ "336": [
+  "Yenidoğanda nekrotizan enterokolit",
+  "A",
+  "Gastrointestinal",
+  "69"
+ ],
+ "337": [
+  "Yenidoğanda sepsis ve menenjit",
+  "A",
+  "Multisistem",
+  "69"
+ ],
+ "338": [
+  "Yenidoğanda solunum güçlüğü",
+  "A",
+  "Solunum",
+  "69"
+ ],
+ "339": [
+  "Yenidoğanın hemorajik hastalıkları",
+  "A",
+  "Hematopoetik",
+  "69"
+ ],
+ "340": [
+  "Yıkıcı bozukluklar, dürtü kontrol ve davranım bozuklukları",
+  "ÖnT",
+  "Sinir‐Davranış",
+  "69"
+ ],
+ "341": [
+  "Zehirlenmeler",
+  "A-K",
+  "Multisistem",
+  "69"
+ ],
+ "342": [
+  "Zihinsel yetersizlik",
+  "ÖnT",
+  "Sinir‐Davranış",
+  "69"
+ ]
+}

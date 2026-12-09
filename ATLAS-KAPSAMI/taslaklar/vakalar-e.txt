@@ -1,0 +1,26 @@
+dolasim|primary-hypercholesterolemia|Primer hiperkolesterolemi · LDL temizlenmesi|81
+https://www.nhlbi.nih.gov/health/blood-cholesterol/causes|NHLBI, kan kolesterolünü etkileyen etmenler
+Türkiye Sağlık Araştırması 2025’te 15 yaş ve üzerindekilerin %10,1’i son 12 ayda yüksek kan lipitleri bildirdi. Bu grup kolesterol veya trigliserit yüksekliğini içerir. LDL reseptörü üzerinden gösterilen mekanizma bu grubun bir örneğidir. [TÜİK, Türkiye Sağlık Araştırması 2025](https://veriportali.tuik.gov.tr/tr/press/53990/metadata)
+Dolaşıma eşit sayıda LDL parçacığı girerken karaciğerin onları temizleme hızı kandaki miktarı nasıl değiştirir?
+Hepar (karaciğer), hepatosit, karaciğer sinüzoidi, LDL parçacığı ve hepatosit zarındaki LDL reseptörü.
+Kamera karaciğerde bir sinüzoidden hepatositin kana bakan yüzüne insin. Referansta apoB-100 taşıyan LDL'nin reseptöre bağlanmasını, hücre içine alınmasını ve reseptörün yüzeye geri dönmesini ayrı hareketlerle göster.
+İkinci örnekte işlevsel reseptör sayısını azalt. Aynı sürede ve aynı parçacık girdisinde daha az LDL temizlensin. Kalan parçacıkları sayılabilir sembollerle karşılaştır. Uzun süreli arter duvarı maruziyetini en sonda ayrı zaman ölçeğine al.
+İzleyici azalan temizlenmeyi artan üretimden ayırabilmeli. Her yüksek LDL olgusunda kalıtsal reseptör kusuru varsayma. LDL'yi damarı aniden tıkayan bir pıhtı gibi çizme. Mevcut ateroskleroz modeliyle bağlantı kurarken bu sahnenin odağı karaciğerde kalsın.
+
+solunum|common-cold|Soğuk algınlığı · akut nazofarenjit|316
+https://www.cdc.gov/common-cold/about/index.html|CDC, soğuk algınlığı
+CDC'ye göre ABD'de erişkinler yılda ortalama iki ila üç kez soğuk algınlığı geçirir. Bu değer kişi başına atak sayısıdır. Çocuklarda ataklar daha sık olabilir.
+Konkaların kemik biçimi değişmeden burun neden tıkanır ve akıntı oluşur?
+Cavitas nasi (burun boşluğu), concha nasalis inferior (alt burun konkası), pars nasalis pharyngis (nazofarinks), solunum epiteli ve mukoza altı damar ağı.
+Orta hatta yakın bir kesitle burun girişinden nazofarinkse doğru ilerle. Normalde mukus taşınmasını ve havanın iki açık pasajdan geçmesini aynı solukta göster.
+Akut viral üst hava yolu hastalığı örneğinde mukoza şişliği ve artmış sekresyon gelişsin. Aynı konkanın kemik çekirdeği sabit kalsın. Günler içinde yakınmaların ve şişliğin azalmasını, saniyelik soluk döngüsünden ayrı oynat.
+İzleyici daralmanın mukoza düzeyini ve tutulmuş bölgeyi gösterebilmeli. Kaynak bildirimi ve öyküyü görmeden viral etkeni veya alerjiyi görüntüden saptayamaz. Alerjik rinit sahnesindeki IgE duyarlanmasını bu vakaya aktarma.
+
+kadin-ureme|primary-dysmenorrhea|Primer dismenore|—
+https://www.acog.org/womens-health/faqs/dysmenorrhea-painful-periods|ACOG, ağrılı adet ve primer dismenore
+ACOG'a göre adet gören kadınların yarıdan fazlası her ay bir veya iki gün ağrı yaşar. Bu bildirim ağrılı adeti kapsar. Primer dismenore için ayrı bir nüfus tahmini olarak kullanılmamalıdır.
+Pelvik bir lezyon göstermeden menstruasyon sırasında hissedilen kramp nasıl anlaşılır kılınabilir?
+Uterus (rahim), endometrium (rahim iç tabakası), myometrium (rahim kası), pelvis minor (küçük pelvis).
+Aynı döngü evresinde ve sagittal düzlemde iki pelvis göster. Önce endometriumun dökülmesini ve olağan miyometriyal kasılmayı izle. Ölçeği ve kesiti koruyarak kas duvarına yaklaş.
+Seçilen primer dismenore örneğinde prostaglandinlerin eşlik ettiği daha güçlü kasılmaları ve geçici perfüzyon azalmasını göster. Kasılma döngüsünü yakınmaların günler içindeki seyriyle ayrı şeritlerde ilişkilendir. Ağrı yerini kişinin bildirimi olarak ekle.
+İzleyici kasılmanın duvarın hangi katmanında gerçekleştiğini ve hissedilen ağrının hangi bilgiden geldiğini gösterebilmeli. Miyometriyuma endometriozis odağı yerleştirme. Görünür lezyon bulunmamasını veya kramp şiddetini tek başına tanısal ölçüt yapma.

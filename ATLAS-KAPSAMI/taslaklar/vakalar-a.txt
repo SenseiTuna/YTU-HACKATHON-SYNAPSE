@@ -1,0 +1,89 @@
+dolasim|orthostatic-hypotension|Ortostatik hipotansiyon|—
+https://pubmed.ncbi.nlm.nih.gov/25278101/|TILDA, ayağa kalkınca kan basıncı yanıtı
+İrlanda’daki TILDA çalışmasında yaş ilerledikçe ayağa kalkıştan sonra kan basıncının toparlanması gecikiyordu. Bu sahne, atlasın arteriyel hipertansiyon örneğine postür değişimini ekler.
+Ayakta durmaya geçince beyne giden akım neden kısa süreli azalabilir?
+Atrium dextrum (sağ kulakçık), vena cava inferior (alt ana toplardamar), sinus caroticus (karotis sinüsü); bacak ve karın venleri.
+Yandan bütün bedeni yatır, sonra iki örneği aynı hızla ayağa kaldır. Alt gövdedeki venöz kan hacminin artışını ve kalbe dönen akımın ilk anda azalmasını göster.
+Sağlıklı örnekte barorefleks damar tonusunu artırarak toparlanmaya yardım etsin. Seçilen nörojenik örnekte vazokonstriksiyon yetersiz kalsın; aynı zaman çizgisinde beyin perfüzyonundaki geçici farkı göster.
+İzleyici kanın nerede göllendiğini ve hangi örneğin daha yavaş toparlandığını gösterebilmeli. Her olguda bayılma veya taşikardi canlandırma; nörojenik biçimde kalp hızı yanıtı sınırlı kalabilir.
+
+dolasim|bicuspid-aortic-valve|Biküspit aort kapağı|193, 167
+https://pubmed.ncbi.nlm.nih.gov/33560321/|Kopenhag yenidoğan ekokardiyografi kohortu
+Kopenhag'daki yenidoğan kohortunda biküspit aort kapağı prevalansı %0,77 idi. Bu doğumsal morfoloji, atlasta ayrı paketleri bulunan kalsifik aort darlığı ve ventriküler septal defektten ayırt edilebilir.
+Sağlıklı üç yaprakçıklı kapakla iki işlevsel yaprakçıklı kapak aynı sistolde nasıl açılır?
+Valva aortae (aort kapağı), cuspis (yaprakçık), commissura (komissür), aorta ascendens (çıkan aort).
+Aort kökünü üstten aç. Kontrolde üç yaprakçığın serbest kenarlarını ayrı izle. Sağ ve sol koroner yaprakçıkların birleştiği, rafe içeren bir biküspit örnek kur.
+Eşzamanlı sistol ve diyastolde eliptik açılmayı ve yaprakçıkların kapanma hattını izlet. Rafe izini serbest açılan üçüncü komissürden yüzey ve hareketle ayır.
+Etiketler kapalıyken açılıp kapanan işlevsel yaprakçıklar sayılabilmeli. Kalsifik darlığı, yetersizliği veya aort genişlemesini bu genç örneğin zorunlu sonucu gibi çizme.
+
+solunum|obstructive-sleep-apnea|Obstrüktif uyku apnesi|311
+https://pubmed.ncbi.nlm.nih.gov/31300334/|Benjafield ve ark., erişkinlerde küresel uyku apnesi tahmini
+30–69 yaş grubuna ait nüfus tahminlerinde yaygındır. Atlasın astım ve amfizem sahneleri alt hava yolunu anlatır.
+Diyafram çalışırken hava akışı nasıl durabilir?
+Pharynx (yutak), palatum molle (yumuşak damak), radix linguae (dil kökü), diaphragma (diyafram).
+Baş-boyun orta hat kesitinde burundan farinkse uzanan yol ile göğüs kafesini aynı karede tut. Kontrolde uyku sırasında açıklığı korunmuş yutaktan bir nefes geçir.
+Karşı tarafta inspirasyon sırasında kolayca şekil değiştiren farinks duvarları birbirine yaklaşsın. Göğüs hareketi sürerken akım kesilsin; yeniden açılma ve takip eden nefesi göster.
+İzleyici tıkanmanın yerini ve süren solunum çabasını ayrı gösterebilmeli. Santral apne veya bronş kasılması resmetme. Nefes evreleri şematiktir; tanısal süre veya oksijen eğrisi üretme.
+
+solunum|acute-bronchitis|Akut bronşit|—
+https://www.cdc.gov/acute-bronchitis/about/index.html|CDC, akut bronşit
+Akut öksürükle başvuranlarda sık karşılaşılan, çoğunlukla viral bir klinik tablodur.
+Öksürükte etkilenen yer bronş mu, hava kesesi mi?
+Bronchus (bronş), tunica mucosa (mukoza), epithelium ciliatum (silli epitel); küçük bir distal alveol kümesi.
+Bir segment bronşunu uzunlamasına kes, sonra epitele yaklaş. Kontrolde ince mukus filmi ve yutağa yönelen silya hareketini göster.
+Hastalıklı örnekte ödemli mukoza ile artan sekresyonu göster; kısa bir öksürükte sekresyonun proksimale taşındığını izlet. Gelişim ve iyileşmeyi tek öksürükten ayrı zaman ölçeğinde tut.
+İzleyici sekresyonu bronş içinde bulmalı. Pnömonideki gibi bütün alveolleri eksüda ile doldurma veya mukus renginden etken çıkarma.
+
+sindirim|acute-appendicitis|Akut apandisit|30
+https://www.niddk.nih.gov/health-information/digestive-diseases/appendicitis/definition-facts|NIDDK, apandisit
+ABD’de her 100 kişiden yaklaşık 5–9’u yaşamı boyunca apandisit geçirir. Acil cerrahi değerlendirmede sık karşılaşılan bir tablodur.
+Kör uçlu bir organın duvarı nasıl gerilir?
+Caecum (çekum), appendix vermiformis (apendiks), mesoappendix (mezoapendiks), peritoneum parietale (duvar peritonu).
+Sağ alt kadranı aç; ileum ile çekum birleşimini sabit tut. Kontrol kesitinde apendiksin kör ucundan çekuma açılan lümeni izlet.
+Örnek olarak lümeni tıkayan bir fekalit seç. Sekresyon birikimini, gerilmeyi ve duvar ödemini ayrı karelerde göster. Son görüntüde inflamasyonun çevre yağ dokusuna komşuluğu görünsün.
+İzleyici neden tüm ince bağırsağın genişlemediğini anlatabilmeli. Fekalit ve perforasyon her olguda varmış gibi bir final kurma.
+
+sindirim|slow-transit-constipation|Kronik kabızlık · yavaş geçiş örneği|111
+https://www.niddk.nih.gov/health-information/digestive-diseases/constipation/definition-facts|NIDDK, kabızlık
+ABD'li erişkinlerin yaklaşık %16'sı kabızlık belirtileri bildirir; bu oran seçilen yavaş geçiş alt tipinin prevalansı değildir.
+Mekanik engel olmadan içerik kolonda neden daha uzun kalır?
+Colon ascendens (çıkan kolon), colon transversum (enine kolon), colon descendens (inen kolon), rectum (rektum).
+Kalın bağırsağı önden yarı saydam göster. Aynı başlangıç konumuna iki görünür içerik işareti koy. Kontrolde ilerletici kasılma dalgalarını takip ettir.
+İkinci örnekte ileri taşıyan hareketleri seyrekleştir. Zamanı hızlandırıp daha uzun geçişte su emilimiyle sertleşebilen içeriği göster; tek kasılmayla dışkı aniden kurumasın.
+İzleyici daraltıcı bir lezyon olmadan geçiş farkını seçebilmeli. Pelvik taban disfonksiyonunu ve ağrıyla seyreden İBS'yi bu tek alt tipin eşanlamlısı yapma.
+
+uriner|stress-urinary-incontinence|Stres tipi idrar kaçırma|—
+https://www.niddk.nih.gov/health-information/urologic-diseases/bladder-control-problems/symptoms-causes|NIDDK, idrar kaçırma tipleri
+Özellikle kadınlarda ve doğum sonrasında görülen yaygın idrar kaçırma tiplerinden biri. Kaynak semptom tiplerini ayırır.
+Öksürük sırasında aynı basınç artışı bir örnekte neden kaçağa yol açar?
+Vesica urinaria (mesane), urethra feminina (kadın üretrası), musculus levator ani (anüsü kaldıran kas), symphysis pubica (pubis simfizi).
+Kadın pelvisini orta hat kesitinde aç; iki tarafta eşit dolu mesane, aynı bakış açısı ve aynı öksürük anını kullan. Sağlam üretral destek kapanmayı korusun.
+Destek kaybı ve üretral hipermobilite örneğinde mesane boynunun yer değiştirmesi ve üretral kapanmanın kısa süreli yetersizliğini göster. Kaçak yalnızca bu evrede görünsün.
+İzleyici pelvik destek ile kaçak zamanını bağlayabilmeli. Stres sözcüğünü psikolojik stres gibi canlandırma; ani detrüsör kasılmasını bu sahnenin nedeni yapma.
+
+uriner|acute-kidney-injury|Akut böbrek hasarı · perfüzyon azalması|11
+https://pmc.ncbi.nlm.nih.gov/articles/PMC3805065/|Çok ülkeli hastane kohortlarının AKI meta-analizi
+KDIGO ile eşdeğer tanım kullanan çok ülkeli çalışmalarda erişkinlerde birleştirilmiş akut böbrek hasarı insidansı %21,6 idi. Verilerin çoğu hastane kohortlarından gelir. Bu oran, prerenal alt tipe veya genel topluma ait değildir.
+İdrar yolu açıkken filtrat neden azalabilir?
+Arteria renalis (böbrek atardamarı), arteriola glomerularis afferens (getirici arteriyol), glomerulus (kılcal yumak), capsula glomerularis (glomerül kapsülü).
+Renal arterden korteksteki bir glomerüle yaklaş; kanın damar içinde kaldığını, filtratın kapsül boşluğuna geçtiğini ayır. Kontrolde dengeli bir çevrimi izle.
+Hacim kaybının otoregülasyonla telafi edilemediği bir örnekte perfüzyon ve filtrasyon azalsın. Erken, yapısal hasar gelişmemiş evrede perfüzyon düzelince olası toparlanmayı ayrı göster.
+İzleyici olayı glomerülde bulmalı; üretere taş veya kronik nefron kaybı ekleme. Tüm olguların hızla ve tamamen düzeldiğini ima etme.
+
+sinir|migraine-with-aura|Migren · tipik görsel aura|220
+https://ichd-3.org/1-migraine/1-2-migraine-with-aura/|Uluslararası Baş Ağrısı Derneği, auralı migren
+Migren sık bir birincil baş ağrısıdır; görsel aura seçilmiş alt tiptir. Küresel yük için DSÖ baş ağrısı bilgi notuna bak.
+Görme alanındaki değişim dakikalar içinde neden yer değiştirebilir?
+Lobus occipitalis (oksipital lob), cortex visualis (görme korteksi), gözlerin karşı görme alanı.
+İki gözün ortak görme alanına karşılık gelen korteksi ayrı bir görüş penceresiyle eşleştir. Durağan başlangıçta lezyon çizme.
+Olası mekanizma olarak kortikal yayılan depolarizasyonu yüzeyde yavaş ilerleyen dar bir bantla göster; görme alanında parıldayan kenar ve ardındaki geçici eksik alan aynı tarafta izlenebilsin. Olayı dakikalar ölçeğinde hızlandır.
+İzleyici retinal tek göz görme kaybından farkı tarif edebilmeli. Her migrende aura, beyin enfarktı veya zorunlu damar tıkanıklığı gösterme.
+
+sinir|carpal-tunnel-syndrome|Karpal tünel sendromu|252
+https://www.nhs.uk/conditions/carpal-tunnel-syndrome/|NHS, karpal tünel sendromu
+Elde sık karşılaşılan tuzak nöropatisi. Mevcut radikülopati modelinde bası omurga düzeyindedir.
+El bileğinde median sinir nerede sıkışır ve duyusal etkisi hangi parmaklara uzanır?
+Nervus medianus (median sinir), retinaculum flexorum (fleksör retinakulum), ossa carpi (el bileği kemikleri), fleksör tendonlar.
+Avuç içinden bileğin enine kesitine gir. Retinakulumun altında tendonlarla birlikte seyreden median siniri, tünel dışındaki ulnar sinirden ayır.
+Kontrolle aynı kesitte yer darlığı olan tünelde median siniri yassılaştır; sinir boyunca sembolik iletim izini ve başparmak, işaret, orta parmak ile yüzük parmağının radyal yarısındaki duyusal alanı ilişkilendir.
+İzleyici basıyı bilekte gösterebilmeli ve küçük parmağın korunmasını seçebilmeli. Avuç içinin tamamını tek renge boyama; sinirin kopmasını gösterme.
