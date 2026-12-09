@@ -11,9 +11,29 @@ Bu klasörde bir organın yapılarından ilgili hastalıklara, oradan çalışt�
 | Modelin veya benzer bir mekanizmanın projede zaten bulunup bulunmadığını görmek | [Mevcut atlasın model ve organ envanteri](MEVCUT-ATLAS.md) |
 | Kaynağın sürümünü, kullanım koşullarını ve Türkçe karşılıkların dayanağını görmek | [Kaynaklar ve kapsam](KAYNAKLAR.md) |
 
+<a id="ortak-prompt"></a>
+
 ## Bir modeli ayrı sohbette üretmek
 
-Örneğin [tip 2 diyabet promptunu](promptlar/endokrin/type-2-diabetes.md) aç ve tamamını proje erişimi olan yeni bir sohbete ver. Bu dosyada görsel soru, hedef yapılar, referans ile vaka arasındaki fark, kamera hareketi, oynatma ve kabul ölçütleri birlikte yer alır. Başka sahne taslağı eklemen gerekmez.
+Proje erişimi olan yeni bir sohbete aşağıdaki promptu yapıştır. **Yalnızca ilk satırdaki vaka adını değiştir.** Örneğin `Diz osteoartriti` yerine `Diş çürüğü` veya `Tip 2 diyabet` yazabilirsin. Sohbet, seçtiğin vakanın ayrıntılı dosyasını dizindeki bağlantıdan açar.
+
+```text
+Diz osteoartriti
+
+Vitruvian için ilk satırdaki vakayı üret. SenseiTuna/YTU-HACKATHON-SYNAPSE
+reposunun codex/atlas-kapsami dalındaki ATLAS-KAPSAMI/SIRADAKI-MODELLER.md
+dosyasında vakayı adı, tıbbi eş adı veya katalog kimliğiyle bul. O satırdaki
+vaka dosyasını baştan sona oku ve üretim talimatlarını uygula.
+
+Hallmark skill’ini kullan. Modeli ayrı bir dalda, atlasın hologram alanında
+açılacak şekilde hazırla. Sağlıklı referans ile vakayı aynı açıdan ve aynı
+evrede karşılaştır. Etiketler kapalıyken bile izleyici neyin nerede değiştiğini
+ve bunun işlevi nasıl etkilediğini görebilsin.
+
+Masaüstünde ve telefonda yakınlaştırmayı, kaydırmayı, duraklatıp sürdürmeyi
+ve başa almayı dene. Animasyonun son olayına ulaştığını doğrula. Çalışan
+model paketini, iki karşılaştırma karesini ve sessiz önizlemeyi teslim et.
+```
 
 Tip 2 diyabette izleyici, insülinin varlığında kas hücresine glikoz girişinin nasıl azalabildiğini görmeli. [Diz osteoartritinde](promptlar/kemik-eklem/knee-osteoarthritis.md) aynı diz açısında kıkırdak yüzeyi ve eklem aralığı karşılaştırılır. [Aksiyel miyopide](promptlar/goz/axial-myopia.md) ışınların retinaya göre nerede odaklandığı izlenir. Her dosyanın etiketsiz kabul sorusu farklıdır.
 

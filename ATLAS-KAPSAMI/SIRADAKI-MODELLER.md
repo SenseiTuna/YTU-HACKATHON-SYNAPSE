@@ -1,5 +1,7 @@
 # Sıradaki 46 model
 
+Bir vaka seçince [ortak üretim promptunu](README.md#ortak-prompt) yeni bir proje sohbetine yapıştır ve ilk satıra vaka adını yaz. Aşağıdaki her vaka bağlantısı o modelin ayrıntılı çekim ve kabul talimatlarını açar.
+
 Her sistemde ilk satır, üretime önerilen ilk vakadır. Seçimde hastalık yükü, mevcut modelde eksik kalan mekanizma ve o farkın üç boyutta görülebilmesi birlikte değerlendirildi. Karşılaştırılabilir bir nüfus çalışması bulunmayan alanlarda klinik bağlam verildi. Örneğin yenidoğan kohortunda kapak morfolojisi, hastane kohortunda akut böbrek hasarı ölçülür. Bu oranlar doğrudan karşılaştırılamaz.
 
 ## Türkiye verisini nasıl kullandık?
