@@ -1,0 +1,50 @@
+import assert from 'node:assert/strict';
+import { existsSync, readFileSync } from 'node:fs';
+import test from 'node:test';
+import { expansionCases } from '../src/v2/expansionCases.ts';
+import { caseSystem, organCases, organs, visibleOrganIds } from '../src/v2/organCatalog.ts';
+import { atlasSystems } from '../src/v2/organSystems.ts';
+import { clinicalProfiles } from '../src/v2/clinicalProfiles.ts';
+import { findCaseScene } from '../src/v2/scenePresets.ts';
+import { findDiseaseMentions } from '../src/v2/caseMatching.ts';
+import { findAtlasKnowledge } from '../src/v2/atlasKnowledge.ts';
+
+const root = new URL('../', import.meta.url);
+const english = JSON.parse(readFileSync(new URL('localization/en.json', root), 'utf8'));
+const queue = readFileSync(new URL('ATLAS-KAPSAMI/URETIM-SIRASI.txt', root), 'utf8').trim().split(/\r?\n/);
+
+test('each production prompt has a unique atlas route, anatomical target and bilingual clinical reading', () => {
+  assert.equal(new Set(queue).size, 46);
+  assert.deepEqual(expansionCases.map(entry => entry.name), queue);
+  assert.equal(new Set(organCases.map(entry => entry.id)).size, organCases.length);
+  assert.equal(new Set(organs.map(organ => organ.id)).size, organs.length);
+  for (const entry of expansionCases) {
+    const scene = findCaseScene(entry.id);
+    assert.equal(scene?.route, '#atlas/organ/' + entry.organs[0] + '/' + entry.id);
+    assert(entry.structures.length >= 2, entry.id);
+    assert(entry.organs.every(id => organs.some(organ => organ.id === id)), entry.id);
+    assert(atlasSystems.some(system => system.name === entry.system), entry.id);
+    assert(entry.aliases?.[0] && findDiseaseMentions(entry.aliases[0]).some(match => match.id === entry.id), entry.id);
+    const { sources, ...fields } = clinicalProfiles[entry.id];
+    for (const key of ['causes', 'mechanism', 'presentation', 'diagnosis', 'complications'] as const) {
+      assert(fields[key]?.trim().length > 35 && english[fields[key]]?.trim().length > 35, entry.id + ' / ' + key);
+    }
+    assert(sources.length > 0 && sources.every(([label, href]) => english[label] && new URL(href).protocol === 'https:'), entry.id);
+  }
+  for (const entry of organCases.filter(entry => !expansionCases.includes(entry))) {
+    assert([entry.id + '.html', 'models/' + entry.id + '/index.html'].some(path => existsSync(new URL(path, root))), entry.id);
+  }
+});
+
+test('clinical fields reuse the right anatomy and alternative tissue layers appear on selection', () => {
+  for (const system of atlasSystems) {
+    assert(organCases.some(entry => caseSystem(entry) === system.name), system.name);
+    assert(visibleOrganIds(system.name).length > 0, system.name);
+  }
+  assert(visibleOrganIds('Onkoloji').includes('breast'));
+  assert(visibleOrganIds('Gebelik ve yenidoğan').includes('placenta'));
+  assert(visibleOrganIds('').includes('heart'));
+  assert(!visibleOrganIds('').includes('breast'));
+  assert(visibleOrganIds('', 'breast').includes('breast'));
+  assert(findAtlasKnowledge('What does bone marrow do?').organs.some(organ => organ.id === 'bone-marrow' && organ.source.url.includes('openstax')));
+});

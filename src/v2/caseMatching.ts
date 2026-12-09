@@ -65,8 +65,9 @@ const catalog = [...caseIds].map(id => {
   const guide = caseGuides[id];
   const title = guide?.title ?? organCase?.name ?? id;
   const names = new Set([title, organCase?.name ?? '', pathology?.name ?? '', id.replaceAll('-', ' ')]
-    .flatMap(name => [name, ...name.split(/[·()/]/)]).map(normalize).filter(name => name.length >= 4));
-  for (const alias of aliases[id] ?? []) names.add(normalize(alias));
+    .flatMap(name => organCase?.aliases ? [name, name.split('·')[0]] : [name, ...name.split(/[·()/]/)])
+    .map(normalize).filter(name => name.length >= 4));
+  for (const alias of [...(aliases[id] ?? []), ...(organCase?.aliases ?? [])]) names.add(normalize(alias));
   const queries = [...new Set([...names, ...(anatomyTerms[id] ?? []).map(normalize)])]
     .map(name => ({ length: name.length, pattern: new RegExp('(?:^| )' + name + caseSuffix + '(?: |$)') }));
   const mentions = [...names].map(name => new RegExp('(?:^| )(' + name + caseSuffix + ')(?= |$)', 'g'));

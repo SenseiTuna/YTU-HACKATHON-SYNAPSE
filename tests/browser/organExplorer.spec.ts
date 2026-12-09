@@ -39,6 +39,17 @@ async function selectSurface(page: Page, point: Point, hasTouch: boolean, degree
 
 test.use({ reducedMotion: 'reduce' });
 
+test('göz yüzeyi hologramdan aksiyel miyopi vakasına bağlanır', async ({ page, hasTouch }) => {
+  await page.goto('./#atlas');
+  await page.getByRole('combobox', { name: 'Sistem', exact: true }).selectOption('Görme');
+  await selectSurface(page, [.205, 2.81, .37], hasTouch);
+  const detail = page.getByRole('region', { name: 'Organ incelemesi' });
+  await expect(detail.getByRole('heading', { name: 'Gözler', exact: true })).toBeVisible();
+  await detail.getByRole('link', { name: /Miyopi/ }).click();
+  await expect(page).toHaveURL(/eyes\/axial-myopia\?sistem=visual$/);
+  await expect(page.locator('.clinical-reading')).toContainText(/retina/i);
+});
+
 for (const renderer of ['WebGL', 'Canvas 2D']) {
   test(renderer + ' hologramında kalp, iki akciğer ve böbrek doğrudan seçilir', async ({ page, hasTouch }) => {
     if (renderer === 'Canvas 2D') {
@@ -67,7 +78,8 @@ for (const renderer of ['WebGL', 'Canvas 2D']) {
     await selectSurface(page, leftLung, hasTouch);
     await expect(panel.getByRole('link', { name: 'Lober pnömoni (zatürre)' })).toBeVisible();
     await page.getByRole('combobox', { name: 'Sistem', exact: true }).selectOption('Boşaltım');
-    await expect(page.getByRole('combobox', { name: 'Organ veya bölge' }).locator('option')).toHaveCount(4);
+    const options = page.getByRole('combobox', { name: 'Organ veya bölge' }).locator('option');
+    expect(await options.allTextContents()).toEqual(expect.arrayContaining(['Böbrekler', 'Üreterler', 'Mesane', 'Pelvik taban']));
     await page.getByRole('button', { name: 'Arka görünüm' }).click();
     await expect(page.locator('.lens')).toHaveAttribute('data-angle', '180');
     await selectSurface(page, rightKidney, hasTouch, 180);
@@ -141,7 +153,11 @@ test('klavyeyle seçilen beyin mevcut inme modeline bağlanır', async ({ page }
   await page.goto('./#atlas');
   const system = page.getByRole('combobox', { name: 'Sistem', exact: true });
   await system.focus();
-  await system.press('End');
+  await system.press('Home');
+  const nervousIndex = await system.getByRole('option', { name: 'Sinir', exact: true }).evaluate(option => (option as HTMLOptionElement).index);
+  for (let index = 0; index < nervousIndex; index++) {
+    await system.press('ArrowDown');
+  }
   await system.press('Enter');
   await expect(system).toHaveValue('Sinir');
   const organ = page.getByRole('combobox', { name: 'Organ veya bölge' });

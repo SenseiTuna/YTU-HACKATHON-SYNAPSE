@@ -2,6 +2,7 @@ import { BufferGeometry, CatmullRomCurve3, Float32BufferAttribute, SphereGeometr
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { BODY_HEART_CENTER, type Point } from '../anatomy/geometry';
 import type { OrganId } from './organCatalog';
+import { addExpansionGeometry } from './expansionGeometry';
 
 // Patient's left is +X, anterior is +Z. Positions use the existing T-pose's thorax and pelvis.
 export const organFocus: Record<OrganId, Point> = {
@@ -10,15 +11,30 @@ export const organFocus: Record<OrganId, Point> = {
   gallbladder: [-.35,-.91,.19], intestines: [0,-1.65,.11], kidneys: [0,-1.08,-.21],
   ureters: [0,-1.72,-.18], bladder: [0,-2.49,.20], brain: [0,3.02,-.025],
   'spinal-cord': [0,.54,-.35], nerves: [0,-1.84,-.32],
+  pancreas: [.08,-.82,-.11], knee: [0,-5.1,0], teeth: [0,2.49,.28],
+  'bone-marrow': [0,-2.3,-.1], eyes: [0,2.81,.30], vessels: [0,-1.45,-.15],
+  nose: [0,2.70,.43], pharynx: [0,2.43,-.04], 'pelvic-floor': [0,-2.62,.02],
+  wrist: [4.18,1.28,-.075], 'lumbar-spine': [0,-1.18,-.37], shoulder: [1.18,1.25,-.09],
+  elbow: [2.67,1.25,-.11], skin: [0,-.55,0], adipose: [0,-1.45,.1], thyroid: [0,2.08,.1],
+  lymphatics: [0,-.55,-.15], uterus: [0,-2.36,.02], ovaries: [0,-2.25,-.03],
+  prostate: [0,-2.67,.12], testes: [0,-2.92,.15], ears: [0,2.78,0],
+  placenta: [0,-2.19,0], breast: [0,.68,.27], 'skeletal-muscle': [0,-1.65,0],
 };
 
 // Frontal width and height, including enough clearance for an oblique view.
-// Paired targets keep both sides in frame at the default organ zoom.
+// Paired internal targets keep both sides in frame; limb joints focus on the patient's left for detail.
 export const organFraming: Partial<Record<OrganId, readonly [width: number, height: number]>> = {
   lungs: [2.82,2.42], airways: [2.50,2.95], pleura: [2.82,2.42],
   esophagus: [1.10,3.55], stomach: [1.45,1.38], liver: [1.98,1.58],
   gallbladder: [1.50,1.40], intestines: [1.85,2.30], kidneys: [1.95,1.55],
   ureters: [1.55,2.13], bladder: [1.05,1.18], brain: [1.31,1.26],
+  pancreas: [1.45,.8], knee: [1.45,.8], teeth: [.9,.5], 'bone-marrow': [1.8,1.7],
+  eyes: [.85,.5], vessels: [9.2,9.2], nose: [.45,.5], pharynx: [.5,1.15],
+  'pelvic-floor': [1.05,.65], wrist: [.65,.65], 'lumbar-spine': [.75,1.6],
+  shoulder: [.85,.85], elbow: [.7,.7], skin: [2.2,4.3], adipose: [1.8,3],
+  thyroid: [.55,.55], lymphatics: [7.3,7.2], uterus: [1,.8], ovaries: [1,.5],
+  prostate: [.5,.45], testes: [.65,.55], ears: [1.35,.65], placenta: [.7,.5],
+  breast: [1.8,.9], 'skeletal-muscle': [4.5,7.4],
 };
 
 export const organColors: Record<OrganId, string> = {
@@ -26,6 +42,13 @@ export const organColors: Record<OrganId, string> = {
   esophagus: '#a3ddc1', stomach: '#c1a5ff', liver: '#8c89ec', gallbladder: '#c0e780',
   intestines: '#9e9be5', kidneys: '#5ad9b0', ureters: '#84e6c5', bladder: '#71ccc2',
   brain: '#b8a0ff', 'spinal-cord': '#c4a4fa', nerves: '#ab95df',
+  pancreas: '#e5a59f', knee: '#c8d6e6', teeth: '#f4eede', 'bone-marrow': '#db858b',
+  eyes: '#a9dcf4', vessels: '#ee8797', nose: '#e9b0ac', pharynx: '#d8a3b6',
+  'pelvic-floor': '#cf8da0', wrist: '#c8d6e6', 'lumbar-spine': '#d9d5cf',
+  shoulder: '#c8d6e6', elbow: '#c8d6e6', skin: '#d9b0a5', adipose: '#e9cb87',
+  thyroid: '#e3a7b0', lymphatics: '#a8d996', uterus: '#d990aa', ovaries: '#e2b1bf',
+  prostate: '#cda9b0', testes: '#d2afad', ears: '#d9aaa6', placenta: '#c57e90',
+  breast: '#e5b0b4', 'skeletal-muscle': '#dc8f9d',
 };
 
 // The face-on tissue stays translucent so that the hilar, collecting and ductal trees
@@ -322,6 +345,8 @@ function buildOrgans() {
   line('spinal-cord',[[0,2.82,-.19],[0,2.62,-.18],[0,2.28,-.23],[0,1.63,-.31],[0,.89,-.38],[0,.26,-.39],[0,-.26,-.35],[0,-.98,-.30]],.061,false);
   for(const side of [-1,1]) for(let i=0;i<6;i++)
     line('spinal-cord',[[side*.035,-.92,-.30],[side*(.03+.006*i),-1.18,-.30],[side*(.06+i*.018),-1.66-i*.051,-.30]],.012);
+
+  addExpansionGeometry(add);
 
   // Merge per selectable organ and material. A whole-body view needs only two draw calls per organ.
   const grouped: Piece[]=[];

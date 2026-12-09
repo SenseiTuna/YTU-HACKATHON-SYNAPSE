@@ -15,7 +15,7 @@ import { isControlledModel, type SceneCommand } from './sceneControls';
 import { executeSceneCommands } from './sceneControlsBridge';
 import { caseGuides } from './caseGuides';
 import { OrganControls, OrganDetails, OrganMapLink, organRoute, readOrganRoute } from './OrganExplorer';
-import { organs, type OrganId } from './organCatalog';
+import { organInSystem, organs, visibleOrganIds, type OrganId } from './organCatalog';
 import { TelemetryPanel, number } from './TelemetryPanel';
 import { AssistantTerminal, TelemetryReview } from './AssistantPanels';
 import { AtlasSearch } from './AtlasSearch';
@@ -222,10 +222,11 @@ export default function Console() {
   const preset = readScenePreset(new URLSearchParams(query).get('sahne'));
   const guidance = preset && scenePresets[preset].model === modelId ? scenePresets[preset] : undefined;
   const organMap = atlas && !pathology;
-  const visibleOrgans = useMemo(() => system ? organs.filter(item => item.system === system || selection?.organs.includes(item.id)).map(item => item.id) : undefined, [system, selection]);
+  const visibleOrgans = useMemo(() => pathology ? undefined : visibleOrganIds(system, organ?.id, selection),
+    [system, organ?.id, selection, pathology]);
   const selectOrgan = useCallback((id?: OrganId) => {
     setHoveredOrgan(undefined);
-    if (atlas) window.location.hash = organRoute(id, undefined, !id || organs.some(item => item.id === id && item.system === system) ? system : '');
+    if (atlas) window.location.hash = organRoute(id, undefined, !id || organs.some(item => item.id === id && organInSystem(item, system)) ? system : '');
     else { setLiveOrgan(id); setTelemetryFocus(undefined); }
   }, [atlas, system]);
   function selectSystem(next: string) {
@@ -283,11 +284,11 @@ export default function Console() {
 
   useEffect(() => {
     cycle.reset();
-    setFocus(false);
+    setFocus(Boolean(selection && !modelPage));
     setZoom(1);
     setVerticalPan(0);
     setHoveredOrgan(undefined);
-  }, [modelPage, atlas, system, cycle.reset]);
+  }, [modelPage, selection, atlas, system, cycle.reset]);
 
   useEffect(() => {
     if (!telemetryFocus) return;
@@ -397,7 +398,7 @@ export default function Console() {
 
     <main id="main" className="console" tabIndex={-1}>
       <div className="console-head">
-        <div><span className="mode-path"><Radio size={13} />{atlas ? 'Anatomi / ' + (pathology ? 'Dolaşım' : organ?.system ?? (system || 'Tüm sistemler')) : 'Dolaşım / Canlı tarama'}</span>
+        <div><span className="mode-path"><Radio size={13} />{atlas ? 'Anatomi / ' + (pathology ? 'Dolaşım' : system || selection?.system || organ?.system || 'Tüm sistemler') : 'Dolaşım / Canlı tarama'}</span>
           <h1>{atlas ? 'Patoloji ve Hastalık Atlası' : 'Dolaşım telemetrisi'}</h1></div>
         <div className="console-head-actions">
           <AtlasSearch />
@@ -499,7 +500,7 @@ export default function Console() {
             {!pathology && hover && <span className="organ-hover"><strong>{hover.name}</strong><small lang="la">{hover.latin}</small></span>}
           </div>
           <div className="scanner-footer">
-            {organMap ? <span className="organ-hint">{selection ? 'Vaka anatomisi · ' + selection.name : 'Organı seçmek için dokun, döndürmek için sürükle.'}</span> :
+            {organMap ? <span className="organ-hint">{selection ? 'Organ anatomisi · ' + selection.name : 'Organı seçmek için dokun, döndürmek için sürükle.'}</span> :
               <div className="heat-legend"><i aria-hidden="true" /><span>{pathology ? (pathology.id === 'dvt' ? 'Termal odak ve olası emboli rotası' : 'Patoloji odağı') : uploaded ? 'Nabızla senkronize tarama' : 'Simülasyon yükü'}</span></div>}
             {organ && <button className="motion-button" onClick={() => document.getElementById(atlas ? 'organ-diseases' : 'organ-heading')?.focus()}>
               {atlas ? 'Hastalıkları göster' : 'Organ bilgilerini göster'} <ArrowRight size={15} />

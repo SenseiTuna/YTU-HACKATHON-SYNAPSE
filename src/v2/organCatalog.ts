@@ -1,9 +1,13 @@
 import { caseGuides } from './caseGuides.ts';
+import { expansionCases } from './expansionCases.ts';
+import { expansionOrgans, type ExpansionOrganId } from './expansionOrgans.ts';
+import type { OrganSystem } from './organSystems.ts';
 
-export type OrganSystem = 'Dolaşım' | 'Solunum' | 'Sindirim' | 'Boşaltım' | 'Sinir';
-export type OrganId = 'heart' | 'lungs' | 'airways' | 'pleura' | 'esophagus' | 'stomach'
+export type { OrganSystem } from './organSystems.ts';
+export type OriginalOrganId = 'heart' | 'lungs' | 'airways' | 'pleura' | 'esophagus' | 'stomach'
   | 'liver' | 'gallbladder' | 'intestines' | 'kidneys' | 'ureters' | 'bladder'
   | 'brain' | 'spinal-cord' | 'nerves';
+export type OrganId = OriginalOrganId | ExpansionOrganId;
 
 export interface Organ {
   id: OrganId;
@@ -12,6 +16,7 @@ export interface Organ {
   system: OrganSystem;
   description: string;
   structures: readonly string[];
+  sourceSection?: readonly [string, string];
 }
 
 export interface OrganCase {
@@ -20,6 +25,9 @@ export interface OrganCase {
   organs: readonly OrganId[];
   structures: readonly string[];
   existing?: boolean;
+  system?: OrganSystem;
+  aliases?: readonly string[];
+  anatomyNote?: string;
 }
 
 export const organs: Organ[] = [
@@ -68,6 +76,7 @@ export const organs: Organ[] = [
   { id: 'nerves', name: 'Sinir kökleri ve çevresel sinirler', latin: 'Radices nervorum spinalium et nervi peripherici', system: 'Sinir',
     description: 'Duyu lifleri çevreden omuriliğe bilgi taşır. Motor lifler ise merkezî sinir sisteminin komutlarını kaslara iletir.',
     structures: ['Radices nervorum spinalium (spinal sinir kökleri)', 'Plexus brachialis (kol sinir ağı)', 'Plexus lumbosacralis (bel ve sakrum sinir ağı)', 'Nervus ischiadicus (siyatik sinir)'] },
+  ...expansionOrgans,
 ];
 
 const newCases: OrganCase[] = [
@@ -117,7 +126,9 @@ const newCases: OrganCase[] = [
 const circulationLinks: Partial<Record<string, OrganId[]>> = {
   mitral: ['heart'], aortic: ['heart'], coronary: ['heart'], infarction: ['heart'],
   failure: ['heart'], arrhythmia: ['heart'], congenital: ['heart'],
-  dvt: ['lungs'], stroke: ['brain'],
+  hypertension: ['vessels', 'heart', 'kidneys'], atherosclerosis: ['vessels'], pad: ['vessels'],
+  aneurysm: ['vessels'], varicose: ['vessels'], venous: ['vessels'],
+  dvt: ['lungs', 'vessels'], stroke: ['brain', 'vessels'],
 };
 
 const existingCases: OrganCase[] = Object.entries(caseGuides).flatMap(([id, guide]) => {
@@ -125,9 +136,29 @@ const existingCases: OrganCase[] = Object.entries(caseGuides).flatMap(([id, guid
   if (!related || !guide) return [];
   return [{
     id, name: id === 'dvt' ? 'Derin ven trombozu · Olası pulmoner emboli rotası' : guide.title,
-    organs: related, existing: true,
+    organs: related, system: 'Dolaşım', existing: true,
     structures: guide.structures.map(([latin, turkish]) => latin + ' (' + turkish + ')'),
   }];
 });
 
-export const organCases: OrganCase[] = [...newCases, ...existingCases];
+export const organCases: OrganCase[] = [...newCases, ...existingCases, ...expansionCases];
+
+export function caseSystem(entry: OrganCase) {
+  return entry.system ?? organs.find(organ => organ.id === entry.organs[0])?.system;
+}
+
+export function organInSystem(organ: Organ, system: string) {
+  return organ.system === system || organCases.some(entry =>
+    caseSystem(entry) === system && entry.organs.includes(organ.id));
+}
+
+// Broad tissue layers and alternative pelvic anatomies open with their system or case.
+const contextualLayers = new Set<OrganId>([
+  'skin', 'skeletal-muscle', 'adipose', 'breast', 'vessels', 'lymphatics', 'bone-marrow',
+  'uterus', 'ovaries', 'testes', 'prostate', 'placenta',
+]);
+
+export function visibleOrganIds(system: string, selected?: OrganId, entry?: OrganCase) {
+  return organs.filter(organ => organ.id === selected || entry?.organs.includes(organ.id) ||
+    (system ? organInSystem(organ, system) : !contextualLayers.has(organ.id))).map(organ => organ.id);
+}

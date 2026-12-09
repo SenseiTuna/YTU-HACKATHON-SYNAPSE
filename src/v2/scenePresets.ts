@@ -1,4 +1,4 @@
-import { organCases } from './organCatalog.ts';
+import { organCases, organs as atlasOrgans } from './organCatalog.ts';
 import { pathologies } from './pathologies.ts';
 import { focusedVariants, modelFocus } from './modelFocus.ts';
 
@@ -17,6 +17,7 @@ const standardScenes = [
   ...pathologies.map(({ id, name }) => ({ model: id, route: '#atlas/' + id, title: name })),
   ...organCases.filter(entry => !entry.existing).map(({ id, name, organs }) => ({
     model: id, route: '#atlas/organ/' + organs[0] + '/' + id, title: name,
+    focus: atlasOrgans.find(organ => organ.id === organs[0])?.name,
   })),
 ].filter(scene => !featuredModels.has(scene.model));
 
@@ -28,7 +29,7 @@ const baseScenes: Record<string, SceneLink> = {
 export const scenePresets: Readonly<Record<string, SceneLink>> = {
   ...Object.fromEntries(Object.entries(baseScenes).map(([id, scene]) => {
     const focus = modelFocus[scene.model];
-    return [id, { ...scene, focus: focus?.label, params: focus?.params }];
+    return [id, { ...scene, focus: focus?.label ?? scene.focus, params: focus?.params }];
   })),
   ...Object.fromEntries(focusedVariants.map(variant => {
     const base = Object.values(baseScenes).find(scene => scene.model === variant.model)!;

@@ -9,7 +9,8 @@ export function getClinicalCase(id: string) {
   const organCase = organCases.find(entry => entry.id === id);
   const guide = caseGuides[id];
   return { id, title: guide?.title ?? organCase?.name ?? id,
-    structures: organCase?.structures ?? guide?.structures, profile: clinicalProfiles[id] };
+    structures: organCase?.structures ?? guide?.structures, anatomyNote: organCase?.anatomyNote,
+    profile: clinicalProfiles[id] };
 }
 
 function questionTopic(question: string) {

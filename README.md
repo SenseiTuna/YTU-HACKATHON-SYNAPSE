@@ -2,13 +2,13 @@
 
 [Vitruvian’ı aç](https://senseituna.github.io/YTU-HACKATHON-SYNAPSE/v2/) · [Canlı atlas](https://senseituna.github.io/YTU-HACKATHON-SYNAPSE/v2/#atlas) · [Telemetri](https://senseituna.github.io/YTU-HACKATHON-SYNAPSE/v2/#telemetri) · [English](README.en.md)
 
-Vitruvian, Synapse ekibinin YTU Startup House & Meta Student Hackathon için geliştirdiği etkileşimli anatomi ve hastalık atlasıdır. Beş vücut sistemini, 35 animasyonlu hastalık modelini, ölçüm görselleştirmesini ve Meta Llama destekli sağlık asistanını aynı uygulamada bir araya getirir. Arayüz Türkçe ve İngilizce kullanılabilir.
+Vitruvian, Synapse ekibinin YTU Startup House & Meta Student Hackathon için geliştirdiği etkileşimli anatomi ve hastalık atlasıdır. Bu geliştirme dalında 16 anatomik sistem ve dört klinik alan üzerinden 40 organ, doku veya bölge ve 81 klinik vaka incelenebilir. 35 vakanın animasyonlu modeli vardır. Diğer 46 vakanın klinik açıklamaları ilgili organla birlikte açılır. Atlas, ölçüm görselleştirmesi ve Meta Llama destekli sağlık asistanı Türkçe ve İngilizce kullanılabilir. [Yeni modellerin üretim sırası](ATLAS-KAPSAMI/URETIM-SIRASI.txt)
 
 ## Atlası keşfet
 
 - **Hologramda organa tıkla.** Organın görevini, anatomik yapılarını ve ilişkili hastalıkları gör. Sürükleyerek döndür, tekerlekle yakınlaş ve yakın görünümde kamerayı dikey kaydır.
 - **Atlas’ta ara.** Organ, hastalık veya anatomik yapı adıyla ara. `Valva aortae`, `alveoler gaz değişimi` ve `glomerüler filtrasyon` ilgili yapıları açar.
-- **Bir vaka seç.** Animasyonu izle ve nedenleri, patofizyolojiyi, belirtileri, tanısal yaklaşımı ve komplikasyonları kaynaklarıyla incele.
+- **Bir vaka seç.** İlgili organı veya teslim edilmiş animasyonu aç. Nedenleri, patofizyolojiyi, belirtileri, tanısal yaklaşımı ve komplikasyonları kaynaklarıyla incele.
 
 ## Sağlık asistanı
 

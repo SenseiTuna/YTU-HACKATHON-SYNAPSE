@@ -4,9 +4,9 @@
 
 ## Nereden devam edilir?
 
-1. [Sıradaki modellerden](SIRADAKI-MODELLER.md) bir vaka seç. İlk üretim için [tip 2 diyabet](promptlar/endokrin/type-2-diabetes.md) önerildi. Hücreye glikoz girişinin nasıl değiştiği etiketsiz de sınanabilir.
-2. Seçilen Markdown dosyasını proje erişimi olan model sohbetine ver. Sağlıklı ve hastalıklı örneklerin aynı kadrajdaki görüntülerini, mobil oynatmayı, son kareyi ve sessiz kaydı kontrol et.
-3. Gerçek model teslim edildiğinde katalog kimliğini ve organ odağını bağla. [Mevcut atlas envanterini](MEVCUT-ATLAS.md) güncelle.
+1. [Üretim listesinden](URETIM-SIRASI.txt) bir sonraki adı kopyala. İlk vaka [tip 2 diabetes mellitus](promptlar/endokrin/type-2-diabetes.md).
+2. Projeye erişen ayrı bir sohbette [ortak promptun](README.md#ortak-prompt) ilk satırına bu adı koy. Model dosyasında tanımlanan karşılaştırmayı, mobil oynatmayı, son olayı ve sessiz kaydı kontrol et.
+3. 46 vakanın Türkçe ve İngilizce klinik bilgileri, sistemleri ve organ hedefleri `codex/atlas-kapsami` dalında kayıtlı. Teslim edilen paketin girişini aynı kimlikle birleştirip derle. Organ bağlantısından paketi açarak odağı ve animasyonu kontrol et, ardından [model envanterini](MEVCUT-ATLAS.md) güncelle.
 
 ## Kaydedilen kapsam
 
@@ -18,4 +18,4 @@
 | Sürümler, birleştirme yöntemleri ve kaynaklar | [Kaynaklar](KAYNAKLAR.md) |
 | Vaka kayıtları ve önceki çalışma taslakları | [Taslak verileri](taslaklar/) |
 
-Model envanteri için karşılaştırma noktası `main` dalındaki `6a3c433` sürümüdür. Bu teslim planlama belgelerini ve kaynak dizinlerini içerir. Yeni bir 3B sahne tamamlandığında mevcut 35 model paketine eklenebilir. [Başlangıç rehberi](README.md)
+Model envanteri için karşılaştırma noktası `main` dalındaki `6a3c433` sürümüdür. Genişletme dalında 40 anatomik hedef ve 81 klinik vaka bulunur. Mevcut 35 animasyonun ardından yeni model paketleri aynı atlas içinde açılır. [Başlangıç rehberi](README.md)

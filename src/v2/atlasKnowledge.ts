@@ -1,10 +1,10 @@
-import { organs, type OrganId } from './organCatalog.ts';
+import { organs, type OrganId, type OriginalOrganId } from './organCatalog.ts';
 
 const sourceBase = 'https://openstax.org/books/anatomy-and-physiology-2e/pages/';
 const bile = ['23-6-accessory-organs-in-digestion-the-liver-pancreas-and-gallbladder', 'Liver, pancreas, and gallbladder'];
 const urine = ['25-2-gross-anatomy-of-urine-transport', 'Urine transport'];
 const central = ['13-2-the-central-nervous-system', 'Central nervous system'];
-const sections: Record<OrganId, string[]> = {
+const sections: Partial<Record<OrganId, readonly string[]>> & Record<OriginalOrganId, string[]> = {
   heart: ['19-1-heart-anatomy', 'Heart anatomy'],
   lungs: ['22-2-the-lungs', 'The lungs'],
   airways: ['22-1-organs-and-structures-of-the-respiratory-system', 'Respiratory structures'],
@@ -35,6 +35,22 @@ const aliases: Record<OrganId, string[]> = {
   brain: ['brain', 'brainstem', 'cerebral cortex', 'beyin sapı', 'serebral korteks', 'striatum', 'substantia nigra'],
   'spinal-cord': ['spinal cord', 'spinal reflex'],
   nerves: ['peripheral nerve', 'peripheral nerves', 'axons', 'axon', 'akson', 'neuron', 'nöron', 'nerve root'],
+  pancreas: ['pancreas', 'pancreatic islets', 'pankreas adacıkları'],
+  knee: ['knee', 'knee joint', 'diz', 'meniscus'],
+  teeth: ['diş', 'dişler', 'teeth', 'tooth', 'gums', 'periodontium'],
+  'bone-marrow': ['kemik iliği', 'bone marrow', 'red marrow'],
+  eyes: ['göz', 'eye', 'eyes', 'eyeball', 'retina'],
+  vessels: ['kan damarları', 'blood vessels', 'atardamar', 'toplardamar', 'arteries', 'veins'],
+  nose: ['burun', 'nose', 'nasal cavity'], pharynx: ['yutak', 'farenks', 'pharynx'],
+  'pelvic-floor': ['pelvik taban', 'pelvic floor'], wrist: ['el bileği', 'wrist', 'carpal tunnel'],
+  'lumbar-spine': ['bel omuru', 'bel omurları', 'lumbar spine', 'lumbar vertebra'],
+  shoulder: ['omuz', 'shoulder', 'rotator cuff'], elbow: ['dirsek', 'elbow'],
+  skin: ['deri', 'cilt', 'skin', 'hair follicles'], adipose: ['yağ dokusu', 'adipose tissue', 'fat cells'],
+  thyroid: ['tiroid', 'thyroid gland', 'thyroid'], lymphatics: ['lenf', 'lenf düğümü', 'lymph nodes', 'lymphatic vessels'],
+  uterus: ['uterus', 'rahim', 'womb'], ovaries: ['yumurtalık', 'ovary', 'ovaries'],
+  prostate: ['prostat', 'prostate'], testes: ['testis', 'testes', 'testicle'],
+  ears: ['kulak', 'ear', 'inner ear', 'middle ear'], placenta: ['plasenta', 'placenta'],
+  breast: ['meme', 'meme dokusu', 'breast'], 'skeletal-muscle': ['iskelet kası', 'skeletal muscle'],
 };
 
 const mechanisms: { id: string; organ: OrganId; terms: string[]; description: string; section: string[] }[] = [
@@ -72,7 +88,7 @@ const entries = organs.map(organ => ({
   terms: matcher([organ.name, organ.latin, ...aliases[organ.id], ...organ.structures.flatMap(label => label.split(/[()]/))]),
 }));
 const mechanismEntries = mechanisms.map(mechanism => ({ ...mechanism, matches: matcher(mechanism.terms) }));
-const citation = ([slug, title]: string[]) => ({ title: 'OpenStax · ' + title, url: sourceBase + slug });
+const citation = ([slug, title]: readonly string[]) => ({ title: 'OpenStax · ' + title, url: sourceBase + slug });
 
 export function findAtlasKnowledge(question: string) {
   const query = normalize(question);
@@ -88,7 +104,8 @@ export function findAtlasKnowledge(question: string) {
     processes,
     organs: organIds.flatMap(id => {
       const organ = organs.find(item => item.id === id);
-      return organ ? [{ ...organ, source: citation(sections[id]) }] : [];
+      const section = organ?.sourceSection ?? sections[id];
+      return organ && section ? [{ ...organ, source: citation(section) }] : [];
     }),
   };
 }

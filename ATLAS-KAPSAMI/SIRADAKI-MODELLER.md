@@ -1,5 +1,7 @@
 # Sıradaki 46 model
 
+[Üretim sırasındaki 46 vaka adını düz metin olarak aç](URETIM-SIRASI.txt). Her satır ortak promptun ilk satırına doğrudan yapıştırılabilir. Önce beş başlangıç vakası, ardından sistemlerin kendi üretim sırası gelir.
+
 Bir vaka seçince [ortak üretim promptunu](README.md#ortak-prompt) yeni bir proje sohbetine yapıştır ve ilk satıra vaka adını yaz. Aşağıdaki her vaka bağlantısı o modelin ayrıntılı çekim ve kabul talimatlarını açar.
 
 Her sistemde ilk satır, üretime önerilen ilk vakadır. Seçimde hastalık yükü, mevcut modelde eksik kalan mekanizma ve o farkın üç boyutta görülebilmesi birlikte değerlendirildi. Karşılaştırılabilir bir nüfus çalışması bulunmayan alanlarda klinik bağlam verildi. Örneğin yenidoğan kohortunda kapak morfolojisi, hastane kohortunda akut böbrek hasarı ölçülür. Bu oranlar doğrudan karşılaştırılamaz.

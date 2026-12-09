@@ -552,7 +552,7 @@ export function AssistantTerminal({ caseId, caseName, telemetry, launch, account
         }}>Bu vakayı açıkla <ArrowUpRight size={14} /></button>}
         <label htmlFor="assistant-question">Sorunu yaz</label>
         <textarea id="assistant-question" ref={input} rows={2} maxLength={1200} required disabled={pending}
-          value={draft} onChange={event => setDraft(event.target.value)} placeholder={caseName ? 'Bu hastalık modelinde ne oluyor?' : 'Bir hastalık, belirti veya test hakkında sor…'} />
+          value={draft} onChange={event => setDraft(event.target.value)} placeholder={caseName ? 'Bu hastalık nasıl gelişiyor?' : 'Bir hastalık, belirti veya test hakkında sor…'} />
         {!!telemetry?.metrics.length && <label className="assistant-option"><input type="checkbox" checked={share} disabled={pending}
           onChange={event => setShare(event.target.checked)} /> Ölçüm özetini bu sohbete ekle</label>}
         {hadMeasurements && !attached && <p className="assistant-note">

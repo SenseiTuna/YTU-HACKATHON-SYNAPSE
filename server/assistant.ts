@@ -190,10 +190,10 @@ export default {
         : { processes: [], organs: [] };
       const namedCase = mentions.length === 1 ? cases[0] : undefined;
       const allSources = new Map<string, string>();
-      const context = cases.map(({ title, structures, profile }) => {
+      const context = cases.map(({ title, structures, anatomyNote, profile }) => {
         for (const [label, url] of profile.sources) allSources.set(url, label);
         const { sources, ...clinical } = profile;
-        return { title, structures, clinical, kaynaklar: sources.map(([label, url]) => ({
+        return { title, structures, anatomyNote, clinical, kaynaklar: sources.map(([label, url]) => ({
           label, id: [...allSources.keys()].indexOf(url) + 1,
         })) };
       });

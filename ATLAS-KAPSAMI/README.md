@@ -15,6 +15,10 @@ Bu klasörde bir organın yapılarından ilgili hastalıklara, oradan çalışt�
 
 ## Bir modeli ayrı sohbette üretmek
 
+Kopyalamak için [üretim sırasındaki 46 vaka adını](URETIM-SIRASI.txt) aç. Her satır bir vaka. Bu dalda 46 vakanın organ bağlantıları ve iki dilde klinik bilgileri hazır. Yeni sohbette yalnızca seçtiğin vakanın model paketini üret.
+
+Önceki ayarı tekrarlamak istersen ilk sekiz dolaşım modelinin üretim sohbetlerinde kaydedilen ana model **GPT-6.2 Astra**, düşünme düzeyi **Medium (Orta)** idi.
+
 Proje erişimi olan yeni bir sohbete aşağıdaki promptu yapıştır. **Yalnızca ilk satırdaki vaka adını değiştir.** Örneğin `Diz osteoartriti` yerine `Diş çürüğü` veya `Tip 2 diyabet` yazabilirsin. Sohbet, seçtiğin vakanın ayrıntılı dosyasını dizindeki bağlantıdan açar.
 
 ```text

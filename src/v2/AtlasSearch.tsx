@@ -7,6 +7,7 @@ import { organRoute } from './OrganExplorer';
 import { organCases, organs } from './organCatalog';
 import { pathologies } from './pathologies';
 import { findCaseScene } from './scenePresets';
+import { modelPages } from './InlineModel';
 
 const normalize = (text: string) => text.toLocaleLowerCase('tr').normalize('NFKD')
   .replace(/\p{M}/gu, '').replaceAll('ı', 'i').replace(/[^a-z0-9]+/g, ' ').trim();
@@ -26,8 +27,9 @@ const caseEntries = [...organCases, ...remainingCases].flatMap(item => {
   if (!scene) return [];
   const title = caseGuides[item.id]?.title ?? item.name;
   return [{
-    id: item.id, title, label: 'Hastalık modeli', href: scene.href,
-    names: [title, item.name, ...('structures' in item ? item.structures : [])].map(normalize),
+    id: item.id, title, label: modelPages[item.id] ? 'Hastalık modeli' : 'Klinik vaka', href: scene.href,
+    names: [title, item.name, ...('structures' in item ? item.structures : []),
+      ...('aliases' in item ? item.aliases ?? [] : [])].map(normalize),
   }];
 });
 

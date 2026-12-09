@@ -237,8 +237,9 @@ test('English measurement responses keep the numeric summary and safe explanatio
   assert.doesNotMatch(answer.text, /normal|iyi|atım/);
 });
 
-test('katalog otuz beş modeli kapsar ve büyütülen model erişimi doğru rotaları üretir', async () => {
-  assert.equal(new Set(Object.values(scenePresets).map(scene => scene.model)).size, 35);
+test('sahne kataloğu her atlas vakasına erişim sağlar', async () => {
+  assert.deepEqual(new Set(Object.values(scenePresets).map(scene => scene.model)),
+    new Set([...pathologies, ...organCases].map(item => item.id)));
   assert.equal(readScenePreset('https://example.com/'), undefined);
   assert.equal(scenePresets.asthma.route, '#atlas/organ/airways/asthma');
   assert.equal(scenePresets.hypertension.route, '#atlas/hypertension');
@@ -298,9 +299,8 @@ test('kalp krizi isteği model araç çağrısını atladığında da atlas bağ
   assert.equal((await declined.json()).scene, undefined);
 });
 
-test('35 vakanın ekrandaki adları, Llama yalnızca metin döndürdüğünde de kendi modellerini açar', async () => {
+test('tüm klinik vaka adları için asistan ilgili atlas görünümünü açar', async () => {
   const cases = [...pathologies, ...organCases.filter(entry => !entry.existing)];
-  assert.equal(cases.length, 35);
   for (const entry of cases) {
     const result = await worker.fetch(request({ kind: 'chat', messages: [
       { role: 'user', content: entry.name + ' modelini göster' },
@@ -353,7 +353,7 @@ test('Türkçe ek alan hastalık adları beş sistemde de kendi modellerine bağ
   }
 });
 
-test('35 vaka aynı cümle kalıbına bağımlı olmadan bilgi sorularında bulunur', () => {
+test('tüm atlas vakaları aynı cümle kalıbına bağımlı olmadan bilgi sorularında bulunur', () => {
   for (const entry of [...pathologies, ...organCases.filter(item => !item.existing)]) {
     for (const question of [
       `${entry.name} sonuçları nelerdir?`,
