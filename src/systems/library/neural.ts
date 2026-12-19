@@ -26,11 +26,13 @@ const anterior = hra(20,21,22,23,26,27,42,67);
 const angle = [...anterior,...hra(28,30,33,35,36,37,39,41)];
 const fundus = hra(20,26,27,28,30,...series(33,39),41,42,67);
 const muscles = hra(...series(382,393));
-const globes = hra(26,41,50,65);
+const coats = hra(26,41,50,65);
+const globes = [...coats,...hra(20,23,43,46)];
 const behindChiasm = hra(97,232,108,243,123,256);
 const opticNerves = {uncover:[...muscles,...behindChiasm]};
 const opticTracts = {uncover:[...globes,...muscles,...hra(67,69)]};
 const orbit = [...behindChiasm,...hra(67,69,70)];
+const retinalView = {aspect:'front',uncover:[...coats,...muscles,...behindChiasm,...hra(70)]} as const;
 
 const neural: Practical[] = [
   {
@@ -117,7 +119,7 @@ const neural: Practical[] = [
     ],
   },
   {
-    id:'parietal', title:['Sol parietal lob ve komşuları','Left parietal lobe and neighbours'], body:'female', organ:'brain', aspect:'left',
+    id:'parietal', title:['Sol parietal lob ve komşuları','Left parietal lobe'], body:'female', organ:'brain', aspect:'left',
     intro:['Merkez oluğun arkasından başla. Parietal lobun altında temporal, arkasında oksipital korteksi bul. İç yüzü görmek için sağdan bak.',
       'Start behind the central sulcus. Locate temporal cortex below the parietal lobe and occipital cortex behind it. View from the right to see the medial face.'],
     sources:[cortex,lateral,occipital,temporal,
@@ -163,13 +165,13 @@ const neural: Practical[] = [
     ],
   },
   {
-    id:'temporal-occipital', title:['Sol temporal ve oksipital loblar','Left temporal and occipital lobes'], body:'female', organ:'brain', aspect:'left',
+    id:'temporal-occipital', title:['Sol temporal ve oksipital loblar','Temporal and occipital lobes'], body:'female', organ:'brain', aspect:'left',
     intro:['Temporal lobun dış yüzünden başlayıp içteki hipokampusa ilerle. Oksipital lobun iç yüzünde kalkarin oluğun iki kıyısını karşılaştır.',
-      'Start on the lateral temporal surface and work inwards to the hippocampus. Compare the two banks of the calcarine sulcus on the medial occipital surface.'],
+      'Start on the lateral surface of the left temporal lobe and work inwards to the hippocampus. Compare the two banks of the calcarine sulcus on the medial occipital surface.'],
     sources:[cortex,temporal,occipital,limbic,book('Neuroanatomy, Amygdala',537102),book('Neuroanatomy, Hippocampus',482171),
       ['A Connectomic Atlas of the Human Cerebrum · The Temporal Lobe','https://pmc.ncbi.nlm.nih.gov/articles/PMC6887748/']],
     items:[
-      structure(hra(151,152,153,157), ['Temporal lobun dış yüzü ve kutbu','Lateral temporal gyri and pole'], 'Gyri temporales superior, medius et inferior et polus temporalis',
+      structure(hra(151,152,153,157), ['Temporal lobun dış yüzü ve kutbu','Lateral temporal gyri and pole'], 'Gyri temporales laterales et polus temporalis',
         ['Öndeki yuvarlak kutuptan arkaya uzanan üst, orta ve alt temporal kıvrımları izle.','Trace the upper, middle and lower temporal gyri back from the rounded anterior pole.'],
         ['Üst kıvrım seslerin işlenmesine katılır. Daha alttaki bölgeler görsel nesnelerin tanınmasına katkıda bulunur.','The superior gyrus participates in sound processing. Lower regions contribute to visual object recognition.'],
         ['Ön kutuptan geriye uzanan üç dış temporal kıvrımdan birini ya da kutbu seç.','Select the temporal pole or one of the three lateral gyri extending behind it.']),
@@ -346,14 +348,14 @@ const neural: Practical[] = [
     ],
   },
   {
-    id:'visual-pathway', title:['Görme yolu ve göz kasları','Visual pathway and eye muscles'], body:'female', organ:'eyes', aspect:'superior',
-    intro:['İki gözden gelen sinirleri kiyazmaya kadar izle. Sonrasında her trakt karşı görme alanını taşır. Kaynakta trakt uçları ile talamus arasında küçük aralıklar var. Optik radyasyon gösterilmez.',
-      'Trace the nerves from both eyes to the chiasm. Each tract then carries the opposite visual field. Small gaps separate tract ends from the thalamus in this model. Optic radiations are omitted.'],
-    sources:[optic,book('Neuroanatomy, Optic Tract',549840),thalamus,eye,
+    id:'visual-pathway', title:['Görme yolu ve göz kasları','Vision and eye muscles'], body:'female', organ:'eyes', aspect:'superior',
+    intro:['Retinadan talamusa doğru ilerle. Kaynakta sol görme siniri ile kiyazma arasında ve her iki traktın talamus ucunda küçük boşluklar var. Optik radyasyon gösterilmez.',
+      'Trace the route from retina to thalamus. The source has small gaps between the left optic nerve and chiasm and at the thalamic ends of both tracts. Optic radiations are omitted.'],
+    sources:[optic,book('Neuroanatomy, Optic Tract',549840),thalamus,eye,book('Central Projections of Retinal Ganglion Cells',11145),
       book('The Actions and Innervation of Extraocular Muscles',10793),book('Anatomy, Head and Neck, Eye Muscles',470534)],
     items:[
       structure(hra(70), ['Optik kiyazma','Optic chiasm'], 'Chiasma opticum',
-        ['Üstten, iki görme sinirinin orta hatta buluştuğu ve arkaya iki trakt verdiği bölgeye bak.','From above, find where the two optic nerves meet at the midline and two tracts emerge posteriorly.'],
+        ['Üstten bakınca iki görme siniri ile iki optik trakt arasındaki orta hat yapısını bul.','From above, find the midline structure between the two optic nerves and the two optic tracts.'],
         ['Her iki retinanın burun tarafındaki lifleri burada çaprazlaşır. Şakak tarafındaki lifler aynı yanda kalır. Tek tek lifler gösterilmez.','Fibres from the nasal half of each retina cross here. Temporal retinal fibres stay on their own side. Individual fibres are not shown.'],
         ['Retinanın burun yarısından gelen liflerin karşıya geçtiği orta hat yapısını bul.','Find the midline structure where nasal retinal fibres cross.'],{uncover:[...globes,...muscles,...hra(97,232,108,243)]}),
       structure(hra(26,41), ['Sağ gözün dış kılıfı','Right fibrous coat'], 'Tunica fibrosa bulbi dextri',
@@ -364,6 +366,22 @@ const neural: Practical[] = [
         ['Önden bakınca ekran sağındaki gözün küresel dış yüzünü bul.','From the front, find the rounded outer coat of the globe on screen right.'],
         ['Sol gözün önündeki kornea ışığı kırar. Arkaya uzanan sklera göz kaslarının tutunma yüzeyidir.','The left cornea refracts light. The sclera extends posteriorly and provides attachment for the eye muscles.'],
         ['Sol gözün kornea ve skleradan oluşan dış kılıfını seç.','Select the external coat formed by the left cornea and sclera.'],{aspect:'front'}),
+      structure(hra(20), ['Sağ retina','Right retina'], 'Retina dextra',
+        ['Önden bakışta ekran solundaki gözün içini döşeyen çanak biçimli tabakaya bak.','From the front, find the cup-shaped lining of the eye on screen left.'],
+        ['Sağ retinanın burun yarısından gelen aksonlar kiyazmada çaprazlaşır ve sol optik trakta katılır.','Axons from the nasal half of the right retina cross at the chiasm to join the left optic tract.'],
+        ['Burun yarısından sol optik trakta lif gönderen sağ gözün ışığa duyarlı tabakasını seç.','Select the light-sensitive layer of the right eye whose nasal half projects to the left optic tract.'],retinalView),
+      structure(hra(43), ['Sol retina','Left retina'], 'Retina sinistra',
+        ['Önden bakınca ekran sağındaki gözün arka duvarını döşeyen tabakayı ara.','From the front, find the layer lining the back of the globe on screen right.'],
+        ['Sol retinanın burun yarısından gelen aksonlar sağ optik trakta geçer. Şakak yarısından gelenler sol tarafta kalır.','Axons from the nasal half of the left retina cross to the right optic tract. Those from the temporal half stay on the left.'],
+        ['Burun yarısından sağ optik trakta lif gönderen sol retinayı göster.','Find the left retinal surface whose nasal half sends fibres into the right optic tract.'],retinalView),
+      structure(hra(23), ['Sağ optik disk','Right optic disc'], 'Discus nervi optici dextri',
+        ['Sağ retinaya önden bak. Merkezin burun tarafında, ekran sağındaki küçük halkayı bul.','Look into the right retina from the front. Find the small ring nasal to the centre, on screen right.'],
+        ['Sağ retinanın gangliyon hücrelerine ait aksonlar bu bölgede toplanıp görme sinirine katılır.','Axons of right retinal ganglion cells converge here to form the optic nerve.'],
+        ['Sağ gözde gangliyon hücresi aksonlarının toplandığı küçük diski bul.','Pick the small disc where ganglion cell axons converge in the right eye.'],{aspect:'front',uncover:[...coats,...muscles,...orbit,...hra(43,46)]}),
+      structure(hra(46), ['Sol optik disk','Left optic disc'], 'Discus nervi optici sinistri',
+        ['Sol gözün içine önden bak. Merkezin burun tarafında, ekran solundaki küçük halkayı ara.','Look into the left eye from the front. Find the small ring nasal to the centre, on screen left.'],
+        ['Sol görme siniri burada başlar. Fotoreseptör içermeyen bu bölge sol gözün görme alanındaki kör noktaya karşılık gelir.','The left optic nerve begins here. This region lacks photoreceptors and accounts for the blind spot of the left eye.'],
+        ['Sol gözün kör noktasına karşılık gelen sinir çıkışını seç.','Select the nerve exit corresponding to the blind spot in the left eye.'],{aspect:'front',uncover:[...coats,...muscles,...orbit,...hra(20,23)]}),
       structure(hra(67), ['Sağ optik sinir','Right optic nerve'], 'Nervus opticus dexter',
         ['Üstten bakışta ekran solundaki gözün arkasından kiyazmaya uzanan demeti izle.','From above, follow the bundle behind the globe on screen left towards the chiasm.'],
         ['Kiyazmadan önce sağ gözün hem burun hem şakak tarafındaki retina liflerini taşır.','Before the chiasm, it carries fibres from both nasal and temporal halves of the right retina.'],
