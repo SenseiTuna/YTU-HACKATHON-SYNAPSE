@@ -1,4 +1,4 @@
-import { Fragment, useEffect, useEffectEvent, useRef, useState, type CSSProperties, type FormEvent, type MouseEvent } from 'react';
+import { Fragment, useEffect, useEffectEvent, useLayoutEffect, useRef, useState, type CSSProperties, type FormEvent, type MouseEvent } from 'react';
 import { Activity, ArrowUpRight, ChevronDown, GripVertical, Maximize2, Minimize2, Send, Terminal, X } from 'lucide-react';
 import { askAssistant, assistantEnabled, type AssistantAnswer, type AssistantMessage, type TelemetrySummary } from './assistantClient';
 import { findCaseScene, readSceneLink } from './scenePresets';
@@ -279,13 +279,28 @@ export function AssistantTerminal({ caseId, caseName, telemetry, launch, account
   }, [launch]);
   useEffect(() => () => { controller.current?.abort(); olderRequest.current?.abort(); }, []);
   useEffect(() => { if (!telemetry) setShare(false); }, [telemetry]);
-  useEffect(() => {
+  useLayoutEffect(() => {
     const panel = log.current;
-    if (!panel) return;
+    const latest = panel?.lastElementChild;
+    if (!panel || !latest) return;
     const previous = scrollBeforePrepend.current;
     scrollBeforePrepend.current = null;
-    panel.scrollTop = previous ? previous.top + panel.scrollHeight - previous.height : panel.scrollHeight;
-  }, [turns, pending]);
+    if (previous) {
+      panel.scrollTop = previous.top + panel.scrollHeight - previous.height;
+      return;
+    }
+    // Keep the start of the newest reply in view even after a long question.
+    const firstLine = latest.querySelector('.assistant-answer, .assistant-thinking') ?? latest;
+    const top = latest.getBoundingClientRect().top;
+    const textTop = firstLine.getBoundingClientRect().top;
+    const anchor = textTop - top > panel.clientHeight / 2 ? textTop - 8 : top;
+    panel.scrollTop += anchor - panel.getBoundingClientRect().top;
+    const container = panel.parentElement;
+    if (container) {
+      const offset = panel.getBoundingClientRect().top - container.getBoundingClientRect().top;
+      container.scrollTop += offset - Math.max(0, container.clientHeight - panel.clientHeight);
+    }
+  }, [turns, pending, open, historyOpen]);
   useEffect(() => {
     if (!navigation) return;
     let nextFrame = 0;
@@ -475,7 +490,8 @@ export function AssistantTerminal({ caseId, caseName, telemetry, launch, account
       <X size={17}/><span>Sağlık Asistanı</span>
     </button>}
     <section className="hud-panel assistant-terminal" aria-labelledby="assistant-title" id="assistant-terminal"
-    data-open={open} data-expanded={expanded} style={{ '--assistant-width': width + 'px' } as CSSProperties}
+    data-open={open} data-expanded={expanded} data-conversation={!historyOpen && (turns.length>0 || pending)}
+    style={{ '--assistant-width': width + 'px' } as CSSProperties}
     onKeyDown={event => {
       if (event.key !== 'Escape' || !open) return;
       setOpen(false);

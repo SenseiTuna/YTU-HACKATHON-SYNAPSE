@@ -15,6 +15,33 @@ test('açık tema sekme yeniden açıldığında korunur ve koyu temaya dönüle
   await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
 });
 
+test('uzun yanıtın başı görünür kalır ve takip sorusu yazılabilir', async ({ page, isMobile }) => {
+  await page.route('**/api/assistant',route=>route.fulfill({
+    status:route.request().method()==='OPTIONS'?204:200,
+    headers:{'Access-Control-Allow-Origin':'*','Access-Control-Allow-Headers':'content-type'},
+    json:{text:'İlk satır. '+'Uzun açıklama örneği. '.repeat(90),sources:[]},
+  }));
+  await page.goto('./#atlas/aortic');
+  await page.locator('.assistant-toggle').click();
+  const input=page.getByLabel('Sorunu yaz');
+  const form=page.locator('.assistant-form');
+  const log=page.getByRole('log');
+  for (const [i,width] of (isMobile?[390,320]:[1440,1280]).entries()){
+    await page.setViewportSize({width,height:844});
+    await input.fill(i===0?'Aort darlığı nedir?':'Biraz daha ayrıntı verir misin? '.repeat(7));
+    await form.getByRole('button',{name:'Gönder',exact:true}).click();
+    await expect(log.locator('.assistant-answer')).toHaveCount(i+1);
+    await expect.poll(()=>log.evaluate(node=>{
+      const view=node.getBoundingClientRect();
+      const outer=node.parentElement!.getBoundingClientRect();
+      const answer=node.querySelector('.assistant-turn:last-child .assistant-answer')!.getBoundingClientRect();
+      return answer.y>=Math.max(view.y,outer.y)-1 && Math.min(view.bottom,outer.bottom)-answer.y>=100 &&
+        node.clientHeight>=160 && node.parentElement!.scrollWidth<=node.parentElement!.clientWidth;
+    })).toBeTruthy();
+    await expect(input).toBeEnabled();
+  }
+});
+
 test('asistan beklerken soruyu ve düşünüyor durumunu gösterir, yanıtla birlikte model bağlantısını açar', async ({ page }) => {
   let release!: () => void;
   const pending = new Promise<void>(resolve => { release = resolve; });
