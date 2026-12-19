@@ -1,5 +1,7 @@
-import { useEffect, useRef, useState, type Ref } from 'react';
-import { Box, Film } from 'lucide-react';
+import { lazy, Suspense, useEffect, useRef, useState, type Ref } from 'react';
+import { Box, Film, ScanLine } from 'lucide-react';
+import { english } from './locale';
+import { caseReferences } from '../systems/caseReferences';
 import embeddedStyles from './embeddedModel.css?inline';
 import type { SceneLink } from './scenePresets';
 import mitralClip from '../../teslim/mitral/sessiz-onizleme.webm?url';
@@ -52,6 +54,7 @@ const recordingVariants: Partial<Record<string, [string, string, string]>> = {
 };
 
 export const modelPages = __MODEL_PAGES__;
+const CaseReferenceView=lazy(()=>import('../systems/CaseReferenceView'));
 
 let webGLAvailable: boolean | undefined;
 function hasWebGL2() {
@@ -100,6 +103,8 @@ export function InlineModel({ id, page, title, embolismView = false, organModel 
   const recording = recordings[id];
   const available = hasWebGL2();
   const [video, setVideo] = useState(!available && Boolean(recording));
+  const [anatomy,setAnatomy]=useState(false);
+  const reference = available ? caseReferences[id] : undefined;
   const [alternate, setAlternate] = useState(embolismView || guidance?.params?.mode === 'route' || guidance?.params?.scene === 'ulcer' || guidance?.params?.scene === 'upper');
   const variant = recordingVariants[id];
   const params = new URLSearchParams('inline=1' + (embolismView ? '&mode=route' : openingViews[id] ?? ''));
@@ -109,14 +114,21 @@ export function InlineModel({ id, page, title, embolismView = false, organModel 
     for (const [key, value] of Object.entries(guidance.params ?? {})) params.set(key, value);
   }
   return <>
-    <div className="panel-strip">
+    <div className="panel-strip case-tools">
       <h2><Box size={16} /> {title}</h2>
-      {recording && available && <button className="motion-button" aria-pressed={video} onClick={() => setVideo(!video)}>
+      {reference && <button className="motion-button case-reference-toggle" aria-pressed={anatomy}
+        onClick={()=>{setVideo(false);setAnatomy(!anatomy);}}>
+        {anatomy ? <><Box size={15}/>{english?'Disease model':'Hastalık modeli'}</> :
+          <><ScanLine size={15}/>{english?'Normal anatomy':'Normal anatomi'}</>}
+      </button>}
+      {recording && available && <button className="motion-button" aria-pressed={video} onClick={() => {setAnatomy(false);setVideo(!video);}}>
         {video ? <Box size={15} /> : <Film size={15} />}{video ? '3B modele dön' : 'Sessiz kayıt'}
       </button>}
     </div>
-    {!video && guidance?.focus && <p className="model-focus-caption"><Box size={14} aria-hidden="true" /><span>Model odağı</span> {guidance.focus}</p>}
-    {video && recording
+    {!anatomy && !video && guidance?.focus && <p className="model-focus-caption"><Box size={14} aria-hidden="true" /><span>Model odağı</span> {guidance.focus}</p>}
+    {anatomy && reference ? <Suspense fallback={<p role="status">{english?'Loading region…':'Bölge yükleniyor…'}</p>}>
+      <CaseReferenceView reference={reference}/>
+    </Suspense> : video && recording
       ? <>{variant && <div className="phase-switch" role="group" aria-label="Kayıt seçimi">
           <button aria-pressed={!alternate} onClick={() => setAlternate(false)}>{variant[0]}</button>
           <button aria-pressed={alternate} onClick={() => setAlternate(true)}>{variant[1]}</button>

@@ -4,6 +4,16 @@
 
 Vitruvian, Synapse ekibinin YTU Startup House & Meta Student Hackathon için geliştirdiği etkileşimli anatomi ve hastalık atlasıdır. Bu geliştirme dalında 16 anatomik sistem ve dört klinik alan üzerinden 40 organ, doku veya bölge ve 81 klinik vaka incelenebilir. 35 vakanın animasyonlu modeli vardır. Diğer 46 vakanın klinik açıklamaları ilgili organla birlikte açılır. Atlas, ölçüm görselleştirmesi ve Meta Llama destekli sağlık asistanı Türkçe ve İngilizce kullanılabilir. [Yeni modellerin üretim sırası](ATLAS-KAPSAMI/URETIM-SIRASI.txt)
 
+## Hastalık Atlası’nda anatomiyi karşılaştır
+
+[Aort darlığını incele](https://senseituna.github.io/YTU-HACKATHON-SYNAPSE/anatomi-onizleme/#atlas/aortic) · [Akımın görüldüğü kesiti aç](https://senseituna.github.io/YTU-HACKATHON-SYNAPSE/anatomi-onizleme/#atlas/aortic?sahne=aortic-valve)
+
+**Aort darlığı** örneğinde en geniş sistolik açıklığı karşılaştır. **Odağı bul** ile daralmış kapaktaki bir kalsiyum birikimine dokun. **Akım** ve **Atımı oynat** ile sol karıncıktan çıkan kanın yolunu izle. 3B model ile sağdaki şema aynı evreyi izler. İkisinden de duraklatabilir veya evreyi değiştirebilirsin.
+
+**Normal anatomi** seçeneği bulunan [22 vakada](src/systems/caseReferences.ts) ilgili bölgenin referans modelini aynı alanda açabilirsin. Örneğin [pnömonide](https://senseituna.github.io/YTU-HACKATHON-SYNAPSE/anatomi-onizleme/#atlas/organ/lungs/pneumonia) sağ alt lobu, [böbrek taşında](https://senseituna.github.io/YTU-HACKATHON-SYNAPSE/anatomi-onizleme/#atlas/organ/kidneys/kidney-stone) böbrek havuzcuğunu incele. Katmanları kaldırabilir, kesit alabilir ve **Hastalık modeli** ile vaka animasyonuna dönebilirsin. Öne çıkarılan yapı üstteki dokuların içinden görünür. Vaka animasyonu yeniden açıldığında başlangıç görünümüne döner.
+
+Yeni hareketli model üç yaprakçıklı kapaktaki kalsifik darlığı temsil eder. [Anatomik dayanak ve sınırlamalar](src/models/aortic/README.md) model notlarında açıklanır. Hasta verisi içermez ve ölçüm amacıyla kullanılamaz. Diğer vakalardaki animasyonlar ile sessiz kayıtlar önceki sürümlerini korur.
+
 ## 3B anatomi denemesi
 
 [3B anatomi önizlemesini aç](https://senseituna.github.io/YTU-HACKATHON-SYNAPSE/anatomi-onizleme/#anatomi) · [İç organları incele](https://senseituna.github.io/YTU-HACKATHON-SYNAPSE/anatomi-onizleme/#anatomi?model=female&view=organs)

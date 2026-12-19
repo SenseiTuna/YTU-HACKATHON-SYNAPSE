@@ -7,6 +7,7 @@ import {
   Languages, Layers3, Minus, Moon, Pause, Play, Plus, Radio, RotateCcw, ScanLine, ShieldAlert, Sun, Upload, Wifi, X,
 } from 'lucide-react';
 import { useCardiacCycle } from '../atlas/useCardiacCycle';
+import { diagramPosition, valveChannel } from '../atlas/valveClock';
 import { categories, pathologies, pathologyCount, regions, type Pathology } from './pathologies';
 import { PathologySection } from './PathologySection';
 import { CaseReading } from './CaseReading';
@@ -212,6 +213,11 @@ export default function Console() {
   const caseName = modelId ? caseGuides[modelId]?.title ?? selection?.name ?? pathology?.name : undefined;
   const modelPage = modelId && modelPages[modelId];
   const modelFrame = useRef<HTMLIFrameElement>(null);
+  const [valveFrame,setValveFrame] = useState<HTMLIFrameElement|null>(null);
+  const bindValve = useCallback((frame:HTMLIFrameElement|null) => {
+    modelFrame.current = frame;
+    setValveFrame(frame);
+  },[]);
   function controlScene(commands: SceneCommand[], signal: AbortSignal) {
     const frame = modelFrame.current;
     if (!frame || !isControlledModel(modelId)) return Promise.resolve(false);
@@ -258,7 +264,22 @@ export default function Console() {
   const [noWebGL, setNoWebGL] = useState(false);
   const [moving, setMoving] = useState(() => !window.matchMedia(motionPreference).matches);
   const [layers, setLayers] = useState<ScanLayers>({ vessels: true, thermal: true, skeleton: true });
-  const cycle = useCardiacCycle(Boolean(pathology), pathology?.id === 'arrhythmia' ? irregularCycle : undefined);
+  const linked = pathology?.id === 'aortic' && valveFrame;
+  const cycle = useCardiacCycle(Boolean(pathology) && !linked, pathology?.id === 'arrhythmia' ? irregularCycle : undefined);
+  useLayoutEffect(()=>{
+    if (!linked) return;
+    function sync(event:MessageEvent) {
+      if (event.origin!==location.origin || !linked || event.source!==linked.contentWindow) return;
+      const data=event.data;
+      if(data?.channel!==valveChannel || !Number.isFinite(data.phase) || data.phase<0 || data.phase>1 || typeof data.playing!=='boolean') return;
+      cycle.follow(diagramPosition(data.phase),data.playing);
+    }
+    window.addEventListener('message',sync);
+    return ()=>window.removeEventListener('message',sync);
+  },[linked,cycle.follow]);
+  const driveValve = (command:'toggle'|'filling'|'pumping') => {
+    if (linked) linked.contentWindow?.postMessage({channel:valveChannel,command},location.origin);
+  };
   const stage = useRef<HTMLDivElement>(null);
   const scanner = useRef<HTMLElement>(null);
   useEffect(() => {
@@ -459,7 +480,7 @@ export default function Console() {
           </div>}
           {modelPage && organMap && organControls}
           {modelPage && modelId
-            ? <><InlineModel key={modelId + (embolismView ? '-route' : '') + (guidance ? preset : '')} id={modelId} page={modelPage} embolismView={embolismView} organModel={organMap} guidance={guidance} frameRef={modelFrame}
+            ? <><InlineModel key={modelId + (embolismView ? '-route' : '') + (guidance ? preset : '')} id={modelId} page={modelPage} embolismView={embolismView} organModel={organMap} guidance={guidance} frameRef={modelId==='aortic' ? bindValve : modelFrame}
                 title={caseGuides[modelId]?.title ?? selection?.name ?? pathology!.name} />
                 {organ && <a className="organ-map-link" href={organRoute(organ.id, undefined, system)}>Organ görünümüne dön</a>}</>
             : <><div className="panel-strip">
@@ -513,7 +534,9 @@ export default function Console() {
           </>}
           {pathology && <CaseReading key={pathology.id} pathology={pathology} onAsk={askAboutCase} />}
         </section>
-        {pathology ? <PathologyPanel pathology={pathology} cycle={cycle} /> :
+        {pathology ? <PathologyPanel pathology={pathology} cycle={linked ? {
+          ...cycle, toggle:()=>driveValve('toggle'), choosePhase:driveValve,
+        } : cycle} /> :
           <OrganDetails organ={organ} selection={selection} system={system} onAsk={askAboutCase} telemetry={!atlas && <TelemetryPanel profile={profile} samples={useRecord ? samples : []}
           setProfile={(value) => { setUseRecord(false); setTelemetryFocus(undefined); setProfile(value); }} cursor={cursor} setCursor={setCursor} moving={moving}
           restoreRecord={!useRecord && samples.length > 0 ? () => setUseRecord(true) : undefined} />} />}

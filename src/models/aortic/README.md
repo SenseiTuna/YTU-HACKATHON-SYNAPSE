@@ -4,6 +4,14 @@ Katalog kimliği `aortic`. Bu paket, yetişkinde üç yaprakçıklı kapağın k
 
 ## Modeli açma
 
+[Hastalık Atlası’nda aç](https://senseituna.github.io/YTU-HACKATHON-SYNAPSE/anatomi-onizleme/#atlas/aortic) · [English](https://senseituna.github.io/YTU-HACKATHON-SYNAPSE/anatomi-onizleme/en/#atlas/aortic)
+
+**Odağı bul** seçildiğinde iki kapak en geniş açıklıkta durur. Solda sağlıklı, sağda kalsifik kapak bulunur. Dar ekranlarda modeller alt alta gelir. Kalsifik nodüller yaprakçığın aort yüzünde, taban ve gövdede yoğunlaşır. Serbest kenar ve komissürler bu örnekte korunur. **Yanıtı göster** bir örneği işaretler. Üç yaprakçıktaki belirgin odaklar da yanıt olarak kabul edilir. [BSE kılavuzu](https://pmc.ncbi.nlm.nih.gov/articles/PMC8115410/) · [Kapak histopatolojisi ve morfolojisi](https://pmc.ncbi.nlm.nih.gov/articles/PMC12059746/)
+
+Bu sahne izole kalsifik darlığı anlatır. Eşlik eden kaçak, biküspit morfoloji ve romatizmal komissür füzyonu modellenmedi. İki evreli yavaşlatılmış döngü, kalp kasılmasının tüm alt evrelerini ayırmaz. Eğik kesit yalnızca çıkış yolunu göstermek için sadeleştirildi. Akım okları ve büyütülmüş parçacıklar temsildir. Hesaplamalı akışkanlar dinamiği, Doppler kaydı veya klinik darlık ölçümü sunmaz. Kısa eksendeki koyu alan açıklığın arkasını görünür kılan bir fon yüzeyidir.
+
+**Normal anatomi** görünümü, atlasın ayrı HuBMAP HRA referans kalbinde aort kapağını gösterir. Bu statik anatomik referans ile hareketli kapak farklı kaynaklardan gelir ve hasta bazında eşleştirilmez. İçerik bağımsız uzman değerlendirmesinden geçmedi.
+
 [Bağımsız model](../../../artifacts/aortic/model.html) yerel diskte WebGL 2 destekleyen bir tarayıcıda açılabilir. Geliştirme girişini çalıştırmak için depo kökünde `npm ci` ve `npm run dev` komutlarını kullanıp `/aortic.html` yolunu açın. Üretim derlemesini `npm run build`, indirilebilir tek dosyayı `node scripts/package-aortic.mjs` hazırlar.
 
 Kılavuzlu çekim göğüsteki konumu gösterir, aynı eksen üzerinde kapalı kapağa yaklaşır, sistolde açılmayı gösterir ve en geniş açıklıkta zamanı kilitleyerek eğik kesite geçer. Karşıdan iki açıklığı karşılaştırmak için **En geniş açıklık** düğmesini kullanın ve **Akım** katmanını kapatın. **Eğik kesit** görünümünde **Akım** açıkken aynı boğazdan geçen parçacıkları izleyin. Sürükleme, tekerlek ve iki parmakla yakınlaştırma iki kameraya birlikte uygulanır. Döngü sürgüsü ve yön tuşları iki modeli aynı evrede tutar.
@@ -39,4 +47,4 @@ export function Specimen({ variant, phase }: { variant: AorticVariant; phase: nu
 
 ## Kaynak ve lisans
 
-Geometri, yaprakçık kabartıları ve malzemeler yerel kodla üretilir. Gövde ve kalp konumlandırması Vitruvian V2’nin mevcut anatomi geometrisini kullanır. Kaynaklardan tıbbi tarifler alınmıştır. Klinik görüntü, tarama verisi veya üçüncü taraf anatomik ağ kullanılmamıştır. Depoda model için ayrıca verilmiş bir yeniden dağıtım lisansı bulunmuyor. Bağımlılık lisansları üretim çıktısında ve bağımsız HTML içinde yer alır. Space Grotesk yazı tipi SIL Open Font License 1.1 kapsamındadır. [Yazı tipi lisansı](../../../public/Space-Grotesk-LICENSE.txt)
+Hareketli kapağın geometrisi, yaprakçık kabartıları ve malzemeleri yerel kodla üretilir. Gövde ve kalp konumlandırması Vitruvian V2’nin mevcut anatomi geometrisini kullanır. Ayrı açılan normal anatomi görünümünün [veri kaynakları ve lisansları](../../../public/anatomy/credits.txt) depoda bulunur. Bağımlılık lisansları üretim çıktısında ve bağımsız HTML içinde yer alır. Space Grotesk yazı tipi SIL Open Font License 1.1 kapsamındadır. [Yazı tipi lisansı](../../../public/Space-Grotesk-LICENSE.txt)

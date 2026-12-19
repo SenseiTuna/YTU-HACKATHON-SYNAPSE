@@ -8,6 +8,7 @@ import { makeScene, type Section } from './scene';
 import { fetchBundle, readSpecimen } from './geometry';
 import { practicals, type Aspect, type Bilingual, type Practical, type Structure } from './practicals';
 import type { Body, Target as AnatomyTarget } from './catalog';
+import type { CaseReference } from './caseReferences';
 
 const t = (tr:string,en:string) => english ? en : tr;
 const local = (pair:Bilingual) => pair[english ? 1 : 0];
@@ -33,8 +34,9 @@ function shuffled(indices:number[]) {
 }
 
 type Session = { order:number[]; at:number; review:number[]; wrong?:number; hint?:boolean; result?:'correct'|'shown' };
-export function Practice({station,assets}:{station:Practical; assets:string}) {
+export function Practice({station,assets,reference}:{station:Practical; assets:string; reference?:CaseReference}) {
   const {items} = station;
+  const start=items.findIndex(item=>reference?.mesh && item.ids.includes(reference.mesh));
   const canvas = useRef<HTMLCanvasElement>(null);
   const tip = useRef<HTMLDivElement>(null);
   const pinGroup = useRef<HTMLDivElement>(null);
@@ -51,7 +53,7 @@ export function Practice({station,assets}:{station:Practical; assets:string}) {
   const [pan,setPan] = useState(false);
   const [plane,setPlane] = useState<Section>('off');
   const [distance,setDistance] = useState(50);
-  const [current,setCurrent] = useState<number>(-1);
+  const [current,setCurrent] = useState(start);
   const [hidden,setHidden] = useState(new Set<string>());
   const [solo,setSolo] = useState(false);
   const [emphasize,setEmphasize] = useState(true);
@@ -169,8 +171,17 @@ export function Practice({station,assets}:{station:Practical; assets:string}) {
   const organ=active?.organ ?? station.organ;
   const selectedTitle=active && local(active.title);
   const namedReturn = returnHash && /^#anatomi\?[^#]+$/.test(returnHash) ? returnHash : '#anatomi';
-  return <main className="an-work pr-work">
-    <header className="pr-bar">
+  const Container = reference ? 'section' : 'main';
+  return <Container className={'an-work pr-work'+(reference?' pr-inline':'')}>
+    {reference ? <header className="pr-inline-bar">
+      <label>{local(station.title)}
+        <select value={current} aria-label={t('Anatomik yapı','Anatomical structure')} onChange={e=>view(Number(e.target.value))}>
+          <option value={-1}>{t('Tüm bölge','Whole region')}</option>
+          {items.map((item,i)=><option value={i} key={item.latin}>{local(item.title)}</option>)}
+        </select>
+      </label>
+      <button className="pr-return" disabled={!ready} onClick={()=>view(start)}><Target size={16}/>{t('İlgili yapılar','Related structures')}</button>
+    </header> : <header className="pr-bar">
       <a href={namedReturn}><ArrowLeft size={17}/>{t('Tüm anatomi','Full anatomy')}</a>
       <label className="pr-chooser"><BookOpen size={17}/>
         <select value={station.id} aria-label={t('Çalışma bölgesi','Study region')} onChange={e=>{
@@ -184,7 +195,7 @@ export function Practice({station,assets}:{station:Practical; assets:string}) {
         <button aria-pressed={!session} onClick={()=>inspect()}><Layers3 size={16}/>{t('İncele','Explore')}</button>
         <button aria-pressed={!!session} disabled={!ready} onClick={()=>{if(!session)quiz(all);}}><Target size={16}/>{t('Kendini sına','Test yourself')}</button>
       </div>
-    </header>
+    </header>}
     <div className="pr-body">
       <div className="an-stage">
         <canvas ref={canvas} aria-label={local(station.title)+' '+t('3B modeli','3D model')}/>
@@ -227,7 +238,10 @@ export function Practice({station,assets}:{station:Practical; assets:string}) {
           side==='right' ? t('Vücudun sağından bakış','View from the patient’s right') :
           side==='left' ? t('Vücudun solundan bakış','View from the patient’s left') : t('Serbest bakış','Free rotation')}</div>
       </div>
-      <aside className="an-details pr-panel" ref={panel} aria-label={t('Anatomi pratiği','Anatomy practice')}>
+      <aside className="an-details pr-panel" ref={panel} aria-label={reference ? t('Referans anatomi','Reference anatomy') : t('Anatomi pratiği','Anatomy practice')}>
+        {reference && <p className="pr-guide">{active && emphasize && !solo
+          ? t('Normal anatomi. Seçilen yapı, önündeki dokuların içinden görünür. Gerçek derinliği görmek için “Öne çıkar”ı kapat.','Normal anatomy. The highlighted structure shows through overlying tissues. Turn off Highlight to see its true depth.')
+          : t('Normal anatomi gösteriliyor. Hastalığa bağlı değişiklikleri görmek için hastalık modeline dön.','This view shows normal anatomy. Return to the disease model to see the pathological changes.')}</p>}
         {session ? <div className="pr-exam" aria-live="polite">
           {finished ? <>
             <h2>{t('Tur tamamlandı','Round complete')}</h2>
@@ -276,6 +290,11 @@ export function Practice({station,assets}:{station:Practical; assets:string}) {
             <p>{local(active.locate)}</p>
             <p>{local(active.explain)}</p>
             <div className="pr-actions">
+              {reference && !!active.uncover?.length && <button onClick={()=>{
+                if (active.uncover?.every(id=>hidden.has(id))) setHidden(new Set());
+                else view(current);
+              }} disabled={solo}>
+                {active.uncover.every(id=>hidden.has(id)) ? t('Katmanları geri getir','Restore layers') : t('Üst dokuları kaldır','Expose structure')}</button>}
               <button aria-pressed={emphasize && !solo} disabled={solo} onClick={()=>setEmphasize(!emphasize)}>
                 <Target size={16}/>{t('Öne çıkar','Highlight')}</button>
               <button aria-pressed={solo} onClick={()=>{setSolo(!solo);setPlane('off');step(active.aspect ?? station.aspect ?? 'front');}}>
@@ -306,7 +325,7 @@ export function Practice({station,assets}:{station:Practical; assets:string}) {
               </div>;
             })}
           </div>
-          {organ && <a href={'#atlas/organ/'+organ} className="pr-cases">{t('İlgili hastalıkları aç','Open related conditions')}<ArrowUpRight size={16}/></a>}
+          {!reference && organ && <a href={'#atlas/organ/'+organ} className="pr-cases">{t('İlgili hastalıkları aç','Open related conditions')}<ArrowUpRight size={16}/></a>}
         </>}
         {(!session || session.result || finished) && <details className="pr-sources">
           <summary><CircleHelp size={16}/>{t('Kaynaklar ve model kapsamı','Sources and model scope')}</summary>
@@ -318,5 +337,5 @@ export function Practice({station,assets}:{station:Practical; assets:string}) {
         </details>}
       </aside>
     </div>
-  </main>;
+  </Container>;
 }

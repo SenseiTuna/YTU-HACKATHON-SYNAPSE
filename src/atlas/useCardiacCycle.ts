@@ -110,5 +110,9 @@ export function useCardiacCycle(enabled = true, durations: readonly number[] = s
     };
   }, [clock, durations, enabled, playing, setPosition]);
 
-  return { clock, phase, playing, pause, resumeAutoplay, toggle, choosePhase, reset, subscribe };
+  const follow = useCallback((position: number, running: boolean) => {
+    setPosition(position);
+    if (activePlayback.current !== running) setPlayback(running);
+  }, [setPlayback,setPosition]);
+  return { clock, phase, playing, pause, resumeAutoplay, toggle, choosePhase, reset, subscribe, follow };
 }

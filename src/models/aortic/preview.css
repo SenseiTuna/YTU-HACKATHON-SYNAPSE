@@ -3,6 +3,8 @@
 :root {
   --paper: #0a1016;
   --stage: #081017;
+  --stage-center: #162635;
+  --hint: #ffd2a8;
   --shell: #101921;
   --hover: #1c2c35;
   --selected: #203b3e;
@@ -57,6 +59,21 @@ h1 { font-size: 2.25rem; font-weight: 560; letter-spacing: -0.045em; line-height
 .specimen figcaption { position: absolute; z-index: 1; pointer-events: none; inset: 16px auto auto 18px; font-size: 0.9375rem; color: var(--ink); font-weight: 550; text-shadow: 0 1px 4px var(--stage); }
 .specimen-scene { position: relative; width: 100%; height: clamp(320px, 51svh, 620px); min-width: 0; isolation: isolate; }
 .specimen-scene canvas { display: block; }
+.specimen-scene { background: radial-gradient(ellipse at center, var(--stage-center), var(--stage) 78%); }
+.valve-observation { display:flex; gap:12px; align-items:center; padding:12px 16px; border-top:1px solid var(--line); font-size:.865rem; }
+.valve-observation p { flex:1; text-wrap:pretty; }
+.valve-observation button { flex:none; border-color:var(--line); color:var(--mint); }
+.valve-observation[data-finding="correct"] p { color:var(--mint); }
+.valve-observation[data-finding="retry"] p { color:var(--hint); }
+.model-preview .workbench { border-radius:0; }
+.workbench .specimen figcaption { inset:8px auto auto 12px; font-size:.86rem; }
+.model-preview .note a { white-space:normal; }
+@media (max-width: 460px) {
+  .valve-observation { flex-wrap:wrap; gap:4px; padding:8px; }
+  .valve-observation p { flex-basis:185px; font-size:.8rem; }
+  .valve-observation button { font-size:.8rem; padding-inline:8px; }
+  .workbench .specimen figcaption { font-size:.76rem; inset:5px auto auto 8px; }
+}
 .transport { border-top: 1px solid var(--line); gap: 16px; }
 .model-preview .play { min-width: 130px; background: var(--mint); color: var(--on-mint); font-weight: 650; }
 .model-preview .play:hover { color: var(--on-mint); filter: brightness(1.08); }

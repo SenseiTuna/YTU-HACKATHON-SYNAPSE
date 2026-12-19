@@ -1,8 +1,9 @@
 import { useEmbeddedSceneControls } from '../../v2/sceneControlsBridge';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { flushSync } from 'react-dom';
-import { Activity, ChevronRight, CircleHelp, Crosshair, Droplets, Focus, MousePointer2, Pause, Play, RotateCcw, Tags } from 'lucide-react';
+import { Activity, ChevronRight, CircleHelp, Crosshair, Droplets, Focus, MousePointer2, Pause, Play, RotateCcw, Tags, Target } from 'lucide-react';
 import { cycleDurationMs } from '../../atlas/cardiacCycle';
+import { ejecting, valveChannel } from '../../atlas/valveClock';
 import { ComparisonScene } from './ComparisonScene';
 
 type Orbit = { yaw: number; pitch: number; zoom: number };
@@ -50,6 +51,8 @@ export default function Preview() {
   const [frame, setFrame] = useState(initialFrame);
   const [orbit, setOrbit] = useState(neutralOrbit);
   const [labels, setLabels] = useState(valvePreset);
+  const [finding,setFinding] = useState<'ask'|'retry'|'correct'|'shown'>();
+  const asking = finding==='ask' || finding==='retry';
   const [playing, setPlaying] = useState((blind || (valvePreset && options.get('guided') === '1')) && !capture && !reducedMotion().matches);
   const [guided, setGuided] = useState((!reducedMotion().matches && !options.has('inline')) || capture);
   const elapsed = useRef(0);
@@ -117,6 +120,7 @@ export default function Preview() {
   }, [playing, guided]);
 
   const manual = useCallback((changes: Partial<Frame>) => {
+    setFinding(undefined);
     setPlaying(false);
     setGuided(false);
     if (changes.phase !== undefined) manualPhase.current = changes.phase;
@@ -124,6 +128,7 @@ export default function Preview() {
   }, []);
 
   const togglePlay = useCallback(() => {
+    setFinding(undefined);
     if (!playing && guided && elapsed.current >= 1) {
       elapsed.current = 0;
       manualPhase.current = 0;
@@ -136,6 +141,7 @@ export default function Preview() {
   }, [guided, playing]);
 
   const restart = () => {
+    setFinding(undefined);
     elapsed.current = 0;
     manualPhase.current = 0;
     setOrbit(neutralOrbit);
@@ -178,13 +184,51 @@ export default function Preview() {
     }
   });
 
-  const phaseName = frame.phase < 0.18 || frame.phase > 0.78 ? 'Diyastol' : 'Sistol';
+  // While this frame is visible the diagram follows it. Pausing or seeking on
+  // either side must leave the two views at the same point in the cycle.
+  useEffect(()=>{
+    if (!options.has('inline') || window.parent===window || blind || capture) return;
+    window.parent.postMessage({channel:valveChannel,phase:frame.phase,playing},location.origin);
+  },[frame.phase,playing]);
+  useEffect(()=>{
+    if (!options.has('inline') || window.parent===window || blind || capture) return;
+    function command(event:MessageEvent) {
+      if(event.origin!==location.origin || event.source!==window.parent || event.data?.channel!==valveChannel) return;
+      const action=event.data.command;
+      if(action==='toggle') togglePlay();
+      if(action==='filling' || action==='pumping') manual({phase:action==='filling' ? 0 : .5});
+    }
+    window.addEventListener('message',command);
+    return ()=>window.removeEventListener('message',command);
+  },[manual,togglePlay]);
+
+  const phaseName = ejecting(frame.phase) ? 'Sistol' : 'Diyastol';
+  function challenge() {
+    manual({view:1,phase:.5,flow:false});
+    setLabels(false);
+    setOrbit(neutralOrbit);
+    setFinding('ask');
+  }
+  function identify(mineral:boolean) {
+    setFinding(mineral?'correct':'retry');
+    if (mineral) setLabels(true);
+  }
+  const observation = finding==='ask' ? 'Daralmış kapakta bir kalsiyum birikimini bul ve üzerine dokun.'
+    : finding==='retry' ? 'Seçtiğin yerde belirgin birikim yok. Yaprakçık tabanındaki açık renkli kabartıları ara.'
+    : finding==='correct' ? 'Doğru. Kalsifik nodülü buldun. Sertleşen yaprakçık sistolde daha az açılır.'
+    : finding==='shown' ? 'Daralmış kapaktaki işaret kalsifik bir nodülü gösteriyor. İki modelde aynı bölgeyi karşılaştır.'
+    : currentView===0 ? 'Sol karıncıktan çıkan kan aort kapağından geçer. Kapak düzlemine yaklaşmak için karşıdan bak.'
+    : !ejecting(frame.phase) ? 'Diyastolde serbest kenarlar buluşur. Bu örnekte iki kapak da kapanır. Darlığı görmek için sistole geç.'
+    : currentView===2 && frame.flow ? 'Aynı debide dar açıklıktan geçen kan hızlanır. Oklar akım yönünü gösterir. Parçacıklar ölçekli değildir.'
+    : currentView===2 ? 'Kesitte sol karıncık altta, çıkan aort üsttedir. Kanın izlediği yolu görmek için akımı aç.'
+    : 'Sistolde iki açıklığı karşılaştır. Daralmış kapakta sarımsı kalsiyum birikimleri yaprakçık hareketini kısıtlar.';
   const pair = <div className="model-pair" data-zoom={orbit.zoom} data-view={frame.view} data-playing={playing}>
     {(['healthy', 'diseased'] as const).map(variant =>
       <figure key={variant} className="specimen">
         {!blind && <figcaption>{variant === 'healthy' ? 'Sağlıklı kapak' : 'Daralmış kapak'}</figcaption>}
         <div className="specimen-scene" data-specimen={variant}>
-          <ComparisonScene variant={variant} {...frame} labels={!blind && frame.view >= 0.9 && labels} orbit={orbit} onOrbit={moveOrbit} />
+          <ComparisonScene variant={variant} {...frame} labels={!blind && frame.view >= 0.9 && labels} orbit={orbit} onOrbit={moveOrbit}
+            onFind={asking ? identify : undefined} />
         </div>
       </figure>
     )}
@@ -207,11 +251,19 @@ export default function Preview() {
           {angles.map((angle, view) => <button key={angle} aria-pressed={view === currentView} onClick={() => changeAngle(view)}>{angle}</button>)}
         </div>
         <div role="group" aria-label="Model katmanları" className="layer-selector">
-          <button aria-pressed={frame.flow} onClick={() => manual({ flow: !frame.flow })}><Droplets size={17} />Akım</button>
-          <button disabled={frame.view < 0.9} aria-pressed={labels} onClick={() => setLabels(!labels)}><Tags size={17} />Etiketler</button>
+          <button aria-pressed={frame.flow && currentView===2} onClick={() => {
+            manual(frame.flow && currentView===2 ? {flow:false} : {flow:true,view:2});
+            if (currentView!==2) setOrbit(neutralOrbit);
+          }}><Droplets size={17} />Akım</button>
+          <button disabled={frame.view < 0.9 || asking} aria-pressed={labels} onClick={() => setLabels(!labels)}><Tags size={17} />Etiketler</button>
         </div>
       </div>
       {pair}
+      <div className="valve-observation" data-finding={finding}>
+        <p aria-live={finding ? 'polite' : 'off'}>{observation}</p>
+        {asking ? <button onClick={()=>{setLabels(true);setOrbit(neutralOrbit);setFinding('shown');}}>Yanıtı göster</button>
+          : <button onClick={challenge}><Target size={16}/>Odağı bul</button>}
+      </div>
       <div className="transport">
         <button className="play" onClick={togglePlay}>{playing ? <Pause size={17} /> : <Play size={17} />}{playing ? 'Duraklat' : guided ? 'Çekimi oynat' : 'Atımı oynat'}</button>
         <div className="cycle-control">
@@ -229,7 +281,11 @@ export default function Preview() {
           <h2>Üç yaprakçıklı kapak</h2>
           <p>Sol karıncık kasılınca aort kapağı açılır. Bu örnekte üç yaprakçıklı kapağın kireçlenip sertleşen yaprakçıkları tam açılamaz. Kan daha dar bir açıklıktan aorta çıkar. Karıncık bu engeli aşmak için daha yüksek basınç üretir.</p>
           <p>Çekim ardışık iki kalp atımını yavaşlatır. İki modelde kök çapı, evre ve kamera eşleşir. Parçacık izleri kanın yönünü gösterir.</p>
-          <p><a href="https://www.heart.org/en/health-topics/heart-valve-problems-and-disease/heart-valve-problems-and-causes/problem-aortic-valve-stenosis">American Heart Association</a></p>
+          <p>Bu örnek üç yaprakçıklı bir kapakta kalsifik darlığı gösterir. Karşıdan bakış aort tarafındandır. Hareket ve zamanlama temsilîdir. Bu görüntüden kapak alanı, basınç farkı veya darlık derecesi ölçülemez.</p>
+          <p>Eğik kesitte akım yolunu görebilmen için damar duvarının ön yarısı kaldırılır. Yaprakçıkların yalnızca merkezden geçen bir kesiti görünür.</p>
+          <p><a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC8115410/" target="_blank" rel="noreferrer">British Society of Echocardiography</a></p>
+          <p><a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC12059746/" target="_blank" rel="noreferrer">Age Differences in Aortic Stenosis</a></p>
+          <p><a href="https://www.heart.org/en/health-topics/heart-valve-problems-and-disease/heart-valve-problems-and-causes/problem-aortic-valve-stenosis" target="_blank" rel="noreferrer">American Heart Association</a></p>
           <p className="shortcuts"><Activity size={15} />Boşluk ile oynatın veya duraklatın. Sol ve sağ oklarla evreyi değiştirin.</p>
         </div>
       </details>

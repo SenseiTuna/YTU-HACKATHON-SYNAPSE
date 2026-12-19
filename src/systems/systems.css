@@ -249,3 +249,29 @@
 @media (max-height:760px) {
   .pr-orientation { display:none; }
 }
+
+/* A compact, independent view of the same reference meshes within a case. */
+.pr-inline { container-type:inline-size; }
+.pr-inline-bar, .pr-inline-bar label { display:flex; gap:12px; align-items:center; min-width:0; }
+.pr-inline-bar { padding:8px 12px; border-bottom:1px solid var(--line); justify-content:space-between; color:var(--muted); font-size:.86rem; }
+.pr-inline-bar label { flex:1; flex-wrap:wrap; gap:8px; }
+.pr-inline-bar select { color:var(--text); flex:1 1 140px; width:100%; min-height:38px; }
+.pr-inline-bar .pr-return { min-height:40px; color:var(--cyan-soft); }
+.pr-inline .pr-body { flex-direction:column; }
+.pr-inline .an-stage { flex:none; height:clamp(380px,52dvh,530px); }
+.pr-inline .pr-panel { width:100%; flex:none; height:clamp(280px,36dvh,400px); min-height:0; max-height:none; padding:12px 16px; border:0; border-top:1px solid var(--line); }
+.pr-inline .pr-guide { margin:0 0 8px; }
+.pr-inline .an-presets { top:10px; }
+.pr-inline .an-tools { bottom:10px; }
+.pr-inline .pr-depth { bottom:68px; }
+.pr-inline .pr-orientation { top:64px; }
+.pr-inline .pr-actions { flex-wrap:wrap; }
+.pr-inline .pr-actions button { flex:1 1 115px; }
+@container (max-width:680px) {
+  .pr-inline .an-stage .an-presets button { padding-inline:clamp(4px,3cqw,12px); }
+  .pr-inline .an-tools button { width:clamp(30px,10cqw,40px); }
+  .pr-inline .an-tools .pr-label-toggle, .pr-inline .pr-plane svg { display:none; }
+  .pr-inline .pr-plane { min-width:0; padding-inline:4px; }
+  .pr-inline-bar { align-items:flex-end; }
+  .pr-inline-bar .pr-return { flex:none; }
+}

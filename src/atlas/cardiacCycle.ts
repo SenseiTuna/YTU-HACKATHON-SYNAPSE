@@ -2,7 +2,7 @@ import type { Phase } from './data.ts';
 
 /** One slowed-down reference cycle. Its duration is independent of a pulse recording. */
 export const cycleDurationMs = 4800;
-const pumpingEnd = 0.42;
+export const pumpingEnd = 0.42;
 
 export interface CardiacCycleClock {
   /** Fraction of the current cycle, from the start of pumping to the end of filling. */

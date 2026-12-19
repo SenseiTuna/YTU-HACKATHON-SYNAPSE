@@ -4,6 +4,7 @@ import { MathUtils, Matrix4, OrthographicCamera, Quaternion, Vector3 } from 'thr
 import { BODY_HEART_CENTER, BODY_HEART_SCALE, buildBody, buildHeartBase } from '../../anatomy/geometry';
 import { heartInteriorAnchors } from '../../anatomy/heartInteriorGeometry';
 import { AORTIC_ANCHORS, AorticModel } from './AorticModel';
+import { leafletLandmark } from './aorticGeometry';
 
 export type SceneOrbit = { yaw: number; pitch: number; zoom: number };
 interface ComparisonSceneProps {
@@ -14,6 +15,7 @@ interface ComparisonSceneProps {
   labels: boolean;
   orbit: SceneOrbit;
   onOrbit: (next: SceneOrbit) => void;
+  onFind?: (mineral:boolean)=>void;
 }
 
 const up = new Vector3(0, 1, 0);
@@ -33,7 +35,7 @@ function orientation(x: number, y: number, z: number) {
 }
 const bodyPose = bodyRotation.clone().multiply(orientation(0.04, 0.02, 1));
 const facePose = orientation(0, 1, 0.003);
-const sidePose = orientation(0.06, 0.32, 1);
+const sidePose = orientation(0.12, 0.58, 1);
 const negativeBodyValve = bodyValve.clone().negate();
 
 function LocatorAnatomy({ approach }: { approach: number }) {
@@ -73,7 +75,7 @@ function LocatorAnatomy({ approach }: { approach: number }) {
 type Annotation = { id: string; label: string; x: number; y: number };
 type Annotations = { width: number; height: number; entries: Annotation[] };
 
-function Framing({ view, orbit, labels, annotate }: Pick<ComparisonSceneProps, 'view' | 'orbit' | 'labels'> & {
+function Framing({ view, orbit, labels, annotate, variant, phase }: Pick<ComparisonSceneProps, 'view' | 'orbit' | 'labels' | 'variant' | 'phase'> & {
   annotate: (result: Annotations) => void;
 }) {
   const { camera, size, invalidate } = useThree();
@@ -88,8 +90,8 @@ function Framing({ view, orbit, labels, annotate }: Pick<ComparisonSceneProps, '
     pose.multiply(new Quaternion().setFromAxisAngle(xAxis, orbit.pitch));
 
     const bodyHeight = Math.max(6.4, 5.0 / aspect) / modelUnit;
-    const faceHeight = Math.max(2.94, 2.88 / aspect);
-    const sideHeight = Math.max(6.02, 3.75 / aspect);
+    const faceHeight = Math.max(2.91, 2.75 / aspect);
+    const sideHeight = Math.max(6.46, 3.75 / aspect);
     const zoomedHeight = bodyHeight * (faceHeight / bodyHeight) ** approach;
     const height = MathUtils.lerp(zoomedHeight, sideHeight, section) / orbit.zoom;
     lens.left = -height * aspect / 2;
@@ -103,14 +105,18 @@ function Framing({ view, orbit, labels, annotate }: Pick<ComparisonSceneProps, '
     invalidate();
 
     if (labels) {
-      const entries = AORTIC_ANCHORS.filter(anchor => anchor.id === 'valva-aortae' || section > 0.70)
+      const anchors = section>.70 ? AORTIC_ANCHORS : [{
+        id:'leaflet', label:variant==='healthy' ? 'Kapak yaprakçığı' : 'Kalsiyum birikimi',
+        position:leafletLandmark(variant,phase).toArray(),
+      }];
+      const entries = anchors
         .map(({ id, label, position }) => {
           const p = new Vector3(...position).project(lens);
           return { id, label, x: (p.x + 1) * size.width / 2, y: (1 - p.y) * size.height / 2 };
         });
       annotate({ width: size.width, height: size.height, entries });
     }
-  }, [annotate, camera, invalidate, labels, orbit.yaw, orbit.pitch, orbit.zoom, size.height, size.width, view]);
+  }, [annotate, camera, invalidate, labels, orbit.yaw, orbit.pitch, orbit.zoom, size.height, size.width, view, variant, phase]);
   return null;
 }
 
@@ -119,19 +125,19 @@ function Labels({ width, height, entries }: Annotations) {
   return <svg width="100%" height="100%" viewBox={`0 0 ${width} ${height}`}
     style={{ position: 'absolute', inset: 0, pointerEvents: 'none', overflow: 'hidden' }} aria-label="Anatomi etiketleri">
     {entries.filter(({ x, y }) => x >= 0 && y >= 0 && x <= width && y <= height).map(({ id, label, x, y }) => {
-      const right = id !== 'valva-aortae';
+      const right = id !== 'valva-aortae' && id!=='leaflet';
       const tx = right ? width - 9 : 9;
-      const ty = id === 'aorta-ascendens' ? 23 : id === 'ventriculus-sinister' ? height - 31
+      const ty = id === 'leaflet' ? height-16 : id === 'aorta-ascendens' ? 49 : id === 'ventriculus-sinister' ? height - 31
         : MathUtils.clamp(y - height * 0.26, width < 460 ? 51 : 23, height - 35);
       const [latin, turkish] = label.split(' (');
       return <g key={id}>
-        <path d={`M ${x} ${y} L ${right ? tx - 15 : tx + 15} ${ty + 19} H ${tx}`}
+        <path d={`M ${x} ${y} L ${right ? tx - 15 : tx + 15} ${id==='leaflet' ? ty-14 : ty + 19} H ${tx}`}
           fill="none" stroke="var(--subtle)" strokeWidth="1" opacity=".78" />
-        <circle cx={x} cy={y} r="2.3" fill="var(--mint)" />
+        <circle cx={x} cy={y} r="4.3" fill="var(--mint)" stroke="var(--stage)" strokeWidth="1.8" />
         <text x={tx} y={ty} textAnchor={right ? 'end' : 'start'}
           fontSize={width < 280 ? 11 : 13} fill="var(--ink)" stroke="var(--stage)"
           strokeWidth="3.1" strokeLinejoin="round" paintOrder="stroke">
-          <tspan fontStyle="italic">{latin}</tspan>
+          <tspan fontStyle={turkish ? 'italic':'normal'}>{latin}</tspan>
           <tspan x={tx} dy="1.15em">{turkish ? '(' + turkish : ''}</tspan>
         </text>
       </g>;
@@ -139,7 +145,7 @@ function Labels({ width, height, entries }: Annotations) {
   </svg>;
 }
 
-export function ComparisonScene({ variant, phase, view, flow, labels, orbit, onOrbit }: ComparisonSceneProps) {
+export function ComparisonScene({ variant, phase, view, flow, labels, orbit, onOrbit, onFind }: ComparisonSceneProps) {
   const surface = useRef<HTMLDivElement>(null);
   const liveOrbit = useRef(orbit);
   const pointers = useRef(new Map<number, { x: number; y: number }>());
@@ -180,23 +186,26 @@ export function ComparisonScene({ variant, phase, view, flow, labels, orbit, onO
       });
     }
   }
-  return <div ref={surface} style={{ position: 'relative', width: '100%', height: '100%', touchAction: 'none', cursor: 'grab' }}
+  return <div ref={surface} style={{ position: 'relative', width: '100%', height: '100%', touchAction: 'none', cursor: onFind?'crosshair':'grab' }}
     onPointerDown={event => {
       if (event.button !== 0) return;
-      event.currentTarget.setPointerCapture(event.pointerId);
+      // Keep the click target inside R3F's event surface while the orbit handler
+      // still receives the captured pointer through normal event bubbling.
+      if (event.target instanceof Element) event.target.setPointerCapture(event.pointerId);
       pointers.current.set(event.pointerId, { x: event.clientX, y: event.clientY });
     }}
     onPointerMove={move} onLostPointerCapture={event => pointers.current.delete(event.pointerId)}
     onPointerUp={event => pointers.current.delete(event.pointerId)} onPointerCancel={event => pointers.current.delete(event.pointerId)}>
     <Canvas orthographic frameloop="demand" dpr={[1, 1.6]} gl={{ antialias: true, alpha: true }}
       camera={{ manual: true, near: 0.1, far: 400, position: [0, 0, 170] }}>
-      <Framing view={view} orbit={orbit} labels={labels} annotate={setAnnotations} />
+      <Framing view={view} orbit={orbit} labels={labels} annotate={setAnnotations} variant={variant}
+        phase={labels && view<1.7 ? phase : 0} />
       <hemisphereLight args={['#eff9ff', '#444363', 1.05]} />
       <directionalLight position={[-3.4, 6.4, 4.1]} color="#fff7ee" intensity={2.0} />
       <directionalLight position={[4, 3, -2]} color="#c5cdfa" intensity={1.35} />
       <directionalLight position={[-1, -1.8, 3]} color="#a4d3dc" intensity={0.36} />
       <LocatorAnatomy approach={MathUtils.smoothstep(view, 0, 1)} />
-      <AorticModel variant={variant} phase={phase} flow={flow} section={MathUtils.smoothstep(view, 1, 2)} />
+      <AorticModel variant={variant} phase={phase} flow={flow} section={MathUtils.smoothstep(view, 1, 2)} onFind={onFind} />
     </Canvas>
     {labels && <Labels {...annotations} />}
   </div>;

@@ -4,6 +4,16 @@
 
 Vitruvian is an interactive anatomy and disease atlas built by Synapse for the YTU Startup House & Meta Student Hackathon. This development branch covers 40 organs, tissues and regions and 81 clinical cases across 16 anatomical systems and four clinical fields. There are 35 animated disease models. The other 46 cases open with the corresponding anatomy and clinical reading. The atlas, measurement viewer and Meta Llama–powered health assistant are available in Turkish and English. [Production order for the new models](ATLAS-KAPSAMI/URETIM-SIRASI.txt)
 
+## Compare anatomy in the Disease Atlas
+
+[Explore aortic stenosis](https://senseituna.github.io/YTU-HACKATHON-SYNAPSE/anatomi-onizleme/en/#atlas/aortic) · [Open the flow cutaway](https://senseituna.github.io/YTU-HACKATHON-SYNAPSE/anatomi-onizleme/en/#atlas/aortic?sahne=aortic-valve)
+
+Compare the openings at peak systole. Choose **Find the deposit** and tap a calcific nodule on the stenotic valve. Choose **Flow** and **Play the heartbeat** to follow blood leaving the left ventricle. The schematic and 3D animation share a phase. You can pause or change the phase from either view.
+
+Select **Normal anatomy** in [22 cases](src/systems/caseReferences.ts) to inspect the corresponding region without leaving the case. Try the right lower lobe in [pneumonia](https://senseituna.github.io/YTU-HACKATHON-SYNAPSE/anatomi-onizleme/en/#atlas/organ/lungs/pneumonia) or the renal pelvis in [kidney stones](https://senseituna.github.io/YTU-HACKATHON-SYNAPSE/anatomi-onizleme/en/#atlas/organ/kidneys/kidney-stone). Highlighted structures show through overlying tissue. Remove layers, adjust a cut plane or choose **Disease model** to reopen the animation at its starting view.
+
+The new animation depicts calcific stenosis of a three-leaflet valve. The [model notes](src/models/aortic/README.md) give anatomical references and limitations. This illustration contains no patient data and cannot provide clinical measurements. Other animations and the silent recordings are unchanged.
+
 ## 3D anatomy preview
 
 [Open the 3D anatomy preview](https://senseituna.github.io/YTU-HACKATHON-SYNAPSE/anatomi-onizleme/en/#anatomi) · [Explore the internal organs](https://senseituna.github.io/YTU-HACKATHON-SYNAPSE/anatomi-onizleme/en/#anatomi?model=female&view=organs)
