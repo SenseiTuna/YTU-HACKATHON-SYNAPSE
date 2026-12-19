@@ -431,6 +431,9 @@ export default function Console() {
           <h1>{atlas ? 'Patoloji ve Hastalık Atlası' : 'Dolaşım telemetrisi'}</h1></div>
         <div className="console-head-actions">
           <AtlasSearch />
+          <AssistantTerminal key={(account?.id ?? 'guest') + '/' + recordRevision} caseId={modelId}
+            caseName={caseName} account={account} launch={assistantLaunch}
+            telemetry={!atlas && useRecord ? summary : undefined} onTelemetryFocus={focusTelemetry} onSceneControl={controlScene} />
           {!atlas && <div className="source-state"><Wifi size={16} /><div><strong>{uploaded ? 'Dosya kaydı etkin' : 'Saat bağlantısı yok'}</strong>
             <span title={file}>{uploaded ? file : 'Yerel tarama konsolu'}</span></div></div>}
         </div>
@@ -559,9 +562,6 @@ export default function Console() {
       </div>
       <footer className="console-footer"><span><Activity size={14} /> Vitruvian v2.4</span><span>Tarayıcıda işlenen ölçümler</span></footer>
     </main>
-    <AssistantTerminal key={(account?.id ?? 'guest') + '/' + recordRevision} caseId={modelId}
-      caseName={caseName} account={account} launch={assistantLaunch}
-      telemetry={!atlas && useRecord ? summary : undefined} onTelemetryFocus={focusTelemetry} onSceneControl={controlScene} />
     {dialog && <DataDialog close={() => setDialog(false)} onLoad={(data, name, review) => {
       setRecordRevision(value => value + 1); setAutomaticReview(review);
       setSamples(data); setUseRecord(true); setTelemetryFocus(undefined); setFile(name); setCursor(data.length - 1); setDialog(false); window.location.hash = 'telemetri';

@@ -4,6 +4,7 @@
   display: flex; flex-direction: column; box-shadow: 0 12px 44px var(--shadow);
 }
 .assistant-terminal[data-open="false"] { width: auto; }
+.assistant-dismiss { display: none; }
 .assistant-header { display: flex; align-items: center; background: var(--surface-raised); }
 .assistant-header > .assistant-toggle { min-width: 0; }
 .assistant-expand { flex: none; margin-inline-end: 6px; }
@@ -64,11 +65,23 @@
 @media (min-width: 601px) and (max-width: 850px) {
   .hud-controls > .review-panel { grid-column: 1 / -1; }
 }
-@media (max-width: 1099px) {
+@media (max-width: 1099px), (pointer: coarse) {
+  /* Keep the launcher in the toolbar and leave its slot intact while chat floats. */
+  .console-head-actions .assistant-terminal[data-open="false"] {
+    position: static; flex: none; box-shadow: none;
+  }
+  .assistant-dismiss, .assistant-terminal[data-open="false"] .assistant-toggle {
+    display: flex; align-items: center; justify-content: center; gap: 8px;
+    font: inherit; min-height: 42px; padding: 0 12px; white-space: nowrap;
+    background: var(--surface-raised); color: var(--cyan-soft);
+  }
+  .assistant-dismiss { min-height: 44px; border: 1px solid var(--cyan); background: var(--cyan-wash); }
+  .assistant-terminal[data-open="false"] .assistant-toggle > svg:last-child { display: none; }
+  .console-head-actions .atlas-search-trigger { min-height: 44px; }
   .assistant-terminal[data-open="true"] { max-height: min(560px, 52dvh); }
   .assistant-terminal[data-open="true"][data-expanded="true"] { max-height: min(680px, 80dvh); }
 }
-@media (min-width: 1100px) {
+@media (min-width: 1100px) and (not (pointer: coarse)) {
   .assistant-terminal[data-open="true"] { width: var(--assistant-width); }
   .assistant-resize {
     position: absolute;
@@ -83,8 +96,19 @@
   .assistant-resize:hover, .assistant-resize:focus-visible { color: var(--cyan-soft); }
   .assistant-expand { display: none; }
 }
+@media (max-width: 850px) {
+  .console .console-head { align-items: start; flex-direction: column; gap: 12px; }
+  .console .console-head-actions { width: 100%; justify-content: start; gap: 8px; }
+}
 @media (max-width: 600px) {
   .review-panel { grid-row: 3; }
   .assistant-form textarea { font-size: 16px; }
-  .console { padding-bottom: 58px; }
+  .console .console-head-actions { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); }
+  .console .console-head-actions .source-state { grid-column: 1 / -1; width: 100%; border: 0; padding: 0; }
+  .console-head-actions .source-state > div { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px; }
+  .console .console-head-actions .source-state strong { margin: 0; }
+  .console-head-actions .atlas-search-trigger, .assistant-dismiss,
+  .assistant-terminal[data-open="false"] .assistant-toggle {
+    padding-inline: 4px; gap: 5px; font-size: clamp(.78rem,3.65vw,.9rem);
+  }
 }

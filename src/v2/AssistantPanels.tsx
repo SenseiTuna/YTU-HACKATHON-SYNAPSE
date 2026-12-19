@@ -469,12 +469,17 @@ export function AssistantTerminal({ caseId, caseName, telemetry, launch, account
     }
   }
 
-  return <section className="hud-panel assistant-terminal" aria-labelledby="assistant-title" id="assistant-terminal"
+  return <>
+    {open && <button className="assistant-dismiss" type="button" aria-controls="assistant-panel"
+      aria-label={english ? 'Close chat' : 'Sohbeti kapat'} onClick={()=>setOpen(false)}>
+      <X size={17}/><span>Sağlık Asistanı</span>
+    </button>}
+    <section className="hud-panel assistant-terminal" aria-labelledby="assistant-title" id="assistant-terminal"
     data-open={open} data-expanded={expanded} style={{ '--assistant-width': width + 'px' } as CSSProperties}
     onKeyDown={event => {
       if (event.key !== 'Escape' || !open) return;
       setOpen(false);
-      toggle.current?.focus();
+      toggle.current?.focus({preventScroll:true});
     }}>
     {open && <div className="assistant-resize" role="separator" tabIndex={0} aria-orientation="vertical" aria-controls="assistant-panel"
       aria-label="Asistan paneli genişliği" aria-valuemin={minimumPanelWidth} aria-valuemax={maximumPanelWidth} aria-valuenow={width}
@@ -568,5 +573,6 @@ export function AssistantTerminal({ caseId, caseName, telemetry, launch, account
       </form> : <p role="status">Asistan bağlantısı henüz yapılandırılmadı. Vaka kaynaklarını klinik açıklamanın altında bulabilirsin.</p>}
       </>}
     </div>}
-  </section>;
+    </section>
+  </>;
 }
