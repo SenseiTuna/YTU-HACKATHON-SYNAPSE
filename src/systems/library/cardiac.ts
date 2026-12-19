@@ -26,8 +26,8 @@ const greatVessels = book('Anatomy, Thorax, Heart Great Vessels',547680);
 const arteries = book('Anatomy, Thorax, Heart Arteries',470522);
 const veins = book('Anatomy, Thorax, Heart Veins',549786);
 const originGap = [
-  'Bu modelde sağ koroner arter ile çıkan aort arasında boşluk var.',
-  'This model has a gap between the right coronary artery and the ascending aorta.',
+  'Kaynakta sağ koroner arter ile çıkan aort arasında boşluk var. Bağlantı rehberi temsilîdir.',
+  'The source has a gap between the right coronary artery and the ascending aorta. The guide is illustrative.',
 ];
 
 const heart: Practical = {
