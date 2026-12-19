@@ -79,6 +79,11 @@ html:has(.welcome-track), body:has(.welcome-track) {
 }
 
 .welcome-header a:hover, .welcome-footer button:hover { color: var(--welcome-ink); }
+
+@media (max-width: 30rem) {
+  .welcome-brand span { display: none; }
+  .welcome-header nav a { font-size: .87rem; }
+}
 .welcome-screen :is(a, button):focus-visible, .welcome-display:focus-visible {
   outline: 2px solid var(--welcome-focus);
   outline-offset: 5px;

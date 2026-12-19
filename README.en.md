@@ -4,6 +4,16 @@
 
 Vitruvian is an interactive anatomy and disease atlas built by Synapse for the YTU Startup House & Meta Student Hackathon. This development branch covers 40 organs, tissues and regions and 81 clinical cases across 16 anatomical systems and four clinical fields. There are 35 animated disease models. The other 46 cases open with the corresponding anatomy and clinical reading. The atlas, measurement viewer and Meta Llama–powered health assistant are available in Turkish and English. [Production order for the new models](ATLAS-KAPSAMI/URETIM-SIRASI.txt)
 
+## 3D anatomy preview
+
+Run this branch locally and choose **3D Anatomy** from the welcome screen or open `#anatomi`. The links above point to the published version.
+
+Choose a reference body and a view. Select a system name to isolate it, or use the eye controls to combine layers. Drag to rotate, scroll to zoom, and use the hand tool to pan. Select a structure on the model or search for **heart**, **brain**, **left kidney**, or **FMA7088**. Mapped organs link to the corresponding atlas and cases.
+
+The [Human-Atlas](https://github.com/slorksmo/Human-Atlas/tree/5bb5713aab18d7fe9380c3339eb09f173491ea06) male reference has 2,234 parts in 15 layers, and the female reference has 1,220 parts in 18 layers. Coverage differs. The male lung view shows bronchial and vascular trees. The female reference also has lung surfaces. Supplemental bones in the female view come from the male model, and supplemental leg muscles come from another female reference. The preview has not been clinically validated for diagnosis or surgical planning.
+
+Geometry and [credits](public/anatomy/credits.txt) are bundled locally. To rebuild from the [pinned upstream data](scripts/anatomy-source.json), run `node scripts/pack-anatomy.mjs`. To verify the viewer, run `npm test`, then `npm run build:site` and `npx playwright test tests/browser/anatomySystems.spec.ts`.
+
 ## Explore
 
 - Select an organ in the hologram to see its function, anatomy, and related conditions. Drag to rotate, scroll to zoom, and pan vertically when zoomed in.

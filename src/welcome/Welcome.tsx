@@ -124,6 +124,7 @@ export default function Welcome() {
           <span>Vitruvian</span>
         </div>
         <nav aria-label={copy.navigation}>
+          <a href="#anatomi">{english ? '3D Anatomy' : '3B Anatomi'}</a>
           <a href="#telemetri">{copy.telemetry}</a>
           <a href={languageUrl(language)} hrefLang={language} lang={language}
             onClick={() => rememberLanguage(language)}>{english ? 'Türkçe' : 'English'}</a>

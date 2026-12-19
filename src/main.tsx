@@ -6,6 +6,7 @@ import { english, languageUrl, useEnglishEntry } from './v2/locale';
 
 const Console = lazy(() => import('./v2/Console'));
 const Welcome = lazy(() => import('./welcome/Welcome'));
+const Systems = lazy(() => import('./systems/Systems'));
 const welcomeTitle = document.title;
 
 function watchLocation(update: () => void) {
@@ -17,18 +18,19 @@ function watchLocation(update: () => void) {
   };
 }
 
-function isWelcome() {
+function currentPage() {
+  if (window.location.hash.split('?')[0] === '#anatomi') return 'systems';
   const query = new URLSearchParams(window.location.search);
-  return !window.location.hash && !query.has('code') && !query.has('error') && !query.has('error_code');
+  return !window.location.hash && !query.has('code') && !query.has('error') && !query.has('error_code') ? 'welcome' : 'console';
 }
 
 function Entry() {
-  const welcome = useSyncExternalStore(watchLocation, isWelcome);
+  const page = useSyncExternalStore(watchLocation, currentPage);
   useLayoutEffect(() => {
-    if (welcome) document.title = welcomeTitle;
-  }, [welcome]);
+    if (page === 'welcome') document.title = welcomeTitle;
+  }, [page]);
   return <Suspense fallback={<p role="status">{english ? 'Loading Vitruvian…' : 'Vitruvian yükleniyor…'}</p>}>
-    {welcome ? <Welcome /> : <Console />}
+    {page === 'welcome' ? <Welcome /> : page === 'systems' ? <Systems /> : <Console />}
   </Suspense>;
 }
 

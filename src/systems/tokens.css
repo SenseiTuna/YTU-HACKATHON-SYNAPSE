@@ -1,0 +1,19 @@
+/* Hallmark · v2.0.0 · scope: app · shape: app screen · theme: custom · entry: Vitruvian systems */
+/* Hallmark · pre-emit critique: P4 H5 E4 S5 R4 V3 · weakest: V, keep the console palette but give the model the whole workspace. */
+:root {
+  --an-edge: #314a5a;
+  --an-ground: #04090f;
+  --an-center: #152d3e;
+  --an-ink: #e9f5fa;
+  --an-steel: #aec4d0;
+  --an-fade: rgb(11 22 32 / 94%);
+  --an-elevation: rgb(1 6 10 / 32%);
+  --an-wire: #83bbc9;
+  --an-mark: #7bfbec;
+  --an-dot: rgb(178 220 235 / 12%);
+  --an-glass: rgb(5 11 18 / 84%);
+  --an-active: #173e46;
+  --an-dim: rgb(5 9 16 / 60%);
+  --an-panel: 284px;
+  --an-radius: 6px;
+}

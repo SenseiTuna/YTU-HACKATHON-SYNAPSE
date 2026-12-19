@@ -378,6 +378,7 @@ export default function Console() {
         <nav className="command-tabs" aria-label="Çalışma modu">
           <a href="#telemetri" aria-current={!atlas ? 'page' : undefined}><Activity size={17} /> <span>Canlı telemetri ve saat</span></a>
           <a href="#atlas" aria-current={atlas ? 'page' : undefined}><Layers3 size={17} /> <span>Hastalık Atlası</span></a>
+          <a href="#anatomi"><ScanLine size={17} /><span>{english ? '3D Anatomy' : '3B Anatomi'}</span></a>
         </nav>
         <div className="command-status">
           <span><i aria-hidden="true" /> Sistem çevrimiçi</span>

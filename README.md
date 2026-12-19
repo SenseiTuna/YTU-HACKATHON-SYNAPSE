@@ -4,6 +4,18 @@
 
 Vitruvian, Synapse ekibinin YTU Startup House & Meta Student Hackathon için geliştirdiği etkileşimli anatomi ve hastalık atlasıdır. Bu geliştirme dalında 16 anatomik sistem ve dört klinik alan üzerinden 40 organ, doku veya bölge ve 81 klinik vaka incelenebilir. 35 vakanın animasyonlu modeli vardır. Diğer 46 vakanın klinik açıklamaları ilgili organla birlikte açılır. Atlas, ölçüm görselleştirmesi ve Meta Llama destekli sağlık asistanı Türkçe ve İngilizce kullanılabilir. [Yeni modellerin üretim sırası](ATLAS-KAPSAMI/URETIM-SIRASI.txt)
 
+## 3B anatomi denemesi
+
+Bu dalı yerelde çalıştırıp karşılama ekranında **3B Anatomi** bağlantısını aç veya adresin sonuna `#anatomi` ekle. Canlı bağlantılar yayımlanmış sürüme gider.
+
+- **Gövde**, **Tüm vücut**, **İç organlar** veya **Baş** görünümünü seç. Erkek gövdesinin sağ yarısında kasları, sol yarısında alttaki yapıları görebilirsin.
+- Bir sistemin adına basarak onu tek başına incele. Göz düğmeleriyle katmanları birleştir. Modeli sürükleyerek döndür, tekerlekle yakınlaş ve el aracıyla kaydır.
+- Modelde bir parçaya bas veya **kalp**, **aort kapağı**, **beyin**, **sol böbrek** ya da **FMA7088** ara. İlgili atlas kaydı varsa açıklamasını ve bağlantılı vakalarını açabilirsin. Birçok küçük dal ve alt yapı özgün İngilizce adıyla aranabilir.
+
+[Human-Atlas](https://github.com/slorksmo/Human-Atlas/tree/5bb5713aab18d7fe9380c3339eb09f173491ea06) üzerinden hazırlanmış erkek referansı 15 katmanda 2.234, kadın referansı 18 katmanda 1.220 seçilebilir parça içerir. Bir organ birden çok parçadan oluşabilir. Referanslar farklı kapsam ve anatomik ayrıntıya sahiptir. Örneğin erkek modelinde akciğerlerin bronş ve damar ağaçları, kadın modelinde lobların yüzeyleri de gösterilir. Kadın görünümündeki ek kemikler erkek modelinden, ek bacak kasları başka bir kadın referansından uyarlanmıştır. Bu deneme klinik olarak doğrulanmış bir tanı veya ameliyat planlama aracı değildir.
+
+Geometriler [kaynakları ve atıfları](public/anatomy/credits.txt) ile depoda bulunur. Uygulama çalışırken harici model sunucusu gerekmez. İsteğe bağlı olarak `node scripts/pack-anatomy.mjs` ile [sabitlenmiş sürümü](scripts/anatomy-source.json) yeniden paketleyebilirsin. İlk çalıştırmada betik kaynak dosyalarını indirip doğrular. Testler için `npm test`, ardından `npm run build:site` ve `npx playwright test tests/browser/anatomySystems.spec.ts` çalıştır.
+
 ## Atlası keşfet
 
 - **Hologramda organa tıkla.** Organın görevini, anatomik yapılarını ve ilişkili hastalıkları gör. Sürükleyerek döndür, tekerlekle yakınlaş ve yakın görünümde kamerayı dikey kaydır.
