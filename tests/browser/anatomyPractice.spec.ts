@@ -29,7 +29,7 @@ test('a structure links to practical anatomy and preserves the atlas selection',
 });
 
 test('all practical answers are clickable in a blind round, without downloading the full body',async({page})=>{
-  test.setTimeout(220000);
+  test.setTimeout(30000 + practicals.reduce((sum,p)=>sum+2800*p.items.length,0));
   const errors:string[]=[];
   page.on('pageerror',err=>errors.push(err.message));
   page.on('console',msg=>{if(msg.type()==='error')errors.push(msg.text())});

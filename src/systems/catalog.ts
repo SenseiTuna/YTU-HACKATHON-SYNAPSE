@@ -168,7 +168,7 @@ export function buildTargets(catalog: Catalog) {
   return targets;
 }
 
-export function searchIndex(targets: Target[], parts: Map<string, Part>) {
+export function searchIndex(targets: Target[], parts: Map<string, Part>, extra = new Map<string,string[]>()) {
   const aliases: Record<string,string[]> = {
     lungs:['akciğer','lung','pulmones'], brain:['beyin','encephalon'], heart:['kalp','cor'],
     kidney:['böbrekler','kidneys','ren'], 'aortic valve':['aort kapağı','valva aortae'],
@@ -176,7 +176,8 @@ export function searchIndex(targets: Target[], parts: Map<string, Part>) {
   };
   const rows = targets.map(t => {
     const concept = parts.get(t.id)?.conceptId ?? '';
-    return { t, keys: [t.name, nameOf(t.name, false), t.id, concept,...(aliases[t.name.toLowerCase()] ?? [])].map(normalize) };
+    return { t, keys: [t.name, nameOf(t.name, false), t.id, concept,...(aliases[t.name.toLowerCase()] ?? []),
+      ...(extra.get(t.id) ?? [])].map(normalize) };
   });
   return (query: string) => {
     const q = normalize(query);

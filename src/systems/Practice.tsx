@@ -1,22 +1,21 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import {
   ArrowLeft, ArrowUpRight, BookOpen, Check, ChevronLeft, ChevronRight, CircleHelp, Eye, EyeOff,
-  Hand, Layers3, Lightbulb, Minus, Plus, RotateCcw, ScanLine, Tags, Target,
+  Hand, Layers3, Lightbulb, Minus, Plus, RotateCcw, ScanLine, Tags, Target, Columns2, LocateFixed,
 } from 'lucide-react';
 import { english } from '../v2/locale';
 import { makeScene, type Section } from './scene';
 import { fetchBundle, readSpecimen } from './geometry';
 import { practicals, type Aspect, type Bilingual, type Practical, type Structure } from './practicals';
-import type { Body, Target as AnatomyTarget } from './catalog';
 import type { CaseReference } from './caseReferences';
 
 const t = (tr:string,en:string) => english ? en : tr;
 const local = (pair:Bilingual) => pair[english ? 1 : 0];
+const jointBounds:Partial<Record<string,string[]>>={
+  knee:['HRAF0397','HRAF0904','HRAF0908','HRAF0909','HRAF0929'],
+  elbow:['FJ1485','FJ1505','FJ1474','FJ1516'],
+};
 export const studyLink = (station=practicals[0]) => '#anatomi?study=' + station.id;
-export function studyFor(body:Body, target:AnatomyTarget) {
-  const matches = practicals.filter(p=>p.body===body && p.items.some(s=>s.ids.some(id=>target.elements.includes(id))));
-  return matches[0] ?? (target.organ && practicals.find(p=>p.organ===target.organ || p.items.some(i=>i.organ===target.organ)));
-}
 const aspects: [Aspect,string][] = [
   ['front',t('Ön','Front')], ['back',t('Arka','Back')], ['right',t('Sağ','Right')], ['left',t('Sol','Left')], ['superior',t('Üst','Top')],
 ];
@@ -41,6 +40,7 @@ export function Practice({station,assets,reference}:{station:Practical; assets:s
   const tip = useRef<HTMLDivElement>(null);
   const pinGroup = useRef<HTMLDivElement>(null);
   const [labelled,setLabelled]=useState(true);
+  const [clearEye,setClearEye]=useState(true);
   const panel = useRef<HTMLElement>(null);
   const scene = useRef<ReturnType<typeof makeScene> | null>(null);
   const onPick = useRef<(id:string)=>void>(()=>{});
@@ -50,6 +50,8 @@ export function Practice({station,assets,reference}:{station:Practical; assets:s
   const [layers,setLayers] = useState(new Set<string>());
   const [side,setSide] = useState<Aspect|'other'>(station.aspect ?? 'front');
   const [pose,setPose] = useState({side:station.aspect ?? 'front'});
+  const joint=jointBounds[station.id];
+  const [close,setClose]=useState(Boolean(joint));
   const [pan,setPan] = useState(false);
   const [plane,setPlane] = useState<Section>('off');
   const [distance,setDistance] = useState(50);
@@ -63,6 +65,7 @@ export function Practice({station,assets,reference}:{station:Practical; assets:s
   const finished = session && question===undefined;
   const asking = !!session && !finished && !session.result;
   const active = items[current];
+  const eyeView=station.id==='eye-female' && !session && !active && !solo && plane==='off' && !hidden.size;
   const selected = useMemo(()=>new Set(emphasize || solo ? active?.ids : []),[active,emphasize,solo]);
   const step = (side:Aspect) => setPose({side});
   const byId = useMemo(()=>new Map(items.flatMap((s,i)=>s.ids.map(id=>[id,i] as const))),[items]);
@@ -79,6 +82,7 @@ export function Practice({station,assets,reference}:{station:Practical; assets:s
     setPlane('off');
     setDistance(50);
     setPan(false);
+    setClose(false);
     step(item?.aspect ?? station.aspect ?? 'front');
     if (panel.current) panel.current.scrollTop = 0;
   }
@@ -123,6 +127,7 @@ export function Practice({station,assets,reference}:{station:Practical; assets:s
       const i=byId.get(id);
       if (i===undefined) return;
       if (session) { answer(i); return; }
+      setClose(false);
       setCurrent(i);
       setEmphasize(true);
       if (panel.current) panel.current.scrollTop=0;
@@ -162,10 +167,13 @@ export function Practice({station,assets,reference}:{station:Practical; assets:s
       const element=pinGroup.current?.children[i] as HTMLElement | undefined;
       return element && (!active || i===current) ? [{element,ids}] : [];
     });
-    scene.current?.show({layers,selected,hidden,isolate:solo,split:false,labels:labelled && !session && plane==='off',study:true},[], pins);
-  },[ready,layers,selected,hidden,solo,labelled,session,plane,current,active,items]);
+    scene.current?.show({layers,selected,hidden,isolate:solo,split:false,labels:labelled && !session && plane==='off',
+      study:true,clearCornea:eyeView && clearEye},[], pins);
+  },[ready,layers,selected,hidden,solo,labelled,session,plane,current,active,items,eyeView,clearEye]);
   useLayoutEffect(()=>{ scene.current?.section(plane,distance/100); },[ready,plane,distance,hidden,solo,selected]);
-  useLayoutEffect(()=>{ if (ready) scene.current?.fit('fit', pose.side); },[ready,pose,solo]);
+  useLayoutEffect(()=>{
+    if (ready) scene.current?.fit('fit', pose.side, close && !solo && !session ? (active?.ids ?? joint) : undefined);
+  },[ready,pose,solo,close,joint,close ? active : undefined,Boolean(session)]);
   useLayoutEffect(()=>{ scene.current?.pan(pan); },[pan,ready]);
 
   const organ=active?.organ ?? station.organ;
@@ -188,7 +196,10 @@ export function Practice({station,assets,reference}:{station:Practical; assets:s
           const region=practicals.find(s=>s.id===e.target.value)!;
           location.hash=studyLink(region)+(returnHash?'&from='+encodeURIComponent(namedReturn):'');
         }}>
-          {practicals.map(s=><option key={s.id} value={s.id}>{local(s.title)}</option>)}
+          {(['male','female'] as const).map(body=><optgroup key={body}
+            label={body==='male'?t('Erkek referansı','Male reference'):t('Kadın referansı','Female reference')}>
+            {practicals.filter(s=>s.body===body).map(s=><option key={s.id} value={s.id}>{local(s.title)}</option>)}
+          </optgroup>)}
         </select>
       </label>
       <div className="an-switch pr-modes">
@@ -241,7 +252,7 @@ export function Practice({station,assets,reference}:{station:Practical; assets:s
       <aside className="an-details pr-panel" ref={panel} aria-label={reference ? t('Referans anatomi','Reference anatomy') : t('Anatomi pratiği','Anatomy practice')}>
         {reference && <p className="pr-guide">{active && emphasize && !solo
           ? t('Normal anatomi. Seçilen yapı, önündeki dokuların içinden görünür. Gerçek derinliği görmek için “Öne çıkar”ı kapat.','Normal anatomy. The highlighted structure shows through overlying tissues. Turn off Highlight to see its true depth.')
-          : t('Normal anatomi gösteriliyor. Hastalığa bağlı değişiklikleri görmek için hastalık modeline dön.','This view shows normal anatomy. Return to the disease model to see the pathological changes.')}</p>}
+          : t('Seçilen bölgenin referans anatomisi gösteriliyor. Bu görünümde hastalık bulgusu işaretlenmez.','This reference shows the selected region. No disease findings are marked in this view.')}</p>}
         {session ? <div className="pr-exam" aria-live="polite">
           {finished ? <>
             <h2>{t('Tur tamamlandı','Round complete')}</h2>
@@ -280,6 +291,11 @@ export function Practice({station,assets,reference}:{station:Practical; assets:s
           <div className="pr-step">
             <span>{active ? t('Yapı','Structure')+' '+(current+1)+' / '+items.length : t('Bölgeyi incele','Explore the region')}</span>
             <div>
+              {eyeView && <button className="pr-target" aria-pressed={clearEye} onClick={()=>setClearEye(!clearEye)}>
+                {t('Saydam kornea','Clear cornea')}</button>}
+              {(active || joint) && <button className="pr-target" disabled={solo} aria-pressed={close && !solo}
+                onClick={()=>{setClose(!close);step(side==='other'?pose.side:side);}}>
+                <LocateFixed size={16}/>{close && !solo ? t('Tümü','Fit all') : t('Odakla','Focus')}</button>}
               <button aria-label={t('Önceki yapı','Previous structure')} disabled={current<0} onClick={()=>view(current-1)}><ChevronLeft size={17}/></button>
               <button aria-label={t('Sonraki yapı','Next structure')} onClick={()=>view((current+1)%items.length)}><ChevronRight size={17}/></button>
             </div>
@@ -304,6 +320,11 @@ export function Practice({station,assets,reference}:{station:Practical; assets:s
             <p>{local(station.intro)}</p>
             <p className="pr-guide">{t('Bir yapıya dokun veya listeden seç. Üstteki dokuları göz simgesiyle kaldır.','Tap a structure or choose it below. Use the eye icons to remove overlying tissue.')}</p>
           </>}
+          {!reference && station.organ==='heart' && <a className="pr-cases"
+            href={'#anatomi?compare='+(active?.latin.includes('mitral')?'mitral':active?.latin.includes('coronari')?'infarction':'aortic')+
+              '&from='+encodeURIComponent(location.hash)}>
+            {t('Sağlıklı kalple karşılaştır','Compare with a healthy heart')}<Columns2 size={16}/>
+          </a>}
           <div className="pr-structures">
             <div className="pr-step">
               <h3>{t('Yapılar','Structures')}</h3>

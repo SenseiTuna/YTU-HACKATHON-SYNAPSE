@@ -1,4 +1,4 @@
-import { useSyncExternalStore, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { lazy, Suspense, useSyncExternalStore, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import {
   Activity, BookOpen, ArrowUpRight, Box, Check, ChevronRight, Crosshair, Eye, EyeOff, Hand, Info,
   Languages, Layers3, Minus, Moon, Orbit, Plus, RotateCcw, ScanLine, Search, Sun, Tags, X,
@@ -8,18 +8,21 @@ import { organCases, organs } from '../v2/organCatalog';
 import { buildTargets, layers, nameOf, presetLayers, searchIndex, type Body, type Catalog, type Layer,
   type Part, type Preset, type Target } from './catalog';
 import { fetchBundle, loadLayer, previewLayers, readSpecimen } from './geometry';
+import { anatomyAssets as assets } from './assets';
 import { boxFor, makeScene, type Pin } from './scene';
 import { Vector3 } from 'three';
 import '../v2/hud.css';
 import './systems.css';
-import { Practice, studyLink, studyFor } from './Practice';
+import { Practice, studyLink } from './Practice';
+import { counterpart, hiddenInOverview, studyFor, studyTerms } from './library/references';
 import { practicals } from './practicals';
+import { isComparison } from './heartCycle';
+const HeartComparison=lazy(()=>import('./HeartComparison'));
 
 const tr = (turkish: string, en: string) => english ? en : turkish;
 const label = (l: Layer) => english ? l.en : l.tr;
 const name = (t: Target | Part) => nameOf(t.name, english);
 const count = (n: number) => n.toLocaleString(formatLocale);
-const assets = import.meta.env.BASE_URL + 'anatomy/';
 const views: [Preset,string][] = [
   ['torso',tr('Gövde','Torso')], ['body',tr('Tüm vücut','Full body')],
   ['organs',tr('İç organlar','Organs')], ['head',tr('Baş','Head')],
@@ -70,10 +73,12 @@ function Inspector({body,target, part, isolated, onFocus, onClose}: {
   const system = layers.find(l => l.id === part?.system);
   const title = name(target);
   const study = studyFor(body, target);
+  const term = study?.items.find(item=>item.ids.includes(target.id));
   return <section className="an-details" aria-label={tr('Seçili yapı','Selected structure')}>
     <button className="an-close" onClick={onClose} aria-label={tr('Seçimi kaldır','Clear selection')}><X size={19}/></button>
     <small>{system ? label(system) : count(target.elements.length) + tr(' parça',' parts')}</small>
     <h2>{title}</h2>
+    {term && term.ids.length===1 && <div className="pr-latin" lang="la">{term.latin}</div>}
     {!english && title.toLowerCase() !== target.name.toLowerCase() && <div className="an-original" lang="en">{target.name}</div>}
     <div className="an-code">{part?.conceptId || target.id}</div>
     {body === 'male' && target.organ === 'lungs' && <p className="an-note">{tr(
@@ -120,7 +125,7 @@ function Viewer({body, catalog, setBody}: {body: Body; catalog: Catalog; setBody
   const available = useMemo(() => systems.map(l => l.id), [systems]);
   const parts = useMemo(() => new Map(catalog.parts.map(p => [p.id,p])), [catalog]);
   const targets = useMemo(() => buildTargets(catalog), [catalog]);
-  const search = useMemo(() => searchIndex(targets,parts),[targets,parts]);
+  const search = useMemo(() => searchIndex(targets,parts,studyTerms(body)),[targets,parts,body]);
   const results = useMemo(() => search(query), [query,search]);
   const [preset, setPreset] = useState<Preset>(() => views.find(v => v[0] === initial().get('view'))?.[0] ?? 'torso');
   const [active, setActive] = useState(() => {
@@ -129,7 +134,11 @@ function Viewer({body, catalog, setBody}: {body: Body; catalog: Catalog; setBody
   });
   const [custom, setCustom] = useState(() => initial().has('layers'));
   const [fitLayers, setFitLayers] = useState(() => initial().has('layers'));
-  const [target, setTarget] = useState<Target | undefined>(() => targets.find(t => t.id === initial().get('part')));
+  const [target, setTarget] = useState<Target | undefined>(() => {
+    const params=initial();
+    return targets.find(t => t.id === params.get('part')) ??
+      counterpart(targets,parts,params.get('match') ?? '',params.get('layer') ?? '');
+  });
   const [isolated, setIsolated] = useState(() => Boolean(target && initial().has('solo')));
   const [angle, setAngle] = useState(0);
   const selected = useMemo(() => new Set(target?.elements), [target]);
@@ -141,6 +150,7 @@ function Viewer({body, catalog, setBody}: {body: Body; catalog: Catalog; setBody
     }
     return needed;
   }, [active, isolated, selected, parts]);
+  const hidden = useMemo(()=>hiddenInOverview(catalog.parts,wanted,selected),[catalog,wanted,selected]);
   const tags = useMemo(() => markers(catalog.parts,targets,preset,body), [catalog,targets,preset,body]);
   const ready = [...wanted].filter(s => loaded.current.has(s)).length;
   const pending = ready < wanted.size;
@@ -217,14 +227,19 @@ function Viewer({body, catalog, setBody}: {body: Body; catalog: Catalog; setBody
       const element = labels.current?.children[i] as HTMLElement;
       return element ? [{ element, anchor, side, system:part.system }] : [];
     });
-    scene.current.show({layers:wanted, selected, isolate:isolated, split, labels:showNames && !target && !custom}, pins);
+    scene.current.show({layers:wanted, selected, hidden, isolate:isolated, split, labels:showNames && !target && !custom}, pins);
     scene.current.pan(pan);
-  },[wanted,selected,isolated,split,showNames,tags,pan,target,custom,retry]);
+  },[wanted,selected,hidden,isolated,split,showNames,tags,pan,target,custom,retry]);
 
   useEffect(() => {
     const viewer = scene.current;
     if (!viewer) return;
     const ctrl = new AbortController();
+    const touch = matchMedia('(pointer: coarse)').matches;
+    if (touch) {
+      viewer.retain(wanted);
+      for (const layer of loaded.current) if (!wanted.has(layer)) loaded.current.delete(layer);
+    }
     const queue = [...wanted].filter(s => !loaded.current.has(s));
     async function load() {
       while (queue.length && !ctrl.signal.aborted) {
@@ -249,7 +264,8 @@ function Viewer({body, catalog, setBody}: {body: Body; catalog: Catalog; setBody
           }
         } catch { /* Missing optional preview: continue with the original layers. */ }
       }
-      await Promise.all([load(),load(),load()]);
+      // On touch devices decode one full layer at a time to limit temporary buffers.
+      await Promise.all(Array.from({length:touch ? 1 : 3},load));
     }
     start().catch(() => {
       if (!ctrl.signal.aborted) setError(tr('Model verisi yüklenemedi. Bağlantıyı kontrol edin.','Could not load model data. Check the connection.'));
@@ -278,7 +294,7 @@ function Viewer({body, catalog, setBody}: {body: Body; catalog: Catalog; setBody
     <button className="an-open" onClick={() => setExpanded(true)} aria-expanded={expanded}>
       <Layers3 size={17}/>{tr('Sistemler ve arama','Layers and search')}<Search size={16}/>
     </button>
-    <a href={studyLink()} onClick={rememberView} className="an-learn"><BookOpen size={16}/>{tr('Pratik yap','Practise')}</a>
+    <a href={studyLink(studyFor(body))} onClick={rememberView} className="an-learn"><BookOpen size={16}/>{tr('Pratik yap','Practise')}</a>
     </div>
     {expanded && <button className="an-shade" aria-label={tr('Paneli kapat','Close panel')} onClick={()=>setExpanded(false)}/>}
     <aside className="an-menu" data-open={expanded} onKeyDown={e=>{
@@ -294,7 +310,7 @@ function Viewer({body, catalog, setBody}: {body: Body; catalog: Catalog; setBody
           {body===key && <Check size={15}/>}{key === 'male' ? tr('Erkek','Male') : tr('Kadın','Female')}
         </button>)}
       </div>
-      <a className="an-learn" onClick={rememberView} href={studyLink()}><BookOpen size={16}/>{tr('Anatomi pratiği','Anatomy practice')}<ChevronRight size={16}/></a>
+      <a className="an-learn" onClick={rememberView} href={studyLink(studyFor(body))}><BookOpen size={16}/>{tr('Anatomi pratiği','Anatomy practice')}<ChevronRight size={16}/></a>
       <label className="an-search"><Search size={17}/>
         <input type="search" placeholder={tr('Yapı ara','Search structures')} aria-label={tr('Yapı ara','Search structures')} value={query}
           onChange={e=>setQuery(e.target.value)} onKeyDown={e=>{
@@ -374,6 +390,8 @@ export default function Systems() {
   const hash = useSyncExternalStore(subscribe,route);
   const params = new URLSearchParams(hash.split('?')[1]);
   const station = practicals.find(p=>p.id === params.get('study'));
+  const compare=params.get('compare');
+  const from=params.get('from') ?? '';
   const body: Body = params.get('model') === 'female' ? 'female':'male';
   const [catalog, setCatalog] = useState<{body:Body;data:Catalog}>();
   const [failed,setFailed] = useState(false);
@@ -387,18 +405,30 @@ export default function Systems() {
     try { localStorage.setItem('vitruvian-theme',light?'light':'dark'); } catch { /* optional */ }
   },[light]);
   useEffect(()=>{
-    if (station) return;
+    if (station || isComparison(compare)) return;
     const ctrl = new AbortController();
     fetch(assets+body+'/index.json',{signal:ctrl.signal}).then(r=>{
       if (!r.ok) throw Error('Missing catalog');
       return r.json();
     }).then(data=>{if (!ctrl.signal.aborted) setCatalog({body,data});}).catch(()=>{if (!ctrl.signal.aborted) setFailed(true);});
     return ()=>ctrl.abort();
-  },[body,attempt,station]);
+  },[body,attempt,station,compare]);
   function change(next: Body) {
     if (body===next) return;
+    const newParams=initial();
+    const id=newParams.get('part');
+    if (id && catalog) {
+      const target=buildTargets(catalog.data).find(t=>t.id===id);
+      if (target) {
+        newParams.set('match',target.name);
+        newParams.set('layer',catalog.data.parts.find(p=>p.id===id)?.system ?? 'group');
+      }
+    }
+    newParams.delete('part');
+    if (next==='female') newParams.set('model',next);
+    else newParams.delete('model');
     setCatalog(undefined);
-    updateUrl(new URLSearchParams(next==='female' ? 'model=female' : ''));
+    updateUrl(newParams);
     window.dispatchEvent(new Event('hashchange'));
   }
   return <div className="an-shell">
@@ -421,7 +451,9 @@ export default function Systems() {
         </div>
       </div>
     </header>
-    {station ? <Practice key={station.id} station={station} assets={assets}/> :
+    {isComparison(compare) ? <Suspense fallback={<p role="status">{tr('Kalp hazırlanıyor…','Loading the heart…')}</p>}>
+      <HeartComparison key={compare} kind={compare} back={/^#anatomi\?study=[a-z0-9-]+(?:&from=[^#]*)?$/.test(from)?from:undefined}/>
+    </Suspense> : station ? <Practice key={station.id} station={station} assets={assets}/> :
       catalog?.body===body ? <Viewer key={body} catalog={catalog.data} body={body} setBody={change}/> :
       <div className="an-notice" role="status">{failed ? tr('Katalog yüklenemedi.','Catalog unavailable.') : tr('Anatomi yükleniyor…','Loading anatomy…')}
         {failed && <button onClick={()=>{setFailed(false);setAttempt(a=>a+1);}}>{tr('Yeniden dene','Try again')}</button>}</div>}

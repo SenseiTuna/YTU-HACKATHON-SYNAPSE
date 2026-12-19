@@ -84,6 +84,9 @@ export function surface(layer: string, grain: T.Data3DTexture, plane: T.Vector4)
     defines: {
       FIBRE: isMuscle(layer), BONE: layer==='skeletal'||layer==='borrowed',
       LUNG: layer==='respiratory', SKIN: layer==='integumentary',
+      CARDIAC: layer==='cardiac', VESSEL: layer==='arterial'||layer==='venous',
+      SENSORY: layer==='sensory',
+      SOFT_ORGAN: ['urinary','digestive','reproductive','brain','lymphatic'].includes(layer),
     },
     uniforms: {
       grain: {value:grain}, clipAt: {value:plane}, emphasis: {value:0},
@@ -96,11 +99,18 @@ export function surface(layer: string, grain: T.Data3DTexture, plane: T.Vector4)
       uniform float emphasis;
       varying vec3 vNormal, vPigment, vPosition;
       varying float vShade, vSelected;
+      #ifdef SENSORY
+        attribute vec2 iris;
+        varying vec2 vIris;
+      #endif
       #ifdef FIBRE
         attribute vec3 axis;
         varying vec3 vAxis;
       #endif
       void main() {
+        #ifdef SENSORY
+          vIris=iris;
+        #endif
         #ifdef FIBRE
           vAxis = axis;
         #endif
@@ -119,6 +129,9 @@ export function surface(layer: string, grain: T.Data3DTexture, plane: T.Vector4)
       uniform vec4 clipAt;
       varying vec3 vNormal, vPigment, vPosition;
       varying float vShade, vSelected;
+      #ifdef SENSORY
+        varying vec2 vIris;
+      #endif
       #ifdef FIBRE
         varying vec3 vAxis;
       #endif
@@ -149,6 +162,33 @@ export function surface(layer: string, grain: T.Data3DTexture, plane: T.Vector4)
         #elif defined(LUNG)
           base *= 1. + macro*.24 + fine*.33 + pore*.26;
           bump = .046;
+        #elif defined(CARDIAC)
+          // Distinguish collagen-rich pale leaflets from darker muscle by pigment.
+          // This fine tissue grain is illustrative, not a histology section.
+          float pale = smoothstep(.15,.38,base.g);
+          vec3 q = p*vec3(6.,16.,11.) + .019*macro;
+          float tissue = noiseAt(q) + .46*noiseAt(q*2.2);
+          base *= 1. + (macro*.36+tissue*.22+pore*.12)*(1.-pale*.36);
+          base += vec3(.07,.021,.011)*max(.0,macro+tissue);
+          fine=tissue;
+          bump=.042;
+        #elif defined(VESSEL)
+          base *= 1. + macro*.18 + fine*.12;
+          bump=.018;
+        #elif defined(SENSORY)
+          float radius=length(vIris);
+          if(radius>.1) {
+            // Object-space radial grain around this specimen's pupil.
+            vec2 radial=vIris/radius;
+            float streak=noiseAt(vec3(radial*2.2,radius*.09))+.58*noiseAt(vec3(radial*.83,radius*.16));
+            base *= (1.+streak*.92)*(1.-smoothstep(.82,1.,radius)*.66);
+            base += vec3(.16,.073,.018)*max(0.,.56-radius);
+            fine=streak;
+          }
+        #elif defined(SOFT_ORGAN)
+          float tissue = noiseAt(p*4.9+.014*macro);
+          base *= 1. + macro*.31 + tissue*.16 + fine*.15 + pore*.08;
+          bump=.031;
         #else
           base *= 1. + .26*macro + .16*fine + .10*pore;
           base += vec3(.06,.021,.008)*max(.0,macro+fine);
@@ -167,6 +207,14 @@ export function surface(layer: string, grain: T.Data3DTexture, plane: T.Vector4)
           + vec3(.20,.24,.29)*max(dot(n,fill),0.));
         color += gloss*(shine+.53*stripe)*(.94+fine*.55)
           + vec3(.17,.31,.43)*back + vec3(.074,.104,.14)*edge;
+        #if defined(CARDIAC) || defined(SOFT_ORGAN) || defined(VESSEL)
+          float fresnel = pow(1.-clamp(n.z,0.,1.),4.);
+          vec3 reflected = reflect(-view,n);
+          float windowLight = smoothstep(.82,.97,dot(reflected,normalize(vec3(-.9,.46,.6))));
+          color += vec3(.12,.11,.1)*windowLight*(.55+fine*.32)
+            + vec3(.18,.19,.21)*fresnel*(.42+.58*wrap);
+          color.r += .028*wrap*(1.-wrap);
+        #endif
         color *= vShade*vShade;
         #ifdef SKIN
           color = mix(color,vec3(.05,.27,.38)+edge*vec3(.24,.60,.78),.62);

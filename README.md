@@ -10,7 +10,9 @@ Vitruvian, Synapse ekibinin YTU Startup House & Meta Student Hackathon için gel
 
 **Aort darlığı** örneğinde en geniş sistolik açıklığı karşılaştır. **Odağı bul** ile daralmış kapaktaki bir kalsiyum birikimine dokun. **Akım** ve **Atımı oynat** ile sol karıncıktan çıkan kanın yolunu izle. 3B model ile sağdaki şema aynı evreyi izler. İkisinden de duraklatabilir veya evreyi değiştirebilirsin.
 
-**Normal anatomi** seçeneği bulunan [22 vakada](src/systems/caseReferences.ts) ilgili bölgenin referans modelini aynı alanda açabilirsin. Örneğin [pnömonide](https://senseituna.github.io/YTU-HACKATHON-SYNAPSE/anatomi-onizleme/#atlas/organ/lungs/pneumonia) sağ alt lobu, [böbrek taşında](https://senseituna.github.io/YTU-HACKATHON-SYNAPSE/anatomi-onizleme/#atlas/organ/kidneys/kidney-stone) böbrek havuzcuğunu incele. Katmanları kaldırabilir, kesit alabilir ve **Hastalık modeli** ile vaka animasyonuna dönebilirsin. Öne çıkarılan yapı üstteki dokuların içinden görünür. Vaka animasyonu yeniden açıldığında başlangıç görünümüne döner.
+[42 vakayı](src/systems/caseReferences.ts) ilgili normal anatomiye bağladık. [Pnömonide](https://senseituna.github.io/YTU-HACKATHON-SYNAPSE/anatomi-onizleme/#atlas/organ/lungs/pneumonia) sağ alt lobu, [böbrek taşında](https://senseituna.github.io/YTU-HACKATHON-SYNAPSE/anatomi-onizleme/#atlas/organ/kidneys/kidney-stone) böbrek havuzcuğunu incele. **Normal anatomi** görünümünde üstteki dokuları kaldırabilir ve kesit alabilirsin. Animasyonlu bir vakada **Hastalık modeli** ile canlandırmaya dönebilirsin.
+
+**3B karşılaştır** ile [aort darlığını](https://senseituna.github.io/YTU-HACKATHON-SYNAPSE/anatomi-onizleme/#anatomi?compare=aortic), [mitral yetersizliğini](https://senseituna.github.io/YTU-HACKATHON-SYNAPSE/anatomi-onizleme/#anatomi?compare=mitral) veya [kalp krizini](https://senseituna.github.io/YTU-HACKATHON-SYNAPSE/anatomi-onizleme/#anatomi?compare=infarction) aynı kalbin iki görünümünde incele. İki taraf birlikte döner. Hareketi duraklatıp iki görünümde aynı evreye bakabilirsin.
 
 Yeni hareketli model üç yaprakçıklı kapaktaki kalsifik darlığı temsil eder. [Anatomik dayanak ve sınırlamalar](src/models/aortic/README.md) model notlarında açıklanır. Hasta verisi içermez ve ölçüm amacıyla kullanılamaz. Diğer vakalardaki animasyonlar ile sessiz kayıtlar önceki sürümlerini korur.
 
@@ -28,13 +30,19 @@ Bu bağlantılar deneme sürümünü doğrudan tarayıcıda açar. Yerelde çal�
 
 Geometriler [kaynakları ve atıfları](public/anatomy/credits.txt) ile depoda bulunur. Uygulama çalışırken harici model sunucusu gerekmez. İsteğe bağlı olarak `npm run pack:anatomy` ile [sabitlenmiş sürümü](scripts/anatomy-source.json) yeniden paketleyebilirsin. İlk çalıştırmada betik kaynak dosyalarını indirip doğrular. Testler için `npm test`, ardından `npm run build:site` ve `npx playwright test tests/browser/anatomySystems.spec.ts tests/browser/anatomyPractice.spec.ts` çalıştır.
 
+### Telefon ve tablet
+
+`npm run build:portable` komutu iOS ve Android uygulamasında kullanılabilecek web dosyalarını `dist-app/` dizinine hazırlar. İki dil tek anatomi kütüphanesi kullanır. `npm run test:portable` yerel paketi dış bağlantılara kapalı bir tarayıcıda, dokunmatik telefon ve tablet emülasyonunda sınar. [Paket içeriği, bağlantı gereksinimleri ve cihaz testleri](ATLAS-KAPSAMI/denetim/MOBIL.md).
+
 ### Anatomi pratiği
+
+**27 bölge incelemesi** içinde [koroner damarları](https://senseituna.github.io/YTU-HACKATHON-SYNAPSE/anatomi-onizleme/#anatomi?study=coronary-male), [sağ gözü](https://senseituna.github.io/YTU-HACKATHON-SYNAPSE/anatomi-onizleme/#anatomi?study=eye-female), [karaciğeri](https://senseituna.github.io/YTU-HACKATHON-SYNAPSE/anatomi-onizleme/#anatomi?study=liver-female) ve [sağ diz bağlarını](https://senseituna.github.io/YTU-HACKATHON-SYNAPSE/anatomi-onizleme/#anatomi?study=knee) keşfet. [Tüm bölgeler, kaynaklar ve denetim raporları](ATLAS-KAPSAMI/denetim/README.md)
 
 [Kalp ve kapaklar](https://senseituna.github.io/YTU-HACKATHON-SYNAPSE/anatomi-onizleme/#anatomi?study=heart) / [Aort ve büyük damarlar](https://senseituna.github.io/YTU-HACKATHON-SYNAPSE/anatomi-onizleme/#anatomi?study=aorta) / [Akciğerler ve bronşlar](https://senseituna.github.io/YTU-HACKATHON-SYNAPSE/anatomi-onizleme/#anatomi?study=lungs) / [Üst karın](https://senseituna.github.io/YTU-HACKATHON-SYNAPSE/anatomi-onizleme/#anatomi?study=abdomen) / [Sağ böbrek](https://senseituna.github.io/YTU-HACKATHON-SYNAPSE/anatomi-onizleme/#anatomi?study=kidney) / [Beyin ve BOS yolları](https://senseituna.github.io/YTU-HACKATHON-SYNAPSE/anatomi-onizleme/#anatomi?study=brain) / [Sağ omuz](https://senseituna.github.io/YTU-HACKATHON-SYNAPSE/anatomi-onizleme/#anatomi?study=shoulder)
 
 Her bölge ayrı yüklenir. **İncele** modunda bir yapıyı seçerek Latince adını, komşuluklarını ve işlevini gör. Göz simgeleriyle üstteki dokuları kaldır. Önden, arkadan, iki yandan ve üstten bak. Koronal, sagital veya aksiyel düzlemde kesit derinliğini değiştir. **Öne çıkar** seçilen yapıyı görünür kılar. Gerçek derinlik ilişkisini incelemek için bu seçeneği kapat. Kesit çizgileri modelin açık yüzeyleridir. Malzemeler ve kas lifi desenleri temsilidir.
 
-**Kendini sına** modunda yedi bölgeye dağılmış 59 soru var. Etiketsiz modelde doğru yapıyı seç. Yanlış seçimin hangi yapıya ait olduğunu görüp yeniden deneyebilirsin. İlk seferde bulamadığın, ipucu aldığın veya yanıtını açtığın yapılarla tekrar turu başlatabilirsin. Sonuçlar o tur boyunca tutulur.
+**Kendini sına** modunda 27 incelemeye dağılmış 395 soru var. Etiketsiz modelde doğru yapıyı seç. Yanlış seçimin hangi yapıya ait olduğunu görüp yeniden deneyebilirsin. İlk seferde bulamadığın, ipucu aldığın veya yanıtını açtığın yapılarla tekrar turu başlatabilirsin. Sonuçlar o tur boyunca tutulur.
 
 Bölge paketleri atlasın özgün ayrıntı düzeyini korur. Genel vücut yüklenirken daha küçük bir önizleme gösterilir. Kadın modelinde beyin katmanının X ekseni, kaynaktaki yarım küre adlarını gövde yönüyle eşleştirmek için çevrildi. Modelin kökeni ve okuma kaynakları her bölgede yer alır. İçerik henüz bağımsız bir tıbbi değerlendirmeden geçmedi.
 

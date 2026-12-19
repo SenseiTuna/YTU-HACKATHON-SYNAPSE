@@ -1,0 +1,110 @@
+// Exercise the packaged files over a local origin with external traffic blocked.
+import { chromium } from '@playwright/test';
+import { preview } from 'vite';
+import { existsSync, mkdirSync } from 'node:fs';
+import assert from 'node:assert/strict';
+
+assert.ok(existsSync('dist-app/index.html') && existsSync('dist-app/en/index.html'),'Run npm run build:portable');
+assert.ok(!existsSync('dist-app/en/anatomy'),'The app must use a single anatomy tree');
+const dir='.qa/portable';
+mkdirSync(dir,{recursive:true});
+const server=await preview({build:{outDir:'dist-app'},preview:{host:'127.0.0.1',port:0},logLevel:'error'});
+const root=server.resolvedUrls.local[0];
+const executablePath=process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE ||
+  ['C:/Program Files/Google/Chrome/Application/chrome.exe','C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe'].find(existsSync);
+let browser;
+try {
+  browser=await chromium.launch({executablePath,args:['--enable-unsafe-swiftshader']});
+  const page=await browser.newPage({baseURL:root,viewport:{width:820,height:1180},deviceScaleFactor:2,
+    hasTouch:true,isMobile:true,reducedMotion:'reduce',locale:'tr-TR',serviceWorkers:'block'});
+  const session=await page.context().newCDPSession(page);
+  const errors=[], models=new Set();
+  page.setDefaultTimeout(15000);
+  await page.route('**/*',route=>{
+    const url=route.request().url();
+    if (url.startsWith(root) || /^(blob|data):/.test(url)) return route.continue();
+    errors.push(new URL(url).origin);
+    return route.abort();
+  });
+  page.on('response',r=>{
+    if (r.status()>=400) errors.push([r.status(),r.url()]);
+    if (r.url().endsWith('.bin')) models.add(new URL(r.url()).pathname);
+  });
+  page.on('pageerror',err=>errors.push(err.message));
+  const frame=async name=>{
+    await page.evaluate(()=>document.fonts.ready);
+    await page.waitForTimeout(230);
+    await page.screenshot({path:dir+'/'+name+'.png',scale:'css'});
+    const layout=await page.evaluate(()=>({
+      width:innerWidth,content:document.documentElement.scrollWidth,
+      height:innerHeight,stage:document.querySelector('.an-stage canvas')?.clientHeight,
+    }));
+    console.log(name,layout);
+    assert.ok(layout.content<=layout.width+1 && layout.stage>130,name+' viewport');
+    assert.equal(await page.locator('.an-notice').count(),0);
+  };
+  const canvas=page.locator('.an-stage canvas');
+  async function gesture(pinch) {
+    const {x,y,width,height}=await canvas.boundingBox();
+    const cx=x+width*.45,cy=y+height*.49;
+    const before=await canvas.screenshot({scale:'css'});
+    for(let i=0;i<=7;i++) {
+      const points=pinch ? [{x:cx-40-i*6,y:cy,id:1},{x:cx+40+i*6,y:cy,id:2}] : [{x:cx+i*12,y:cy+2*i,id:1}];
+      await session.send('Input.dispatchTouchEvent',{type:i?'touchMove':'touchStart',touchPoints:points});
+      await page.waitForTimeout(28);
+    }
+    // Release at rest. When moves arrive in one burst Chromium can consume
+    // the next tap, even on a page containing just a canvas and a button.
+    await page.waitForTimeout(140);
+    await session.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});
+    await page.waitForTimeout(240);
+    assert.ok(!before.equals(await canvas.screenshot({scale:'css'})),pinch?'Pinch failed':'Rotation failed');
+    assert.equal(await page.locator('.pr-panel .pr-latin').count(),0,'Gesture selected a structure');
+    assert.equal(await page.evaluate(()=>visualViewport.scale),1,'Gesture zoomed the page');
+  }
+  await page.goto('./#anatomi?study=eye-female');
+  await page.locator('.pr-modes button:last-child:enabled').waitFor();
+  await frame('tablet-portrait');
+  await page.getByRole('button',{name:'Saydam kornea'}).tap();
+  assert.equal(await page.getByRole('button',{name:'Saydam kornea'}).getAttribute('aria-pressed'),'false');
+  await page.getByRole('button',{name:'Saydam kornea'}).tap();
+  await gesture(true);
+  await gesture(false);
+  await page.setViewportSize({width:1180,height:820});
+  await frame('tablet-landscape');
+  await page.locator('.pr-modes button:last-child').tap();
+  await page.locator('.pr-step span').filter({hasText:'1 / 18'}).waitFor();
+  assert.deepEqual([...models],['/anatomy/study/eye-female.bin']);
+  await page.goto('./#anatomi?compare=mitral');
+  await page.locator('.hc-timeline input:enabled').waitFor();
+  await page.getByRole('button',{name:'Gevşeme'}).tap();
+  assert.equal(await page.locator('.hc-timeline input').inputValue(),'850');
+  await frame('tablet-heart');
+  await page.setViewportSize({width:820,height:1180});
+  await frame('tablet-heart-portrait');
+  // Exercise the local gzip decoder when the embedded engine lacks the streaming API.
+  await page.addInitScript(()=>Object.defineProperty(window,'DecompressionStream',{value:undefined}));
+  await page.setViewportSize({width:844,height:390});
+  await page.goto('./en/#anatomi?study=knee');
+  await page.getByRole('button',{name:'Test yourself'}).waitFor();
+  await page.locator('.pr-modes button:last-child:enabled').waitFor();
+  await frame('phone-landscape');
+  await page.setViewportSize({width:390,height:844});
+  await frame('phone-portrait');
+  await page.goto('./en/#anatomi?model=female&layers=cardiac');
+  await page.locator('.an-row[data-on="true"]').first().waitFor({state:'attached'});
+  await page.locator('.an-notice').waitFor({state:'hidden'});
+  await frame('phone-heart');
+  await page.goto('./en/#atlas/mitral');
+  await page.locator('.case-reference-toggle').tap();
+  await page.locator('.pr-inline .pr-latin').filter({hasText:'Valva mitralis'}).waitFor();
+  await page.locator('.case-tools button').last().tap();
+  await page.waitForFunction(()=>document.querySelector('.case-model-video')?.readyState>=1);
+  assert.ok((await page.locator('.case-model-video').evaluate(v=>v.currentSrc)).startsWith(root+'assets/'));
+  assert.ok(models.has('/anatomy/study/knee.bin') && models.has('/anatomy/female/cardiac.bin'));
+  assert.deepEqual(errors,[]);
+  console.log('Verified offline local assets, touch gestures, one anatomy tree, both languages and the fallback decoder.');
+} finally {
+  await browser?.close();
+  await server.close();
+}

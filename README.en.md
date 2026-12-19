@@ -10,7 +10,9 @@ Vitruvian is an interactive anatomy and disease atlas built by Synapse for the Y
 
 Compare the openings at peak systole. Choose **Find the deposit** and tap a calcific nodule on the stenotic valve. Choose **Flow** and **Play the heartbeat** to follow blood leaving the left ventricle. The schematic and 3D animation share a phase. You can pause or change the phase from either view.
 
-Select **Normal anatomy** in [22 cases](src/systems/caseReferences.ts) to inspect the corresponding region without leaving the case. Try the right lower lobe in [pneumonia](https://senseituna.github.io/YTU-HACKATHON-SYNAPSE/anatomi-onizleme/en/#atlas/organ/lungs/pneumonia) or the renal pelvis in [kidney stones](https://senseituna.github.io/YTU-HACKATHON-SYNAPSE/anatomi-onizleme/en/#atlas/organ/kidneys/kidney-stone). Highlighted structures show through overlying tissue. Remove layers, adjust a cut plane or choose **Disease model** to reopen the animation at its starting view.
+[42 cases](src/systems/caseReferences.ts) link to normal reference anatomy. Explore the right lower lobe in [pneumonia](https://senseituna.github.io/YTU-HACKATHON-SYNAPSE/anatomi-onizleme/en/#atlas/organ/lungs/pneumonia) or the renal pelvis in [kidney stones](https://senseituna.github.io/YTU-HACKATHON-SYNAPSE/anatomi-onizleme/en/#atlas/organ/kidneys/kidney-stone). Remove layers or adjust a cut plane. In animated cases, choose **Disease model** to reopen the animation.
+
+Choose **Compare in 3D** for [aortic stenosis](https://senseituna.github.io/YTU-HACKATHON-SYNAPSE/anatomi-onizleme/en/#anatomi?compare=aortic), [mitral regurgitation](https://senseituna.github.io/YTU-HACKATHON-SYNAPSE/anatomi-onizleme/en/#anatomi?compare=mitral) or [myocardial infarction](https://senseituna.github.io/YTU-HACKATHON-SYNAPSE/anatomi-onizleme/en/#anatomi?compare=infarction). Both views use the same heart. Rotate them together and pause at any phase to compare the two sides.
 
 The new animation depicts calcific stenosis of a three-leaflet valve. The [model notes](src/models/aortic/README.md) give anatomical references and limitations. This illustration contains no patient data and cannot provide clinical measurements. Other animations and the silent recordings are unchanged.
 
@@ -26,13 +28,19 @@ The [Human-Atlas](https://github.com/slorksmo/Human-Atlas/tree/5bb5713aab18d7fe9
 
 Geometry and [credits](public/anatomy/credits.txt) are bundled locally. To rebuild from the [pinned upstream data](scripts/anatomy-source.json), run `npm run pack:anatomy`. To verify the viewer, run `npm test`, then `npm run build:site` and `npx playwright test tests/browser/anatomySystems.spec.ts tests/browser/anatomyPractice.spec.ts`.
 
+### Phones and tablets
+
+`npm run build:portable` prepares bilingual web assets in `dist-app/` for a future iOS or Android application. Both languages share one anatomy library. Run `npm run test:portable` to exercise the local bundle in phone and tablet emulation with external network requests blocked. Native packaging and physical device validation are separate steps. [Mobile testing notes in Turkish](ATLAS-KAPSAMI/denetim/MOBIL.md).
+
 ### Anatomy practice
+
+Explore the [coronary vessels](https://senseituna.github.io/YTU-HACKATHON-SYNAPSE/anatomi-onizleme/en/#anatomi?study=coronary-male), [right eye](https://senseituna.github.io/YTU-HACKATHON-SYNAPSE/anatomi-onizleme/en/#anatomi?study=eye-female), [liver](https://senseituna.github.io/YTU-HACKATHON-SYNAPSE/anatomi-onizleme/en/#anatomi?study=liver-female) or [right knee ligaments](https://senseituna.github.io/YTU-HACKATHON-SYNAPSE/anatomi-onizleme/en/#anatomi?study=knee). [Study index, sources and review notes in Turkish](ATLAS-KAPSAMI/denetim/README.md)
 
 [Heart and valves](https://senseituna.github.io/YTU-HACKATHON-SYNAPSE/anatomi-onizleme/en/#anatomi?study=heart) / [Aorta and great vessels](https://senseituna.github.io/YTU-HACKATHON-SYNAPSE/anatomi-onizleme/en/#anatomi?study=aorta) / [Lungs and bronchi](https://senseituna.github.io/YTU-HACKATHON-SYNAPSE/anatomi-onizleme/en/#anatomi?study=lungs) / [Upper abdomen](https://senseituna.github.io/YTU-HACKATHON-SYNAPSE/anatomi-onizleme/en/#anatomi?study=abdomen) / [Right kidney](https://senseituna.github.io/YTU-HACKATHON-SYNAPSE/anatomi-onizleme/en/#anatomi?study=kidney) / [Brain and CSF pathways](https://senseituna.github.io/YTU-HACKATHON-SYNAPSE/anatomi-onizleme/en/#anatomi?study=brain) / [Right shoulder](https://senseituna.github.io/YTU-HACKATHON-SYNAPSE/anatomi-onizleme/en/#anatomi?study=shoulder)
 
-Each of the seven regions loads independently. Select a structure in **Explore** to see its Latin name, spatial relationships and function. Use the eye icons for dissection, compare standard views and move the coronal, sagittal or axial plane. **Highlight** brings the selected surface forward. Turn it off to check natural depth. Cut surfaces are open mesh boundaries. Materials and fibre patterns are illustrative.
+Each of the 27 studies loads independently. Select a structure in **Explore** to see its Latin name, spatial relationships and function. Use the eye icons for dissection, compare standard views and move the coronal, sagittal or axial plane. **Highlight** brings the selected surface forward. Turn it off to check natural depth. Cut surfaces are open mesh boundaries. Materials and fibre patterns are illustrative.
 
-**Test yourself** contains 59 questions across all regions. Pick the answer on the unlabelled model. After a wrong pick you can inspect the structure you chose and try again. Review includes incorrect first attempts, hints and revealed answers. Results last for the current round.
+**Test yourself** contains 395 questions across all regions. Pick the answer on the unlabelled model. After a wrong pick you can inspect the structure you chose and try again. Review includes incorrect first attempts, hints and revealed answers. Results last for the current round.
 
 Regional geometry is copied at atlas resolution. A lightweight preview appears while the general body loads. The female brain layer is reflected on the X axis to reconcile source hemisphere labels with body coordinates. Model provenance and reading links are available in each region. The content has not undergone independent clinical review.
 

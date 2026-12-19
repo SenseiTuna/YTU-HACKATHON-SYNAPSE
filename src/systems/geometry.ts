@@ -45,11 +45,20 @@ export function unpack(parts: Part[], data: ArrayBuffer) {
 
 export async function fetchBundle(url: string, signal: AbortSignal) {
   const response = await fetch(url, {signal});
-  if (!response.ok || !response.body) throw Error('Missing layer');
-  const stream = response.body.pipeThrough(new DecompressionStream('gzip'));
-  const data = await new Response(stream).arrayBuffer();
-  signal.throwIfAborted();
-  return data;
+  if (!response.ok) throw Error('Missing layer');
+  if (response.body?.pipeThrough && typeof DecompressionStream === 'function') {
+    const stream = response.body.pipeThrough(new DecompressionStream('gzip'));
+    const data = await new Response(stream).arrayBuffer();
+    if (signal.aborted) throw new DOMException('Aborted','AbortError');
+    return data;
+  }
+  // Some embedded browsers have fetch but no streaming gzip decoder.
+  const [{gunzipSync}, compressed] = await Promise.all([
+    import('three/examples/jsm/libs/fflate.module.js'), response.arrayBuffer(),
+  ]);
+  if (signal.aborted) throw new DOMException('Aborted','AbortError');
+  const bytes=gunzipSync(new Uint8Array(compressed));
+  return bytes.buffer.slice(bytes.byteOffset,bytes.byteOffset+bytes.byteLength) as ArrayBuffer;
 }
 
 export async function loadLayer(url: string, parts: Part[], signal: AbortSignal) {

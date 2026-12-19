@@ -157,6 +157,8 @@
 .pr-work .an-pins [data-side="1"] { right:3.8%; }
 .pr-work .an-pins button { font-size:.84rem; white-space:nowrap; width:max-content; line-height:1.25; padding:8px 12px; }
 .pr-work .an-pins button:focus-visible { outline-color:var(--an-mark); }
+/* The marker belongs to its label even at the edge of a vessel. Keep the line click-through. */
+.pr-work .an-pins button::after { pointer-events:auto; cursor:pointer; }
 @media (max-width: 1040px) { .pr-work .an-tools .pr-label-toggle, .pr-work .an-pins { display:none; } }
 .pr-body { display:flex; flex:1; min-height:0; }
 .pr-bar { display:flex; align-items:center; flex:none; gap:24px; padding:12px 24px; border-bottom:1px solid var(--line); }
@@ -266,6 +268,26 @@
 .pr-inline .pr-depth { bottom:68px; }
 .pr-inline .pr-orientation { top:64px; }
 .pr-inline .pr-actions { flex-wrap:wrap; }
+.pr-step .pr-target { padding-inline:8px; font-size:.84rem; }
+.pr-step .pr-target[aria-pressed="true"] { background:var(--cyan-wash); }
+.an-work .pr-chooser select { min-width:0; max-width:min(100%,38ch); }
+.pr-chooser optgroup { background:var(--surface); color:var(--text); }
+.pr-step { flex-wrap:wrap; gap:4px; }
+.hc-work .hc-stage span { position:absolute; top:5%; width:50%; text-align:center; font-size:1rem; font-weight:550; pointer-events:none; }
+.hc-work .hc-normal { left:0; color:var(--an-mark); }
+.hc-work .hc-case { left:50%; color:var(--an-ink); }
+.hc-stage canvas[data-layout="stack"] ~ span { left:0; width:100%; top:1%; font-size:.91rem; }
+.hc-stage canvas[data-layout="stack"] ~ .hc-case { top:51%; }
+.hc-stage::after { content:''; position:absolute; inset:0 50% 0 auto; border-right:1px solid var(--an-edge); pointer-events:none; }
+.hc-stage:has([data-layout="stack"])::after { inset:50% 0 auto; border-top:1px solid var(--an-edge); }
+.hc-info .hc-timeline { display:flex; gap:12px; align-items:center; margin-top:12px; }
+.hc-timeline input { accent-color:var(--cyan); min-width:0; flex:1; height:40px; cursor:pointer; }
+.hc-timeline button { color:var(--cyan-soft); background:var(--cyan-wash); border-radius:var(--an-radius); width:42px; height:42px; }
+.hc-timeline :focus-visible { outline:2px solid var(--focus); outline-offset:2px; }
+.hc-info .pr-actions { margin:8px 0 20px; }
+.hc-work.hc-inline .pr-body { flex-direction:column; }
+.hc-work.hc-inline .an-stage { flex:none; height:clamp(420px,55dvh,580px); }
+.hc-work.hc-inline .hc-info { width:100%; flex:none; height:clamp(290px,36dvh,400px); min-height:0; max-height:none; padding:12px 16px; border:0; border-top:1px solid var(--line); }
 .pr-inline .pr-actions button { flex:1 1 115px; }
 @container (max-width:680px) {
   .pr-inline .an-stage .an-presets button { padding-inline:clamp(4px,3cqw,12px); }

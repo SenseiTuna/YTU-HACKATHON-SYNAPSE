@@ -12,6 +12,8 @@ import { categories, pathologies, pathologyCount, regions, type Pathology } from
 import { PathologySection } from './PathologySection';
 import { CaseReading } from './CaseReading';
 import { InlineModel, modelPages } from './InlineModel';
+import { atlasReference } from '../systems/caseReferences';
+import { atlasSystems } from './organSystems';
 import { isControlledModel, type SceneCommand } from './sceneControls';
 import { executeSceneCommands } from './sceneControlsBridge';
 import { caseGuides } from './caseGuides';
@@ -31,6 +33,7 @@ import type { ScanLayers } from './ScannerScene';
 import './hud.css';
 
 const ScannerScene = lazy(() => import('./ScannerScene'));
+const CaseReferenceView = lazy(()=>import('../systems/CaseReferenceView'));
 const AccountPanel = lazy(() => import('./AccountPanel'));
 const accountEnabled = Boolean(import.meta.env.VITE_SUPABASE_URL && import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY);
 const angleSteps = [
@@ -212,6 +215,10 @@ export default function Console() {
   const modelId = pathology?.id ?? selection?.id;
   const caseName = modelId ? caseGuides[modelId]?.title ?? selection?.name ?? pathology?.name : undefined;
   const modelPage = modelId && modelPages[modelId];
+  const reference=atlas && !modelPage ? atlasReference(atlasSystems.find(s=>s.name===system)?.id,organ?.id,modelId) : undefined;
+  const [referenceChoice,setReferenceChoice]=useState<{route:string;open:boolean}>();
+  const pelvic=reference?.region==='pelvis-female'||reference?.region==='pelvis-male';
+  const showReference=reference && (referenceChoice?.route===route ? referenceChoice.open : pelvic || Boolean(selection));
   const modelFrame = useRef<HTMLIFrameElement>(null);
   const [valveFrame,setValveFrame] = useState<HTMLIFrameElement|null>(null);
   const bindValve = useCallback((frame:HTMLIFrameElement|null) => {
@@ -337,7 +344,7 @@ export default function Console() {
     const handle = (event: WheelEvent) => wheel(event);
     element?.addEventListener('wheel', handle, { passive: false });
     return () => element?.removeEventListener('wheel', handle);
-  }, [modelPage]);
+  }, [modelPage,showReference]);
 
   function resetCamera() { setAngle(0); setZoom(1); setFocus(false); setVerticalPan(0); setHoveredOrgan(undefined); }
   function toggleFocus() { setFocus(!focus); setZoom(1); setVerticalPan(0); setHoveredOrgan(undefined); }
@@ -484,13 +491,21 @@ export default function Console() {
                 title={caseGuides[modelId]?.title ?? selection?.name ?? pathology!.name} />
                 {organ && <a className="organ-map-link" href={organRoute(organ.id, undefined, system)}>Organ görünümüne dön</a>}</>
             : <><div className="panel-strip">
-            <h2><ScanLine size={17} /> {organ?.name ?? (focus ? target.name : 'Tam vücut taraması')}</h2>
-            {focusedHeart
+            <h2><ScanLine size={17} /> {organ?.name ?? (showReference ? system : focus ? target.name : 'Tam vücut taraması')}</h2>
+            {reference && <button className="motion-button organ-reference" aria-pressed={Boolean(showReference)}
+              onClick={()=>setReferenceChoice({route,open:!showReference})}><ScanLine size={16}/>
+              {showReference ? (english?'Back to hologram':'Holograma dön') : (english?'Inspect anatomy':'Anatomiyi incele')}
+            </button>}
+            {focusedHeart && !showReference
               ? <button className="motion-button" aria-pressed={heartCutaway} onClick={() => setHeartCutaway(!heartCutaway)}>
                 <Layers3 size={15} /> Kalp iç kesiti</button>
-              : <span>{noWebGL ? 'Canvas görünümü' : '3B hologram'}</span>}
+              : !reference && <span>{noWebGL ? 'Canvas görünümü' : '3B hologram'}</span>}
           </div>
           {(organMap || !atlas) && organControls}
+          {showReference && reference ?
+            <Suspense fallback={<p role="status">{english?'Loading region…':'Bölge yükleniyor…'}</p>}>
+              <CaseReferenceView key={route} reference={reference}/>
+            </Suspense> : <>
           <div className="lens" ref={stage} tabIndex={0} data-angle={compass} data-focus={focus} data-zoom={zoom} data-pan={verticalPan} data-pannable={canPan}
             aria-label="Tarama modeli. Bir organı tıklayarak seç. Yatay sürükleyerek döndür, yakın görünümde dikey sürükleyerek kaydır. Tekerlek veya artı ve eksiyle yakınlaştır. Page Up ve Page Down ile dikey kaydır."
             onKeyDown={keyCamera} onPointerDown={startDrag} onPointerMove={rotate}
@@ -531,6 +546,7 @@ export default function Console() {
               {moving ? <Pause size={15} /> : <Play size={15} />}{moving ? 'Temsili atımı duraklat' : 'Temsili atımı oynat'}</button>}
             {!atlas && <button className="motion-button" onClick={() => setMoving(!moving)}>{moving ? <Pause size={15} /> : <Play size={15} />}{moving ? 'Duraklat' : 'Oynat'}</button>}
           </div>
+          </>}
           </>}
           {pathology && <CaseReading key={pathology.id} pathology={pathology} onAsk={askAboutCase} />}
         </section>

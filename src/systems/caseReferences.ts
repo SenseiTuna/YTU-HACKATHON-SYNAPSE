@@ -1,3 +1,5 @@
+import type { OrganId } from '../v2/organCatalog.ts';
+
 // The reference shows normal macroscopic anatomy, never a claimed lesion site.
 // Use an existing source mesh for a structure, or the whole region where the
 // disease is diffuse. Do not substitute a different site (e.g. thoracic for AAA).
@@ -5,9 +7,25 @@ export type CaseReference = { region:string; mesh?:string };
 const heart = (mesh:string):CaseReference => ({region:'heart',mesh});
 const kidney = (mesh?:string):CaseReference => ({region:'kidney',mesh});
 const abdomen = (mesh:string):CaseReference => ({region:'abdomen',mesh});
+export const organReferences:Partial<Record<OrganId,CaseReference>>={
+  heart:{region:'heart'}, lungs:{region:'lungs'}, airways:{region:'airways-male'},
+  pharynx:{region:'pharynx-male'},
+  vessels:{region:'aorta'}, kidneys:{region:'kidney'}, brain:{region:'brain-female'},
+  stomach:abdomen('FJ2564'), liver:{region:'liver-female'}, gallbladder:{region:'liver-female',mesh:'HRAF0527'},
+  intestines:{region:'bowel-female'}, bladder:{region:'urinary',mesh:'HRAF0609'}, ureters:{region:'urinary'},
+  knee:{region:'knee'}, elbow:{region:'elbow'}, shoulder:{region:'shoulder'}, eyes:{region:'eye-female'},
+  uterus:{region:'pelvis-female',mesh:'HRAF0435'}, ovaries:{region:'pelvis-female'},
+  prostate:{region:'pelvis-male',mesh:'FJ3139'}, testes:{region:'pelvis-male'},
+};
+export function atlasReference(systemId?:string,organ?:OrganId,condition?:string) {
+  if (condition) return caseReferences[condition];
+  if (organ) return organReferences[organ];
+  if (systemId==='male-reproductive') return {region:'pelvis-male'};
+  if (systemId==='female-reproductive') return {region:'pelvis-female'};
+}
 export const caseReferences:Partial<Record<string, CaseReference>> = {
   aortic:heart('HRAF0625'), mitral:heart('HRAF0627'),
-  coronary:heart('HRAF0717'), infarction:heart('HRAF0717'),
+  coronary:{region:'coronary-male',mesh:'FJ2631'}, infarction:{region:'coronary-male',mesh:'FJ2631'},
   failure:heart('HRAF0617'), arrhythmia:heart('HRAF0616'), congenital:heart('HRAF0615'),
   hypertension:{region:'aorta'}, atherosclerosis:{region:'aorta'},
   pneumonia:{region:'lungs',mesh:'HRAF0753'},
@@ -17,4 +35,15 @@ export const caseReferences:Partial<Record<string, CaseReference>> = {
   gallstones:abdomen('FJ2817'), 'fatty-liver':abdomen('FJ1858'),
   'kidney-stone':kidney('HRAF0591'), 'chronic-kidney-disease':kidney('HRAF0556'),
   'polycystic-kidney':kidney(), 'vesicoureteral-reflux':kidney('HRAF0591'),
+  uti:{region:'urinary'}, ibs:{region:'bowel-female'}, 'bowel-obstruction':{region:'bowel-female'},
+  'multiple-sclerosis':{region:'brain-female'}, parkinson:{region:'deep-nuclei'},
+  'knee-osteoarthritis':{region:'knee',mesh:'HRAF0914'},
+  'rotator-cuff-tear':{region:'shoulder'}, 'lateral-elbow-tendinopathy':{region:'elbow'},
+  'axial-myopia':{region:'eye-female'}, 'age-related-cataract':{region:'eye-female',mesh:'HRAF0033'},
+  'acute-bronchitis':{region:'airways-male'}, 'acute-appendicitis':{region:'bowel-female',mesh:'HRAF0520'},
+  'acute-kidney-injury':kidney(), 'slow-transit-constipation':{region:'bowel-female'},
+  'colorectal-adenocarcinoma':{region:'bowel-female'}, 'bicuspid-aortic-valve':heart('HRAF0625'),
+  'primary-dysmenorrhea':{region:'pelvis-female',mesh:'HRAF0435'},
+  endometriosis:{region:'pelvis-female'}, 'polycystic-ovary-syndrome':{region:'pelvis-female'},
+  'benign-prostatic-hyperplasia':{region:'pelvis-male',mesh:'FJ3139'},
 };

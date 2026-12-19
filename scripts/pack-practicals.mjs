@@ -4,18 +4,20 @@ import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { gzipSync, gunzipSync } from 'node:zlib';
 import { practicals } from '../src/systems/practicals.ts';
 import { layerSize } from '../src/systems/geometry.ts';
+import { cardiacPack } from '../src/systems/heartCycle.ts';
 
 const root = 'public/anatomy';
 const out = root + '/study';
 const requested = new Set(process.argv.slice(2));
+const studies = [...practicals,cardiacPack];
 for (const id of requested) {
-  if (!practicals.some(station=>station.id===id)) throw Error('Unknown study '+id);
+  if (!studies.some(station=>station.id===id)) throw Error('Unknown study '+id);
 }
 mkdirSync(out, { recursive:true });
 for (const body of ['male','female']) {
   const dir = root + '/' + body + '/';
   const { parts } = JSON.parse(readFileSync(dir + 'index.json', 'utf8'));
-  const needed = practicals.filter(p=>p.body===body && (!requested.size || requested.has(p.id)));
+  const needed = studies.filter(p=>p.body===body && (!requested.size || requested.has(p.id)));
   if (!needed.length) continue;
   const ids = new Set(needed.flatMap(p=>p.items.flatMap(s=>s.ids)));
   const slices = new Map();

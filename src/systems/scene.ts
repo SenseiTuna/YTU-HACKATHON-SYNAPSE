@@ -11,6 +11,7 @@ type View = Preset | 'fit';
 export type Section = 'off' | 'coronal' | 'sagittal' | 'axial';
 export type Filters = {
   hidden?: Set<string>; study?: boolean;
+  clearCornea?: boolean;
   layers: Set<string>; selected: Set<string>; isolate: boolean; split: boolean; labels: boolean;
 };
 export type Pin = { element: HTMLElement; anchor: T.Vector3; side: number; system: string };
@@ -30,7 +31,10 @@ function pigment(part: Part, base: string) {
   if (/^pons$/.test(n)) return '#e9c198';
   if (part.system === 'respiratory' && /bronchopulmonary/.test(n)) {
     const id = Number(part.id.slice(-3));
-    return id >= 762 || id <= 745 ? '#d88a85' : id >= 759 ? '#e7a38e' : '#c57578';
+    // Related hues for each lobe. Within-lobe differences are study cues.
+    const palette = id>=762 || id<=745 ? ['#d88a85','#efafa1','#c9807d','#e89c94','#d28f8d'] :
+      id>=759 ? ['#e7a38e','#f6b99d','#d79182'] : ['#b96771','#d58182','#a95763','#de998a','#c27174'];
+    return palette[id%palette.length];
   }
   if (part.system === 'urinary') {
     if (/pyramid/.test(n)) return '#b96057';
@@ -48,7 +52,16 @@ function pigment(part: Part, base: string) {
     if (/teeth|tooth/.test(n)) return '#ffefdb';
     if (/stomach/.test(n)) return '#e5867e';
   }
-  if (part.system === 'sensory' && /sclera|vitreous|cornea/.test(n)) return '#e6ebea';
+  if (part.system === 'sensory') {
+    if (/sclera|vitreous|cornea/.test(n)) return '#e6ebea';
+    if (/^pupil/.test(n)) return '#14110f';
+    if (/^iris/.test(n)) return '#7c5534';
+    if (/schlemm|trabecular meshwork/.test(n)) return '#725347';
+    if (/choroid|ciliary body/.test(n)) return '#823f35';
+    if (/retina/.test(n)) return '#df8761';
+    if (/fovea|macula/.test(n)) return '#edb653';
+    if (/lens|aqueous humor/.test(n)) return '#c1d9de';
+  }
   if (/cartilage|ligament|tendon/.test(n)) return '#c4d4ce';
   if (part.system === 'lymphatic' && /spleen/.test(n)) return '#9d526d';
   if (part.system === 'urinary') return /kidney|renal/.test(n) ? '#b6594c' : '#ecc182';
@@ -63,6 +76,7 @@ function batch(system: string, data: Packed, grain: T.Data3DTexture, plane: T.Ve
   const {positions, normals, shade, indices, spans} = data;
   const color = new Uint8Array(positions.length);
   const selected = new Uint8Array(shade.length);
+  const iris = system==='sensory' ? new Float32Array(shade.length*2) : undefined;
   const base = layers.find(s => s.id === system)!.color;
   const geometry = new T.BufferGeometry();
   geometry.setAttribute('position', new T.BufferAttribute(positions, 3));
@@ -70,10 +84,39 @@ function batch(system: string, data: Packed, grain: T.Data3DTexture, plane: T.Ve
   geometry.setAttribute('cavity', new T.BufferAttribute(shade, 1, true));
   geometry.setAttribute('pigment', new T.BufferAttribute(color, 3, true));
   geometry.setAttribute('selected', new T.BufferAttribute(selected, 1, true));
+  if(iris) geometry.setAttribute('iris',new T.BufferAttribute(iris,2));
   const draw = new Uint32Array(indices.length);
   geometry.setIndex(new T.BufferAttribute(draw, 1));
   if (isMuscle(system)) geometry.setAttribute('axis',fibreAxes(data));
   const mesh = new T.Mesh(geometry, surface(system,grain,plane));
+  // The same corneal triangles can be rendered as a thin clear surface.
+  // Keep them out of the opaque draw and the ray cast only in that view.
+  const clearSurface=system==='sensory' && spans.some(s=>s.part.id==='HRAF0041')
+    ? new T.Mesh(new T.BufferGeometry(), new T.ShaderMaterial({
+      transparent:true,depthWrite:false,uniforms:{clipAt:{value:plane}},
+      vertexShader:`
+        varying vec3 vPosition,vNormal;
+        void main(){vPosition=position;vNormal=normalMatrix*normal;
+          gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`,
+      fragmentShader:`
+        varying vec3 vPosition,vNormal;
+        uniform vec4 clipAt;
+        void main(){
+          if(dot(vPosition,clipAt.xyz)>clipAt.w)discard;
+          vec3 n=normalize(vNormal);
+          float edge=pow(1.-abs(n.z),3.);
+          float gleam=pow(max(dot(n,normalize(vec3(-.29,.35,1.))),0.),130.);
+          gl_FragColor=vec4(.81,.94,1.,.055+.43*edge+.76*gleam);
+          #include <colorspace_fragment>
+        }`,
+    })) : null;
+  if(clearSurface) {
+    clearSurface.geometry.setAttribute('position',geometry.getAttribute('position'));
+    clearSurface.geometry.setAttribute('normal',geometry.getAttribute('normal'));
+    const cornea=spans.find(s=>s.part.id==='HRAF0041')!;
+    clearSurface.geometry.setIndex(new T.BufferAttribute(indices.subarray(cornea.index,cornea.index+cornea.part.indexCount),1));
+    mesh.add(clearSurface);
+  }
   // Reveal a selected organ even behind the rib cage, without recoloring its isolated view.
   const ghost = new T.BufferGeometry();
   ghost.setAttribute('position', geometry.getAttribute('position'));
@@ -83,10 +126,17 @@ function batch(system: string, data: Packed, grain: T.Data3DTexture, plane: T.Ve
   mesh.add(overlay);
   const pieces = spans.map(({part, index, vertex}) => {
     const tint = new T.Color(pigment(part, base));
+    const b=part.bounds;
+    const eye=iris && /^iris\b/i.test(part.name);
     for (let i = 3*vertex; i < 3*(vertex + part.vertexCount); i += 3) {
       color[i] = Math.round(255*tint.r);
       color[i+1] = Math.round(255*tint.g);
       color[i+2] = Math.round(255*tint.b);
+      if(eye && iris) {
+        const j=2*(i/3);
+        iris[j]=(2*positions[i]-b[0]-b[3])/(b[3]-b[0]);
+        iris[j+1]=(2*positions[i+1]-b[1]-b[4])/(b[4]-b[1]);
+      }
     }
     const shape = new T.BufferGeometry();
     shape.setAttribute('position', geometry.getAttribute('position'));
@@ -104,6 +154,7 @@ function batch(system: string, data: Packed, grain: T.Data3DTexture, plane: T.Ve
     mesh.visible = filters.layers.has(system);
     box.makeEmpty();
     if (!mesh.visible) return;
+    if(clearSurface) clearSurface.visible=!!filters.clearCornea && !filters.hidden?.has('HRAF0041');
     let next = 0;
     mesh.material.uniforms.emphasis.value = filters.study && !filters.isolate && filters.selected.size ? 1 : 0;
     const occluded = pieces.filter(p => !filters.study && !filters.isolate && filters.selected.has(p.part.id));
@@ -119,7 +170,8 @@ function batch(system: string, data: Packed, grain: T.Data3DTexture, plane: T.Ve
       const {part, pick, vertex, faces, bounds} = piece;
       const active = filters.selected.has(part.id);
       const half = filters.split && system === 'muscular' && bounds.min.x + bounds.max.x > 0;
-      pick.visible = !filters.hidden?.has(part.id) && (filters.isolate ? active : active || !half);
+      const clear = filters.clearCornea && (part.id==='HRAF0041' || part.id==='HRAF0035');
+      pick.visible = !clear && !filters.hidden?.has(part.id) && (filters.isolate ? active : active || !half);
       if (!pick.visible) continue;
       box.union(bounds);
       draw.set(faces, next);
@@ -155,6 +207,7 @@ export function makeScene(canvas: HTMLCanvasElement, onPick: (id: string) => voi
   let studyPins: StudyPin[] = [];
   let settle=0;
   let frame = 0, width = 1, height = 1, panning = false, lastFit: View | null = 'torso';
+  let lastFocus: readonly string[] | undefined;
   const temp = new T.Vector3();
   function draw() {
     frame = 0;
@@ -198,11 +251,18 @@ export function makeScene(canvas: HTMLCanvasElement, onPick: (id: string) => voi
     controls.update();
     redraw();
   }
-  function fit(view: View = 'fit', side: Aspect = 'front') {
+  function fit(view: View = 'fit', side: Aspect = 'front', focus?: readonly string[]) {
     aspect = side;
     lastFit = view;
+    lastFocus = focus;
     const box = new T.Box3();
-    for (const b of batches.values()) if (b.mesh.visible) box.union(b.box);
+    if (focus?.length) {
+      for(const b of batches.values()) if(b.mesh.visible) {
+        for(const p of b.pieces) if(p.pick.visible && focus.includes(p.part.id)) box.union(p.bounds);
+      }
+      if(!box.isEmpty()) box.expandByScalar(Math.max(.002,box.getSize(temp).length()*.24));
+    }
+    if(box.isEmpty()) for (const b of batches.values()) if (b.mesh.visible) box.union(b.box);
     let spanX = .7, spanY = 1.78;
     controls.target.set(0,.86,0);
     if (view === 'torso') {
@@ -235,7 +295,7 @@ export function makeScene(canvas: HTMLCanvasElement, onPick: (id: string) => voi
     camera.updateProjectionMatrix();
     renderer.setPixelRatio(Math.min(window.devicePixelRatio, width < 700 ? 1.55 : 2));
     renderer.setSize(width,height,false);
-    if (lastFit) fit(lastFit,aspect);
+    if (lastFit) fit(lastFit,aspect,lastFocus);
     redraw();
   }
   resize();
@@ -326,14 +386,20 @@ export function makeScene(canvas: HTMLCanvasElement, onPick: (id: string) => voi
   function release(o: T.Object3D) {
     if (o instanceof T.Mesh) { o.geometry.dispose(); o.material.dispose(); }
   }
+  function removeLayer(system:string) {
+    const previous=batches.get(system);
+    if (!previous) return;
+    scene.remove(previous.mesh);
+    previous.mesh.traverse(release);
+    batches.delete(system);
+  }
   return {
     has(system:string) { return batches.has(system); },
+    retain(layers:Set<string>) {
+      for (const system of batches.keys()) if (!layers.has(system)) removeLayer(system);
+    },
     add(system: string, data: Packed) {
-      const previous=batches.get(system);
-      if (previous) {
-        scene.remove(previous.mesh);
-        previous.mesh.traverse(release);
-      }
+      removeLayer(system);
       const b = batch(system,data,grain,plane);
       batches.set(system,b);
       b.update(filters);

@@ -11,6 +11,8 @@
     "build": "tsc --noEmit && vite build",
     "pack:anatomy": "node scripts/pack-anatomy.mjs && node --experimental-strip-types scripts/pack-practicals.mjs && node --experimental-strip-types scripts/pack-preview.mjs",
     "build:site": "npm run build && vite build --mode english --outDir dist/en --emptyOutDir",
+    "build:portable": "tsc --noEmit && node scripts/build-portable.mjs",
+    "test:portable": "node scripts/review-portable.mjs",
     "preview": "vite preview --host 0.0.0.0",
     "deploy": "npm run build:site && gh-pages --dist dist --dest v2 --message \"Vitruvian v2 sürümünü yayımla\"",
     "test": "node --disable-warning=ExperimentalWarning --experimental-strip-types --test tests/*.test.ts",

@@ -21,7 +21,7 @@ const rightThalamus = hra(...series(232,240),245,246);
 const relays = {aspect:'back',uncover:[...striatum,...pallidum,...leftThalamus,...rightThalamus]} as const;
 const eye = book('Anatomy, Head and Neck, Eye',482428);
 
-// Right eye. The cornea, aqueous and vitreous are opaque in the shared viewer.
+// Right eye. Material transparency is limited to the intact overview.
 const anterior = hra(20,21,22,23,26,27,42,67);
 const angle = [...anterior,...hra(28,30,33,35,36,37,39,41)];
 const fundus = hra(20,26,27,28,30,...series(33,39),41,42,67);
@@ -266,9 +266,9 @@ const neural: Practical[] = [
     ],
   },
   {
-    id:'eye-female', title:['Sağ göz ve retina','Right eye and retina'], body:'female', organ:'eyes', aspect:'right',
-    intro:['Sağ gözü yandan incele. Kornea, sıvılar ve mercek burada opak görünür. Listeden iris, mercek ve retinayı sırayla seçerek ışığın izlediği yolu bul.',
-      'Examine the right eye from the side. The cornea, fluids and lens appear opaque here. Follow light through the eye by selecting the iris, lens and retina in turn.'],
+    id:'eye-female', title:['Sağ göz ve retina','Right eye and retina'], body:'female', organ:'eyes', aspect:'front',
+    intro:['İrisi saydam korneanın arkasında bul. Yandan bakarak merceği ve retinayı incele. Seçim ve sınama sırasında saydam dokular da opak gösterilir.',
+      'Find the iris behind the clear cornea. Turn to the side to explore the lens and retina. Transparent structures are shown as opaque when selected or tested.'],
     sources:[['National Eye Institute · How the Eyes Work','https://www.nei.nih.gov/eye-health-information/healthy-vision/how-eyes-work'],
       eye,book('Anatomy, Head and Neck, Eye Ciliary Muscles',482132),book('Central Projections of Retinal Ganglion Cells',11145),
       ['NCBI MeSH · Schlemm’s Canal','https://www.ncbi.nlm.nih.gov/mesh/2103193']],

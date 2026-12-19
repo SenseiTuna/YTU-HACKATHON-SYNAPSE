@@ -1,5 +1,7 @@
 # Vitruvian 3B referans kütüphanesi
 
+[27 bölgeyi aç, kaynak sınırlamalarını ve altı grubun denetim raporlarını incele](denetim/README.md)
+
 ## Bütün üretim sohbetleri için ortak görev
 
 İlk satırdaki paketi kendi çalışma ağacında hazırla. Önce bu belgeyi, ardından `src/systems/practicals.ts` içindeki kalp örneğini, kendi kaynak kataloglarını, `public/anatomy/credits.txt` dosyasını ve bölgenin tıbbi kaynaklarını incele. Her bulgunun hangi yapıyı desteklediğini kontrol et. Hallmark kullanırken Vitruvian'ın mevcut inceleme arayüzünü ve sahnesini koru.
@@ -22,6 +24,8 @@
 - Genel anatomik bilgi ve örnek modele ait varyasyonları ayır. Şematik renkler veya animasyonlar hastaya ait bilgi, klinik ölçüm ya da histolojik görüntü olarak sunulmaz. Geometri kaynağını, kapsamı, eksik yapıları ve uzman incelemesi gereken noktaları kayda geçir.
 
 ## Teslimat
+
+Telefon ve tablet için her bölge tek başına, yerel paket üzerinden yüklenebilmeli. Mutlak sunucu adresi kullanma. Dokunmayla seçimi, iki parmakla yakınlaştırmayı, ekranı çevirmeyi ve dar ekrandaki etiketleri [mobil denetim yönergesine](denetim/MOBIL.md) göre kontrol et.
 
 1. Yalnızca kendi `src/systems/library/<paket>.ts` dosyandaki varsayılan `Practical[]` dışa aktarımını doldur. Yardımcılar `./shared.ts` içinde. Her bölgeye benzersiz kısa bir kimlik, Türkçe ve İngilizce açıklama, en az iki doğrulanmış kaynak ver. Latince terimler, anatomik konum, işlev, ayırt edici soru her yapı için gereklidir. Bir yapı tıklanarak seçilebilmeli. Derindeki yapılar için `uncover` ve uygun bakış açısı kullan. Mevcut bölge kimliklerini yeniden kullanma.
 2. `node --experimental-strip-types scripts/pack-practicals.mjs <bölge-kimlikleri>` ile yalnızca kendi paketlerini üret. Her bölge 550.000 baytın altında kalır. Gerekirse bölgeyi anlamlı alt bölümlere ayır. Tam çözünürlüğü ve kaynak kimliklerini koru.
