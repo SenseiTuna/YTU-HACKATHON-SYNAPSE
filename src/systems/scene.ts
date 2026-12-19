@@ -2,18 +2,43 @@ import * as T from 'three';
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
 import { layers, type Part, type Preset } from './catalog.ts';
 import type { unpack } from './geometry.ts';
+import { fibreAxes, isMuscle, makeGrain, soften, surface } from './tissues.ts';
+import type { Aspect } from './practicals.ts';
 import { relief } from './relief.ts';
 
 type Packed = ReturnType<typeof unpack>;
 type View = Preset | 'fit';
+export type Section = 'off' | 'coronal' | 'sagittal' | 'axial';
 export type Filters = {
+  hidden?: Set<string>; study?: boolean;
   layers: Set<string>; selected: Set<string>; isolate: boolean; split: boolean; labels: boolean;
 };
 export type Pin = { element: HTMLElement; anchor: T.Vector3; side: number; system: string };
+type StudyPin = {element: HTMLElement; ids:string[]};
 export const boxFor = (p: Part) => new T.Box3(new T.Vector3().fromArray(p.bounds), new T.Vector3().fromArray(p.bounds, 3));
 
 function pigment(part: Part, base: string) {
   const n = part.name.toLowerCase();
+  if (part.system === 'cardiac') {
+    if (/valve|cusp|leaflet/.test(n)) return '#edd5b3';
+    if (/cavity/.test(n)) return '#8e3f42';
+    return /atrium/.test(n) ? '#a55249' : '#ac453b';
+  }
+  if (part.system === 'muscular') return '#b34c40';
+  if (part.system === 'arterial') return /pulmonary/.test(n) ? '#bd5a58' : '#e85448';
+  if (part.system === 'nervous' && /ventricle|cerebral aqueduct|interventricular foramen/.test(n)) return '#77cbe7';
+  if (/^pons$/.test(n)) return '#e9c198';
+  if (part.system === 'respiratory' && /bronchopulmonary/.test(n)) {
+    const id = Number(part.id.slice(-3));
+    return id >= 762 || id <= 745 ? '#d88a85' : id >= 759 ? '#e7a38e' : '#c57578';
+  }
+  if (part.system === 'urinary') {
+    if (/pyramid/.test(n)) return '#b96057';
+    if (/column/.test(n)) return '#d28a71';
+    if (/minor calyx/.test(n)) return '#ffdeaa';
+    if (/major calyx/.test(n)) return '#e8ae70';
+    if (/renal pelvis/.test(n)) return '#eece96';
+  }
   if (part.system === 'digestive') {
     if (/liver|hepatovenous|^porta hepatis|^(left|right) .*segment|^quadrate lobe|^caudate lobe/.test(n)) return '#983831';
     if (/gallbladder|bile duct/.test(n)) return '#72a680';
@@ -32,58 +57,9 @@ function pigment(part: Part, base: string) {
   return base;
 }
 
-// One indexed draw per layer. Only CPU picking uses the individual bounding boxes.
-function surface(layer: string) {
-  return new T.ShaderMaterial({
-    side: T.DoubleSide,
-    uniforms: {
-      muscle: { value: Number(layer === 'muscular' || layer === 'donor-muscle') },
-      skin: { value: Number(layer === 'integumentary') },
-    },
-    vertexShader: `
-      attribute vec3 pigment;
-      attribute float cavity;
-      attribute float selected;
-      varying vec3 vNormal, vPigment, vPosition;
-      varying float vShade, vSelected;
-      void main(){
-        vNormal = normalMatrix * normal;
-        vPosition = position;
-        vShade = cavity;
-        vPigment = pigment;
-        vSelected = selected;
-        gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.);
-      }`,
-    fragmentShader: `
-      uniform float muscle, skin;
-      varying vec3 vNormal, vPigment, vPosition;
-      varying float vShade, vSelected;
-      void main(){
-        vec3 n = normalize(vNormal);
-        if (n.z < 0.) n = -n;
-        vec3 key = normalize(vec3(-.52,.78,.64));
-        vec3 fill = normalize(vec3(.74,.38,.25));
-        float light = clamp(dot(n,key)*.77+.37,.0,1.);
-        float edge = pow(1.-max(0.,n.z),3.);
-        float shine = pow(max(dot(n,normalize(key+vec3(0.,0.,1.))),0.),28.);
-        float back = pow(max(0.,dot(n,normalize(vec3(.92,.5,-.48)))),3.);
-        vec3 base = mix(vPigment,vec3(.06,.91,.86),vSelected*.94);
-        vec3 color = base * (.095 + light*.90 + .15*max(dot(n,fill),0.));
-        color += .08*shine + vec3(.17,.35,.48)*back + vec3(.04,.1,.13)*edge;
-        color *= vShade*vShade;
-        if (muscle > .5) {
-          float band = (vPosition.x + .22*vPosition.y + .45*vPosition.z)*3380.;
-          color *= .94 + .06*cos(band)*(1.-smoothstep(1.,3.,fwidth(band)));
-        }
-        if (skin > .5) color = mix(color,vec3(.05,.27,.38)+edge*vec3(.24,.60,.78),.62);
-        color += vSelected*vec3(0.,.045,.05);
-        gl_FragColor = vec4(color,1.);
-        #include <colorspace_fragment>
-      }`,
-  });
-}
-
-function batch(system: string, data: Packed) {
+// One indexed draw per system. CPU picking uses individual meshes.
+function batch(system: string, data: Packed, grain: T.Data3DTexture, plane: T.Vector4) {
+  soften(data);
   const {positions, normals, shade, indices, spans} = data;
   const color = new Uint8Array(positions.length);
   const selected = new Uint8Array(shade.length);
@@ -96,7 +72,8 @@ function batch(system: string, data: Packed) {
   geometry.setAttribute('selected', new T.BufferAttribute(selected, 1, true));
   const draw = new Uint32Array(indices.length);
   geometry.setIndex(new T.BufferAttribute(draw, 1));
-  const mesh = new T.Mesh(geometry, surface(system));
+  if (isMuscle(system)) geometry.setAttribute('axis',fibreAxes(data));
+  const mesh = new T.Mesh(geometry, surface(system,grain,plane));
   // Reveal a selected organ even behind the rib cage, without recoloring its isolated view.
   const ghost = new T.BufferGeometry();
   ghost.setAttribute('position', geometry.getAttribute('position'));
@@ -128,7 +105,8 @@ function batch(system: string, data: Packed) {
     box.makeEmpty();
     if (!mesh.visible) return;
     let next = 0;
-    const occluded = pieces.filter(p => !filters.isolate && filters.selected.has(p.part.id));
+    mesh.material.uniforms.emphasis.value = filters.study && !filters.isolate && filters.selected.size ? 1 : 0;
+    const occluded = pieces.filter(p => !filters.study && !filters.isolate && filters.selected.has(p.part.id));
     overlay.visible = occluded.length > 0;
     if (overlay.visible) {
       if (!ghost.index) ghost.setIndex(new T.BufferAttribute(new Uint32Array(indices.length),1));
@@ -141,7 +119,7 @@ function batch(system: string, data: Packed) {
       const {part, pick, vertex, faces, bounds} = piece;
       const active = filters.selected.has(part.id);
       const half = filters.split && system === 'muscular' && bounds.min.x + bounds.max.x > 0;
-      pick.visible = filters.isolate ? active : active || !half;
+      pick.visible = !filters.hidden?.has(part.id) && (filters.isolate ? active : active || !half);
       if (!pick.visible) continue;
       box.union(bounds);
       draw.set(faces, next);
@@ -157,11 +135,14 @@ function batch(system: string, data: Packed) {
 }
 
 export function makeScene(canvas: HTMLCanvasElement, onPick: (id: string) => void,
-  hover: (id: string, x: number, y: number) => void) {
+  hover: (id: string, x: number, y: number) => void, direction?: (view: Aspect | 'other') => void) {
   const renderer = new T.WebGLRenderer({ canvas, antialias: true, alpha: true, powerPreference: 'high-performance' });
   const camera = new T.OrthographicCamera(-1,1,1,-1,.01,25);
   const scene = new T.Scene();
   const lighting = relief();
+  const grain = makeGrain();
+  const plane = new T.Vector4(0,0,0,1);
+  let aspect: Aspect = 'front';
   const controls = new OrbitControls(camera, canvas);
   controls.zoomToCursor = true;
   controls.minZoom = .35;
@@ -171,11 +152,23 @@ export function makeScene(canvas: HTMLCanvasElement, onPick: (id: string) => voi
   const batches = new Map<string, ReturnType<typeof batch>>();
   let filters: Filters = {layers:new Set(), selected:new Set(), isolate:false, split:false, labels:true};
   let pins: Pin[] = [];
+  let studyPins: StudyPin[] = [];
+  let settle=0;
   let frame = 0, width = 1, height = 1, panning = false, lastFit: View | null = 'torso';
   const temp = new T.Vector3();
   function draw() {
     frame = 0;
     lighting.render(renderer, scene, camera);
+    window.clearTimeout(settle);
+    for (const pin of studyPins) pin.element.hidden=true;
+    if (filters.study && filters.labels && studyPins.length && width>=680) {
+      settle=window.setTimeout(placeStudyPins,110);
+    }
+    if (direction) {
+      const d = temp.copy(camera.position).sub(controls.target).normalize();
+      const side = (Object.keys(directions) as Aspect[]).find(k=>directions[k].dot(d)>.999);
+      direction(side ?? 'other');
+    }
     const blocked = [0,0];
     const front = camera.position.z - controls.target.z > 3.75;
     for (const pin of pins) {
@@ -184,7 +177,7 @@ export function makeScene(canvas: HTMLCanvasElement, onPick: (id: string) => voi
       const x = (point.x+1)*width/2, y = (1-point.y)*height/2;
       const left = pin.side < 0;
       const slot = left ? 0 : 1;
-      el.hidden = !filters.labels || !front || !filters.layers.has(pin.system) || width < 610 ||
+      el.hidden = !filters.labels || !front || !batches.get(pin.system)?.mesh.visible || width < 610 ||
         y < 85 || y > height-93 || Math.abs(y - blocked[slot]) < 43 || x < 15 || x > width-15;
       if (el.hidden) continue;
       const edge = Math.max(24, width*.072);
@@ -196,13 +189,17 @@ export function makeScene(canvas: HTMLCanvasElement, onPick: (id: string) => voi
     }
   }
   const redraw = () => { if (!frame) frame = requestAnimationFrame(draw); };
-  const front = new T.Vector3(0,0,1);
+  const directions = {
+    front: new T.Vector3(0,0,1), back: new T.Vector3(0,0,-1),
+    left: new T.Vector3(1,0,0), right: new T.Vector3(-1,0,0), superior: new T.Vector3(0,1,.0001),
+  };
   function orient(direction: T.Vector3) {
     camera.position.copy(controls.target).addScaledVector(direction.normalize(), 4);
     controls.update();
     redraw();
   }
-  function fit(view: View = 'fit') {
+  function fit(view: View = 'fit', side: Aspect = 'front') {
+    aspect = side;
     lastFit = view;
     const box = new T.Box3();
     for (const b of batches.values()) if (b.mesh.visible) box.union(b.box);
@@ -219,13 +216,14 @@ export function makeScene(canvas: HTMLCanvasElement, onPick: (id: string) => voi
     } else if (!box.isEmpty()) {
       box.getCenter(controls.target);
       const size = box.getSize(temp);
-      spanX = Math.max(.009, size.x, size.z) * 1.1;
-      spanY = Math.max(.009, size.y, size.z) * 1.1;
+      const lateral = side==='right' || side==='left';
+      spanX = Math.max(.009, lateral ? size.z : size.x) * 1.12;
+      spanY = Math.max(.009, side==='superior' ? size.z : size.y) * 1.12;
     }
-    const inset = Math.min(136,height*.21);
+    const inset = filters.study ? Math.min(162,height*.39) : Math.min(136,height*.21);
     camera.zoom = Math.min(controls.maxZoom, (1 - inset / height) / spanY, width*.91 / height / spanX);
     camera.updateProjectionMatrix();
-    orient(front);
+    orient(directions[side]);
   }
   function resize() {
     width = canvas.clientWidth || 1;
@@ -237,7 +235,7 @@ export function makeScene(canvas: HTMLCanvasElement, onPick: (id: string) => voi
     camera.updateProjectionMatrix();
     renderer.setPixelRatio(Math.min(window.devicePixelRatio, width < 700 ? 1.55 : 2));
     renderer.setSize(width,height,false);
-    if (lastFit) fit(lastFit);
+    if (lastFit) fit(lastFit,aspect);
     redraw();
   }
   resize();
@@ -255,7 +253,44 @@ export function makeScene(canvas: HTMLCanvasElement, onPick: (id: string) => voi
         piece.pick.raycast(ray,hits);
       }
     }
-    return hits.sort((a,b)=>a.distance-b.distance)[0]?.object.name ?? '';
+    const visible = hits.filter(({point:p})=>plane.x*p.x+plane.y*p.y+plane.z*p.z<=plane.w);
+    const depth = (h:T.Intersection) => h.distance - (filters.study && filters.selected.has(h.object.name) ? 2.3 : 0);
+    return visible.sort((a,b)=>depth(a)-depth(b))[0]?.object.name ?? '';
+  }
+  // Label only a surface that the learner can actually pick from this view.
+  // Wait for rotation to settle before doing any ray tests.
+  function placeStudyPins() {
+    const rect = canvas.getBoundingClientRect();
+    const rows: number[][]=[[],[]];
+    const pieces=[...batches.values()].filter(b=>b.mesh.visible).flatMap(b=>b.pieces.filter(p=>p.pick.visible));
+    for (const {element,ids} of studyPins) {
+      const candidates=pieces.filter(p=>ids.includes(p.part.id))
+        .sort((a,b)=>b.part.indexCount-a.part.indexCount).slice(0,3);
+      let placed=false;
+      for (const piece of candidates) {
+        const pos=piece.pick.geometry.getAttribute('position');
+        const faces=piece.faces;
+        for(let k=0;k<5;k++){
+          if (!k) piece.bounds.getCenter(temp);
+          else temp.fromBufferAttribute(pos,faces[Math.floor(faces.length*k/5)]);
+          const pt=temp.project(camera);
+          const x=(pt.x+1)*width/2, y=(1-pt.y)*height/2;
+          const slot=Number(x>width/2);
+          if(y<120 || y>height-96 || Math.min(x,width-x)<125 || rows[slot].some(v=>Math.abs(y-v)<56)) continue;
+          if(!ids.includes(pick(rect.left+x,rect.top+y))) continue;
+          element.hidden=false;
+          element.dataset.side=slot?'1':'-1';
+          const span=Math.min(x,width-x)-width*.038-element.offsetWidth;
+          if(span<28) { element.hidden=true; continue; }
+          element.style.top=y+'px';
+          element.style.setProperty('--reach',span+'px');
+          rows[slot].push(y);
+          placed=true;
+          break;
+        }
+        if(placed) break;
+      }
+    }
   }
   let start: { x: number; y: number; id: number } | undefined;
   let queued = 0;
@@ -288,15 +323,26 @@ export function makeScene(canvas: HTMLCanvasElement, onPick: (id: string) => voi
   }
   const events = { pointerdown:down, pointerup:up, pointermove:move, pointerleave:leave, pointercancel:leave };
   for (const [name, handler] of Object.entries(events)) canvas.addEventListener(name, handler as EventListener);
+  function release(o: T.Object3D) {
+    if (o instanceof T.Mesh) { o.geometry.dispose(); o.material.dispose(); }
+  }
   return {
+    has(system:string) { return batches.has(system); },
     add(system: string, data: Packed) {
-      const b = batch(system,data);
+      const previous=batches.get(system);
+      if (previous) {
+        scene.remove(previous.mesh);
+        previous.mesh.traverse(release);
+      }
+      const b = batch(system,data,grain,plane);
       batches.set(system,b);
       b.update(filters);
       scene.add(b.mesh);
       redraw();
     },
-    show(next: Filters, markers: Pin[]) {
+    show(next: Filters, markers: Pin[], annotations:StudyPin[] = []) {
+      for (const pin of studyPins) pin.element.hidden=true;
+      studyPins=annotations;
       filters = next;
       pins = markers;
       for (const b of batches.values()) b.update(next);
@@ -304,6 +350,20 @@ export function makeScene(canvas: HTMLCanvasElement, onPick: (id: string) => voi
       redraw();
     },
     fit,
+    section(axis: Section, fraction: number) {
+      plane.set(0,0,0,1);
+      if (axis !== 'off') {
+        const box = new T.Box3();
+        for (const b of batches.values()) if (b.mesh.visible) box.union(b.box);
+        if (!box.isEmpty()) {
+          const i = axis==='sagittal' ? 0 : axis==='axial' ? 1 : 2;
+          plane.setComponent(i,1);
+          plane.w = T.MathUtils.lerp(box.max.getComponent(i),box.min.getComponent(i),fraction);
+        }
+      }
+      leave();
+      redraw();
+    },
     turn(angle: number) { lastFit = null; orient(new T.Vector3(Math.sin(angle),0,Math.cos(angle))); },
     zoom(scale: number) {
       lastFit = null;
@@ -318,14 +378,14 @@ export function makeScene(canvas: HTMLCanvasElement, onPick: (id: string) => voi
       controls.touches.ONE = on ? T.TOUCH.PAN : T.TOUCH.ROTATE;
     },
     dispose() {
+      window.clearTimeout(settle);
       observer.disconnect();
       controls.dispose();
       for (const [name, handler] of Object.entries(events)) canvas.removeEventListener(name, handler as EventListener);
       cancelAnimationFrame(queued);
       cancelAnimationFrame(frame);
-      scene.traverse(o => {
-        if (o instanceof T.Mesh) { o.geometry.dispose(); o.material.dispose(); }
-      });
+      scene.traverse(release);
+      grain.dispose();
       lighting.dispose();
       renderer.dispose();
     },

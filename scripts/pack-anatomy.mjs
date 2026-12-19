@@ -27,6 +27,8 @@ writeFileSync(join(out, 'credits.txt'), [
   'https://github.com/slorksmo/Human-Atlas/tree/' + source.revision,
   'Changes by Vitruvian: regrouped selected structures by system, repacked and quantized geometry, added lighting, materials, Turkish labels and atlas navigation.',
   'Coordinates are for reference visualization. The two source bodies differ in coverage and are not patient scans.',
+  'Vitruvian mirrors the female brain layer on X so its labelled hemispheres follow the body convention. The study bundles reuse selected meshes with illustrative tissue shading.',
+  'For the initial overview only, preview.bin uses a temporary lower-detail subset simplified with meshoptimizer. It is replaced by the full layer data.',
   'Supplementary bones and leg muscles in the female view are separate layers from other reference bodies.',
   'Original credits and adaptation notes follow. The upstream Arabic interface is not included here.',
   '', text('ATTRIBUTION.md'), '', text('LICENSE'),
@@ -47,13 +49,18 @@ function layer({ system, name }) {
 
 // Each part has its own bounding box. Store three uint16 coordinates, three snorm8
 // normals and a local curvature term per vertex, then delta-coded triangle indices.
-function encode(p, chunk) {
+function encode(p, chunk, mirrorX) {
   const count = p.vertexCount;
   const pos = new Float32Array(chunk.buffer, chunk.byteOffset + p.positions, count * 3);
   const normals = new Int16Array(chunk.buffer, chunk.byteOffset + p.normals, count * 3);
   const index = new Uint32Array(chunk.buffer, chunk.byteOffset + p.indices, p.indexCount);
   const buf = Buffer.alloc(10 * count + index.length * (count > 65535 ? 4 : 2));
   const [min, max] = p.bounds;
+  // The pinned HRA brain has its left-labelled hemisphere at negative X, opposite
+  // the eyes, optic nerves and rest of this body. Reflect normals and winding too.
+  if (mirrorX) {
+    for (let i=0; i<index.length; i+=3) [index[i+1],index[i+2]]=[index[i+2],index[i+1]];
+  }
   const curve = new Float32Array(count), degree = new Uint32Array(count);
   let prev = 0;
   for (let i = 0; i < index.length; i++) {
@@ -72,8 +79,9 @@ function encode(p, chunk) {
   for (let i = 0; i < count; i++) {
     for (let j = 0; j < 3; j++) {
       const t = (pos[i*3+j] - min[j]) / (max[j] - min[j] || 1);
-      buf.writeUInt16LE(Math.min(65535, Math.max(0, Math.round(t*65535))), i*6+j*2);
-      buf.writeInt8(Math.round(normals[i*3+j]*127/32767), count*6+i*4+j);
+      const flip = mirrorX && j===0;
+      buf.writeUInt16LE(Math.min(65535, Math.max(0, Math.round((flip ? 1-t : t)*65535))), i*6+j*2);
+      buf.writeInt8(Math.round(normals[i*3+j]*(flip ? -127 : 127)/32767), count*6+i*4+j);
     }
     const c = curve[i] / (degree[i] || 1);
     buf[count*6+i*4+3] = Math.round(255 * Math.max(0.42, Math.min(1, 0.94 - c * 1.32)));
@@ -91,8 +99,10 @@ for (const sex of ['male', 'female']) {
     const packed = group.map(p => {
       const { id, name, conceptId, vertexCount, indexCount } = p;
       const bounds = p.bounds.flat().map(x => Number(x.toFixed(7)));
+      const mirrorX = sex==='female' && system==='brain';
+      if (mirrorX) [bounds[0],bounds[3]] = [-bounds[3],-bounds[0]];
       parts.push({ id, name, conceptId, system, vertexCount, indexCount, bounds });
-      return encode(p, chunks[p.chunk]);
+      return encode(p, chunks[p.chunk], mirrorX);
     });
     writeFileSync(join(dir, system + '.bin'), gzipSync(Buffer.concat(packed), { level: 9 }));
   }

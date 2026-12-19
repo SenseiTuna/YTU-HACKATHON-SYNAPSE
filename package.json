@@ -9,6 +9,7 @@
   "scripts": {
     "dev": "vite --host 0.0.0.0",
     "build": "tsc --noEmit && vite build",
+    "pack:anatomy": "node scripts/pack-anatomy.mjs && node --experimental-strip-types scripts/pack-practicals.mjs && node --experimental-strip-types scripts/pack-preview.mjs",
     "build:site": "npm run build && vite build --mode english --outDir dist/en --emptyOutDir",
     "preview": "vite preview --host 0.0.0.0",
     "deploy": "npm run build:site && gh-pages --dist dist --dest v2 --message \"Vitruvian v2 sürümünü yayımla\"",
@@ -33,6 +34,7 @@
     "@types/three": "^0.180.0",
     "@vitejs/plugin-react": "^5.1.1",
     "gh-pages": "^6.3.0",
+    "meshoptimizer": "0.22.0",
     "typescript": "~5.9.3",
     "vite": "^7.3.0"
   }

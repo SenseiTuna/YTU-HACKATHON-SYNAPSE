@@ -14,7 +14,17 @@ Choose a reference body and a view. Select a system name to isolate it, or use t
 
 The [Human-Atlas](https://github.com/slorksmo/Human-Atlas/tree/5bb5713aab18d7fe9380c3339eb09f173491ea06) male reference has 2,234 parts in 15 layers, and the female reference has 1,220 parts in 18 layers. Coverage differs. The male lung view shows bronchial and vascular trees. The female reference also has lung surfaces. Supplemental bones in the female view come from the male model, and supplemental leg muscles come from another female reference. The preview has not been clinically validated for diagnosis or surgical planning.
 
-Geometry and [credits](public/anatomy/credits.txt) are bundled locally. To rebuild from the [pinned upstream data](scripts/anatomy-source.json), run `node scripts/pack-anatomy.mjs`. To verify the viewer, run `npm test`, then `npm run build:site` and `npx playwright test tests/browser/anatomySystems.spec.ts`.
+Geometry and [credits](public/anatomy/credits.txt) are bundled locally. To rebuild from the [pinned upstream data](scripts/anatomy-source.json), run `npm run pack:anatomy`. To verify the viewer, run `npm test`, then `npm run build:site` and `npx playwright test tests/browser/anatomySystems.spec.ts tests/browser/anatomyPractice.spec.ts`.
+
+### Anatomy practice
+
+[Heart and valves](https://senseituna.github.io/YTU-HACKATHON-SYNAPSE/anatomi-onizleme/en/#anatomi?study=heart) / [Aorta and great vessels](https://senseituna.github.io/YTU-HACKATHON-SYNAPSE/anatomi-onizleme/en/#anatomi?study=aorta) / [Lungs and bronchi](https://senseituna.github.io/YTU-HACKATHON-SYNAPSE/anatomi-onizleme/en/#anatomi?study=lungs) / [Upper abdomen](https://senseituna.github.io/YTU-HACKATHON-SYNAPSE/anatomi-onizleme/en/#anatomi?study=abdomen) / [Right kidney](https://senseituna.github.io/YTU-HACKATHON-SYNAPSE/anatomi-onizleme/en/#anatomi?study=kidney) / [Brain and CSF pathways](https://senseituna.github.io/YTU-HACKATHON-SYNAPSE/anatomi-onizleme/en/#anatomi?study=brain) / [Right shoulder](https://senseituna.github.io/YTU-HACKATHON-SYNAPSE/anatomi-onizleme/en/#anatomi?study=shoulder)
+
+Each of the seven regions loads independently. Select a structure in **Explore** to see its Latin name, spatial relationships and function. Use the eye icons for dissection, compare standard views and move the coronal, sagittal or axial plane. **Highlight** brings the selected surface forward. Turn it off to check natural depth. Cut surfaces are open mesh boundaries. Materials and fibre patterns are illustrative.
+
+**Test yourself** contains 59 questions across all regions. Pick the answer on the unlabelled model. After a wrong pick you can inspect the structure you chose and try again. Review includes incorrect first attempts, hints and revealed answers. Results last for the current round.
+
+Regional geometry is copied at atlas resolution. A lightweight preview appears while the general body loads. The female brain layer is reflected on the X axis to reconcile source hemisphere labels with body coordinates. Model provenance and reading links are available in each region. The content has not undergone independent clinical review.
 
 ## Explore
 

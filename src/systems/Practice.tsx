@@ -1,0 +1,322 @@
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import {
+  ArrowLeft, ArrowUpRight, BookOpen, Check, ChevronLeft, ChevronRight, CircleHelp, Eye, EyeOff,
+  Hand, Layers3, Lightbulb, Minus, Plus, RotateCcw, ScanLine, Tags, Target,
+} from 'lucide-react';
+import { english } from '../v2/locale';
+import { makeScene, type Section } from './scene';
+import { fetchBundle, readSpecimen } from './geometry';
+import { practicals, type Aspect, type Bilingual, type Practical, type Structure } from './practicals';
+import type { Body, Target as AnatomyTarget } from './catalog';
+
+const t = (tr:string,en:string) => english ? en : tr;
+const local = (pair:Bilingual) => pair[english ? 1 : 0];
+export const studyLink = (station=practicals[0]) => '#anatomi?study=' + station.id;
+export function studyFor(body:Body, target:AnatomyTarget) {
+  const matches = practicals.filter(p=>p.body===body && p.items.some(s=>s.ids.some(id=>target.elements.includes(id))));
+  return matches[0] ?? (target.organ && practicals.find(p=>p.organ===target.organ || p.items.some(i=>i.organ===target.organ)));
+}
+const aspects: [Aspect,string][] = [
+  ['front',t('Ön','Front')], ['back',t('Arka','Back')], ['right',t('Sağ','Right')], ['left',t('Sol','Left')], ['superior',t('Üst','Top')],
+];
+const sections: [Section,string][] = [
+  ['off',t('Kesit kapalı','No cut')],['coronal',t('Koronal','Coronal')],['sagittal',t('Sagital','Sagittal')],['axial',t('Aksiyel','Axial')],
+];
+
+function shuffled(indices:number[]) {
+  const order = [...indices];
+  for (let i=order.length-1; i>0; i--) {
+    const j = Math.floor(Math.random()*(i+1));
+    [order[i],order[j]]=[order[j],order[i]];
+  }
+  return order;
+}
+
+type Session = { order:number[]; at:number; review:number[]; wrong?:number; hint?:boolean; result?:'correct'|'shown' };
+export function Practice({station,assets}:{station:Practical; assets:string}) {
+  const {items} = station;
+  const canvas = useRef<HTMLCanvasElement>(null);
+  const tip = useRef<HTMLDivElement>(null);
+  const pinGroup = useRef<HTMLDivElement>(null);
+  const [labelled,setLabelled]=useState(true);
+  const panel = useRef<HTMLElement>(null);
+  const scene = useRef<ReturnType<typeof makeScene> | null>(null);
+  const onPick = useRef<(id:string)=>void>(()=>{});
+  const hideNames = useRef(false);
+  const [state,setState] = useState<'loading'|'ready'|'failed'|'webgl'>('loading');
+  const [retry,setRetry] = useState(0);
+  const [layers,setLayers] = useState(new Set<string>());
+  const [side,setSide] = useState<Aspect|'other'>(station.aspect ?? 'front');
+  const [pose,setPose] = useState({side:station.aspect ?? 'front'});
+  const [pan,setPan] = useState(false);
+  const [plane,setPlane] = useState<Section>('off');
+  const [distance,setDistance] = useState(50);
+  const [current,setCurrent] = useState<number>(-1);
+  const [hidden,setHidden] = useState(new Set<string>());
+  const [solo,setSolo] = useState(false);
+  const [emphasize,setEmphasize] = useState(true);
+  const [session,setSession] = useState<Session>();
+  const [returnHash] = useState(()=>new URLSearchParams(location.hash.split('?')[1]).get('from'));
+  const question = session?.order[session.at];
+  const finished = session && question===undefined;
+  const asking = !!session && !finished && !session.result;
+  const active = items[current];
+  const selected = useMemo(()=>new Set(emphasize || solo ? active?.ids : []),[active,emphasize,solo]);
+  const step = (side:Aspect) => setPose({side});
+  const byId = useMemo(()=>new Map(items.flatMap((s,i)=>s.ids.map(id=>[id,i] as const))),[items]);
+  const ready = state==='ready';
+  const all = items.map((_,i)=>i);
+  const numHidden = items.filter(i=>hidden.has(i.ids[0])).length;
+
+  function view(i:number, quiz=false) {
+    const item = items[i];
+    setCurrent(quiz ? -1 : i);
+    setSolo(false);
+    setEmphasize(true);
+    setHidden(new Set(item?.uncover));
+    setPlane('off');
+    setDistance(50);
+    setPan(false);
+    step(item?.aspect ?? station.aspect ?? 'front');
+    if (panel.current) panel.current.scrollTop = 0;
+  }
+  function toggle(item:Structure) {
+    const next = new Set(hidden);
+    const show = next.has(item.ids[0]);
+    if (!show && numHidden===items.length-1) return;
+    for (const id of item.ids) {
+      if (show) next.delete(id); else next.add(id);
+    }
+    if (!show && item===active) setCurrent(-1);
+    setHidden(next);
+    setSolo(false);
+  }
+  function quiz(ids:number[]) {
+    const order=shuffled(ids);
+    setSession({order,at:0,review:[]});
+    view(order[0],true);
+  }
+  function inspect(i=-1) { setSession(undefined); view(i); }
+  function answer(i:number) {
+    if (panel.current) panel.current.scrollTop=0;
+    if (!asking || !session || question===undefined) return;
+    if (i!==question && i>=0) {
+      setSession({...session,wrong:i});
+      return;
+    }
+    const retry = i===-1 || session.wrong!==undefined || session.hint;
+    setSession({...session,result:i===-1 ? 'shown' : 'correct',
+      review:retry ? [...session.review,question] : session.review});
+    if (i===-1) view(question); else setCurrent(question);
+  }
+  function next() {
+    if (!session) return;
+    const at=session.at+1;
+    setSession({at,order:session.order,review:session.review});
+    view(session.order[at] ?? -1,true);
+  }
+  useLayoutEffect(()=>{
+    hideNames.current=!!session;
+    onPick.current=(id:string)=>{
+      const i=byId.get(id);
+      if (i===undefined) return;
+      if (session) { answer(i); return; }
+      setCurrent(i);
+      setEmphasize(true);
+      if (panel.current) panel.current.scrollTop=0;
+    };
+  });
+
+  useEffect(()=>{
+    const controller=new AbortController();
+    const {signal}=controller;
+    let viewer:ReturnType<typeof makeScene>;
+    try {
+      viewer=makeScene(canvas.current!,id=>onPick.current(id),(id,x,y)=>{
+        const node=tip.current;
+        if (!node) return;
+        const index=byId.get(id);
+        node.hidden=hideNames.current || index===undefined;
+        if (!node.hidden && index!==undefined) {
+          node.textContent=local(items[index].title);
+          node.style.left=Math.min(x+14,canvas.current!.clientWidth-node.offsetWidth-6)+'px';
+          node.style.top=Math.max(0,y-node.offsetHeight-14)+'px';
+        }
+      }, setSide);
+    } catch { setState('webgl'); return; }
+    scene.current=viewer;
+    fetchBundle(assets+'study/'+station.id+'.bin',signal).then(bytes=>{
+      if (signal.aborted) return;
+      const data=readSpecimen(bytes,[...byId.keys()]);
+      for(const {system,batch} of data) viewer.add(system,batch);
+      setLayers(new Set(data.map(b=>b.system)));
+      setState('ready');
+    }).catch(()=>{ if (!signal.aborted) setState('failed'); });
+    return ()=>{ controller.abort(); scene.current=null; viewer.dispose(); };
+  },[station,assets,retry,byId,items]);
+  useLayoutEffect(()=>{
+    if (!ready) return;
+    const pins=items.flatMap(({ids},i)=>{
+      const element=pinGroup.current?.children[i] as HTMLElement | undefined;
+      return element && (!active || i===current) ? [{element,ids}] : [];
+    });
+    scene.current?.show({layers,selected,hidden,isolate:solo,split:false,labels:labelled && !session && plane==='off',study:true},[], pins);
+  },[ready,layers,selected,hidden,solo,labelled,session,plane,current,active,items]);
+  useLayoutEffect(()=>{ scene.current?.section(plane,distance/100); },[ready,plane,distance,hidden,solo,selected]);
+  useLayoutEffect(()=>{ if (ready) scene.current?.fit('fit', pose.side); },[ready,pose,solo]);
+  useLayoutEffect(()=>{ scene.current?.pan(pan); },[pan,ready]);
+
+  const organ=active?.organ ?? station.organ;
+  const selectedTitle=active && local(active.title);
+  const namedReturn = returnHash && /^#anatomi\?[^#]+$/.test(returnHash) ? returnHash : '#anatomi';
+  return <main className="an-work pr-work">
+    <header className="pr-bar">
+      <a href={namedReturn}><ArrowLeft size={17}/>{t('Tüm anatomi','Full anatomy')}</a>
+      <label className="pr-chooser"><BookOpen size={17}/>
+        <select value={station.id} aria-label={t('Çalışma bölgesi','Study region')} onChange={e=>{
+          const region=practicals.find(s=>s.id===e.target.value)!;
+          location.hash=studyLink(region)+(returnHash?'&from='+encodeURIComponent(namedReturn):'');
+        }}>
+          {practicals.map(s=><option key={s.id} value={s.id}>{local(s.title)}</option>)}
+        </select>
+      </label>
+      <div className="an-switch pr-modes">
+        <button aria-pressed={!session} onClick={()=>inspect()}><Layers3 size={16}/>{t('İncele','Explore')}</button>
+        <button aria-pressed={!!session} disabled={!ready} onClick={()=>{if(!session)quiz(all);}}><Target size={16}/>{t('Kendini sına','Test yourself')}</button>
+      </div>
+    </header>
+    <div className="pr-body">
+      <div className="an-stage">
+        <canvas ref={canvas} aria-label={local(station.title)+' '+t('3B modeli','3D model')}/>
+        <div className="an-presets" aria-label={t('Bakış yönü','View direction')}>
+          {aspects.map(([id,name])=><button key={id} aria-pressed={side===id} onClick={()=>step(id)}>{name}</button>)}
+        </div>
+        <div className="an-pins" ref={pinGroup}>{!session && items.map((item,i)=>
+          <button key={item.latin} hidden lang="la" title={local(item.title)} onClick={()=>view(i)}>{item.latin}</button>
+        )}</div>
+        <div ref={tip} hidden className="an-hover"/>
+        {!ready && (state==='loading' ?
+          <div className="an-notice" role="status">{t('Bölge yükleniyor…','Loading region…')}</div> :
+          <div className="an-notice" role="alert">{state==='webgl'?t('WebGL 2 desteği gerekiyor.','WebGL 2 is required.'):
+            t('Bölge yüklenemedi.','Could not load region.')}
+            <button onClick={()=>{setState('loading'); setRetry(r=>r+1);}}>{t('Yeniden dene','Try again')}</button></div>)}
+        <div className="an-tools">
+          <button aria-label={t('Uzaklaştır','Zoom out')} onClick={()=>scene.current?.zoom(.8)}><Minus size={18}/></button>
+          <button aria-label={t('Yakınlaştır','Zoom in')} onClick={()=>scene.current?.zoom(1.25)}><Plus size={18}/></button>
+          <button aria-label={t('Kaydır','Pan')} title={t('Kaydır','Pan')} aria-pressed={pan} onClick={()=>setPan(!pan)}><Hand size={18}/></button>
+          {!session && <button className="pr-label-toggle" aria-label={t('Latince etiketler','Latin labels')}
+            title={t('Latince etiketler','Latin labels')} aria-pressed={labelled} onClick={()=>setLabelled(!labelled)}><Tags size={18}/></button>}
+          {!session && <label className="pr-plane"><ScanLine size={17}/>
+            <select aria-label={t('Kesit düzlemi','Cut plane')} value={plane} onChange={e=>{
+              const axis=e.target.value as Section;
+              setPlane(axis);
+              setDistance(50);
+              if(axis!=='off') step(axis==='coronal'?'front':axis==='sagittal'?'left':'superior');
+            }}>{sections.map(([id,text])=><option key={id} value={id}>{text}</option>)}</select>
+          </label>}
+          <button aria-label={t('Görünümü sıfırla','Reset view')} title={t('Görünümü sıfırla','Reset view')}
+            onClick={()=>session ? view(session.order[session.at] ?? -1, !session.result) : view(-1)}><RotateCcw size={18}/></button>
+        </div>
+        {plane!=='off' && <label className="pr-depth">
+          <span>{t('Kesit derinliği','Cut depth')}</span>
+          <input aria-label={t('Kesit derinliği','Cut depth')} type="range" min="1" max="99" value={distance} onChange={e=>setDistance(Number(e.target.value))}/>
+        </label>}
+        <div className="pr-orientation">{side==='front' ? t('Önden bakışta vücudun sağı ekranın solundadır.','In front view, anatomical right is on screen left.') :
+          side==='back' ? t('Arkadan bakışta vücudun sağı ekranın sağındadır.','In back view, anatomical right is on screen right.') :
+          side==='superior' ? t('Üstten bakışta ön taraf aşağıdadır.','In top view, anterior points down.') :
+          side==='right' ? t('Vücudun sağından bakış','View from the patient’s right') :
+          side==='left' ? t('Vücudun solundan bakış','View from the patient’s left') : t('Serbest bakış','Free rotation')}</div>
+      </div>
+      <aside className="an-details pr-panel" ref={panel} aria-label={t('Anatomi pratiği','Anatomy practice')}>
+        {session ? <div className="pr-exam" aria-live="polite">
+          {finished ? <>
+            <h2>{t('Tur tamamlandı','Round complete')}</h2>
+            <p>{t('İlk denemede, ipucu almadan doğru bulduğun yapı sayısı','Correct on the first attempt without hints')} <strong>{session.order.length-session.review.length} / {session.order.length}</strong></p>
+            {!!session.review.length && <>
+              <h3>{t('Tekrar çalış','Review')}</h3>
+              {session.review.map(i=><button key={i} className="pr-review" onClick={()=>inspect(i)}>{local(items[i].title)}<ChevronRight size={16}/></button>)}
+              <button className="an-focus" onClick={()=>quiz(session.review)}>{t('Bu yapılarla tekrar dene','Retry these structures')}</button>
+            </>}
+            <button className="an-focus" onClick={()=>quiz(all)}>{t('Yeni tur','New round')}</button>
+          </> : <>
+            <div className="pr-step"><span>{t('Soru','Question')} {session.at+1} / {session.order.length}</span>
+              <progress value={session.at+Number(!!session.result)} max={session.order.length}/></div>
+            <h2>{local(items[session.order[session.at]].question)}</h2>
+            {!session.result ? <>
+              {session.wrong!==undefined ? <div className="pr-wrong">
+                <strong>{t('Seçtiğin yapı','You picked')} ({local(items[session.wrong].title)})</strong>
+                <p>{local(items[session.wrong].explain)}</p>
+                <p>{t('Model üzerinde tekrar dene.','Try again on the model.')}</p>
+              </div> : <p>{t('Yanıtını modelde seç. Küçük yapılar için iki parmakla veya + düğmesiyle yakınlaş.','Pick your answer on the model. Pinch or use + to zoom in on smaller structures.')}</p>}
+              {session.hint && <p className="pr-hint">{local(items[session.order[session.at]].locate)}</p>}
+              <div className="pr-actions">
+                <button aria-pressed={!!session.hint} disabled={!!session.hint} onClick={()=>setSession({...session,hint:true})}>
+                  <Lightbulb size={16}/>{t('İpucu','Hint')}</button>
+                <button onClick={()=>answer(-1)}>{t('Yanıtı göster','Show answer')}</button>
+              </div>
+            </> : <>
+              <div className="pr-feedback">{session.result==='correct' ? <><Check size={18}/>{t('Doğru','Correct')}</> : t('Doğru yanıt','Answer')}</div>
+              <h3>{selectedTitle}</h3>
+              <p className="pr-latin" lang="la">{active.latin}</p>
+              <p>{local(active.explain)}</p>
+              <button className="an-focus" onClick={next}>{session.at===session.order.length-1 ? t('Sonuçları gör','View results') : t('Sonraki soru','Next question')}<ChevronRight size={16}/></button>
+            </>}
+          </>}
+        </div> : <>
+          <div className="pr-step">
+            <span>{active ? t('Yapı','Structure')+' '+(current+1)+' / '+items.length : t('Bölgeyi incele','Explore the region')}</span>
+            <div>
+              <button aria-label={t('Önceki yapı','Previous structure')} disabled={current<0} onClick={()=>view(current-1)}><ChevronLeft size={17}/></button>
+              <button aria-label={t('Sonraki yapı','Next structure')} onClick={()=>view((current+1)%items.length)}><ChevronRight size={17}/></button>
+            </div>
+          </div>
+          <h2>{selectedTitle ?? local(station.title)}</h2>
+          {active ? <>
+            <div className="pr-latin" lang="la">{active.latin}</div>
+            <p>{local(active.locate)}</p>
+            <p>{local(active.explain)}</p>
+            <div className="pr-actions">
+              <button aria-pressed={emphasize && !solo} disabled={solo} onClick={()=>setEmphasize(!emphasize)}>
+                <Target size={16}/>{t('Öne çıkar','Highlight')}</button>
+              <button aria-pressed={solo} onClick={()=>{setSolo(!solo);setPlane('off');step(active.aspect ?? station.aspect ?? 'front');}}>
+                {solo ? t('Komşuları göster','Show neighbours') : t('Tek başına','Isolate')}</button>
+            </div>
+          </> : <>
+            <p>{local(station.intro)}</p>
+            <p className="pr-guide">{t('Bir yapıya dokun veya listeden seç. Üstteki dokuları göz simgesiyle kaldır.','Tap a structure or choose it below. Use the eye icons to remove overlying tissue.')}</p>
+          </>}
+          <div className="pr-structures">
+            <div className="pr-step">
+              <h3>{t('Yapılar','Structures')}</h3>
+              <button disabled={!numHidden && !solo && !active && plane==='off'} onClick={()=>view(-1)}>{t('Tümünü göster','Show all')}</button>
+            </div>
+            {items.map((item,i)=>{
+              const shown=solo ? i===current : !hidden.has(item.ids[0]);
+              return <div key={item.latin} className="an-row" data-on={shown}>
+                <button aria-pressed={i===current} onClick={()=>view(i)}>{local(item.title)}</button>
+                <button className="an-eye" aria-pressed={shown} disabled={!solo && shown && numHidden===items.length-1}
+                  aria-label={local(item.title)+(shown ? t(' gizle',' – hide'):t(' göster',' – show'))}
+                  onClick={()=>{
+                    if (solo) {
+                      setSolo(false);
+                      setHidden(new Set(items.filter((_,k)=>i!==k && k!==current).flatMap(s=>s.ids)));
+                      if(shown) view(-1);
+                    } else toggle(item);
+                  }}>{shown ? <Eye size={17}/> : <EyeOff size={17}/>}</button>
+              </div>;
+            })}
+          </div>
+          {organ && <a href={'#atlas/organ/'+organ} className="pr-cases">{t('İlgili hastalıkları aç','Open related conditions')}<ArrowUpRight size={16}/></a>}
+        </>}
+        {(!session || session.result || finished) && <details className="pr-sources">
+          <summary><CircleHelp size={16}/>{t('Kaynaklar ve model kapsamı','Sources and model scope')}</summary>
+          <p>{station.body==='male' ? 'BodyParts3D' : 'HuBMAP HRA'} / {station.body==='male'? t('Erkek referansı','Male reference') : t('Kadın referansı','Female reference')}</p>
+          <p>{t('Seçilmiş yapılar gösterilir. Renk ve doku temsildir. Öne çıkarma, seçilen yapıyı komşularının önünde gösterir. Kesit aracı yüzeyi açar, açık kenarlar gerçek doku sınırı göstermez.',
+            'Only selected structures are included. Colours and textures are illustrative. Highlight displays a structure in front of its neighbours. Cutting opens surfaces. Exposed edges do not represent tissue boundaries.')}</p>
+          {station.sources.map(([title,href])=><a key={href} href={href} target="_blank" rel="noreferrer">{title.replace(/^Anatomy, (Thorax|Abdomen and Pelvis|Shoulder and Upper Limb)[,:] /,'').replace(/^Neuroanatomy, /,'')}<ArrowUpRight size={14}/></a>)}
+          <a href={assets+'credits.txt'} rel="noreferrer" target="_blank">{t('3B veri ve lisanslar','3D data and licences')}<ArrowUpRight size={14}/></a>
+        </details>}
+      </aside>
+    </div>
+  </main>;
+}

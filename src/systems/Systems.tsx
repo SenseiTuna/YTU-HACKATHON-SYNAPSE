@@ -1,17 +1,19 @@
-import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { useSyncExternalStore, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import {
-  Activity, ArrowUpRight, Box, Check, ChevronRight, Crosshair, Eye, EyeOff, Hand, Info,
+  Activity, BookOpen, ArrowUpRight, Box, Check, ChevronRight, Crosshair, Eye, EyeOff, Hand, Info,
   Languages, Layers3, Minus, Moon, Orbit, Plus, RotateCcw, ScanLine, Search, Sun, Tags, X,
 } from 'lucide-react';
 import { english, formatLocale, languageUrl, rememberLanguage } from '../v2/locale';
 import { organCases, organs } from '../v2/organCatalog';
 import { buildTargets, layers, nameOf, presetLayers, searchIndex, type Body, type Catalog, type Layer,
   type Part, type Preset, type Target } from './catalog';
-import { loadLayer } from './geometry';
+import { fetchBundle, loadLayer, previewLayers, readSpecimen } from './geometry';
 import { boxFor, makeScene, type Pin } from './scene';
 import { Vector3 } from 'three';
 import '../v2/hud.css';
 import './systems.css';
+import { Practice, studyLink, studyFor } from './Practice';
+import { practicals } from './practicals';
 
 const tr = (turkish: string, en: string) => english ? en : turkish;
 const label = (l: Layer) => english ? l.en : l.tr;
@@ -26,6 +28,12 @@ const initial = () => new URLSearchParams(window.location.hash.split('?')[1]);
 function updateUrl(params: URLSearchParams) {
   const hash = '#anatomi' + (params.size ? '?' + params : '');
   if (location.hash !== hash) history.replaceState(history.state, '', hash);
+}
+
+function rememberView(e: React.MouseEvent<HTMLAnchorElement>) {
+  const address=new URLSearchParams(e.currentTarget.hash.split('?')[1]);
+  address.set('from',location.hash);
+  e.currentTarget.hash='#anatomi?'+address;
 }
 
 function markers(parts: Part[], targets: Target[], preset: Preset, body: Body) {
@@ -61,6 +69,7 @@ function Inspector({body,target, part, isolated, onFocus, onClose}: {
   const related = organ ? organCases.filter(c => c.organs.includes(organ.id)) : [];
   const system = layers.find(l => l.id === part?.system);
   const title = name(target);
+  const study = studyFor(body, target);
   return <section className="an-details" aria-label={tr('Seçili yapı','Selected structure')}>
     <button className="an-close" onClick={onClose} aria-label={tr('Seçimi kaldır','Clear selection')}><X size={19}/></button>
     <small>{system ? label(system) : count(target.elements.length) + tr(' parça',' parts')}</small>
@@ -72,6 +81,8 @@ function Inspector({body,target, part, isolated, onFocus, onClose}: {
       'This reference shows bronchial and vascular trees. Choose the female reference for lung surfaces.')}</p>}
     <button className="an-focus" onClick={onFocus}><Crosshair size={17}/>
       {isolated ? tr('Vücutta göster','Show in context') : tr('Tek başına incele','Isolate and fit')}</button>
+    {study && <a className="an-learn" onClick={rememberView} href={studyLink(study)}><BookOpen size={16}/>{english ? study.title[1] : study.title[0]}</a>}
+    {body==='female' && target.organ==='brain' && <p className="an-note">{tr('Beyin katmanının sağ ve sol yönleri, kaynak etiketlerine göre gövdeyle hizalandı.', 'Brain laterality was aligned to the body using the source hemisphere labels.')}</p>}
     {organ && <div className="an-related">
       <a className="an-atlas" href={'#atlas/organ/' + organ.id}>{organ.name}<ArrowUpRight size={16}/></a>
       <p>{organ.description}</p>
@@ -225,7 +236,22 @@ function Viewer({body, catalog, setBody}: {body: Body; catalog: Catalog; setBody
         setArrivals(v => v + 1);
       }
     }
-    Promise.all([load(),load(),load()]).catch(() => {
+    async function start() {
+      if (queue.length>5 && wanted.has('skeletal') && !viewer!.has('skeletal')) {
+        // Optional low-resolution first frame. It is never a source for practice
+        // targets and never counts as a completed full-resolution system.
+        try {
+          const bytes=await fetchBundle(assets+body+'/preview.bin',ctrl.signal);
+          if (ctrl.signal.aborted) return;
+          const ids=previewLayers.flatMap(system=>groups.get(system)?.map(p=>p.id)??[]);
+          for (const {system,batch} of readSpecimen(bytes,ids)) {
+            if (!viewer!.has(system)) viewer!.add(system,batch);
+          }
+        } catch { /* Missing optional preview: continue with the original layers. */ }
+      }
+      await Promise.all([load(),load(),load()]);
+    }
+    start().catch(() => {
       if (!ctrl.signal.aborted) setError(tr('Model verisi yüklenemedi. Bağlantıyı kontrol edin.','Could not load model data. Check the connection.'));
     });
     return () => ctrl.abort();
@@ -248,9 +274,12 @@ function Viewer({body, catalog, setBody}: {body: Body; catalog: Catalog; setBody
   ];
 
   return <main className="an-work">
+    <div className="an-mobile-row">
     <button className="an-open" onClick={() => setExpanded(true)} aria-expanded={expanded}>
       <Layers3 size={17}/>{tr('Sistemler ve arama','Layers and search')}<Search size={16}/>
     </button>
+    <a href={studyLink()} onClick={rememberView} className="an-learn"><BookOpen size={16}/>{tr('Pratik yap','Practise')}</a>
+    </div>
     {expanded && <button className="an-shade" aria-label={tr('Paneli kapat','Close panel')} onClick={()=>setExpanded(false)}/>}
     <aside className="an-menu" data-open={expanded} onKeyDown={e=>{
       if (e.key === 'Escape' && !query.trim()) setExpanded(false);
@@ -265,6 +294,7 @@ function Viewer({body, catalog, setBody}: {body: Body; catalog: Catalog; setBody
           {body===key && <Check size={15}/>}{key === 'male' ? tr('Erkek','Male') : tr('Kadın','Female')}
         </button>)}
       </div>
+      <a className="an-learn" onClick={rememberView} href={studyLink()}><BookOpen size={16}/>{tr('Anatomi pratiği','Anatomy practice')}<ChevronRight size={16}/></a>
       <label className="an-search"><Search size={17}/>
         <input type="search" placeholder={tr('Yapı ara','Search structures')} aria-label={tr('Yapı ara','Search structures')} value={query}
           onChange={e=>setQuery(e.target.value)} onKeyDown={e=>{
@@ -313,7 +343,7 @@ function Viewer({body, catalog, setBody}: {body: Body; catalog: Catalog; setBody
       <div ref={tip} hidden className="an-hover"/>
       {error ? <div role="alert" className="an-notice">{error}
         <button onClick={()=>{setError(''); setRetry(r=>r+1);}}>{tr('Yeniden dene','Try again')}</button></div> :
-        pending ? <div role="status" className="an-notice">{tr('Katmanlar yükleniyor','Loading layers')} {ready}/{wanted.size}
+        pending ? <div role="status" className="an-notice an-pending">{tr('Ayrıntılı katmanlar yükleniyor','Loading detailed layers')} {ready}/{wanted.size}
           <progress value={ready} max={wanted.size}/></div> :
         !wanted.size && <div className="an-notice">{tr('Tüm katmanlar gizli.','All layers are hidden.')}
           <button onClick={()=>reset(preset)}>{tr('Katmanları göster','Restore layers')}</button></div>}
@@ -335,9 +365,17 @@ function Viewer({body, catalog, setBody}: {body: Body; catalog: Catalog; setBody
   </main>;
 }
 
+function subscribe(listener: () => void) {
+  window.addEventListener('hashchange',listener);
+  return ()=>window.removeEventListener('hashchange',listener);
+}
+const route = () => location.hash;
 export default function Systems() {
-  const [body, setBody] = useState<Body>(() => initial().get('model') === 'female' ? 'female':'male');
-  const [catalog, setCatalog] = useState<Catalog>();
+  const hash = useSyncExternalStore(subscribe,route);
+  const params = new URLSearchParams(hash.split('?')[1]);
+  const station = practicals.find(p=>p.id === params.get('study'));
+  const body: Body = params.get('model') === 'female' ? 'female':'male';
+  const [catalog, setCatalog] = useState<{body:Body;data:Catalog}>();
   const [failed,setFailed] = useState(false);
   const [attempt,setAttempt] = useState(0);
   const [light,setLight] = useState(() => {
@@ -349,18 +387,19 @@ export default function Systems() {
     try { localStorage.setItem('vitruvian-theme',light?'light':'dark'); } catch { /* optional */ }
   },[light]);
   useEffect(()=>{
+    if (station) return;
     const ctrl = new AbortController();
     fetch(assets+body+'/index.json',{signal:ctrl.signal}).then(r=>{
       if (!r.ok) throw Error('Missing catalog');
       return r.json();
-    }).then(data=>{if (!ctrl.signal.aborted) setCatalog(data);}).catch(()=>{if (!ctrl.signal.aborted) setFailed(true);});
+    }).then(data=>{if (!ctrl.signal.aborted) setCatalog({body,data});}).catch(()=>{if (!ctrl.signal.aborted) setFailed(true);});
     return ()=>ctrl.abort();
-  },[body,attempt]);
+  },[body,attempt,station]);
   function change(next: Body) {
     if (body===next) return;
-    updateUrl(new URLSearchParams(next==='female' ? 'model=female' : ''));
     setCatalog(undefined);
-    setBody(next);
+    updateUrl(new URLSearchParams(next==='female' ? 'model=female' : ''));
+    window.dispatchEvent(new Event('hashchange'));
   }
   return <div className="an-shell">
     <header className="command">
@@ -382,7 +421,8 @@ export default function Systems() {
         </div>
       </div>
     </header>
-    {catalog ? <Viewer key={body} catalog={catalog} body={body} setBody={change}/> :
+    {station ? <Practice key={station.id} station={station} assets={assets}/> :
+      catalog?.body===body ? <Viewer key={body} catalog={catalog.data} body={body} setBody={change}/> :
       <div className="an-notice" role="status">{failed ? tr('Katalog yüklenemedi.','Catalog unavailable.') : tr('Anatomi yükleniyor…','Loading anatomy…')}
         {failed && <button onClick={()=>{setFailed(false);setAttempt(a=>a+1);}}>{tr('Yeniden dene','Try again')}</button>}</div>}
   </div>;

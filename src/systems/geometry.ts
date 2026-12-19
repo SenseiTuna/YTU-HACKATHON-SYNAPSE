@@ -1,8 +1,11 @@
 import type { Part } from './catalog.ts';
 
+export const previewLayers = ['skeletal','borrowed','cardiac','respiratory'];
+
 // See scripts/pack-anatomy.mjs. Offsets depend on the manifest order within a layer.
+export const layerSize = (p: Part) => p.vertexCount * 10 + p.indexCount * (p.vertexCount > 65535 ? 4 : 2);
 export function unpack(parts: Part[], data: ArrayBuffer) {
-  const length = parts.reduce((total, p) => total + p.vertexCount * 10 + p.indexCount * (p.vertexCount > 65535 ? 4 : 2), 0);
+  const length = parts.reduce((total, p) => total + layerSize(p), 0);
   if (length !== data.byteLength) throw Error('Incomplete layer');
   const positions = new Float32Array(parts.reduce((n, p) => n + p.vertexCount * 3, 0));
   const normals = new Int8Array(positions.length);
@@ -40,11 +43,37 @@ export function unpack(parts: Part[], data: ArrayBuffer) {
   return { positions, normals, shade, indices, spans };
 }
 
-export async function loadLayer(url: string, parts: Part[], signal: AbortSignal) {
+export async function fetchBundle(url: string, signal: AbortSignal) {
   const response = await fetch(url, {signal});
   if (!response.ok || !response.body) throw Error('Missing layer');
   const stream = response.body.pipeThrough(new DecompressionStream('gzip'));
   const data = await new Response(stream).arrayBuffer();
   signal.throwIfAborted();
-  return unpack(parts, data);
+  return data;
+}
+
+export async function loadLayer(url: string, parts: Part[], signal: AbortSignal) {
+  return unpack(parts, await fetchBundle(url,signal));
+}
+
+// Pack the metadata and the original, ordered system slices in one compressed file.
+export function readSpecimen(data: ArrayBuffer, ids: string[]) {
+  const length = new DataView(data).getUint32(0,true);
+  const parts: Part[] = JSON.parse(new TextDecoder().decode(new Uint8Array(data,4,length)));
+  const remaining = new Set(ids);
+  if (!parts.every(p=>remaining.delete(p.id)) || remaining.size) throw Error('Wrong specimen');
+  const groups = new Map<string,Part[]>();
+  for (const part of parts) {
+    if (!groups.has(part.system)) groups.set(part.system,[]);
+    groups.get(part.system)!.push(part);
+  }
+  let offset = 4 + length;
+  const layers = [...groups].map(([system,pieces])=>{
+    const end = offset + pieces.reduce((n,p)=>n + layerSize(p),0);
+    const batch = unpack(pieces, data.slice(offset,end));
+    offset = end;
+    return {system,batch};
+  });
+  if (offset !== data.byteLength) throw Error('Unexpected specimen length');
+  return layers;
 }

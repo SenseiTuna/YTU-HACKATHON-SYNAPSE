@@ -16,7 +16,17 @@ Bu bağlantılar deneme sürümünü doğrudan tarayıcıda açar. Yerelde çal�
 
 [Human-Atlas](https://github.com/slorksmo/Human-Atlas/tree/5bb5713aab18d7fe9380c3339eb09f173491ea06) üzerinden hazırlanmış erkek referansı 15 katmanda 2.234, kadın referansı 18 katmanda 1.220 seçilebilir parça içerir. Bir organ birden çok parçadan oluşabilir. Referanslar farklı kapsam ve anatomik ayrıntıya sahiptir. Örneğin erkek modelinde akciğerlerin bronş ve damar ağaçları, kadın modelinde lobların yüzeyleri de gösterilir. Kadın görünümündeki ek kemikler erkek modelinden, ek bacak kasları başka bir kadın referansından uyarlanmıştır. Bu deneme klinik olarak doğrulanmış bir tanı veya ameliyat planlama aracı değildir.
 
-Geometriler [kaynakları ve atıfları](public/anatomy/credits.txt) ile depoda bulunur. Uygulama çalışırken harici model sunucusu gerekmez. İsteğe bağlı olarak `node scripts/pack-anatomy.mjs` ile [sabitlenmiş sürümü](scripts/anatomy-source.json) yeniden paketleyebilirsin. İlk çalıştırmada betik kaynak dosyalarını indirip doğrular. Testler için `npm test`, ardından `npm run build:site` ve `npx playwright test tests/browser/anatomySystems.spec.ts` çalıştır.
+Geometriler [kaynakları ve atıfları](public/anatomy/credits.txt) ile depoda bulunur. Uygulama çalışırken harici model sunucusu gerekmez. İsteğe bağlı olarak `npm run pack:anatomy` ile [sabitlenmiş sürümü](scripts/anatomy-source.json) yeniden paketleyebilirsin. İlk çalıştırmada betik kaynak dosyalarını indirip doğrular. Testler için `npm test`, ardından `npm run build:site` ve `npx playwright test tests/browser/anatomySystems.spec.ts tests/browser/anatomyPractice.spec.ts` çalıştır.
+
+### Anatomi pratiği
+
+[Kalp ve kapaklar](https://senseituna.github.io/YTU-HACKATHON-SYNAPSE/anatomi-onizleme/#anatomi?study=heart) / [Aort ve büyük damarlar](https://senseituna.github.io/YTU-HACKATHON-SYNAPSE/anatomi-onizleme/#anatomi?study=aorta) / [Akciğerler ve bronşlar](https://senseituna.github.io/YTU-HACKATHON-SYNAPSE/anatomi-onizleme/#anatomi?study=lungs) / [Üst karın](https://senseituna.github.io/YTU-HACKATHON-SYNAPSE/anatomi-onizleme/#anatomi?study=abdomen) / [Sağ böbrek](https://senseituna.github.io/YTU-HACKATHON-SYNAPSE/anatomi-onizleme/#anatomi?study=kidney) / [Beyin ve BOS yolları](https://senseituna.github.io/YTU-HACKATHON-SYNAPSE/anatomi-onizleme/#anatomi?study=brain) / [Sağ omuz](https://senseituna.github.io/YTU-HACKATHON-SYNAPSE/anatomi-onizleme/#anatomi?study=shoulder)
+
+Her bölge ayrı yüklenir. **İncele** modunda bir yapıyı seçerek Latince adını, komşuluklarını ve işlevini gör. Göz simgeleriyle üstteki dokuları kaldır. Önden, arkadan, iki yandan ve üstten bak. Koronal, sagital veya aksiyel düzlemde kesit derinliğini değiştir. **Öne çıkar** seçilen yapıyı görünür kılar. Gerçek derinlik ilişkisini incelemek için bu seçeneği kapat. Kesit çizgileri modelin açık yüzeyleridir. Malzemeler ve kas lifi desenleri temsilidir.
+
+**Kendini sına** modunda yedi bölgeye dağılmış 59 soru var. Etiketsiz modelde doğru yapıyı seç. Yanlış seçimin hangi yapıya ait olduğunu görüp yeniden deneyebilirsin. İlk seferde bulamadığın, ipucu aldığın veya yanıtını açtığın yapılarla tekrar turu başlatabilirsin. Sonuçlar o tur boyunca tutulur.
+
+Bölge paketleri atlasın özgün ayrıntı düzeyini korur. Genel vücut yüklenirken daha küçük bir önizleme gösterilir. Kadın modelinde beyin katmanının X ekseni, kaynaktaki yarım küre adlarını gövde yönüyle eşleştirmek için çevrildi. Modelin kökeni ve okuma kaynakları her bölgede yer alır. İçerik henüz bağımsız bir tıbbi değerlendirmeden geçmedi.
 
 ## Atlası keşfet
 
