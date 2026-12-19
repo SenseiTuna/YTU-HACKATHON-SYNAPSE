@@ -44,6 +44,10 @@ Each of the 27 studies loads independently. Select a structure in **Explore** to
 
 Regional geometry is copied at atlas resolution. A lightweight preview appears while the general body loads. The female brain layer is reflected on the X axis to reconcile source hemisphere labels with body coordinates. Model provenance and reading links are available in each region. The content has not undergone independent clinical review.
 
+### Inspect anatomical connections
+
+In the [right coronary artery](https://senseituna.github.io/YTU-HACKATHON-SYNAPSE/anatomi-onizleme/en/#anatomi?study=coronary-male), [visual pathway](https://senseituna.github.io/YTU-HACKATHON-SYNAPSE/anatomi-onizleme/en/#anatomi?study=visual-pathway), [liver](https://senseituna.github.io/YTU-HACKATHON-SYNAPSE/anatomi-onizleme/en/#anatomi?study=liver-female) or [urinary tract](https://senseituna.github.io/YTU-HACKATHON-SYNAPSE/anatomi-onizleme/en/#anatomi?study=urinary) view, choose a name under **Connections**. Toggle **Guide** or **Added surface** to compare the source at the same angle. Five turquoise guides show direction only. A turquoise band marks a short surface reconstructed from the terminal cross-section of the left optic nerve. Quizzes hide this layer.
+
 ## Explore
 
 - Select an organ in the hologram to see its function, anatomy, and related conditions. Drag to rotate, scroll to zoom, and pan vertically when zoomed in.

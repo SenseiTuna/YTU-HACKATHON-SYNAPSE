@@ -2,6 +2,12 @@
 
 [27 bölgeyi aç, kaynak sınırlamalarını ve altı grubun denetim raporlarını incele](denetim/README.md)
 
+## Bağlantı ve önizleme denetimi
+
+Kaynakta bir kesinti varsa [ayrı bağlantı katmanındaki](../src/systems/connections/) örnekleri incele. Yön kılavuzunu ve uç kesitine dayalı yüzey tahminini ayrı etiketle. Uçları, ilgili yapı kimliklerini, uygun bakış yönünü, iki dilde açıklamayı ve dayanağı kaydet. Kaynak paketlerini bu eklerle değiştirme. [Altı bağlantıdaki ölçüm yöntemi](denetim/README.md) ve [otomatik geometri denetimi](../tests/anatomyConnections.test.ts) ortak karşılaştırma sağlar.
+
+Bölge paketleri değiştiğinde bütünleştirme sırasında `node --experimental-strip-types scripts/pack-preview.mjs` çalıştır. Önizleme yalnızca yükleme süresince görünür. Sınama modunu her zaman özgün geometriyle kontrol et.
+
 ## Bütün üretim sohbetleri için ortak görev
 
 İlk satırdaki paketi kendi çalışma ağacında hazırla. Önce bu belgeyi, ardından `src/systems/practicals.ts` içindeki kalp örneğini, kendi kaynak kataloglarını, `public/anatomy/credits.txt` dosyasını ve bölgenin tıbbi kaynaklarını incele. Her bulgunun hangi yapıyı desteklediğini kontrol et. Hallmark kullanırken Vitruvian'ın mevcut inceleme arayüzünü ve sahnesini koru.

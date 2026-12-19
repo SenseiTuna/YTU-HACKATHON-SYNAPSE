@@ -74,7 +74,8 @@ try {
   await frame('tablet-landscape');
   await page.locator('.pr-modes button:last-child').tap();
   await page.locator('.pr-step span').filter({hasText:'1 / 18'}).waitFor();
-  assert.deepEqual([...models],['/anatomy/study/eye-female.bin']);
+  assert.ok(models.has('/anatomy/study/eye-female.bin'));
+  assert.ok([...models].every(path=>/^\/anatomy\/(quick|study)\/eye-female\.bin$/.test(path)));
   await page.goto('./#anatomi?compare=mitral');
   await page.locator('.hc-timeline input:enabled').waitFor();
   await page.getByRole('button',{name:'Gevşeme'}).tap();

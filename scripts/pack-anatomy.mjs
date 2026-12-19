@@ -28,6 +28,7 @@ writeFileSync(join(out, 'credits.txt'), [
   'Changes by Vitruvian: regrouped selected structures by system, repacked and quantized geometry, added lighting, materials, Turkish labels and atlas navigation.',
   'Coordinates are for reference visualization. The two source bodies differ in coverage and are not patient scans.',
   'Vitruvian mirrors the female brain layer on X so its labelled hemispheres follow the body convention. The study bundles reuse selected meshes with illustrative tissue shading.',
+  'Vitruvian adds five optional turquoise direction guides and one short reconstructed left optic nerve segment marked by a turquoise band. These overlays are separate from the original geometry and are hidden during quizzes. Simplified previews are temporary.',
   'For the initial overview only, preview.bin uses a temporary lower-detail subset simplified with meshoptimizer. It is replaced by the full layer data.',
   'Supplementary bones and leg muscles in the female view are separate layers from other reference bodies.',
   'Original credits and adaptation notes follow. The upstream Arabic interface is not included here.',

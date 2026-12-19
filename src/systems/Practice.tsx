@@ -5,12 +5,14 @@ import {
 } from 'lucide-react';
 import { english } from '../v2/locale';
 import { makeScene, type Section } from './scene';
-import { fetchBundle, readSpecimen } from './geometry';
+import { studyBundles } from './assets';
+import { loadStudy } from './loadStudy';
+import { connectionView, members, visibleConnections, type Connection } from './connections';
 import { practicals, type Aspect, type Bilingual, type Practical, type Structure } from './practicals';
 import type { CaseReference } from './caseReferences';
 
 const t = (tr:string,en:string) => english ? en : tr;
-const local = (pair:Bilingual) => pair[english ? 1 : 0];
+const local = (pair:Readonly<Bilingual>) => pair[english ? 1 : 0];
 const jointBounds:Partial<Record<string,string[]>>={
   knee:['HRAF0397','HRAF0904','HRAF0908','HRAF0909','HRAF0929'],
   elbow:['FJ1485','FJ1505','FJ1474','FJ1516'],
@@ -45,7 +47,8 @@ export function Practice({station,assets,reference}:{station:Practical; assets:s
   const scene = useRef<ReturnType<typeof makeScene> | null>(null);
   const onPick = useRef<(id:string)=>void>(()=>{});
   const hideNames = useRef(false);
-  const [state,setState] = useState<'loading'|'ready'|'failed'|'webgl'>('loading');
+  const [state,setState] = useState<'loading'|'preview'|'ready'|'failed'|'webgl'>('loading');
+  const [percent,setPercent] = useState(0);
   const [retry,setRetry] = useState(0);
   const [layers,setLayers] = useState(new Set<string>());
   const [side,setSide] = useState<Aspect|'other'>(station.aspect ?? 'front');
@@ -69,12 +72,17 @@ export function Practice({station,assets,reference}:{station:Practical; assets:s
   const selected = useMemo(()=>new Set(emphasize || solo ? active?.ids : []),[active,emphasize,solo]);
   const step = (side:Aspect) => setPose({side});
   const byId = useMemo(()=>new Map(items.flatMap((s,i)=>s.ids.map(id=>[id,i] as const))),[items]);
+  const links=useMemo(()=>visibleConnections(byId),[byId]);
+  const [guides,setGuides]=useState(true);
+  const [detail,setDetail]=useState<Connection>();
   const ready = state==='ready';
+  const visible = ready || state==='preview';
   const all = items.map((_,i)=>i);
   const numHidden = items.filter(i=>hidden.has(i.ids[0])).length;
 
   function view(i:number, quiz=false) {
     const item = items[i];
+    setDetail(undefined);
     setCurrent(quiz ? -1 : i);
     setSolo(false);
     setEmphasize(true);
@@ -86,10 +94,19 @@ export function Practice({station,assets,reference}:{station:Practical; assets:s
     step(item?.aspect ?? station.aspect ?? 'front');
     if (panel.current) panel.current.scrollTop = 0;
   }
+  function inspectConnection(link:Connection) {
+    view(-1);
+    setGuides(true);
+    setDetail(link);
+    const visible=new Set(members(link));
+    setHidden(new Set([...byId.keys()].filter(id=>!visible.has(id))));
+    step(connectionView[link.id]);
+  }
   function toggle(item:Structure) {
     const next = new Set(hidden);
     const show = next.has(item.ids[0]);
     if (!show && numHidden===items.length-1) return;
+    if (detail) { setDetail(undefined); step(pose.side); }
     for (const id of item.ids) {
       if (show) next.delete(id); else next.add(id);
     }
@@ -122,11 +139,15 @@ export function Practice({station,assets,reference}:{station:Practical; assets:s
     view(session.order[at] ?? -1,true);
   }
   useLayoutEffect(()=>{
-    hideNames.current=!!session;
+    hideNames.current=!!session || !ready;
     onPick.current=(id:string)=>{
+      if (!ready) return;
+      const link=links.find(l=>'connection:'+l.id===id);
+      if (link && !session) { inspectConnection(link); return; }
       const i=byId.get(id);
       if (i===undefined) return;
       if (session) { answer(i); return; }
+      if (detail) { view(i); return; }
       setClose(false);
       setCurrent(i);
       setEmphasize(true);
@@ -143,44 +164,46 @@ export function Practice({station,assets,reference}:{station:Practical; assets:s
         const node=tip.current;
         if (!node) return;
         const index=byId.get(id);
-        node.hidden=hideNames.current || index===undefined;
-        if (!node.hidden && index!==undefined) {
-          node.textContent=local(items[index].title);
+        const title=index===undefined ? links.find(l=>'connection:'+l.id===id)?.name : items[index].title;
+        node.hidden=hideNames.current || !title;
+        if (!node.hidden && title) {
+          node.textContent=local(title);
           node.style.left=Math.min(x+14,canvas.current!.clientWidth-node.offsetWidth-6)+'px';
           node.style.top=Math.max(0,y-node.offsetHeight-14)+'px';
         }
       }, setSide);
     } catch { setState('webgl'); return; }
     scene.current=viewer;
-    fetchBundle(assets+'study/'+station.id+'.bin',signal).then(bytes=>{
+    setPercent(0);
+    loadStudy(assets,station.id,[...byId.keys()],studyBundles[station.id],signal,(data,quality)=>{
       if (signal.aborted) return;
-      const data=readSpecimen(bytes,[...byId.keys()]);
       for(const {system,batch} of data) viewer.add(system,batch);
       setLayers(new Set(data.map(b=>b.system)));
-      setState('ready');
-    }).catch(()=>{ if (!signal.aborted) setState('failed'); });
+      setState(quality);
+    },setPercent).catch(()=>{ if (!signal.aborted) setState('failed'); });
     return ()=>{ controller.abort(); scene.current=null; viewer.dispose(); };
-  },[station,assets,retry,byId,items]);
+  },[station,assets,retry,byId,items,links]);
   useLayoutEffect(()=>{
-    if (!ready) return;
+    if (!visible) return;
     const pins=items.flatMap(({ids},i)=>{
       const element=pinGroup.current?.children[i] as HTMLElement | undefined;
       return element && (!active || i===current) ? [{element,ids}] : [];
     });
-    scene.current?.show({layers,selected,hidden,isolate:solo,split:false,labels:labelled && !session && plane==='off',
+    scene.current?.show({layers,selected,hidden,isolate:solo,split:false,labels:ready && labelled && !session && !detail && plane==='off',
+      connections:ready && !session && guides,detail,
       study:true,clearCornea:eyeView && clearEye},[], pins);
-  },[ready,layers,selected,hidden,solo,labelled,session,plane,current,active,items,eyeView,clearEye]);
-  useLayoutEffect(()=>{ scene.current?.section(plane,distance/100); },[ready,plane,distance,hidden,solo,selected]);
+  },[visible,ready,layers,selected,hidden,solo,labelled,session,plane,current,active,items,eyeView,clearEye,guides,detail]);
+  useLayoutEffect(()=>{ scene.current?.section(plane,distance/100); },[visible,ready,plane,distance,hidden,solo,selected]);
   useLayoutEffect(()=>{
-    if (ready) scene.current?.fit('fit', pose.side, close && !solo && !session ? (active?.ids ?? joint) : undefined);
-  },[ready,pose,solo,close,joint,close ? active : undefined,Boolean(session)]);
-  useLayoutEffect(()=>{ scene.current?.pan(pan); },[pan,ready]);
+    if (visible) scene.current?.fit('fit', pose.side, close && !solo && !session ? (active?.ids ?? joint) : undefined);
+  },[visible,pose,solo,close,joint,close ? active : undefined,Boolean(session)]);
+  useLayoutEffect(()=>{ scene.current?.pan(pan); },[pan,visible]);
 
   const organ=active?.organ ?? station.organ;
   const selectedTitle=active && local(active.title);
   const namedReturn = returnHash && /^#anatomi\?[^#]+$/.test(returnHash) ? returnHash : '#anatomi';
   const Container = reference ? 'section' : 'main';
-  return <Container className={'an-work pr-work'+(reference?' pr-inline':'')}>
+  return <Container className={'an-work pr-work'+(reference?' pr-inline':'')} data-quality={state}>
     {reference ? <header className="pr-inline-bar">
       <label>{local(station.title)}
         <select value={current} aria-label={t('Anatomik yapı','Anatomical structure')} onChange={e=>view(Number(e.target.value))}>
@@ -217,8 +240,11 @@ export function Practice({station,assets,reference}:{station:Practical; assets:s
           <button key={item.latin} hidden lang="la" title={local(item.title)} onClick={()=>view(i)}>{item.latin}</button>
         )}</div>
         <div ref={tip} hidden className="an-hover"/>
-        {!ready && (state==='loading' ?
-          <div className="an-notice" role="status">{t('Bölge yükleniyor…','Loading region…')}</div> :
+        {!ready && (state==='loading' || state==='preview' ?
+          <div className={'an-notice'+(visible?' an-pending':'')} role="status">
+            {visible ? t('Önizleme · Ayrıntılar yükleniyor','Preview · Loading detail') : t('Bölge yükleniyor…','Loading region…')}
+            <progress aria-label={t('Model yükleniyor','Loading model')} value={percent || undefined} max={100}/>
+          </div> :
           <div className="an-notice" role="alert">{state==='webgl'?t('WebGL 2 desteği gerekiyor.','WebGL 2 is required.'):
             t('Bölge yüklenemedi.','Could not load region.')}
             <button onClick={()=>{setState('loading'); setRetry(r=>r+1);}}>{t('Yeniden dene','Try again')}</button></div>)}
@@ -300,8 +326,22 @@ export function Practice({station,assets,reference}:{station:Practical; assets:s
               <button aria-label={t('Sonraki yapı','Next structure')} onClick={()=>view((current+1)%items.length)}><ChevronRight size={17}/></button>
             </div>
           </div>
-          <h2>{selectedTitle ?? local(station.title)}</h2>
-          {active ? <>
+          <h2>{detail ? local(detail.name) : selectedTitle ?? local(station.title)}</h2>
+          {detail ? <div className="pr-link-detail">
+            <div className="pr-actions">
+              <button aria-pressed={guides} onClick={()=>setGuides(!guides)}>
+                {guides ? <Eye size={16}/> : <EyeOff size={16}/>}
+                {detail.kind==='guide' ? t('Kılavuz','Guide') : t('Ek yüzey','Added surface')}
+              </button>
+              <button onClick={()=>view(-1)}>{t('Bölgeye dön','Back to region')}</button>
+            </div>
+            <p className="pr-guide">{guides ? (detail.kind==='guide'
+              ? t('Turkuaz çizgi yalnızca yönü gösterir. Kalınlığı temsilîdir.','The turquoise line shows direction only. Its width is illustrative.')
+              : t('Turkuaz bant, uç kesitinden oluşturulan ek yüzeyi işaretler.','The turquoise band marks a surface reconstructed from the terminal cross-section.'))
+              : t('Yalnızca kaynak model gösteriliyor.','Showing only the source model.')}</p>
+            <p>{local(detail.note)}</p>
+            <a className="pr-cases" href={detail.source[1]} target="_blank" rel="noreferrer">{detail.source[0]}<ArrowUpRight size={14}/></a>
+          </div> : active ? <>
             <div className="pr-latin" lang="la">{active.latin}</div>
             <p>{local(active.locate)}</p>
             <p>{local(active.explain)}</p>
@@ -320,6 +360,17 @@ export function Practice({station,assets,reference}:{station:Practical; assets:s
             <p>{local(station.intro)}</p>
             <p className="pr-guide">{t('Bir yapıya dokun veya listeden seç. Üstteki dokuları göz simgesiyle kaldır.','Tap a structure or choose it below. Use the eye icons to remove overlying tissue.')}</p>
           </>}
+          {links.length>0 && !detail && <div className="pr-links">
+            <div className="pr-step"><h3>{t('Bağlantılar','Connections')}</h3>
+              <button className="pr-target" aria-pressed={guides} disabled={!ready || solo} onClick={()=>setGuides(!guides)}>
+                {guides && !solo ? <Eye size={16}/> : <EyeOff size={16}/>}
+                {t('Temsilî katman','Illustrative layer')}
+              </button>
+            </div>
+            {links.map(link=><button className="pr-review" key={link.id} data-link={link.id} disabled={!ready} onClick={()=>inspectConnection(link)}>
+              {local(link.name)}<LocateFixed size={16}/>
+            </button>)}
+          </div>}
           {!reference && station.organ==='heart' && <a className="pr-cases"
             href={'#anatomi?compare='+(active?.latin.includes('mitral')?'mitral':active?.latin.includes('coronari')?'infarction':'aortic')+
               '&from='+encodeURIComponent(location.hash)}>

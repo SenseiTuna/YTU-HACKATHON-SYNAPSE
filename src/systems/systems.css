@@ -43,6 +43,7 @@
 .an-source p { margin: 8px 0 4px; line-height: 1.4; }
 .an-source a { display: flex; gap: 8px; align-items: center; min-height: 34px; }
 .an-source a svg:last-child { margin-left: auto; }
+.an-source .pr-target { min-height:44px; width:100%; justify-content:start; color:var(--cyan-soft); }
 .an-stage { position: relative; min-width: 0; flex: 1; isolation: isolate; overflow: clip; background: radial-gradient(ellipse at 50% 45%,var(--an-center),var(--an-ground) 74%); color: var(--an-ink); }
 .an-stage::before { content: ''; position: absolute; inset: 0; background: radial-gradient(circle,var(--an-dot) .8px,var(--clear) 1px) center/23px 23px; pointer-events: none; }
 .an-stage canvas { position: absolute; inset: 0; display: block; width: 100%; height: 100%; touch-action: none; cursor: grab; }
@@ -201,6 +202,11 @@
 .pr-sources summary svg { vertical-align:middle; margin:0 8px; }
 .pr-sources p { font-size:.85rem; }
 .pr-cases { margin-top:12px; border-top:1px solid var(--line); padding-top:8px; }
+.pr-links { border-top:1px solid var(--line); margin-top:16px; }
+.pr-links .pr-review svg { flex:none; color:var(--cyan); }
+.pr-links .pr-step { flex-wrap:wrap; gap:4px; }
+.pr-link-detail .pr-actions { margin-top:12px; }
+.pr-link-detail .pr-actions button, .pr-links .pr-target { min-height:44px; }
 .pr-plane { font-size:.85rem; color:var(--an-ink); padding-inline:12px; border-inline:1px solid var(--an-edge); }
 .pr-plane select { background:var(--clear); min-height:37px; border-color:var(--an-steel); }
 .pr-depth { position:absolute; bottom:85px; left:50%; transform:translateX(-50%); display:flex; align-items:center; gap:12px; padding:8px 16px; background:var(--an-fade); border-radius:var(--an-radius); border:1px solid var(--an-edge); font-size:.85rem; white-space:nowrap; }

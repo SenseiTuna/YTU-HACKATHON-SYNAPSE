@@ -3,6 +3,7 @@ import { ArrowLeft, ArrowUpRight, Minus, Pause, Play, Plus, RotateCcw } from 'lu
 import { english } from '../v2/locale';
 import { fetchBundle } from './geometry';
 import { anatomyAssets } from './assets';
+import { cachedStudy, rememberStudy } from './loadStudy';
 import { comparisons, type Comparison } from './heartCycle';
 import { heartRenderer } from './heartRenderer';
 import './systems.css';
@@ -57,9 +58,11 @@ export default function HeartComparison({kind,inline=false,back='#anatomi?study=
   useEffect(()=>{
     const abort=new AbortController();
     const {signal}=abort;
-    fetchBundle(anatomyAssets+'study/heart-cycle.bin',signal).then(data=>{
+    const url=anatomyAssets+'study/heart-cycle.bin';
+    Promise.resolve(cachedStudy(url) ?? fetchBundle(url,signal)).then(data=>{
       if(signal.aborted) return;
       scene.current=heartRenderer(canvas.current!,data,kind);
+      rememberStudy(url,data);
       scene.current.progress(time.current);
       setStatus('ready');
     }).catch(()=>{ if (!signal.aborted) setStatus('error'); });

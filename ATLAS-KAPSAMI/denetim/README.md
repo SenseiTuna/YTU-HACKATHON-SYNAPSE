@@ -34,13 +34,27 @@ Sağlıklı ve etkilenmiş görünüm için aynı BodyParts3D parçaları, kamer
 | [Mitral yetersizliği](https://senseituna.github.io/YTU-HACKATHON-SYNAPSE/anatomi-onizleme/#anatomi?compare=mitral) | Sol kulakçık tarafından bakarak kasılma sırasında iki yaprakçığın arasında kalan aralığı bul. | [American Heart Association](https://www.heart.org/en/health-topics/heart-valve-problems-and-disease/heart-valve-problems-and-causes/problem-mitral-valve-regurgitation) |
 | [Kalp krizi](https://senseituna.github.io/YTU-HACKATHON-SYNAPSE/anatomi-onizleme/#anatomi?compare=infarction) | Ön inen dalda sarı işareti bul. Zamanı ilerletip örnek hasar alanını izle. Alan kişiye göre değişebilir. | [NHLBI](https://www.nhlbi.nih.gov/health/heart-attack/causes) |
 
+## Altı bağlantıyı kaynakla karşılaştırma
+
+Kalp veya koroner damarlar, görme yolu, karaciğer ve idrar yolları incelemelerinde **Bağlantılar** bölümünden bir ad seç. Kamera ilgili uçlara yaklaşır ve diğer yapıları gizler. **Kılavuz** veya **Ek yüzey** düğmesi kamerayı oynatmadan katmanı kapatır. **Bölgeye dön** tüm bölgeyi geri getirir. Sınamada, bir yapı tek başına gösterildiğinde ve bağlantı uçlarından biri gizlendiğinde o bağlantı çizilmez.
+
+| Görünüm | Gösterim | Ölçüm ve dayanak |
+|---|---|---|
+| Sağ koroner arter ile aort | Sağ yandan turkuaz yön kılavuzu | [Kalp](cardiac.md) |
+| Sol görme siniri ile kiyazma | Üstten, sinirin uç kesitine göre oluşturulan kısa yüzey. Turkuaz bant eklenen alanı işaretler. | [Görme yolu](neural.md) |
+| Sağ ve sol optik trakt ile aynı taraftaki lateral genikulat çekirdek | Üstten iki ayrı yön kılavuzu | [Görme yolu](neural.md) |
+| Sol ve orta hepatik venlerin ortak çıkışı | Soldan tek yön kılavuzu. İki ven ve alt ana toplardamar birlikte gösterilir. | [Karaciğer](visceral.md) |
+| Sağ üreter ile mesanedeki ağzı | Sağ yandan yön kılavuzu | [İdrar yolları](pelvic.md) |
+
+[Geometri testleri](../../tests/anatomyConnections.test.ts) uç merkezlerinin hedef yüzeylere uzaklığını çizim yarıçapıyla karşılaştırır. Bağlantı ekseninin incelenen bölge paketinde başka bir yapının yüzeyini kesip kesmediğini de sınar. Kılavuz kalınlığından çap, doku sınırı veya açık bir lümen çıkarılamaz. [Tarayıcı testleri](../../tests/browser/anatomyFixes.spec.ts) aynı kamerayla katman açık ve kapalıyken görüntünün değişmesini denetler.
+
 ## Denetimde bulunan sınırlar
 
 - **Kalp** — Sağ koroner arterin kökü ile aort arasında kaynak boşluğu var (FJ2723 ve FJ3413). Kapakların bazı yüzleri az sayıda üçgenden oluşuyor. Yakınlaştırınca köşeli geçişler görülebilir. Akış, kapak temas kuvveti ve doku canlılığı hesaplanmıyor.
 - **Görme yolu** — Sol optik sinir ile kiyazma ve traktlar ile lateral genikulat çekirdekler arasında aralıklar var. Optik radyasyon bu pakete alınmadı. Sağ gözdeki kornea saydamlığı ve iris deseni görsel yardım amaçlı.
 - **Karaciğer** — Sol ve orta hepatik venlerin ortak gövdesi eksik. Yüzeyler temas ettiğinde bile kesit sürekliliği varsayılmamalı.
 - **İdrar yolları** — Sağ üreter ucu ile mesanedeki ağzı arasında bir kaynak boşluğu var (HRAF0592 ve HRAF0613).
-- **Uzman incelemesi** — Bu eksikler modelin sınırlarıdır. Araları tahmini yüzeylerle doldurulmadı. Solunum dalları ve segment sınırları, eklem tutunmaları, varyasyonlar ve hastalık animasyonları için anatomi ve ilgili klinik dal uzmanlarının incelemesi gerekir. Bu sürüm klinik doğrulamadan geçmedi.
+- **Uzman incelemesi** — Kaynak geometriler korunmuştur. Ayrı katmandaki beş yön kılavuzu ile tek yüzey tahmini, solunum dalları ve segment sınırları, eklem tutunmaları, varyasyonlar ve hastalık animasyonları için anatomi ve ilgili klinik dal uzmanlarının incelemesi gerekir. Bu sürüm klinik doğrulamadan geçmedi.
 
 ## Yeniden denetim
 
@@ -51,8 +65,9 @@ Node.js 24 ile proje kökünde çalıştır. İlgili testler bölge paketlerini 
 ```sh
 npm ci
 node --experimental-strip-types scripts/pack-practicals.mjs
+node --experimental-strip-types scripts/pack-preview.mjs
 npm test
 npm run build:site
-npx playwright test tests/browser/anatomyLibrary.spec.ts tests/browser/anatomyPractice.spec.ts tests/browser/anatomySystems.spec.ts tests/browser/diseaseAnatomy.spec.ts
+npx playwright test tests/browser/anatomyLibrary.spec.ts tests/browser/anatomyPractice.spec.ts tests/browser/anatomySystems.spec.ts tests/browser/diseaseAnatomy.spec.ts tests/browser/anatomyFixes.spec.ts
 node --experimental-strip-types scripts/review-studies.mjs
 ```

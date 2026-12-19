@@ -45,12 +45,15 @@ test('one heart clock compares both sides, stops at injury and leaves the atlas 
   page.on('console',m=>{ if(m.type()==='error') errors.push(m.text()); });
   const slider=page.locator('.hc-timeline input');
   const stage=page.locator('.hc-stage canvas');
+  let downloads=0;
+  page.on('request',r=>{ if(r.url().endsWith('/study/heart-cycle.bin')) downloads++; });
   await page.goto('./#anatomi?compare=aortic');
   await expect(slider).toBeEnabled({timeout:15000});
   await expect(slider).toHaveValue('320');
   for(const name of ['aortic','mitral','infarction']) {
     await page.locator('.pr-chooser select').selectOption(name);
     await expect(slider).toBeEnabled();
+    expect(downloads).toBe(1);
     const move=page.locator('.hc-info .pr-actions button');
     await move.first().click();
     const first=await stage.screenshot();

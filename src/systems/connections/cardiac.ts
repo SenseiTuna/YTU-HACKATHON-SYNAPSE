@@ -15,6 +15,6 @@ export default [
       'Rehber, sağ aort sinüsü ile sağ koroner arterin kaynakta görülen ucu arasındaki ilişkiyi gösterir. Çıkış ağzının kesin yeri ve çapı bilinmiyor.',
       'The guide links the right aortic sinus region to the visible end of the right coronary artery. The exact position and diameter of the ostium are unknown.',
     ],
-    source: ['Coronary artery anomalies overview: The normal and the abnormal', 'https://www.wjgnet.com/1949-8470/full/v8/i6/537.htm'],
+    source: ['Coronary artery anomalies overview: The normal and the abnormal', 'https://pmc.ncbi.nlm.nih.gov/articles/PMC4919754/'],
   },
 ] as const;

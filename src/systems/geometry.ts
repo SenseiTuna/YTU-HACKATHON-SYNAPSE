@@ -43,11 +43,20 @@ export function unpack(parts: Part[], data: ArrayBuffer) {
   return { positions, normals, shade, indices, spans };
 }
 
-export async function fetchBundle(url: string, signal: AbortSignal) {
+export async function fetchBundle(url: string, signal: AbortSignal, received?:(bytes:number)=>void) {
   const response = await fetch(url, {signal});
   if (!response.ok) throw Error('Missing layer');
   if (response.body?.pipeThrough && typeof DecompressionStream === 'function') {
-    const stream = response.body.pipeThrough(new DecompressionStream('gzip'));
+    let bytes=0;
+    const input=received && typeof TransformStream==='function'
+      ? response.body.pipeThrough(new TransformStream<Uint8Array<ArrayBuffer>,Uint8Array<ArrayBuffer>>({
+          transform(chunk,controller) {
+            received(bytes+=chunk.byteLength);
+            controller.enqueue(chunk);
+          },
+        }))
+      : response.body;
+    const stream = input.pipeThrough(new DecompressionStream('gzip'));
     const data = await new Response(stream).arrayBuffer();
     if (signal.aborted) throw new DOMException('Aborted','AbortError');
     return data;

@@ -46,6 +46,10 @@ Her bölge ayrı yüklenir. **İncele** modunda bir yapıyı seçerek Latince ad
 
 Bölge paketleri atlasın özgün ayrıntı düzeyini korur. Genel vücut yüklenirken daha küçük bir önizleme gösterilir. Kadın modelinde beyin katmanının X ekseni, kaynaktaki yarım küre adlarını gövde yönüyle eşleştirmek için çevrildi. Modelin kökeni ve okuma kaynakları her bölgede yer alır. İçerik henüz bağımsız bir tıbbi değerlendirmeden geçmedi.
 
+### Anatomik bağlantıları yakından incele
+
+[Sağ koroner arter](https://senseituna.github.io/YTU-HACKATHON-SYNAPSE/anatomi-onizleme/#anatomi?study=coronary-male), [görme yolu](https://senseituna.github.io/YTU-HACKATHON-SYNAPSE/anatomi-onizleme/#anatomi?study=visual-pathway), [karaciğer](https://senseituna.github.io/YTU-HACKATHON-SYNAPSE/anatomi-onizleme/#anatomi?study=liver-female) veya [idrar yolları](https://senseituna.github.io/YTU-HACKATHON-SYNAPSE/anatomi-onizleme/#anatomi?study=urinary) görünümünde **Bağlantılar** bölümünden bir ad seç. Yakın planda **Kılavuz** ya da **Ek yüzey** düğmesiyle kaynağı aynı açıdan karşılaştır. Beş turkuaz kılavuz yalnızca yönü gösterir. Sol görme sinirinin uç kesitinden oluşturulan kısa yüzey turkuaz bantla işaretlidir. Sınamada bu katman gizlenir. [Ölçümler ve sınırlar](ATLAS-KAPSAMI/denetim/README.md)
+
 ## Atlası keşfet
 
 - **Hologramda organa tıkla.** Organın görevini, anatomik yapılarını ve ilişkili hastalıkları gör. Sürükleyerek döndür, tekerlekle yakınlaş ve yakın görünümde kamerayı dikey kaydır.

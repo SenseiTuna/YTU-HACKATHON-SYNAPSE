@@ -5,12 +5,14 @@ import type { unpack } from './geometry.ts';
 import { fibreAxes, isMuscle, makeGrain, soften, surface } from './tissues.ts';
 import type { Aspect } from './practicals.ts';
 import { relief } from './relief.ts';
+import { connectionMesh, connections, endpoints, linkParts, members, type Connection } from './connections/index.ts';
 
 type Packed = ReturnType<typeof unpack>;
 type View = Preset | 'fit';
 export type Section = 'off' | 'coronal' | 'sagittal' | 'axial';
 export type Filters = {
   hidden?: Set<string>; study?: boolean;
+  connections?: boolean; detail?: Connection;
   clearCornea?: boolean;
   layers: Set<string>; selected: Set<string>; isolate: boolean; split: boolean; labels: boolean;
 };
@@ -194,6 +196,17 @@ export function makeScene(canvas: HTMLCanvasElement, onPick: (id: string) => voi
   const lighting = relief();
   const grain = makeGrain();
   const plane = new T.Vector4(0,0,0,1);
+  const links=connections.map(link=>({link,mesh:connectionMesh(link,plane)}));
+  scene.add(...links.map(l=>l.mesh));
+  function updateLinks() {
+    const active=new Set<string>();
+    if (filters.connections && !filters.isolate) {
+      for(const b of batches.values()) if(b.mesh.visible) {
+        for(const piece of b.pieces) if(piece.pick.visible && linkParts.has(piece.part.id)) active.add(piece.part.id);
+      }
+    }
+    for(const {link,mesh} of links) mesh.visible=members(link).every(id=>active.has(id));
+  }
   let aspect: Aspect = 'front';
   const controls = new OrbitControls(camera, canvas);
   controls.zoomToCursor = true;
@@ -256,7 +269,10 @@ export function makeScene(canvas: HTMLCanvasElement, onPick: (id: string) => voi
     lastFit = view;
     lastFocus = focus;
     const box = new T.Box3();
-    if (focus?.length) {
+    if (filters.detail) {
+      const [a,b]=endpoints(filters.detail);
+      box.setFromPoints([a,b]).expandByScalar(Math.max(.0035,a.distanceTo(b)*1.45));
+    } else if (focus?.length) {
       for(const b of batches.values()) if(b.mesh.visible) {
         for(const p of b.pieces) if(p.pick.visible && focus.includes(p.part.id)) box.union(p.bounds);
       }
@@ -313,6 +329,7 @@ export function makeScene(canvas: HTMLCanvasElement, onPick: (id: string) => voi
         piece.pick.raycast(ray,hits);
       }
     }
+    if(filters.study) for(const {mesh} of links) if(mesh.visible) mesh.raycast(ray,hits);
     const visible = hits.filter(({point:p})=>plane.x*p.x+plane.y*p.y+plane.z*p.z<=plane.w);
     const depth = (h:T.Intersection) => h.distance - (filters.study && filters.selected.has(h.object.name) ? 2.3 : 0);
     return visible.sort((a,b)=>depth(a)-depth(b))[0]?.object.name ?? '';
@@ -397,6 +414,7 @@ export function makeScene(canvas: HTMLCanvasElement, onPick: (id: string) => voi
     has(system:string) { return batches.has(system); },
     retain(layers:Set<string>) {
       for (const system of batches.keys()) if (!layers.has(system)) removeLayer(system);
+      updateLinks();
     },
     add(system: string, data: Packed) {
       removeLayer(system);
@@ -404,6 +422,7 @@ export function makeScene(canvas: HTMLCanvasElement, onPick: (id: string) => voi
       batches.set(system,b);
       b.update(filters);
       scene.add(b.mesh);
+      updateLinks();
       redraw();
     },
     show(next: Filters, markers: Pin[], annotations:StudyPin[] = []) {
@@ -412,6 +431,7 @@ export function makeScene(canvas: HTMLCanvasElement, onPick: (id: string) => voi
       filters = next;
       pins = markers;
       for (const b of batches.values()) b.update(next);
+      updateLinks();
       leave();
       redraw();
     },

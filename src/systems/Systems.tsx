@@ -13,6 +13,7 @@ import { boxFor, makeScene, type Pin } from './scene';
 import { Vector3 } from 'three';
 import '../v2/hud.css';
 import './systems.css';
+import { visibleConnections } from './connections';
 import { Practice, studyLink } from './Practice';
 import { counterpart, hiddenInOverview, studyFor, studyTerms } from './library/references';
 import { practicals } from './practicals';
@@ -113,6 +114,7 @@ function Viewer({body, catalog, setBody}: {body: Body; catalog: Catalog; setBody
   const [query, setQuery] = useState('');
   const [pan, setPan] = useState(false);
   const [showNames, setShowNames] = useState(true);
+  const [showConnections,setShowConnections] = useState(true);
   const groups = useMemo(() => {
     const map = new Map<string, Part[]>();
     for (const part of catalog.parts) {
@@ -154,6 +156,9 @@ function Viewer({body, catalog, setBody}: {body: Body; catalog: Catalog; setBody
   const tags = useMemo(() => markers(catalog.parts,targets,preset,body), [catalog,targets,preset,body]);
   const ready = [...wanted].filter(s => loaded.current.has(s)).length;
   const pending = ready < wanted.size;
+  const hasConnections = !pending && !isolated && visibleConnections({
+    has:id=>wanted.has(parts.get(id)?.system ?? '') && !hidden.has(id),
+  }).length>0;
   const viewport = isolated || fitLayers ? 'fit' : preset;
   const split = !custom && preset === 'torso' && body === 'male' && !isolated;
   const refit = () => { scene.current?.fit(viewport); setAngle(0); };
@@ -227,9 +232,10 @@ function Viewer({body, catalog, setBody}: {body: Body; catalog: Catalog; setBody
       const element = labels.current?.children[i] as HTMLElement;
       return element ? [{ element, anchor, side, system:part.system }] : [];
     });
-    scene.current.show({layers:wanted, selected, hidden, isolate:isolated, split, labels:showNames && !target && !custom}, pins);
+    scene.current.show({layers:wanted, selected, hidden, isolate:isolated, split,
+      connections:hasConnections && showConnections, labels:showNames && !target && !custom}, pins);
     scene.current.pan(pan);
-  },[wanted,selected,hidden,isolated,split,showNames,tags,pan,target,custom,retry]);
+  },[wanted,selected,hidden,isolated,split,showNames,tags,pan,target,custom,retry,hasConnections,showConnections]);
 
   useEffect(() => {
     const viewer = scene.current;
@@ -345,6 +351,10 @@ function Viewer({body, catalog, setBody}: {body: Body; catalog: Catalog; setBody
         </div>
       </>}
       <div className="an-source">
+        {hasConnections && <button className="pr-target" aria-pressed={showConnections} onClick={()=>setShowConnections(!showConnections)}>
+          {showConnections ? <Eye size={16}/> : <EyeOff size={16}/>}
+          {tr('Temsilî bağlantılar','Illustrative connections')}
+        </button>}
         {body === 'female' && <p>{tr('Ek kemikler erkek referansından, ek bacak kasları ayrı bir kadın referansından uyarlanmıştır.','Extra bones come from the male reference and leg muscles from a separate female reference.')}</p>}
         <a href={assets+'credits.txt'} target="_blank" rel="noreferrer"><Info size={14}/>{tr('Kaynaklar ve lisanslar','Sources and licenses')}<ArrowUpRight size={14}/></a>
       </div>
@@ -405,14 +415,14 @@ export default function Systems() {
     try { localStorage.setItem('vitruvian-theme',light?'light':'dark'); } catch { /* optional */ }
   },[light]);
   useEffect(()=>{
-    if (station || isComparison(compare)) return;
+    if (station || isComparison(compare) || catalog?.body===body) return;
     const ctrl = new AbortController();
     fetch(assets+body+'/index.json',{signal:ctrl.signal}).then(r=>{
       if (!r.ok) throw Error('Missing catalog');
       return r.json();
     }).then(data=>{if (!ctrl.signal.aborted) setCatalog({body,data});}).catch(()=>{if (!ctrl.signal.aborted) setFailed(true);});
     return ()=>ctrl.abort();
-  },[body,attempt,station,compare]);
+  },[body,attempt,station,compare,catalog?.body]);
   function change(next: Body) {
     if (body===next) return;
     const newParams=initial();
