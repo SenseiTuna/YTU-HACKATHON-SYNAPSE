@@ -1,5 +1,5 @@
 import type { Practical } from '../practicals.ts';
-import { book, fj, structure } from './shared.ts';
+import { book, fj, series, structure } from './shared.ts';
 
 // BodyParts3D 4.0. FJ2428 contains both ventricular walls. The four cavity
 // casts would fill the openings exposed by removing the atrial walls.
@@ -25,6 +25,10 @@ const subvalvular = [...vessels,...ventricles,...fj(2417,2427,2434,2426,2431,243
 const greatVessels = book('Anatomy, Thorax, Heart Great Vessels',547680);
 const arteries = book('Anatomy, Thorax, Heart Arteries',470522);
 const veins = book('Anatomy, Thorax, Heart Veins',549786);
+const originGap = [
+  'Bu modelde sağ koroner arter ile çıkan aort arasında boşluk var.',
+  'This model has a gap between the right coronary artery and the ascending aorta.',
+];
 
 const heart: Practical = {
   id:'heart-male', body:'male', organ:'heart',
@@ -213,8 +217,8 @@ const heart: Practical = {
     structure(surfaceArteries, ['Kalp duvarının atardamarları','Arteries of the heart wall'], 'Arteriae coronariae',
       ['Karıncıkların ön yüzündeki ince kırmızı damarları izle. Ayrı dalları koroner damarlar incelemesinde bulabilirsin.',
        'Trace the fine red vessels over the front of the ventricles. Explore individual branches in the coronary vessels study.'],
-      ['Kalp kasına oksijen taşırlar. Burada seçili dallar görülür. Sağ koroner arterin aorta bağlantısı modelde kesintilidir.',
-       'They supply oxygen to the heart muscle. Selected branches are shown. The model has a gap at the right coronary origin.'],
+      [originGap[0]+' Bu arterler kalp kasına oksijen taşır.',
+       originGap[1]+' These arteries supply oxygen to the heart muscle.'],
       ['Karıncık duvarını besleyen yüzeydeki kırmızı damar ağını göster.',
        'Find the red surface network supplying the ventricular walls.']),
     structure(surfaceVeins, ['Kalp duvarının venöz dönüşü','Venous return from the heart wall'], 'Venae cordis et sinus coronarius',
@@ -227,5 +231,232 @@ const heart: Practical = {
   ],
 };
 
-const cardiac: Practical[] = [heart];
+// Keep only branches that can be traced to their parent in this specimen.
+// The main stems and walls are the same encoded pieces used in heart-male.
+const lad = fj(2631);
+const leftMain = fj(2737);
+const diagonals = fj(...series(2633,2637),2642,2648);
+const anteriorSeptals = fj(2732,2733,2734);
+const circumflex = fj(2649);
+const rightMain = fj(2723);
+const conus = fj(2670,2676);
+const anteriorVentricular = fj(2671,2673,2677);
+const marginal = fj(2672,2667,2668,2674,2675);
+const pda = fj(...series(2692,2700));
+const posteriorVentricular = fj(...series(2714,2722));
+const posteriorSeptals = fj(2735,2736);
+const arterialTree = [
+  ...leftMain,...lad,...diagonals,...anteriorSeptals,...circumflex,...rightMain,...conus,
+  ...anteriorVentricular,...marginal,...pda,...posteriorVentricular,...posteriorSeptals,
+];
+const anteriorVein = fj(2665,...series(2657,2664));
+const greatVein = fj(2656);
+const marginalVein = fj(2703,2704,2705);
+const posteriorVein = fj(2701,2702,...series(2706,2713));
+const middleVein = fj(...series(2678,2691));
+const sinus = fj(2655);
+const smallVein = fj(2724,2731);
+const anteriorCardiac = fj(2725,2730);
+const venousTree = [
+  ...anteriorVein,...greatVein,...marginalVein,...posteriorVein,...middleVein,...sinus,...smallVein,...anteriorCardiac,
+];
+const ascending = fj(3413);
+const trunk = fj(2966);
+const leftOrigin = { aspect:'superior', uncover:[...trunk,...leftAtrium] } as const;
+const arterySurface = [...venousTree,...trunk,...leftAtrium,...rightAtrium];
+const deepBranches = [...arterySurface,...ventricles,...ascending];
+const veinSurface = [...arterialTree,...ascending,...trunk];
+
+const coronary: Practical = {
+  id:'coronary-male', body:'male', organ:'heart',
+  title:['Koroner damarlar','Coronary vessels'],
+  intro:['Ön yüzde yan yana uzanan kırmızı arter ile mavi veni bul. Kalbi arkaya çevirip venin koroner sinüse giden yolunu izle. İnce dalları seçmek için yakınlaş.',
+    'Find the red artery and blue vein running side by side on the front of the heart. Turn to the back and trace the vein to the coronary sinus. Zoom in to pick fine branches.'],
+  sources:[
+    arteries,veins,greatVessels,book('Anatomy, Thorax, Coronary Sinus',557566),
+    ['Overview of coronary artery variants, aberrations and anomalies','https://pmc.ncbi.nlm.nih.gov/articles/PMC6205847/'],
+    ['Coronary artery anomalies overview','https://pmc.ncbi.nlm.nih.gov/articles/PMC4919754/'],
+  ],
+  items:[
+    structure(lad, ['Ön inen arter (LAD)','Left anterior descending artery (LAD)'], 'Ramus interventricularis anterior',
+      ['Önden bak. İki karıncık arasındaki olukta, mavi venin yanında kalbin tepesine inen kırmızı damarı izle.',
+       'From the front, follow the red artery descending beside a blue vein in the groove between the ventricles towards the apex.'],
+      ['Sol koroner arterin bu dalı sol karıncığın ön duvarını besler. Septal dalları da karıncıklar arası bölmeye girer.',
+       'This branch of the left coronary artery supplies the anterior left ventricular wall. Its septal branches enter the interventricular septum.'],
+      ['Ön karıncıklar arası olukta kalbin tepesine doğru inen ana arter hangisi?',
+       'Which main artery descends towards the apex in the anterior interventricular groove?']),
+    structure(leftMain, ['Sol ana koroner arter','Left main coronary artery'], 'Truncus arteriae coronariae sinistrae',
+      ['Üstten bak. Pulmoner gövde ve sol kulakçık duvarı kaldırılınca aort ile ilk çatallanma arasındaki kısa gövdeyi görebilirsin.',
+       'Look from above. Removing the pulmonary trunk and left atrial wall exposes the short stem from the aorta to the first fork.'],
+      ['Sol aort sinüsünden çıkar. Bu örnekte kanı ön inen ve sirkumfleks dallara iletir.',
+       'It originates in the left aortic sinus. In this specimen it distributes blood to the anterior descending and circumflex branches.'],
+      ['Ön inen ve sirkumfleks arterlerin ortak gövdesini seç.',
+       'Find the common stem of the anterior descending and circumflex arteries.'],leftOrigin),
+    structure(diagonals, ['Diyagonal dallar','Diagonal branches'], 'Rami diagonales',
+      ['Kalbe soldan bak. Ön inen arterden ayrılıp sol karıncığın dış yüzüne eğik uzanan ince kırmızı dalları izle.',
+       'Look from the left for thin red branches running obliquely from the LAD across the outer wall of the left ventricle.'],
+      ['Sol karıncığın ön ve yan duvarına kan taşırlar. Burada ön inen artere kadar izlenebilen dallar yer alır.',
+       'They supply the anterior and lateral left ventricular wall. The model includes selected branches traceable to the LAD.'],
+      ['Ön inen arterden sol karıncığın dış yüzüne eğik uzanan dallardan birini bul.',
+       'Pick a branch that runs obliquely from the LAD across the lateral left ventricular surface.'],{aspect:'left',uncover:arterySurface}),
+    structure(anteriorSeptals, ['Ön septal dallar','Anterior septal branches'], 'Rami septales anteriores',
+      ['Duvarlar kaldırıldı. Üstten bakınca ön inen arterden kalbin içine yönelen kısa dalları ara.',
+       'With the walls removed, look from above for short branches that turn inwards from the LAD.'],
+      ['Diyagonal dallar yüzeyde seyrederken bu dallar karıncıklar arası bölmenin ön bölümünü beslemek üzere derine girer.',
+       'While the diagonal branches cross the surface, these branches penetrate the myocardium to supply the anterior interventricular septum.'],
+      ['Ön inen arterden ayrılıp iki karıncık arasındaki bölmeye giren dalları göster.',
+       'Find the branches of the LAD that penetrate the partition between the ventricles.'],{aspect:'superior',uncover:deepBranches}),
+    structure(circumflex, ['Sirkumfleks arter (Cx)','Circumflex artery (LCx)'], 'Ramus circumflexus',
+      ['Üstten bak. Sol ana koroner arterin çatallanmasından arkaya, büyük kalp veninin yanına dönen dalı izle.',
+       'From above, trace the branch that turns posteriorly at the left main bifurcation and runs beside the great cardiac vein.'],
+      ['Sol kulakçık ile karıncık arasındaki olukta seyreder ve sol karıncığın yan duvarını besler. Burada yalnızca başlangıç bölümü gösterilir.',
+       'It follows the left atrioventricular groove and supplies the lateral left ventricular wall. Only its proximal course is shown here.'],
+      ['Sol ana gövdeden ayrıldıktan sonra kulakçık ile karıncık arasındaki oluğu izleyen arter hangisi?',
+       'Which branch of the left main artery follows the groove between the atrium and ventricle?'],leftOrigin),
+    structure(rightMain, ['Sağ koroner arter (RCA)','Right coronary artery (RCA)'], 'Arteria coronaria dextra',
+      ['Sağdan bakınca sağ kulakçık ile karıncık arasında kıvrılan kırmızı gövdeyi izle.',
+       'From the right, follow the red stem curving between the right atrium and ventricle.'],
+      [originGap[0]+' Arter normalde sağ aort sinüsünden çıkar ve sağ kalbi besler.',
+       originGap[1]+' The artery normally arises from the right aortic sinus and supplies the right heart.'],
+      ['Sağ kulakçık ile sağ karıncık arasındaki olukta hangi ana arter seyreder?',
+       'Which main artery runs in the groove between the right atrium and ventricle?'],{aspect:'right'}),
+    structure(conus, ['Sağ konus dalı','Right conus branch'], 'Ramus coni arteriosi dexter',
+      ['Önden bak. Sağ koroner arterin başlangıcına yakın, sağ karıncığın çıkışını çevreleyen üst dalı ara.',
+       'From the front, find the upper branch near the start of the right coronary artery that curves around the right ventricular outflow tract.'],
+      ['Pulmoner kapağın altındaki kaslı çıkış yolunu besler. Bu dal bazı kalplerde aorttan ayrı bir ağızla çıkar.',
+       'It supplies the muscular outflow tract below the pulmonary valve. In some hearts it arises from a separate aortic opening.'],
+      ['Sağ karıncığın pulmoner kapağa uzanan çıkış yolunu besleyen üst dalı seç.',
+       'Which upper branch supplies the right ventricular outflow tract just below the pulmonary valve?'],{uncover:deepBranches}),
+    structure(anteriorVentricular, ['Sağ koronerin ön karıncık dalı','Anterior ventricular branch of the RCA'], 'Ramus ventricularis anterior',
+      ['Önden bakınca sağ koroner gövdeden konus dalı ile sağ kenar dalı arasında ayrılır. Ekranın solundan ortaya doğru ilerler.',
+       'From the front, look between the conus and right marginal branches for a branch crossing from screen left towards the centre.'],
+      ['Sağ karıncığın ön duvarına kan götürür. Modelde bu arterin ilk ön karıncık dalı ve uzantıları yer alır.',
+       'It supplies the anterior right ventricular wall. The model shows the first anterior ventricular branch of the RCA and its subdivisions.'],
+      ['Konus ve sağ kenar dalları arasında sağ koronerden ayrılan ön duvar dalını bul.',
+       'Find the anterior wall branch leaving the RCA between the conus and right marginal branches.'],{uncover:deepBranches}),
+    structure(marginal, ['Sağ kenar dalı','Right marginal branch'], 'Ramus marginalis dexter',
+      ['Önden bak. Sağ koroner arterden ayrılan dalı sağ karıncığın alt kenarı boyunca izle.',
+       'Look from the front for the branch of the RCA following the inferior border of the right ventricle.'],
+      ['Kalbin keskin kenarı boyunca ilerler ve sağ karıncığın serbest duvarını besler.',
+       'It courses along the acute margin of the heart and supplies the right ventricular free wall.'],
+      ['Kalbin keskin kenarını izleyen sağ koroner dalı hangisi?',
+       'Which branch of the RCA follows the acute margin of the heart?'],{uncover:arterySurface}),
+    structure(pda, ['Arka inen arter (PDA)','Posterior descending artery (PDA)'], 'Ramus interventricularis posterior',
+      ['Arkadan bak. Sağ koroner arterin arka karıncıklar arası oluğa dönen dalını diyafram yüzünde tepeye doğru izle.',
+       'From behind, follow the branch turning from the RCA into the posterior interventricular groove towards the apex on the diaphragmatic surface.'],
+      ['Septal dalları bölmenin arka bölümünü besler. Bu örnekte sağ koronerden çıkar. Bazı kalplerde sirkumfleks arterden ayrılır.',
+       'Its septal branches supply the posterior septum. It arises from the RCA here and can arise from the circumflex artery in other hearts.'],
+      ['Kalbin diyafram yüzünde karıncıklar arası oluğu izleyen arteri bul.',
+       'Find the artery following the interventricular groove on the diaphragmatic surface.'],{aspect:'back',uncover:arterySurface}),
+    structure(posteriorSeptals, ['Arka septal dallar','Posterior septal branches'], 'Rami septales posteriores',
+      ['Duvarlar kaldırıldı. Arkadan bakınca arka inen arterden yukarı doğru ayrılan iki kısa dalı ara.',
+       'With the walls removed, look from behind for two short branches ascending from the posterior descending artery.'],
+      ['Karıncıklar arası bölmenin arka bölümüne kan getirirler. Bu modelde iki dal ayrı parçalardan oluşur.',
+       'They supply the posterior part of the interventricular septum. This specimen represents two such branches.'],
+      ['Arka inen arterden karıncıklar arası bölmeye giren iki daldan birini göster.',
+       'Pick either of the two branches entering the septum from the posterior descending artery.'],{aspect:'back',uncover:deepBranches}),
+    structure(posteriorVentricular, ['Sağ koronerin arka karıncık dalı','Posterior ventricular branch of the RCA'], 'Ramus ventricularis posterior',
+      ['Arkadan bak. Sağ koronerden ayrılıp arka inen arterin solunda, sol karıncığın arka yüzüne yayılan dalları izle.',
+       'From behind, trace the branches spreading from the RCA over the posterior left ventricle to the left of the posterior descending artery.'],
+      ['Bu örnekte sağ koroner arter sol karıncığın arka duvarının bir kısmını da besler. Bu alan kişiden kişiye değişir.',
+       'In this specimen the RCA also supplies part of the posterior left ventricular wall. The territory varies among individuals.'],
+      ['Sağ koronerden sol karıncığın arka yüzüne yayılan ve oluğun dışına çıkan dalı seç.',
+       'Select the RCA branch that spreads beyond the groove across the posterior left ventricular wall.'],{aspect:'back',uncover:deepBranches}),
+
+    structure(anteriorVein, ['Ön karıncıklar arası ven','Anterior interventricular vein'], 'Vena interventricularis anterior',
+      ['Kalbin tepesinden yukarı, ön inen arterin yanında uzanan mavi damarı bul.',
+       'Follow the blue vessel that ascends from the apex alongside the LAD.'],
+      ['İki karıncığın ön yüzünden kan toplar. Büyük kalp veninin bu ilk bölümü kaynakta ayrı adlandırılmıştır.',
+       'It collects blood from the anterior surfaces of both ventricles. The source labels this first part of the great cardiac vein separately.'],
+      ['Ön inen artere aynı olukta eşlik eden toplardamarı göster.',
+       'Which vein accompanies the LAD in the same groove?']),
+    structure(greatVein, ['Büyük kalp veni','Great cardiac vein'], 'Vena cardiaca magna',
+      ['Arkadan bak. Sol kulakçığın altında sirkumfleks arterle birlikte kıvrılan mavi bölümü izle.',
+       'From behind, follow the blue segment curving below the left atrium alongside the circumflex artery.'],
+      ['Ön karıncıklar arası oluktan gelen kanı sol kulakçık ile sol karıncık arasından koroner sinüse taşır.',
+       'It carries blood from the anterior interventricular groove to the coronary sinus between the left atrium and ventricle.'],
+      ['Ön karıncıklar arası venin devamında, sirkumfleks artere komşu ven hangisi?',
+       'Which venous segment continues from the anterior interventricular vein beside the circumflex artery?'],{aspect:'back'}),
+    structure(marginalVein, ['Sol kenar veni','Left marginal vein'], 'Vena marginalis sinistra',
+      ['Soldan bak. Sol karıncığın dış kenarı boyunca büyük kalp venine doğru yükselen mavi damarı izle.',
+       'From the left, trace the blue vessel ascending along the outer border of the left ventricle towards the great cardiac vein.'],
+      ['Sol karıncığın yan duvarından topladığı kan bu örnekte büyük kalp venine katılır.',
+       'It drains the lateral left ventricular wall into the great cardiac vein in this specimen.'],
+      ['Sol karıncığın dış kenarında büyük kalp venine katılan dalı seç.',
+       'Which tributary joins the great cardiac vein along the left margin of the heart?'],{aspect:'left',uncover:veinSurface}),
+    structure(posteriorVein, ['Sol karıncığın arka veni','Posterior vein of the left ventricle'], 'Vena ventriculi sinistri posterior',
+      ['Arkadan bakınca orta kalp veni ile sol kenar veni arasındaki dalları koroner sinüse kadar izle.',
+       'From behind, follow the tributaries between the middle cardiac and left marginal veins towards the coronary sinus.'],
+      ['Sol karıncığın arka ve alt yüzlerinden kan toplar. Dalların sayısı ve dağılımı değişebilir.',
+       'It collects blood from the posterior and inferior left ventricular surfaces. The number and distribution of tributaries vary.'],
+      ['Orta kalp veni ile sol kenar veni arasında sol karıncığın arka duvarını hangi ven boşaltır?',
+       'Which vein drains the posterior left ventricular wall between the middle cardiac and left marginal veins?'],{aspect:'back',uncover:[...veinSurface,...leftAtrium,...rightAtrium]}),
+    structure(middleVein, ['Orta kalp veni','Middle cardiac vein'], 'Vena cardiaca media',
+      ['Arkadan bak. Arka inen arterle aynı olukta seyreden damarı koroner sinüsün sağ ucuna doğru izle.',
+       'From behind, follow the vein that shares a groove with the posterior descending artery towards the right end of the coronary sinus.'],
+      ['Karıncıkların diyaframa bakan yüzlerinden kan toplar ve sağ kulakçığa yakın bir noktada koroner sinüse açılır.',
+       'It collects blood from the diaphragmatic surfaces of the ventricles and joins the coronary sinus near the right atrium.'],
+      ['Arka inen artere eşlik ederek koroner sinüse ulaşan ven hangisi?',
+       'Which vein follows the posterior descending artery to the coronary sinus?'],{aspect:'back'}),
+    structure(smallVein, ['Küçük kalp veni','Small cardiac vein'], 'Vena cardiaca parva',
+      ['Sağdan bakınca sağ kulakçık ile karıncık arasındaki olukta arkaya kıvrılan ince mavi damarı bul.',
+       'From the right, look for the thin blue vein curving backwards in the right atrioventricular groove.'],
+      ['Sağ kalp duvarından kan toplar. Bu modelde son bölümü orta kalp venine yaklaşır. Koroner sinüse doğrudan açıldığı gösterilemiyor.',
+       'It drains the right heart wall. Its end approaches the middle cardiac vein in this specimen. A direct opening into the coronary sinus is not shown.'],
+      ['Sağ kulakçık ile sağ karıncık arasındaki olukta arkaya doğru hangi ven ilerler?',
+       'Which vein travels posteriorly in the right atrioventricular groove?'],{aspect:'right',uncover:veinSurface}),
+    structure(anteriorCardiac, ['Ön kalp veni','Anterior cardiac vein'], 'Vena cardiaca anterior',
+      ['Önden bak. Sağ karıncığın ön duvarından sağ kulakçığa doğru, ekranda sola ve yukarı uzanan mavi dalı izle.',
+       'From the front, follow the blue branch running upwards and to screen left from the anterior right ventricular wall towards the right atrium.'],
+      ['Ön kalp venleri sağ karıncık duvarından topladıkları kanı koroner sinüse uğramadan sağ kulakçığa taşır.',
+       'Anterior cardiac veins return blood from the right ventricular wall directly to the right atrium, bypassing the coronary sinus.'],
+      ['Sağ karıncığın ön yüzünden doğrudan sağ kulakçığa kan getiren veni göster.',
+       'Which vein returns blood directly from the anterior right ventricle to the right atrium?'],{uncover:[...veinSurface,...leftAtrium]}),
+    structure(sinus, ['Koroner sinüs','Coronary sinus'], 'Sinus coronarius',
+      ['Arkadan bakınca sol kulakçık ile sol karıncık arasındaki geniş mavi kanalı ekranın sağına doğru izle.',
+       'From behind, follow the wide blue channel between the left atrium and ventricle towards screen right.'],
+      ['Büyük ve orta kalp venlerinden gelen kanı toplar ve sağ kulakçığa boşaltır.',
+       'It collects blood from the great and middle cardiac veins and empties into the right atrium.'],
+      ['Büyük ve orta kalp venlerini sağ kulakçığa bağlayan geniş kanal hangisi?',
+       'Which broad channel connects the great and middle cardiac veins to the right atrium?'],{aspect:'back'}),
+
+    structure(ascending, ['Çıkan aort','Ascending aorta'], 'Aorta ascendens',
+      ['Pulmoner gövdenin arkasında ve anatomik sağında yükselen geniş kırmızı damara bak.',
+       'Find the large red vessel rising behind and to the anatomical right of the pulmonary trunk.'],
+      [originGap[0]+' Koroner arterler normalde aort kökündeki sağ ve sol sinüslerden çıkar.',
+       originGap[1]+' The coronary arteries normally arise from the right and left sinuses at the aortic root.'],
+      ['Sağ ve sol koroner sinüslerin üzerinde yükselen geniş damarı seç.',
+       'Select the large vessel ascending above the right and left coronary sinuses.']),
+    structure(trunk, ['Pulmoner gövde','Pulmonary trunk'], 'Truncus pulmonalis',
+      ['Çıkan aortun önünde ve solunda, sol ana koroner arteri önden örten kalın damarı bul.',
+       'Look anterior and to the left of the ascending aorta for the large vessel overlying the left main coronary artery.'],
+      ['Sağ karıncıktan akciğerlere kan taşır. Sol ana koroner arter bu gövde ile sol kulakçığın uzantısı arasından geçer.',
+       'It carries blood from the right ventricle towards the lungs. The left main artery runs between this trunk and the left atrial appendage.'],
+      ['Sol ana koroner arterin önünde yükselen ve kanı akciğerlere yönelten damar hangisi?',
+       'Which vessel rises in front of the left main coronary artery and directs blood towards the lungs?']),
+    structure(rightAtrium, ['Sağ kulakçık duvarı','Right atrial wall'], 'Paries atrii dextri',
+      ['Sağdan bak. Sağ koroner arterin izlediği oluğun üstündeki duvarı bul.',
+       'From the right, look above the groove occupied by the right coronary artery.'],
+      ['Koroner sinüsten ve ön kalp venlerinden kan alan boşluğu çevreler. Kasılınca sağ karıncığın dolmasına yardım eder.',
+       'It surrounds the chamber receiving blood from the coronary sinus and anterior cardiac veins. Contraction helps fill the right ventricle.'],
+      ['Koroner sinüsün açıldığı boşluğun duvarını seç.',
+       'Select the wall of the chamber into which the coronary sinus opens.'],{aspect:'right'}),
+    structure(leftAtrium, ['Sol kulakçık duvarı','Left atrial wall'], 'Paries atrii sinistri',
+      ['Arkadan bak. Koroner sinüsün üstündeki geniş duvarı ara.',
+       'Look from behind for the broad wall above the coronary sinus.'],
+      ['Akciğerlerden gelen kanı alan boşluğu çevreler. Alt kenarı, sirkumfleks arter ile büyük kalp veninin geçtiği oluğu sınırlar.',
+       'It surrounds the chamber receiving blood from the lungs. Its lower edge borders the groove carrying the circumflex artery and great cardiac vein.'],
+      ['Koroner sinüsün hemen üstünde, kalp tabanını oluşturan kulakçık duvarını bul.',
+       'Which atrial wall forms much of the base of the heart just above the coronary sinus?'],{aspect:'back'}),
+    structure(ventricles, ['Karıncık duvarları','Ventricular walls'], 'Parietes ventriculorum',
+      ['Ön inen arterin iki yanındaki kas duvarlarını karşılaştır. Anatomik sağ önden bakınca ekranın solundadır.',
+       'Compare the muscular walls on either side of the LAD. Anatomical right is on screen left from the front.'],
+      ['Sağ karıncık kanı akciğerlere, sol karıncık vücuda pompalar. İki duvar tek parça olarak kaldırıldığında septal dallar görünür.',
+       'The right ventricle pumps blood to the lungs and the left to the body. Removing both walls as a unit exposes the septal branches.'],
+      ['Ön ve arka inen arterlerin aralarındaki olukları izlediği kas duvarlarını seç.',
+       'Select the muscular walls separated by the grooves carrying the anterior and posterior descending arteries.']),
+  ],
+};
+
+const cardiac: Practical[] = [heart,coronary];
 export default cardiac;

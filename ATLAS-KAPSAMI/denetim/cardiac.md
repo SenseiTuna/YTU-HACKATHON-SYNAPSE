@@ -17,10 +17,18 @@ Erişkin yönleri ve geleneksel adlar [TA98, 12. bölüm, A12.1.02.011–013 ve 
 
 Papiller kaslarda karıncık duvarı kaldırılır. Sağda ön, arka ve septal kaslar ayrı. Solda FJ2418 ve FJ2429, FMA7264 altında tek hedef. İkinci bir sol papiller grup çıkarımı yapılmadı. Kirişler yaprakçık geometrisine dahil, bağımsız seçilemez. “Öne çıkar” kirişleri duvarın önünde gösterebilir. Kapatıldığında gerçek derinlik görünür. Açıklıkların biçimi ve yaprakçıkların teması bir kalp döngüsü evresi veya patoloji kanıtı değildir.
 
+## Koroner damarlar
+
+`coronary-male` içinde 91 parça, 25 seçim ve 450.504 bayt var. Sol ana gövde için sol kulakçık duvarı ve pulmoner gövde kaldırılır. Septal dallar seçildiğinde yalnızca koroner arterler görünür. Ön ve arka karıncıklar arası oluklardaki arter–ven komşulukları ve arka yüzde koroner sinüs incelenebilir. [Arter dağılımı](https://ncbi.nlm.nih.gov/books/NBK470522/?report=printable), [koroner varyasyonlar](https://pmc.ncbi.nlm.nih.gov/articles/PMC4919754/) ve [venöz dönüş](https://www.ncbi.nlm.nih.gov/books/NBK549786/) kontrol edildi. Arka inen dalın sağ koronerden çıkması bu örneğe aittir.
+
+**Sağ koroner kökü eksik.** Erkek kataloğunda 2.234 parça ve 1.926 grup tekrar tarandı. Kök çevresindeki üçgenler arasında FMA50039 grubundan yalnız FJ2723, FMA3734 grubundan yalnız FJ3413 var. En yakın yüzeyler arasında boşluk doğrulandı. Tamamlayıcı parça yok. Ek geometri üretilmedi. İki incelemede de FJ2723 seçildiğinde TR/EN açıklamanın başında bu sınırlama yer alır.
+
+Küçük kalp veninin koroner sinüse doğrudan açılışı gösterilemiyor. Ana damarla devamlılığı izlenemeyen FJ2638–2640 ve FJ2650–2654 dışarıda bırakıldı. Her iki pakette damarlar seçili bölümlerle sınırlı. Alt ana toplardamar, aort yayının dalları ve inen aort dahil değil.
+
 ## Denetim
 
-Sağ koroner gövde FJ2723 ile çıkan aort FJ3413 arasında kaynakta boşluk var. Başlangıç ağzı türetilmedi. Damarlar kalbe yakın seçili bölümlerle sınırlı. Alt ana toplardamar, aort yayının dalları ve inen aort dahil değil.
+`pack-practicals.mjs` ve `review-studies.mjs` yalnızca iki yeni kimlikle çalıştırıldı. `tests/practicals.test.ts` (13/13) ve `tsc --noEmit` geçti. Kaynak baytları ve TR/EN soruların benzersizliği doğrulandı. Chrome sınama turunda her iki incelemede de masaüstü tıklaması 25/25, dokunmatik emülasyon 25/25. İnce damarlar telefonda yakınlaştırma gerektirebilir.
 
-`pack-practicals.mjs heart-male`, `tests/practicals.test.ts` (12/12), `tsc --noEmit` ve `review-studies.mjs heart-male` geçti. Kaynak baytları, TR/EN soru benzersizliği, iki boyutta seçilebilirlik ve Chrome sınama turu (masaüstü 25/25, dokunmatik emülasyon 25/25) doğrulandı. 1440×900 ve 390×844 karelerde model kırpılması, ters taraf, etiket taşması veya erişilemeyen hedef görülmedi. Telefonda sahne etiketleri ortak arayüz gereği gizli, Latince ad panelde. Görseller `.qa/anatomy-review/heart-male-*.png` altında.
+1440×900 ve 390×844 karelerde model kırpılması, ters taraf, etiket taşması veya erişilemeyen hedef görülmedi. Telefonda sahne etiketleri ortak arayüz gereği gizli, Latince ad panelde. Görseller `.qa/anatomy-review/` altında. `*-region.png` genel görünümü, `*-FJ*.png` ayrıntıları, `*-score.png` sonuçları ve `*-rca-tr.png` ile `*-rca-en.png` doğrudan damar seçimi sonrası uyarıyı gösterir.
 
 Mühendislik ve kaynak denetimi tamamlandı. Kapak tutunmaları, kirişler, papiller kas grupları ve koroner kökler uzman değerlendirmesi gerektirir. Klinik onay yok.
