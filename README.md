@@ -6,7 +6,9 @@ Vitruvian, Synapse ekibinin YTU Startup House & Meta Student Hackathon için gel
 
 ## 3B anatomi denemesi
 
-Bu dalı yerelde çalıştırıp karşılama ekranında **3B Anatomi** bağlantısını aç veya adresin sonuna `#anatomi` ekle. Canlı bağlantılar yayımlanmış sürüme gider.
+[3B anatomi önizlemesini aç](https://senseituna.github.io/YTU-HACKATHON-SYNAPSE/anatomi-onizleme/#anatomi) · [İç organları incele](https://senseituna.github.io/YTU-HACKATHON-SYNAPSE/anatomi-onizleme/#anatomi?model=female&view=organs)
+
+Bu bağlantılar deneme sürümünü doğrudan tarayıcıda açar. Yerelde çalıştırıyorsan karşılama ekranında **3B Anatomi** bağlantısını seç veya adresin sonuna `#anatomi` ekle.
 
 - **Gövde**, **Tüm vücut**, **İç organlar** veya **Baş** görünümünü seç. Erkek gövdesinin sağ yarısında kasları, sol yarısında alttaki yapıları görebilirsin.
 - Bir sistemin adına basarak onu tek başına incele. Göz düğmeleriyle katmanları birleştir. Modeli sürükleyerek döndür, tekerlekle yakınlaş ve el aracıyla kaydır.

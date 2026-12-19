@@ -6,7 +6,9 @@ Vitruvian is an interactive anatomy and disease atlas built by Synapse for the Y
 
 ## 3D anatomy preview
 
-Run this branch locally and choose **3D Anatomy** from the welcome screen or open `#anatomi`. The links above point to the published version.
+[Open the 3D anatomy preview](https://senseituna.github.io/YTU-HACKATHON-SYNAPSE/anatomi-onizleme/en/#anatomi) · [Explore the internal organs](https://senseituna.github.io/YTU-HACKATHON-SYNAPSE/anatomi-onizleme/en/#anatomi?model=female&view=organs)
+
+These links open the preview directly in your browser. When running locally, choose **3D Anatomy** on the welcome screen or open `#anatomi`.
 
 Choose a reference body and a view. Select a system name to isolate it, or use the eye controls to combine layers. Drag to rotate, scroll to zoom, and use the hand tool to pan. Select a structure on the model or search for **heart**, **brain**, **left kidney**, or **FMA7088**. Mapped organs link to the corresponding atlas and cases.
 
