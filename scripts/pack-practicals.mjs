@@ -7,11 +7,16 @@ import { layerSize } from '../src/systems/geometry.ts';
 
 const root = 'public/anatomy';
 const out = root + '/study';
+const requested = new Set(process.argv.slice(2));
+for (const id of requested) {
+  if (!practicals.some(station=>station.id===id)) throw Error('Unknown study '+id);
+}
 mkdirSync(out, { recursive:true });
 for (const body of ['male','female']) {
   const dir = root + '/' + body + '/';
   const { parts } = JSON.parse(readFileSync(dir + 'index.json', 'utf8'));
-  const needed = practicals.filter(p=>p.body===body);
+  const needed = practicals.filter(p=>p.body===body && (!requested.size || requested.has(p.id)));
+  if (!needed.length) continue;
   const ids = new Set(needed.flatMap(p=>p.items.flatMap(s=>s.ids)));
   const slices = new Map();
   for (const [system, group] of Object.entries(Object.groupBy(parts,p=>p.system))) {
@@ -26,6 +31,7 @@ for (const body of ['male','female']) {
     if (at !== bytes.byteLength) throw Error('Layer length mismatch ' + system);
   }
   for (const p of needed) {
+    if (!/^[a-z][a-z0-9-]*$/.test(p.id) || !p.items.length) throw Error('Invalid study '+p.id);
     const include = p.items.flatMap(s=>s.ids);
     if (include.some(id=>!slices.has(id)) || new Set(include).size!==include.length) throw Error('Check specimen ids: '+p.id);
     const data = parts.filter(part=>include.includes(part.id));

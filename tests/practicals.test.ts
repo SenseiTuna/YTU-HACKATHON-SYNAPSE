@@ -33,9 +33,13 @@ test('the sides of the female brain match the body convention',()=>{
 });
 
 test('one question per structure and distinct study links',()=>{
-  assert.equal(new Set(practicals.map(p=>p.id)).size,7);
+  assert.equal(new Set(practicals.map(p=>p.id)).size,practicals.length);
+  for (const id of ['heart','aorta','lungs','abdomen','kidney','brain','shoulder']) {
+    assert.ok(practicals.some(p=>p.id===id),id);
+  }
   const questions=practicals.flatMap(p=>p.items.map(i=>i.question));
-  for (const locale of [0,1]) assert.equal(new Set(questions.map(q=>q[locale])).size,59);
+  assert.ok(questions.length>=59);
+  for (const locale of [0,1]) assert.equal(new Set(questions.map(q=>q[locale])).size,questions.length);
 });
 
 for(const station of practicals) {
@@ -43,7 +47,7 @@ for(const station of practicals) {
     const parts=data(station.body).parts;
     const ids=station.items.flatMap(i=>i.ids);
     const bytes=load('study/'+station.id+'.bin');
-    assert.ok(bytes.length<550000);
+    assert.ok(bytes.length<550000, station.id+' size '+bytes.length);
     const full=gunzipSync(bytes);
     const decoded=readSpecimen(Uint8Array.from(full).buffer, ids);
     assert.throws(()=>readSpecimen(Uint8Array.from(full).buffer,ids.slice(1)));

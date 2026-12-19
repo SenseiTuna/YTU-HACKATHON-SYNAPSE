@@ -1,5 +1,7 @@
 import type { Body } from './catalog.ts';
 import type { OrganId } from '../v2/organCatalog.ts';
+import { regionalStudies } from './library/index.ts';
+import { fj, hra, series, book, structure } from './library/shared.ts';
 
 export type Bilingual = [string, string];
 export type Aspect = 'front' | 'back' | 'right' | 'left' | 'superior';
@@ -11,16 +13,6 @@ export type Practical = {
   id: string; title: Bilingual; body: Body; intro: Bilingual; items: Structure[];
   sources: [string, string][]; aspect?: Aspect; organ?: OrganId;
 };
-
-// Source mesh IDs, not ordinals in an array. Every pick in a specimen belongs to exactly one answer.
-const fj = (...n: number[]) => n.map(i => 'FJ' + i);
-const hra = (...n: number[]) => n.map(i => 'HRAF' + String(i).padStart(4, '0'));
-const series = (start: number, end: number) => Array.from({length:end - start + 1}, (_,i)=>start+i);
-const book = (title: string, id: number): [string,string] => [title, 'https://www.ncbi.nlm.nih.gov/books/NBK' + id + '/'];
-function structure(ids: string[], title: Bilingual, latin: string, locate: Bilingual, explain: Bilingual,
-  question: Bilingual, options: Partial<Pick<Structure,'organ'|'uncover'|'aspect'>> = {}): Structure {
-  return {ids, title, latin, locate, explain, question, ...options};
-}
 
 const inner = hra(616,617,618,619,...series(702,715),...series(717,731),733,735,738);
 const valves = { uncover: [...inner,...hra(615,620,621,622,623,624)], aspect: 'superior' } as const;
@@ -326,4 +318,5 @@ export const practicals: Practical[] = [
         ['Küçük tüberküle tutunan ve iç rotasyon yaptıran manşet kasını seç.','Select the cuff muscle that inserts on the lesser tubercle and internally rotates the arm.'],{uncover:cuff.uncover}),
     ],
   },
+  ...regionalStudies,
 ];
