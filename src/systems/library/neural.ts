@@ -349,8 +349,8 @@ const neural: Practical[] = [
   },
   {
     id:'visual-pathway', title:['Görme yolu ve göz kasları','Vision and eye muscles'], body:'female', organ:'eyes', aspect:'superior',
-    intro:['Retinadan talamusa doğru ilerle. Kaynakta sol görme siniri ile kiyazma arasında ve her iki traktın talamus ucunda küçük boşluklar var. Optik radyasyon gösterilmez.',
-      'Trace the route from retina to thalamus. The source has small gaps between the left optic nerve and chiasm and at the thalamic ends of both tracts. Optic radiations are omitted.'],
+    intro:['Retinadan talamusa doğru ilerle. Sol görme sinirinin kiyazmaya ve iki traktın talamusa ulaştığı yerlerdeki kısa bağlantılar temsilîdir. Optik radyasyon gösterilmez.',
+      'Trace the route from retina to thalamus. Short modelled links mark gaps in the source where the left optic nerve joins the chiasm and both tracts reach the thalamus. Optic radiations are omitted.'],
     sources:[optic,book('Neuroanatomy, Optic Tract',549840),thalamus,eye,book('Central Projections of Retinal Ganglion Cells',11145),
       book('The Actions and Innervation of Extraocular Muscles',10793),book('Anatomy, Head and Neck, Eye Muscles',470534)],
     items:[
@@ -399,7 +399,7 @@ const neural: Practical[] = [
         ['Sağ retinanın temporal ve sol retinanın nazal yarılarından sol görme alanına ait bilgi alır.','It carries the left visual field from the temporal half of the right retina and the nasal half of the left retina.'],
         ['Her iki gözden sol görme alanına ait bilgi alan traktı bul.','Find the tract receiving the left visual field from both eyes.'],opticTracts),
       structure(hra(108,243), ['Lateral genikulat çekirdekler','Lateral geniculate nuclei'], 'Nuclei geniculati laterales',
-        ['Traktların arka uçlarının biraz gerisindeki küçük çift yapıyı ara. Aradaki boşluk kaynak modelde bulunur.','Find the small paired structures just beyond the posterior ends of the tracts. The intervening gap is present in the source.'],
+        ['Her traktın arka ucunun hemen gerisinde, aynı taraftaki küçük çekirdeği ara. Kılavuz, kaynaktaki kısa aralığı işaretler.','Look just beyond each tract for a small nucleus on the same side. The guide marks the short gap in the source.'],
         ['Retinadan gelen görsel bilginin büyük kısmı bu çekirdeklerde aktarılır. Lifler buradan optik radyasyonla oksipital kortekse gider.','Most retinal signals for vision relay here. Fibres then travel through the optic radiation to occipital cortex.'],
         ['Optik radyasyonun başladığı talamik görme çekirdeklerinden birini seç.','Pick either thalamic visual relay giving rise to the optic radiation.'],{organ:'brain',uncover:[...globes,...muscles,...hra(67,69,97,232)]}),
       structure(hra(97,232), ['Talamus komşuluğu','Thalamic landmarks'], 'Thalamus dexter et sinister',
