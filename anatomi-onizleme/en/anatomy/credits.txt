@@ -3,6 +3,8 @@ Geometry, English names and source identifiers adapted from Human-Atlas:
 https://github.com/slorksmo/Human-Atlas/tree/5bb5713aab18d7fe9380c3339eb09f173491ea06
 Changes by Vitruvian: regrouped selected structures by system, repacked and quantized geometry, added lighting, materials, Turkish labels and atlas navigation.
 Coordinates are for reference visualization. The two source bodies differ in coverage and are not patient scans.
+Vitruvian mirrors the female brain layer on X so its labelled hemispheres follow the body convention. The study bundles reuse selected meshes with illustrative tissue shading.
+For the initial overview only, preview.bin uses a temporary lower-detail subset simplified with meshoptimizer. It is replaced by the full layer data.
 Supplementary bones and leg muscles in the female view are separate layers from other reference bodies.
 Original credits and adaptation notes follow. The upstream Arabic interface is not included here.
 
