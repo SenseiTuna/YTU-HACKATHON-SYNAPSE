@@ -18,13 +18,13 @@
         }
         var q=new URLSearchParams(route[1]), id=q.get('study'), list={"abdomen":true,"airways-male":true,"aorta":false,"bowel-female":true,"brain-female":true,"brain":true,"coronary-male":true,"deep-nuclei":true,"elbow":false,"eye-female":true,"frontal":true,"heart-cycle":false,"heart-male":true,"heart":true,"kidney":true,"knee":false,"liver-female":true,"lungs":true,"parietal":true,"pelvis-female":true,"pelvis-male":false,"pharynx-male":true,"segments-left":true,"segments-right":true,"shoulder":false,"temporal-occipital":true,"urinary":true,"visual-pathway":true};
         var inAnatomy=route[0]==='#anatomi';
-        if(inAnatomy)hint("assets/Systems-Do57Fw3Z.js");
+        if(inAnatomy)hint("assets/Systems-BOJSU98J.js");
         else{
           var refs={"#atlas/organ/uterus":"pelvis-female","#atlas/organ/ovaries":"pelvis-female","#atlas/organ/prostate":"pelvis-male","#atlas/organ/testes":"pelvis-male","#atlas/organ/uterus/primary-dysmenorrhea":"pelvis-female","#atlas/organ/uterus/endometriosis":"pelvis-female","#atlas/organ/ovaries/endometriosis":"pelvis-female","#atlas/organ/ovaries/polycystic-ovary-syndrome":"pelvis-female","#atlas/organ/adipose/polycystic-ovary-syndrome":"pelvis-female","#atlas/organ/prostate/benign-prostatic-hyperplasia":"pelvis-male","#atlas/organ/bladder/benign-prostatic-hyperplasia":"pelvis-male","#atlas/organ/eyes/age-related-cataract":"eye-female","#atlas/organ/intestines/colorectal-adenocarcinoma":"bowel-female","#atlas?sistem=female-reproductive":"pelvis-female","#atlas?sistem=male-reproductive":"pelvis-male"};
           id=refs[route[0]==='#atlas'?'#atlas?sistem='+q.get('sistem'):route[0]];
           if(!id)return;
-          hint("assets/Console-8ePTgkkQ.js");
-          hint("assets/CaseReferenceView-DpAtNOL8.js");
+          hint("assets/Console-Ck5o2eU1.js");
+          hint("assets/CaseReferenceView-CCwMdDkc.js");
         }
         var body=q.get('model')==='female'?'female':'male';
         var comparison=inAnatomy && ['aortic','mitral','infarction'].includes(q.get('compare'));
@@ -51,8 +51,8 @@
           window.addEventListener('hashchange',clear);
           setTimeout(clear,25000);
         }
-        hint("assets/Practice-Box8529f.js");
-        hint("assets/three.module-Kisje70Z.js");
+        hint("assets/Practice-Db8klnUX.js");
+        hint("assets/three.module-DRNrZdBI.js");
         function load(path,priority){
           var link=document.createElement('link');
           link.rel='preload'; link.as='fetch'; link.crossOrigin='anonymous';
@@ -68,7 +68,7 @@
           if(overview)load(body+'/preview.bin','low');
         }
       })();</script>
-    <script type="module" crossorigin src="./assets/atlas-DOlg9t_0.js"></script>
+    <script type="module" crossorigin src="./assets/atlas-DymzdgE7.js"></script>
     <link rel="modulepreload" crossorigin href="./assets/modulepreload-polyfill-B5Qt9EMX.js">
     <link rel="modulepreload" crossorigin href="./assets/index-DZhvtroF.js">
     <link rel="modulepreload" crossorigin href="./assets/client-BWqxPUl5.js">
