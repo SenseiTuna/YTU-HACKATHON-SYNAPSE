@@ -1,5 +1,9 @@
 # Vitruvian’da hangi modeller var?
 
+[Anatomi önizlemesinde](https://senseituna.github.io/YTU-HACKATHON-SYNAPSE/anatomi-onizleme/#atlas) 81 vakanın 59’unda etkileşimli model bulunuyor. Aşağıdaki 35 modele eklenen 24 sahneyi [M01–M06](denetim/ILK-ALTI.md), [M07–M12](denetim/IKINCI-GRUP.md), [M13–M18](denetim/UCUNCU-GRUP.md) ve [M19–M24](denetim/DORDUNCU-GRUP.md) raporlarından açabilirsin. Kalan 22 vakanın durumunu [görev panosundan](GOREVLER.md) takip edebilirsin.
+
+## Ana sürümde başlangıç envanteri
+
 9 Aralık 2026 karşılaştırmasında `main` üzerindeki `6a3c433` sürümü esas alındı. Vite’ın kullandığı iki katalogda 35 benzersiz vaka için bağımsız HTML model girişi ve hologramda 15 seçilebilir organ veya bölge bulundu. Aşağıdaki kaynak bağlantıları bu sürüme sabitlenmiştir. [Kaynak sürüm](https://github.com/SenseiTuna/YTU-HACKATHON-SYNAPSE/tree/6a3c4332d442d70274da2f278db4824d902c494a)
 
 ## Hologramda seçilebilir organ ve bölgeler

@@ -1,6 +1,6 @@
 # Vitruvian · Çalışmaya dönüş notu
 
-Güncel çalışma sırası ve açık işler [görev panosunda](GOREVLER.md). `npm run gorev` durumları listeler. [İlk altı vaka](denetim/ILK-ALTI.md), [M07–M12](denetim/IKINCI-GRUP.md) ve [M13–M18](denetim/UCUNCU-GRUP.md) önizlemeye eklendi. Sırada paket kontrolü ve M19 osteoporoz var. Aşağıdaki kayıt ilk planlama dönemini anlatır.
+Güncel çalışma sırası ve açık işler [görev panosunda](GOREVLER.md). `npm run gorev` durumları listeler. [İlk altı vaka](denetim/ILK-ALTI.md), [M07–M12](denetim/IKINCI-GRUP.md), [M13–M18](denetim/UCUNCU-GRUP.md) ve [M19–M24](denetim/DORDUNCU-GRUP.md) önizlemeye eklendi. Sırada M25 obezite için yağ dokusu ve enerji dengesi sahnesini üretmek var. Aşağıdaki kayıt ilk planlama dönemini anlatır.
 
 **9 Aralık 2026.** Atlas genişletme planı ve üretim promptları hazır. Önceki oturumda kaydedilen 43 taslak kontrol edildi. Yaygınlık ve anatomik kapsam gözden geçirilirken primer hiperkolesterolemi, soğuk algınlığı ve primer dismenore eklendi. Toplam 46 vakanın her biri için yeni bir model sohbetine verilebilecek ayrı dosya var.
 

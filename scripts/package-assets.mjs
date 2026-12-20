@@ -1,7 +1,8 @@
 // Both languages keep their own pages and localized code. Geometry and media
 // live at the deployment root, including under a nested GitHub Pages path.
 import { build } from 'vite';
-import { copyFile, mkdir, readdir, stat, writeFile } from 'node:fs/promises';
+import { copyFile, mkdir, readFile, readdir, stat, writeFile } from 'node:fs/promises';
+import { gzipSync } from 'node:zlib';
 import { createHash } from 'node:crypto';
 import { dirname, join, posix, relative } from 'node:path';
 
@@ -60,6 +61,7 @@ export async function packageAssets({outDir,mode}){
       const rewrite=code=>publicLinks(code,english,remote,images);
       await build({
         mode:english?'english':'production',
+        define:{__PACKED_CATALOGS__:mode!=='web'},
         build:{outDir:localized,copyPublicDir:false},
         experimental:{
           renderBuiltUrl(file,{hostId,hostType,type}){
@@ -122,7 +124,12 @@ export async function packageAssets({outDir,mode}){
     if(!keepPublic(path,hybrid,images))continue;
     const dest=join(outDir,path);
     await mkdir(dirname(dest),{recursive:true});
-    if(compact.has(path))await writeFile(dest,compact.get(path));
+    // Local app servers need not implement HTTP compression. The viewer uses
+    // the same streaming decoder as the meshes, including its JS fallback.
+    if(mode!=='web' && /^anatomy\/(male|female)\/index\.json$/.test(path)){
+      await writeFile(join(dirname(dest),'catalog.bin'),gzipSync(await readFile(source),{level:9}));
+    }
+    else if(compact.has(path))await writeFile(dest,compact.get(path));
     else await copyFile(source,dest);
     // Root-level icon, licences and downloadable examples are small and use
     // the active page's base URL. No language-specific copies of data trees.

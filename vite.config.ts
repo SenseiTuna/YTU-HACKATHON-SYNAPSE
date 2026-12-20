@@ -33,6 +33,7 @@ export default defineConfig(({ mode }) => ({
   define: { __STUDY_BUNDLES__: JSON.stringify(bundles), __MODEL_PAGES__: JSON.stringify(modelPages), __VITRUVIAN_ENGLISH__: JSON.stringify(mode === 'english'),
     __ANATOMY_REMOTE__: JSON.stringify(process.env.VITRUVIAN_REMOTE_ANATOMY || ''),
     __ANATOMY_LAYERS__: JSON.stringify(layerManifest),
+    __PACKED_CATALOGS__: false,
     __SOURCE_TITLES__: JSON.stringify(mode === 'english' ? englishSourceTitles : {}) },
   build: {
     license: { fileName: 'bagimlilik-lisanslari.txt' },

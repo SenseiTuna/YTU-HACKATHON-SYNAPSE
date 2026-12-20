@@ -1,4 +1,10 @@
 export const modelFocus: Readonly<Record<string, { label: string; params?: Readonly<Record<string, string>> }>> = {
+  'osteoporosis': { label: 'Omur gövdesinde kemik kirişçikleri ve yüke yanıt' },
+  'nonspecific-low-back-pain': { label: 'Öne eğilmede bel omurları ve pelvisin hareketi' },
+  'rotator-cuff-tear': { label: 'Supraspinatus tendonunun büyük tüberküle yapışma yüzü' },
+  'lateral-elbow-tendinopathy': { label: 'El bileğini kaldırırken ortak ekstansör tendonun dirseğe tutunma yeri' },
+  'acne-vulgaris': { label: 'Kıl folikülünde tıkanma ve çevre dokudaki değişim' },
+  'atopic-dermatitis': { label: 'Epidermis bariyeri ve deriden su kaybı' },
   'acute-appendicitis': { label: 'Apendiks lümeninde tıkanma ve duvarda ödem' },
   'stress-urinary-incontinence': { label: 'Öksürürken mesane boynu ve üretra desteği' },
   'acute-kidney-injury': { label: 'Böbrek kan akımı ve glomerüler filtrasyon' },

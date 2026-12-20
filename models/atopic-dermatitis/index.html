@@ -1,0 +1,17 @@
+<!doctype html>
+<html lang="tr">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="Dirsek kıvrımındaki epidermis bariyerini ve dışa doğru su kaybını iki örnekte karşılaştırın."><title>Atopik dermatit</title><link rel="stylesheet" href="model.css"></head>
+<body>
+<main id="root">
+<header><h1 data-i="heading">Deri bariyerinden su geçişi</h1><button id="language" lang="en" aria-label="English">EN</button></header>
+<p class="question" data-i="question">Aynı ortamda bir deri örneğinden neden daha fazla su kaybolur?</p><section class="workbench">
+<div id="pairTitles" hidden><span data-i="healthy">Sağlıklı referans</span><span data-i="case">Atopik deri</span></div><div id="views"><div id="reference" hidden><canvas id="comparison" aria-label="Sağlıklı referans"></canvas></div><div class="scene"><canvas id="skin" tabindex="0" aria-label="Dirsek kıvrımı ve epidermis kesiti"></canvas><svg class="leader" aria-hidden="true"><path id="leader"></path><circle id="dot" r="3"></circle></svg><span id="tag" hidden></span><noscript>Etkileşim için JavaScript’i etkinleştirin.</noscript></div></div>
+<div class="panel">
+<div class="row"><label class="field"><span data-i="view">Görünüm</span><select id="mode"><option value="case" data-i="case">Atopik deri</option><option value="healthy" data-i="healthy">Sağlıklı referans</option><option value="pair" data-i="pair">Birlikte izle</option></select></label>
+<label class="field"><span data-i="structure">Yapı</span><select id="structure"><option value="epidermis">Epidermis</option><option value="corneum">Stratum corneum</option><option value="keratinocytes">Keratinositler</option><option value="lipids">Hücreler arası lipit tabakaları</option></select></label></div>
+<div class="phases" role="group" aria-label="Evre"><button data-phase="0"></button><button data-phase=".26"></button><button data-phase=".48"></button><button data-phase=".75"></button></div>
+<div class="transport"><button id="play"></button><button id="restart" data-i="restart">Başa al</button><input id="timeline" type="range" min="0" max="1000" value="0" aria-label="Zaman"><output id="time">0,0 / 10 s</output></div>
+<div class="options"><label><span data-i="tone">Cilt tonu</span><select id="tone"><option value="light" data-i="light">Açık</option><option value="medium" data-i="medium" selected>Orta</option><option value="deep" data-i="deep">Koyu</option></select></label><label><span data-i="layer">Katman</span><select id="layer"><option value="all" data-i="all">Tümü</option><option value="barrier" data-i="barrier">Bariyer</option><option value="sensation" data-i="sensation">Hassasiyet</option><option value="inflammation" data-i="inflammation">İnflamasyon</option></select></label><label><input type="checkbox" id="labels" checked><span data-i="labels">Etiket</span></label><label><input id="color" type="checkbox" checked><span data-i="color">Renk</span></label><label><span data-i="glass">Dış çeper</span><input id="glass" aria-label="Dış çeper" type="range" min="0" max="100" value="50"></label><button id="reset" data-i="reset">Görünümü sıfırla</button></div>
+<p id="hint" data-i="hint">Hareket eden moleküller dışarı geçen suyu temsil eder. Yakınlaştırmak için tekerleği veya iki parmağınızı kullanın. Döndürmek ve kaydırmak için sürükleyin.</p>
+</div></section></main>
+<script type="module" src="./player.js"></script></body></html>

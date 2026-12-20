@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#0c171a">
+  <meta name="description" content="Folikülün çıkışını ve çevre dokudaki değişimi aynı deri kesitinde izleyin.">
+  <title>Akne vulgaris | Vitruvian</title>
+</head>
+<body>
+  <main id="root">
+    <header class="heading"><h1 id="title">Akne vulgaris</h1><p id="question">Yüzeydeki küçük bir kabarıklık derinin hangi bölümünde başlar?</p></header>
+    <section class="instrument">
+      <div class="tools">
+        <label class="selectfield"><span id="structurelabel">Yapı</span><select id="structure"></select></label>
+        <div class="options"><button id="labels" aria-pressed="true">Etiketler</button><button id="mono" aria-pressed="false">Tek renk</button><button id="lang" aria-label="English">EN</button></div>
+      </div>
+      <div class="pair" data-pair>
+        <section class="specimen" data-specimen="healthy" tabindex="0"><span class="caption" id="healthy">Sağlıklı referans</span><span class="pin"></span></section>
+        <section class="specimen" data-specimen="case" tabindex="0"><span class="caption" id="diseased">Akne vulgaris</span><span class="pin"></span></section>
+      </div>
+      <div class="transport">
+        <button id="play">Oynat</button>
+        <label class="selectfield"><span id="stagelabel">Evre</span><select id="phase"></select></label>
+        <input id="timeline" type="range" min="0" max="1" step=".001" value="0" aria-label="Zaman çizgisi">
+        <button id="restart">Başa al</button>
+      </div>
+      <div class="viewtools"><label class="glass"><span id="glasslabel">Cam yoğunluğu</span><input id="glass" type="range" min=".12" max=".95" step=".01" value=".67"></label><span id="gestures">Sürükle · Döndür ve kaydır</span><button id="zoomout" aria-label="Uzaklaştır">−</button><button id="zoomin" aria-label="Yakınlaştır">+</button><button id="viewreset">Görünümü sıfırla</button></div><p class="legend" id="legend"></p>
+
+    </section>
+    <noscript>Eşleşen kesitleri incelemek için JavaScript’i etkinleştirin.</noscript>
+  </main>
+  <script type="module" src="../../src/models/acne-vulgaris/viewer.ts"></script>
+</body>
+</html>

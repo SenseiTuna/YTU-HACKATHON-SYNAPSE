@@ -39,18 +39,24 @@ async function compress({path, bytes}) {
   const target = join(out,path);
   mkdirSync(dirname(target),{recursive:true});
   const webm = path.endsWith('.webm');
+  // Some full-range VP9 captures decode in FFmpeg but fail in Chrome. Convert
+  // their actual sample range, not just the metadata, before encoding.
+  const probe=webm ? await run(['-i',path,'-frames:v','1','-f','null','-']) : '';
+  const full=probe.split('Stream mapping:')[0].includes('yuv420p(pc');
+  const range='scale=in_range=full:out_range=limited';
+  const normalize=full?['-vf',range,'-color_range','tv']:[];
   const codec = webm
-    ? ['-c:v','libvpx-vp9','-deadline','good','-cpu-used','3','-row-mt','1','-tile-columns','1','-b:v','0','-crf','30']
+    ? ['-c:v','libvpx-vp9','-deadline','good','-cpu-used','2','-row-mt','1','-tile-columns','1','-b:v','0','-crf','30']
     : ['-c:v','libx264','-preset','medium','-crf','23','-movflags','+faststart'];
   const log = await run(['-y','-threads','2','-i',path,'-map','0:v:0','-an','-map_metadata','-1',
-    ...codec,'-g','24','-fps_mode','passthrough','-threads','4','-pix_fmt','yuv420p',target]);
+    ...normalize,...codec,'-g','96','-fps_mode','passthrough','-threads','4','-pix_fmt','yuv420p',target]);
   if (log.includes('Audio:')) throw Error('Refusing to replace a recording with audio: '+path);
   const optimized = statSync(target).size;
   if (optimized > bytes*.90) return {path,bytes,optimized,accepted:false};
 
   // Compare every decoded frame. A high mean score cannot hide a dropped or retimed frame.
   const analysis = await run(['-threads','2','-i',target,'-threads','2','-i',path,'-filter_complex_threads','2',
-    '-filter_complex','[0:v]showinfo@out=checksum=0,split[a][b];[1:v]showinfo@src=checksum=0,split[c][d];[a][c]ssim[s];[b][d]libvmaf=n_threads=2[v]',
+    '-filter_complex','[0:v]showinfo@out=checksum=0,split[a][b];[1:v]'+(full?range+',':'')+'showinfo@src=checksum=0,split[c][d];[a][c]ssim[s];[b][d]libvmaf=n_threads=2[v]',
     '-map','[s]','-map','[v]','-f','null','-']);
   const ssim = Number(analysis.match(/SSIM .*?All:([0-9.]+)/)?.[1]);
   const vmaf = Number(analysis.match(/VMAF score: ([0-9.]+)/)?.[1]);
@@ -66,7 +72,7 @@ async function compress({path, bytes}) {
   return {path,bytes,optimized,ssim,vmaf,frames:a.length,timing,accepted};
 }
 
-const queue = jobs.filter(job=>job.bytes>=800000);
+const queue = jobs.filter(job=>job.bytes>=300000);
 async function worker() {
   while(queue.length) {
     const job = queue.shift();

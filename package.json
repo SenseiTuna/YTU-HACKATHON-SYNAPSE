@@ -17,6 +17,7 @@
     "measure:anatomy": "node scripts/measure-anatomy.mjs dist",
     "gorev": "node scripts/atlas-tasks.mjs",
     "test:portable": "node scripts/review-portable.mjs",
+    "test:recordings": "node scripts/review-recordings.mjs",
     "preview": "vite preview --host 0.0.0.0",
     "deploy": "npm run build:site && gh-pages --dist dist --dest v2 --message \"Vitruvian v2 sürümünü yayımla\"",
     "test": "node --disable-warning=ExperimentalWarning --experimental-strip-types --test tests/*.test.ts",

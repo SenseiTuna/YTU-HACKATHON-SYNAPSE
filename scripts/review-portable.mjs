@@ -5,10 +5,22 @@ import { preview } from 'vite';
 import { existsSync, mkdirSync, readFileSync, readdirSync, statSync } from 'node:fs';
 import assert from 'node:assert/strict';
 import { join } from 'node:path';
+import { gunzipSync } from 'node:zlib';
 
 const outDir=process.argv[2]||'dist-app';
 assert.ok(existsSync(join(outDir,'index.html')) && existsSync(join(outDir,'en/index.html')),'Run npm run build:portable');
 assert.ok(!existsSync(join(outDir,'en/anatomy')),'The app must use a single anatomy tree');
+for(const sex of ['male','female']){
+  const dir=join('anatomy',sex);
+  const raw=readFileSync(join('public',dir,'index.json'));
+  assert.ok(!existsSync(join(outDir,dir,'index.json')),'Duplicate app catalog');
+  const data=readFileSync(join(outDir,dir,'catalog.bin'));
+  assert.ok(data.length<raw.length && gunzipSync(data).equals(raw),'Catalog mismatch: '+sex);
+}
+for(const lang of ['','en']){
+  const html=readFileSync(join(outDir,lang,'index.html'),'utf8');
+  assert.ok(html.includes('/catalog.bin') && !html.includes('/index.json'),'Wrong catalog preload');
+}
 const {offline,remoteBase}=JSON.parse(readFileSync(join(outDir,'portable.json'),'utf8'));
 const notices=readFileSync(join(outDir,'model-notices.txt'),'utf8');
 for(const name of ['@react-three/fiber','models/type-2-diabetes','CC BY 4.0'])assert.ok(notices.includes(name),name);

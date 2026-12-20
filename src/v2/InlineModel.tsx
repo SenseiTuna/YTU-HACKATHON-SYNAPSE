@@ -45,6 +45,12 @@ import urethralSupportClip from '../../artifacts/stress-urinary-incontinence/bli
 import renalPerfusionClip from '../../deliverables/acute-kidney-injury/sessiz.webm?url';
 import tensionHeadacheClip from '../../deliverables/tension-type-headache/sessiz.webm?url';
 import visualAuraClip from '../../artifacts/migraine-with-aura/sessiz.webm?url';
+import osteoporosisClip from '../../teslim/osteoporosis/sessiz.webm?url';
+import lowBackClip from '../../deliverables/nonspecific-low-back-pain/silent.webm?url';
+import cuffClip from '../../deliverables/rotator-cuff-tear/silent.webm?url';
+import lateralElbowClip from '../../teslim/lateral-elbow-tendinopathy/sessiz.webm?url';
+import acneClip from '../../models/acne-vulgaris/media/silent.mp4?url';
+import dermatitisClip from '../../artifacts/atopic-dermatitis/blind-comparison.webm?url';
 import wristClip from '../../models/carpal-tunnel-syndrome/media/silent.mp4?url';
 
 declare const __MODEL_PAGES__: Partial<Record<string, string>>;
@@ -62,6 +68,12 @@ const recordings: Partial<Record<string, string>> = {
   'tension-type-headache': tensionHeadacheClip,
   'migraine-with-aura': visualAuraClip,
   'carpal-tunnel-syndrome': wristClip,
+  'osteoporosis': osteoporosisClip,
+  'nonspecific-low-back-pain': lowBackClip,
+  'rotator-cuff-tear': cuffClip,
+  'lateral-elbow-tendinopathy': lateralElbowClip,
+  'acne-vulgaris': acneClip,
+  'atopic-dermatitis': dermatitisClip,
   'type-2-diabetes': diabetesClip, 'knee-osteoarthritis': kneeClip, 'dental-caries': cariesClip,
   'iron-deficiency-anemia': ironClip, 'axial-myopia': myopiaClip, 'primary-hypercholesterolemia': ldlClip,
   mitral: mitralClip, aortic: aorticClip, coronary: coronaryClip, infarction: infarctionClip,
@@ -107,6 +119,7 @@ const openingViews: Partial<Record<string, string>> = {
   'orthostatic-hypotension': '&mode=pair',
   'stress-urinary-incontinence': '&mode=pair',
   'migraine-with-aura': '&mode=pair',
+  'atopic-dermatitis': '&mode=pair',
 };
 
 function ModelFrame({ src, title, organModel, frameRef }: { src: string; title: string; organModel: boolean; frameRef?: Ref<HTMLIFrameElement> }) {

@@ -42,7 +42,7 @@ export const caseReferences:Partial<Record<string, CaseReference>> = {
   'orthostatic-hypotension':heart('HRAF0714'),
   'common-cold':{region:'airways-male',mesh:'FJ3263'},
   'obstructive-sleep-apnea':{region:'pharynx-male'},
-  'rotator-cuff-tear':{region:'shoulder'}, 'lateral-elbow-tendinopathy':{region:'elbow'},
+  'rotator-cuff-tear':{region:'shoulder',mesh:'FJ1506'}, 'lateral-elbow-tendinopathy':{region:'elbow'},
   'axial-myopia':{region:'eye-female'}, 'age-related-cataract':{region:'eye-female',mesh:'HRAF0033'},
   'acute-bronchitis':{region:'airways-male'}, 'acute-appendicitis':{region:'bowel-female',mesh:'HRAF0520'},
   'stress-urinary-incontinence':{region:'urinary',mesh:'HRAF0610'},

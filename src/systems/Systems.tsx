@@ -20,6 +20,17 @@ import { counterpart, hiddenInOverview, studyFor, studyTerms } from './library/r
 import { practicals } from './practicals';
 import { isComparison } from './heartCycle';
 const HeartComparison=lazy(()=>import('./HeartComparison'));
+declare const __PACKED_CATALOGS__:boolean;
+
+async function loadCatalog(body:Body,signal:AbortSignal):Promise<Catalog> {
+  if(__PACKED_CATALOGS__){
+    const bytes=await fetchBundle(assets+body+'/catalog.bin',signal);
+    return JSON.parse(new TextDecoder().decode(bytes));
+  }
+  const response=await fetch(assets+body+'/index.json',{signal});
+  if(!response.ok)throw Error('Missing catalog');
+  return response.json();
+}
 
 const tr = (turkish: string, en: string) => english ? en : turkish;
 const label = (l: Layer) => english ? l.en : l.tr;
@@ -472,10 +483,9 @@ export default function Systems() {
   useEffect(()=>{
     if (station || isComparison(compare) || catalog?.body===body) return;
     const ctrl = new AbortController();
-    fetch(assets+body+'/index.json',{signal:ctrl.signal}).then(r=>{
-      if (!r.ok) throw Error('Missing catalog');
-      return r.json();
-    }).then(data=>{if (!ctrl.signal.aborted) setCatalog({body,data});}).catch(()=>{if (!ctrl.signal.aborted) setFailed(true);});
+    loadCatalog(body,ctrl.signal).then(data=>{
+      if(!ctrl.signal.aborted)setCatalog({body,data});
+    }).catch(()=>{if(!ctrl.signal.aborted)setFailed(true);});
     return ()=>ctrl.abort();
   },[body,attempt,station,compare,catalog?.body]);
   function change(next: Body) {

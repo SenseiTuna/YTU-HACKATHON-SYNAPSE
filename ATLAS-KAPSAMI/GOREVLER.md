@@ -4,7 +4,7 @@
 
 ## Şu anda
 
-**46 yeni vakadan 18’i teknik kabulü geçti.** [İlk altı modeli](denetim/ILK-ALTI.md), [ikinci grubu](denetim/IKINCI-GRUP.md) ve [üçüncü grubu](denetim/UCUNCU-GRUP.md) önizlemede açabilirsin. Sırada P11 paket kontrolü ve M19 osteoporoz var. M19–M24 için ayrı model dalları, M25–M46 için üretim dosyaları var. 46 vakanın klinik metinleri katalogda yer alıyor. Klinik değerlendirme ile ticari yayın için ayrı görevler var.
+**46 yeni vakadan 24’ü teknik kabulü geçti.** [İlk altı modeli](denetim/ILK-ALTI.md), [ikinci grubu](denetim/IKINCI-GRUP.md), [üçüncü grubu](denetim/UCUNCU-GRUP.md) ve [dördüncü grubu](denetim/DORDUNCU-GRUP.md) önizlemede açabilirsin. Sırada M25 obezite için yağ dokusu ve enerji dengesi sahnesi var. M25–M46 için üretim dosyaları hazır. 46 vakanın klinik metinleri katalogda yer alıyor. Klinik değerlendirme ile ticari yayın için ayrı görevler var.
 
 ### Nasıl güncellenir?
 İşe başlarken `Sırada` durumunu `Çalışılıyor` yap. İncelemeye gönderdiğinde `Kontrolde` yaz. Sonuç olumsuzsa `Düzeltilecek` durumuna al ve sorunu aynı satıra ekle. Kabul şartları sağlandığında kutuyu `[x]` olarak işaretle, durumu `Bitti` yap ve kanıt bağlantısını ekle. Yeni sohbette ilk olarak açık kalan görevi oku.
@@ -13,10 +13,10 @@ Markdown satırını düzenleyebilir veya proje kökünden aşağıdaki komutlar
 
 ```sh
 npm run gorev
-npm run gorev -- M19 Çalışılıyor
-npm run gorev -- M19 Kontrolde
-npm run gorev -- M19 Düzeltilecek "Telefon ekranında son evrenin etiketi görünmüyor"
-npm run gorev -- M19 Bitti "Kabul raporunun bağlantısı"
+npm run gorev -- M25 Çalışılıyor
+npm run gorev -- M25 Kontrolde
+npm run gorev -- M25 Düzeltilecek "Telefon ekranında son evrenin etiketi görünmüyor"
+npm run gorev -- M25 Bitti "Kabul raporunun bağlantısı"
 ```
 
 | Atama | Sorumluluk |
@@ -39,9 +39,9 @@ A, B ve C sonraki gruplar için planlanan iş dağılımını da gösterir. Gör
 - [x] **P06 · Bitti** · Entegrasyon · İlk altı vakayı iki dilde telefonda ve masaüstünde test et. Önizlemede tekrar aç. · Kayıt — [Kabul raporu](denetim/ILK-ALTI.md)
 - [x] **P07 · Bitti** · Entegrasyon · Paketlerdeki kaynak ve izin metinlerini doğrula, [lisans incelemesini](LISANSLAR.md) tamamla. · Kayıt — [Dağıtılan metinler](../public/model-notices.txt)
 - [x] **P08 · Bitti** · Entegrasyon · İkinci grubu eklerken tekrar eden geometri ve kodu azalt. Kayıt kalitesini ve 110 MB sınırını denetle. · Kayıt — [Paket ölçümleri](denetim/IKINCI-GRUP.md)
-- [ ] **P09 · Çalışılıyor** · Entegrasyon · M07–M24 model dallarındaki sahneleri ve lisansları doğrula, atlasla birleştir. M07–M18 tamamlandı. M19–M24 sırada.
+- [x] **P09 · Bitti** · Entegrasyon · M07–M24 model dallarındaki sahneleri ve lisansları doğrula, atlasla birleştir. M07–M24 için kayıtlar her görevde ayrı ayrı listeleniyor. · Kayıt — [Son grup ve kabul raporu](denetim/DORDUNCU-GRUP.md)
 - [ ] **P10 · Sırada** · A, B, C · M25–M46 için önce [ortak anatomiyi](ANATOMI-URETIMI.md) kontrol et. Eksik parçaları ayrı oluştur, vaka değişikliklerini ayrı katmanda uygula.
-- [ ] **P11 · Sırada** · Entegrasyon · M19–M24 öncesinde paket boyutunu kontrol et. Tam pakette 110 MB sınırına yaklaşık 0,7 MB kaldı. Önce katalog ve ortak görüntü dosyalarını ölç. Yeni paketi açarak özgün geometri, kayıt kalitesi ve dokunmatik oynatmayı tekrar denetle.
+- [x] **P11 · Bitti** · Entegrasyon · M19–M24 ile birlikte katalog, görüntü ve kayıt boyutlarını kontrol et. Yeni paketi açarak özgün geometri, kayıt kalitesi ve dokunmatik oynatmayı tekrar denetle. · Kayıt — [Paket ölçümleri](denetim/DORDUNCU-GRUP.md)
 
 ## Vaka kabulü
 
@@ -80,12 +80,12 @@ A, B ve C sonraki gruplar için planlanan iş dağılımını da gösterir. Gör
 
 ### 4. grup · Hareket ve deri
 
-- [ ] **M19 · Sırada** · B · [Osteoporoz](promptlar/kemik-eklem/osteoporosis.md) · Model dalı `codex/model-osteoporosis` · `d62da10`
-- [ ] **M20 · Sırada** · B · [Özgül olmayan bel ağrısı](promptlar/kas-tendon/nonspecific-low-back-pain.md) · Model dalı `codex/model-nonspecific-low-back-pain` · `19a7e59`
-- [ ] **M21 · Sırada** · B · [Rotator manşet yırtığı](promptlar/kas-tendon/rotator-cuff-tear.md) · Model dalı `codex/model-rotator-cuff-tear` · `f2b239d`
-- [ ] **M22 · Sırada** · B · [Lateral dirsek tendinopatisi](promptlar/kas-tendon/lateral-elbow-tendinopathy.md) · Model dalı `codex/model-lateral-elbow` · `61ee113`
-- [ ] **M23 · Sırada** · C · [Akne vulgaris](promptlar/deri/acne-vulgaris.md) · Model dalı `codex/model-acne-vulgaris` · `70e0cf4`
-- [ ] **M24 · Sırada** · C · [Atopik dermatit](promptlar/deri/atopic-dermatitis.md) · Model dalı `codex/model-atopic-dermatitis` · `57e1a03`
+- [x] **M19 · Bitti** · B · [Osteoporoz](promptlar/kemik-eklem/osteoporosis.md) · Model dalı `codex/model-osteoporosis` · `d62da10` · Kayıt — [Canlı model](https://senseituna.github.io/YTU-HACKATHON-SYNAPSE/anatomi-onizleme/?v=6bd32f4#atlas/organ/lumbar-spine/osteoporosis)
+- [x] **M20 · Bitti** · B · [Özgül olmayan bel ağrısı](promptlar/kas-tendon/nonspecific-low-back-pain.md) · Model dalı `codex/model-nonspecific-low-back-pain` · `19a7e59` · Kayıt — [Canlı model](https://senseituna.github.io/YTU-HACKATHON-SYNAPSE/anatomi-onizleme/?v=6bd32f4#atlas/organ/lumbar-spine/nonspecific-low-back-pain)
+- [x] **M21 · Bitti** · B · [Rotator manşet yırtığı](promptlar/kas-tendon/rotator-cuff-tear.md) · Model dalı `codex/model-rotator-cuff-tear` · `f2b239d` · Kayıt — [Canlı model](https://senseituna.github.io/YTU-HACKATHON-SYNAPSE/anatomi-onizleme/?v=6bd32f4#atlas/organ/shoulder/rotator-cuff-tear)
+- [x] **M22 · Bitti** · B · [Lateral dirsek tendinopatisi](promptlar/kas-tendon/lateral-elbow-tendinopathy.md) · Model dalı `codex/model-lateral-elbow` · `61ee113` · Kayıt — [Canlı model](https://senseituna.github.io/YTU-HACKATHON-SYNAPSE/anatomi-onizleme/?v=6bd32f4#atlas/organ/elbow/lateral-elbow-tendinopathy)
+- [x] **M23 · Bitti** · C · [Akne vulgaris](promptlar/deri/acne-vulgaris.md) · Model dalı `codex/model-acne-vulgaris` · `70e0cf4` · Kayıt — [Canlı model](https://senseituna.github.io/YTU-HACKATHON-SYNAPSE/anatomi-onizleme/?v=6bd32f4#atlas/organ/skin/acne-vulgaris)
+- [x] **M24 · Bitti** · C · [Atopik dermatit](promptlar/deri/atopic-dermatitis.md) · Model dalı `codex/model-atopic-dermatitis` · `57e1a03` · Kayıt — [Canlı model](https://senseituna.github.io/YTU-HACKATHON-SYNAPSE/anatomi-onizleme/?v=6bd32f4#atlas/organ/skin/atopic-dermatitis)
 
 ### 5. grup · Metabolizma, bağışıklık ve ağız
 

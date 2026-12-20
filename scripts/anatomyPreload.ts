@@ -21,6 +21,7 @@ export const bundles=Object.fromEntries(readdirSync(study).filter(name=>/^[a-z0-
 // Begin only the selected view while the React and WebGL modules are still in flight.
 // Keep this short script in the page so a deep link doesn't need another request.
 export function anatomyPreload(english:boolean,modelPages:Record<string,string>):Plugin {
+  let catalog='index.json';
   // Only preload references that open automatically. An optional comparison
   // behind a button must not cause an extra download on a disease page.
   const inline:Record<string,string>={};
@@ -38,6 +39,9 @@ export function anatomyPreload(english:boolean,modelPages:Record<string,string>)
   }
   return {
     name:'anatomy-preload', apply:'build',
+    configResolved(config) {
+      if(config.define?.__PACKED_CATALOGS__===true)catalog='catalog.bin';
+    },
     transformIndexHtml(html,ctx) {
       if(ctx.path!=='/index.html') return;
       const data=JSON.stringify(Object.fromEntries(Object.entries(bundles).map(([id,b])=>[id,b.quick])));
@@ -102,7 +106,7 @@ export function anatomyPreload(english:boolean,modelPages:Record<string,string>)
           if(list[id])load('quick/'+id+'.bin','high');
           load('study/'+id+'.bin','low');
         }else if(!id && !q.has('compare')){
-          load(body+'/index.json','auto');
+          load(body+'/${catalog}','auto');
           if(overview)load(body+'/preview.bin','low');
         }
       })();`;
