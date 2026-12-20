@@ -28,6 +28,14 @@ illustrative connections and animation. For full credits and changes see
 anatomy/credits.txt. No endorsement by the source providers is implied.
 https://github.com/slorksmo/Human-Atlas/tree/5bb5713aab18d7fe9380c3339eb09f173491ea06
 
+M27 · models/b12-deficiency-anemia
+Sindirim yolu, hücreler ve sessiz kayıt bu proje için üretildi.
+Omur kesiti projenin osteoporoz modelindeki sağlıklı kemik geometrisini
+kullanır. Mide bağlantısı yukarıdaki BodyParts3D katmanını açar.
+The digestive tract, cells and silent recording were created for this project.
+The vertebral section reuses healthy trabecular geometry from the osteoporosis
+model. The stomach link opens the BodyParts3D layer credited above.
+
 M26 · models/hashimoto-hypothyroidism
 Boyun ve tiroid kesitleri, hormon şeması ve kayıt bu proje için üretildi.
 Hipofiz bağlantısı yukarıda belirtilen BodyParts3D katmanını açar.

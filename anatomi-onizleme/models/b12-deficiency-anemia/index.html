@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>B12 eksikliğinde kan hücreleri</title>
+  <meta name="description" content="B12 emilimini, kemik iliğindeki olgunlaşmayı ve periferik kan yaymasını karşılaştırın.">
+  <link rel="icon" href="data:,">
+  <script type="module" crossorigin src="../../assets/b12-deficiency-anemia-2ftqbhWg.js"></script>
+  <link rel="modulepreload" crossorigin href="../../assets/modulepreload-polyfill-B5Qt9EMX.js">
+  <link rel="modulepreload" crossorigin href="../../assets/three.module-B-74k3bd.js">
+  <link rel="modulepreload" crossorigin href="../../assets/scene-B6sooYI-.js">
+  <link rel="modulepreload" crossorigin href="../../assets/trabeculae-Cv7CjHy5.js">
+  <link rel="stylesheet" crossorigin href="../../assets/wght-DaLyhfX-.css">
+  <link rel="stylesheet" crossorigin href="../../assets/wght-CQnemqFF.css">
+  <link rel="stylesheet" crossorigin href="../../assets/b12-deficiency-anemia-CaImxMU8.css">
+</head>
+<body>
+<main id="root">
+  <header><h1 data-i="title">B12 eksikliğinde kan hücreleri</h1><button id="lang" lang="en" aria-label="English">EN</button></header>
+  <div class="viewer" aria-busy="true">
+    <canvas id="plate" tabindex="0" aria-label="Mide, ince bağırsak, kemik iliği ve kan yayması"></canvas>
+    <div id="margin"></div>
+    <div id="status" role="status" hidden></div>
+    <noscript>B12 emilimini ve kan hücrelerini 3B görmek için JavaScript gerekir.</noscript>
+  </div>
+  <div class="deck">
+    <div id="phases" role="group" aria-label="Evre">
+      <button data-i="section">Mide</button><button data-i="stores">Emilim</button>
+      <button data-i="sample">İlik</button><button data-i="growth">Yayma</button>
+    </div>
+    <div class="transport">
+      <div id="tools">
+        <button id="in" aria-label="Yakınlaştır"><svg viewBox="0 0 24 24"><path d="M4 12h16M12 4v16"/></svg></button>
+        <button id="out" aria-label="Uzaklaştır"><svg viewBox="0 0 24 24"><path d="M4 12h16"/></svg></button>
+        <button id="reset" aria-label="Görünümü sıfırla"><svg viewBox="0 0 24 24"><path d="M9 3H3v6m12-6h6v6M3 15v6h6m12-6v6h-6"/><circle cx="12" cy="12" r="3"/></svg></button>
+      </div>
+      <button id="play">Oynat</button>
+      <button id="restart" aria-label="Başa al"><svg viewBox="0 0 24 24"><path d="M4 5v6h6M4 11a8 8 0 1 1 2 7"/></svg></button>
+      <input type="range" id="timeline" min="0" max="1000" value="0" aria-label="Zaman">
+      <output id="time" aria-live="off">0:00 / 0:18</output>
+    </div>
+    <div class="explain" aria-live="polite" aria-atomic="true">
+      <strong id="anatomy"></strong>
+      <span id="description"></span>
+    </div>
+    <div class="selectors">
+      <label><span data-i="depot">Yapı</span>
+        <select id="structure">
+          <option value="auto" data-i="auto">Başlangıç</option>
+          <option value="stomach" data-i="gastricCell">Pariyetal hücre</option>
+          <option value="duodenum" data-i="bindingSite">Duodenum</option>
+          <option value="ileum" data-i="absorptionSite">Terminal ileum</option>
+          <option value="marrow" data-i="boneSite">Kırmızı ilik</option>
+          <option value="erythroblast" data-i="precursor">Eritroblast</option>
+          <option value="nucleus" data-i="chromatin">Çekirdek</option>
+          <option value="rbc" data-i="redCell">Eritrosit</option>
+          <option value="neutrophil" data-i="whiteCell">Nötrofil</option>
+        </select>
+      </label>
+      <label><span data-i="view">Görünüm</span>
+        <select id="view"><option value="pair" data-i="pair">Karşılaştır</option><option value="ref" data-i="ref">Referans</option><option value="case" data-i="case">Vaka</option></select>
+      </label>
+      <label><span data-i="glass">Saydamlık</span><input id="glass" type="range" min="0" max="100" value="23"></label>
+      <label><input id="labels" type="checkbox" checked><span data-i="labels">Etiket</span></label>
+      <label><input id="color" type="checkbox" checked><span data-i="color">Renk</span></label>
+    </div>
+    <details id="energy">
+      <summary data-i="energy">Emilim kusuru kan yapımını nasıl etkiler?</summary>
+      <div class="contexts" role="group" aria-label="Mekanizma">
+        <button data-i="biology">Emilim</button>
+        <button data-i="environment">DNA sentezi</button>
+        <button data-i="social">Kan yayması</button>
+      </div>
+      <p id="context" aria-live="polite"></p>
+      <p data-i="limit"></p>
+      <div class="references">
+        <a id="brain" href="../../#anatomi?model=male&amp;part=FJ2564&amp;solo=1" target="_blank" rel="noopener noreferrer" data-i="brain"></a>
+        <a href="https://ods.od.nih.gov/factsheets/VitaminB12-HealthProfessional/" target="_blank" rel="noopener noreferrer" data-i="r1"></a>
+        <a href="https://www.merckmanuals.com/professional/hematology-and-oncology/anemias-caused-by-deficient-erythropoiesis/megaloblastic-macrocytic-anemias" target="_blank" rel="noopener noreferrer" data-i="r2"></a>
+        <a href="https://www.nhlbi.nih.gov/health/anemia/vitamin-b12-deficiency-anemia" target="_blank" rel="noopener noreferrer" data-i="r3"></a>
+      </div>
+    </details>
+    <p id="hint" data-i="hint"></p>
+  </div>
+</main>
+</body>
+</html>
