@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Primer dismenore</title>
+  <meta name="description" content="Rahim duvarı ve adet kramplarını eş zamanlı sagittal kesitlerde incele.">
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="./model.css">
+</head>
+<body>
+<main id="root">
+  <header><h1 data-i="title">Primer dismenore</h1><button id="lang" lang="en" aria-label="English">EN</button></header>
+  <div class="viewer" aria-busy="true">
+    <canvas id="plate" tabindex="0" aria-label="Rahmin sagittal kesiti ve kas tabakası"></canvas>
+    <div id="margin"></div>
+    <div id="status" role="status" hidden></div>
+    <noscript>Bu etkileşimli model JavaScript gerektirir.</noscript>
+  </div>
+  <div class="deck">
+    <div id="phases" role="group" aria-label="Evre">
+      <button data-i="first">Dökülme</button><button data-i="second">Kasılma</button>
+      <button data-i="third">Kan akımı</button><button data-i="fourth">Kramp</button>
+    </div>
+    <div class="transport">
+      <div id="tools">
+        <button id="in" aria-label="Yakınlaştır"><svg viewBox="0 0 24 24"><path d="M4 12h16M12 4v16"/></svg></button>
+        <button id="out" aria-label="Uzaklaştır"><svg viewBox="0 0 24 24"><path d="M4 12h16"/></svg></button>
+        <button id="reset" aria-label="Görünümü sıfırla"><svg viewBox="0 0 24 24"><path d="M9 3H3v6m12-6h6v6M3 15v6h6m12-6v6h-6"/><circle cx="12" cy="12" r="3"/></svg></button>
+      </div>
+      <button id="play">Oynat</button>
+      <button id="restart" aria-label="Başa al"><svg viewBox="0 0 24 24"><path d="M4 5v6h6M4 11a8 8 0 1 1 2 7"/></svg></button>
+      <input type="range" id="timeline" min="0" max="1000" value="0" aria-label="Zaman">
+      <output id="time" aria-live="off">0:00 / 0:18</output>
+    </div>
+    <div class="explain" aria-live="polite" aria-atomic="true">
+      <strong id="anatomy"></strong>
+      <span id="description"></span>
+    </div>
+    <div class="selectors">
+      <label><span data-i="depot">Yapı</span>
+        <select id="structure">
+          <option value="auto" data-i="auto">Başlangıç</option>
+          <option value="pelvis" data-i="pelvic">Küçük pelvis</option>
+          <option value="uterus" data-i="body">Rahim</option>
+          <option value="endometrium" data-i="lining">Endometrium</option>
+          <option value="myometrium" data-i="muscle">Miyometriyum</option>
+          <option value="vessel" data-i="blood">Damar</option>
+          <option value="report" data-i="pain">Ağrı bildirimi</option>
+        </select>
+      </label>
+      <label><span data-i="view">Görünüm</span>
+        <select id="view"><option value="pair" data-i="pair">Karşılaştır</option><option value="ref" data-i="ref">Referans</option><option value="case" data-i="case">Vaka</option></select>
+      </label>
+      <label><span data-i="glass">Saydamlık</span><input id="glass" type="range" min="0" max="100" value="56"></label>
+      <label><input id="labels" type="checkbox" checked><span data-i="labels">Etiket</span></label>
+      <label><input id="color" type="checkbox" checked><span data-i="color">Renk</span></label>
+    </div>
+    <div class="traces">
+      <span data-i="beat">Kasılma</span>
+      <svg viewBox="0 0 420 36" preserveAspectRatio="none" aria-hidden="true">
+        <path id="wave-ref"/><path id="wave-case"/><path id="cursor" d="M0 0V36"/>
+      </svg>
+      <span>18 s</span>
+      <span data-i="symptom">Yakınma öyküsü</span>
+      <div class="history">
+        <svg viewBox="0 0 420 26" preserveAspectRatio="none" aria-hidden="true">
+          <path d="M1 25 Q15 -1 80 3 T220 15 T419 24V26H1Z"/>
+        </svg>
+        <span data-i="day1">1. gün</span><span data-i="day2">2. gün</span><span data-i="day3">3. gün</span>
+      </div>
+      <small data-i="example">Temsili zamanlar</small>
+    </div>
+    <details>
+      <summary data-i="why">Bu karşılaştırma neyi gösterir?</summary>
+      <div class="contexts" role="group" aria-label="Mekanizma ve sınırlar">
+        <button data-i="biology">Kas duvarı</button><button data-i="flow">Perfüzyon</button>
+        <button data-i="history">Öykü</button>
+      </div>
+      <p id="context" aria-live="polite"></p>
+      <p data-i="limit"></p>
+      <div class="references">
+        <a id="brain" href="../../#anatomi?model=female&amp;part=HRAF0435" target="_blank" rel="noopener noreferrer" data-i="brain"></a>
+        <a href="https://pubmed.ncbi.nlm.nih.gov/33030880/" target="_blank" rel="noopener noreferrer" data-i="r1"></a>
+        <a href="https://www.ncbi.nlm.nih.gov/books/NBK470297/" target="_blank" rel="noopener noreferrer" data-i="r2"></a>
+        <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC11070298/" target="_blank" rel="noopener noreferrer" data-i="r3"></a>
+        <a href="https://www.aafp.org/afp/2021/0800/p164" target="_blank" rel="noopener noreferrer" data-i="r4"></a>
+      </div>
+    </details>
+    <p id="hint" data-i="hint"></p>
+  </div>
+</main>
+<script type="module" src="./player.js"></script>
+</body>
+</html>

@@ -1,0 +1,24 @@
+/* Hallmark · shape: app screen · component: ovarian section · genre: scientific · theme: Vitruvian · states: 8 · v2.0.0 */
+/* Hallmark · pre-emit critique: P5 H4 E4 S5 R5 V3 · weakest: V, keep the shared controls and emphasise the folded luteal wall. */
+@import "../comparison/model.css";
+
+.transport #tools {position:static;order:1}
+.transport #tools button {min-width:44px}
+.pane .scale {text-wrap:balance}
+.pane .marker {height:26px;width:26px;border-style:dashed}
+.pane .marker::after {left:11px}
+@media(max-width:600px) {
+  .viewer:not(.single) {height:clamp(396px,124vw,620px)}
+  .viewer:not(.single) .pane .scale {display:block;bottom:0;left:0;font-size:11px}
+  .viewer:not(.single) .pane:last-child .scale,.viewer.single .scale {bottom:0;max-width:85%}
+  .viewer:not(.single) .pane:first-child .scale {display:block}
+  .viewer:not(.single),.viewer.single {margin-bottom:0}
+  .transport {flex-wrap:wrap}
+  .selectors label:has(select) {flex-basis:40%}
+  .selectors label:has(select) select {min-width:0;width:100%}
+  .selectors label:has(input) {min-height:44px}
+  .transport #tools {flex-basis:100%;justify-content:center}
+  .transport #tools button {min-width:64px}
+  .blind .viewer:not(.single) {height:100dvh}
+  .explain {min-height:7em}
+}

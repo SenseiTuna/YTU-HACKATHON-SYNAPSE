@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Periodontitis ve diş desteği</title>
+  <meta name="description" content="Diş eti, ataşman ve kemik desteğini aynı dişin iki kesitinde karşılaştırın.">
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="./model.css">
+</head>
+<body>
+<main>
+  <header><h1 data-i="title">Periodontitis ve diş desteği</h1><button id="lang" lang="en" aria-label="English">EN</button></header>
+  <div class="viewer" aria-busy="true">
+    <canvas id="plate" tabindex="0" aria-label="Alt küçük azı dişi ve destek dokularının boyuna kesiti"></canvas>
+    <div id="margin"></div>
+    <div id="status" role="status" hidden></div>
+    <noscript>Karşılaştırmalı diş kesitini görüntülemek için JavaScript gerekir.</noscript>
+  </div>
+  <div class="deck">
+    <div id="phases" role="group" aria-label="Evreler">
+      <button data-i="start">Sağlıklı doku</button><button data-i="swelling">Gingivit</button>
+      <button data-i="loss">Ataşman kaybı</button><button data-i="defect">Kemik kaybı</button>
+    </div>
+    <div class="transport">
+      <button id="play">Oynat</button>
+      <button id="restart" aria-label="Başa al"><svg viewBox="0 0 24 24"><path d="M4 5v6h6M4 11a8 8 0 1 1 2 7"/></svg></button>
+      <input id="timeline" type="range" min="0" max="1000" value="0" aria-label="Zaman">
+      <output id="time" aria-live="off">0:00 / 0:18</output>
+      <div id="tools">
+        <button id="in" aria-label="Yakınlaştır"><svg viewBox="0 0 24 24"><path d="M4 12h16M12 4v16"/></svg></button>
+        <button id="out" aria-label="Uzaklaştır"><svg viewBox="0 0 24 24"><path d="M4 12h16"/></svg></button>
+        <button id="reset" aria-label="Görünümü sıfırla"><svg viewBox="0 0 24 24"><path d="M9 3H3v6m12-6h6v6M3 15v6h6m12-6v6h-6"/><circle cx="12" cy="12" r="3"/></svg></button>
+      </div>
+    </div>
+    <div class="explain" aria-live="polite" aria-atomic="true">
+      <strong id="anatomy"></strong>
+      <span id="description"></span>
+    </div>
+    <div class="selectors">
+      <label><span data-i="part">Yapı</span>
+        <select id="structure">
+          <option value="auto" data-i="auto">Başlangıç</option>
+          <option value="cej" data-i="border">Mine-sement sınırı</option>
+          <option value="sulcus" data-i="groove">Sulkus</option>
+          <option value="gingiva" data-i="gum">Diş eti</option>
+          <option value="attachment" data-i="junction">Ataşman</option>
+          <option value="cementum" data-i="root">Sement</option>
+          <option value="pocket" data-i="depth">Periodontal cep</option>
+          <option value="ligament" data-i="fibres">Periodontal bağ</option>
+          <option value="bone" data-i="crest">Alveol kemiği</option>
+        </select>
+      </label>
+      <label><span data-i="view">Görünüm</span><select id="view">
+        <option value="pair" data-i="pair">Karşılaştır</option><option value="ref" data-i="ref">Referans</option><option value="case" data-i="case">Vaka</option>
+      </select></label>
+      <label><span data-i="glass">Saydamlık</span><input type="range" id="glass" min="0" max="100" value="66"></label>
+      <label><input type="checkbox" id="labels" checked><span data-i="labels">Etiket</span></label>
+      <label><input type="checkbox" id="color" checked><span data-i="color">Renk</span></label>
+    </div>
+    <details>
+      <summary data-i="more">Cep derinliği ile ataşman kaybı nasıl ayrılır?</summary>
+      <div class="contexts" role="group" aria-label="Mekanizma">
+        <button data-i="groove">Sulkus</button><button data-i="junction">Ataşman</button><button data-i="crest">Alveol kemiği</button>
+      </div>
+      <p id="context" aria-live="polite"></p>
+      <p data-i="limit"></p>
+      <div class="references">
+        <a id="brain" href="../../#anatomi?model=male&amp;part=FJ1257&amp;solo=1" target="_blank" rel="noopener noreferrer" data-i="atlas"></a>
+        <a href="https://www.nidcr.nih.gov/health-info/gum-disease" target="_blank" rel="noopener noreferrer" data-i="nidcr"></a>
+        <a href="https://www.ncbi.nlm.nih.gov/books/NBK570604/" target="_blank" rel="noopener noreferrer" data-i="histology"></a>
+        <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC9979817/" target="_blank" rel="noopener noreferrer" data-i="isp"></a>
+      </div>
+    </details>
+    <p id="hint" data-i="hint"></p>
+  </div>
+</main>
+<script type="module" src="./player.js"></script>
+</body>
+</html>

@@ -1,0 +1,24 @@
+/* Hallmark · app: sagittal pelvis · genre: scientific · theme: Vitruvian · states: 8 · v2.0.0 */
+/* Critique: protect the posterior fold and the two matched fields from the controls. */
+@import "../comparison/model.css";
+
+.transport #tools {position:static}
+.selectors select {min-width:0;max-width:320px}
+.selectors label {min-height:40px}
+.viewer .scale {max-width:90%}
+.pane .marker {height:16px;width:16px}
+.pane .marker::after {left:6px;height:9px}
+.explain {min-height:5em}
+@media(max-width:600px) {
+  .viewer:not(.single),.viewer.single {margin-bottom:0}
+  .viewer:not(.single) #margin .pane .scale,.viewer.single #margin .pane .scale {display:block;bottom:0;left:0;max-width:90%;font-size:11px}
+  .viewer.single {height:clamp(300px,88vw,450px)}
+  .blind .viewer.single,.blind .viewer:not(.single) {height:100dvh}
+  .transport {flex-wrap:wrap}
+  .transport #tools {flex-basis:100%;justify-content:center}
+  .transport #tools button {min-width:62px}
+  .selectors label:has(select) {grid-template-columns:minmax(0,1fr)}
+  .selectors label:first-child {flex:1 0 100%}
+  .selectors select {width:100%;max-width:100%}
+  .explain {min-height:6.5em}
+}

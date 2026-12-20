@@ -1,0 +1,22 @@
+/* Hallmark · component: left testicular drainage · genre: scientific · theme: Vitruvian · states: 8 · v2.0.0 */
+/* Critique: keep the edges of the dissection clear of controls and captions. */
+@import "../comparison/model.css";
+
+.transport #tools {position:static;order:1}
+.transport #tools button {min-width:44px}
+.explain[data-tone=venous] strong {color:var(--focus)}
+.viewer .pane .scale {font-variant-numeric:tabular-nums}
+@media(max-width:600px) {
+  .viewer:not(.single) {height:clamp(396px,124vw,620px)}
+  .viewer:not(.single),.viewer.single {margin-bottom:0}
+  .viewer:not(.single) .pane:first-child .scale {display:block}
+  .viewer:not(.single) .pane:last-child .scale,.viewer.single .scale {bottom:3px;max-width:50%}
+  .transport {flex-wrap:wrap}
+  .transport #tools {flex-basis:100%;justify-content:center}
+  .transport #tools button {min-width:64px}
+  .selectors label:has(select) {flex-basis:calc(50% - 4px);grid-template-columns:minmax(0,1fr)}
+  .selectors select {width:100%;padding-left:8px}
+  .selectors label:has(input) {min-height:44px}
+  .blind .viewer:not(.single),.blind .viewer.single {height:100dvh}
+  .explain {min-height:7em}
+}

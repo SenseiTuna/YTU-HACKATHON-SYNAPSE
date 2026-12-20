@@ -1,0 +1,41 @@
+/* Hallmark · component: paired uterine sections · genre: scientific · theme: Vitruvian · states: 8 · v2.0.0 */
+/* Critique: leave both sections unobstructed and keep reported days apart from motion time. */
+@import "../comparison/model.css";
+.transport #tools {position:static;order:1}
+.transport #tools button {min-width:44px}
+.mono #plate,.mono .traces {filter:grayscale(1)}
+.traces {
+  display:grid;align-items:center;grid-template-columns:auto minmax(0,1fr) auto;
+  gap:8px 16px;color:var(--dim);font-size:13px;border-top:1px solid var(--rim);padding-top:8px
+}
+.traces svg {display:block;width:100%;height:32px;color:var(--mint);stroke-width:2}
+#cursor {stroke:var(--ink)}
+#wave-case {stroke:var(--amber);stroke-dasharray:5 4}
+.traces[data-mode=case] #wave-ref,.traces[data-mode=ref] #wave-case,
+.traces[data-mode=ref] .history,.traces[data-mode=ref] [data-i=symptom] {display:none}
+.traces small {grid-column:1/-1;font-size:12px;line-height:1.5}
+.history {grid-column:2;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));text-align:center}
+.history svg {grid-column:1/-1;stroke:none;fill:var(--amber);opacity:.68;height:23px}
+@media(max-width:600px){
+  .viewer:not(.single) {height:clamp(390px,117vw,602px)}
+  .viewer:not(.single) .pane .scale,.viewer.single .scale {display:block;bottom:2px;left:3px;font-size:12px}
+  .viewer:not(.single) .pane:last-child .scale {bottom:2px}
+  .viewer:not(.single) .pane:first-child .scale {display:block}
+  .viewer:not(.single),.viewer.single {margin-bottom:0}
+  .blind .viewer:not(.single),.blind .viewer.single {height:100dvh}
+  .transport {flex-wrap:wrap}
+  .transport #tools {flex-basis:100%;justify-content:center}
+  .transport #tools button {min-width:60px}
+  #time {display:block;font-size:12px}
+  .selectors label:has(select) {flex:1 1 44%}
+  .selectors select {min-width:0;width:100%}
+  .selectors label:has(input) {min-height:44px}
+  .selectors label:has(#glass) {flex:1 1 124px}
+  #glass {flex:1 1 48px;height:44px}
+  .explain {min-height:7em}
+  .traces {font-size:12px;gap:8px}
+}
+@media(max-width:355px){
+  #phases button {font-size:12px}
+  .selectors {gap:4px}
+}
