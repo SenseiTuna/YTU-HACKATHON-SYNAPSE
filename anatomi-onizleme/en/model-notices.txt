@@ -40,6 +40,9 @@ Obstructive sleep apnea model · models/obstructive-sleep-apnea
 Acute bronchitis model · models/acute-bronchitis
 Stress urinary incontinence model · models/stress-urinary-incontinence
 Migraine with aura model · models/migraine-with-aura
+Nonspecific low back pain model · models/nonspecific-low-back-pain
+Rotator cuff tear model · models/rotator-cuff-tear
+Atopic dermatitis model · models/atopic-dermatitis
 The MIT License
 
 Copyright (c) 2026 Vitruvian model contributors
