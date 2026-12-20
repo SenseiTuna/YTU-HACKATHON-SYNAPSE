@@ -4,7 +4,7 @@
 
 ## Şu anda
 
-**46 yeni vakadan 35’i teknik kabulü geçti.** [İlk altı modeli](denetim/ILK-ALTI.md), [ikinci grubu](denetim/IKINCI-GRUP.md), [üçüncü grubu](denetim/UCUNCU-GRUP.md) ve [dördüncü grubu](denetim/DORDUNCU-GRUP.md) önizlemede açabilirsin. Beşinci grupta [M25 obezite](denetim/M25.md), [M26 Hashimoto](denetim/M26.md) ve [M27 B12 eksikliği](denetim/M27.md) hazır. [M28–M35](denetim/M28-M35.md) ile sekiz model daha eklendi. Sırada M36 yaşa bağlı katarakt var. M36–M46 için üretim dosyaları hazır. 46 vakanın klinik metinleri katalogda yer alıyor. Klinik değerlendirme ile ticari yayın için ayrı görevler var.
+**46 yeni vakadan 41’i teknik kabulü geçti.** [İlk altı modeli](denetim/ILK-ALTI.md), [ikinci grubu](denetim/IKINCI-GRUP.md), [üçüncü grubu](denetim/UCUNCU-GRUP.md) ve [dördüncü grubu](denetim/DORDUNCU-GRUP.md) önizlemede açabilirsin. Beşinci grupta [M25 obezite](denetim/M25.md), [M26 Hashimoto](denetim/M26.md) ve [M27 B12 eksikliği](denetim/M27.md) hazır. [M28–M35](denetim/M28-M35.md) ile sekiz model daha eklendi. [M36–M41](denetim/M36-M41.md) ile toplam 76 vaka hareketli modele kavuştu. Kalan beş sahnede sıradaki vaka M42 panik bozukluğu. 46 vakanın klinik metinleri katalogda yer alıyor. Klinik değerlendirme ile ticari yayın için ayrı görevler var.
 
 ### Nasıl güncellenir?
 İşe başlarken `Sırada` durumunu `Çalışılıyor` yap. İncelemeye gönderdiğinde `Kontrolde` yaz. Sonuç olumsuzsa `Düzeltilecek` durumuna al ve sorunu aynı satıra ekle. Kabul şartları sağlandığında kutuyu `[x]` olarak işaretle, durumu `Bitti` yap ve kanıt bağlantısını ekle. Yeni sohbette ilk olarak açık kalan görevi oku.
@@ -44,6 +44,8 @@ A, B ve C sonraki gruplar için planlanan iş dağılımını da gösterir. Gör
 - [x] **P11 · Bitti** · Entegrasyon · M19–M24 ile birlikte katalog, görüntü ve kayıt boyutlarını kontrol et. Yeni paketi açarak özgün geometri, kayıt kalitesi ve dokunmatik oynatmayı tekrar denetle. · Kayıt — [Paket ölçümleri](denetim/DORDUNCU-GRUP.md)
 - [x] **P12 · Bitti** · Entegrasyon · M26 öncesinde [çevrimdışı paketi](denetim/MOBIL.md) küçült. Özgün kayıtların görsel kalitesini, iki dilde yüklemeyi ve 110 MB sınırını koru. · Kayıt — [Kayıpsız paketleme](denetim/MOBIL.md)
 - [x] **P13 · Bitti** · Entegrasyon · Geometri paketinde üçgen sırasını ve yüzeyleri kayıpsız koru. Yeni sekiz modeli [taşınabilir sürümlerde](denetim/MOBIL.md) sına. · Kayıt — [Kayıpsız geometri ve paket ölçümleri](denetim/MOBIL.md)
+- [x] **P14 · Bitti** · Entegrasyon · M36–M41 sahnelerini ve kayıtlarını iki dilde bağla. Geometri ve görselleri kaynak verileri koruyarak küçült. · Kayıt — [Paket ölçümleri](denetim/MOBIL.md)
+- [ ] **P15 · Sırada** · Entegrasyon · M42–M46 öncesinde çevrimdışı pakette yer aç. Kayıtların süre, okunabilirlik ve görüntü kalitesini karşılaştır.
 
 ## Vaka kabulü
 
@@ -105,15 +107,15 @@ A, B ve C sonraki gruplar için planlanan iş dağılımını da gösterir. Gör
 - [x] **M33 · Bitti** · C · [Polikistik over sendromu](promptlar/kadin-ureme/polycystic-ovary-syndrome.md) · Vitruvian 03 · [Denetim](denetim/M28-M35.md) · Kayıt — [Önizleme](https://senseituna.github.io/YTU-HACKATHON-SYNAPSE/anatomi-onizleme/?v=93f8ad6#atlas/organ/ovaries/polycystic-ovary-syndrome)
 - [x] **M34 · Bitti** · C · [Benign prostat hiperplazisi](promptlar/erkek-ureme/benign-prostatic-hyperplasia.md) · Vitruvian 05 · [Denetim](denetim/M28-M35.md) · Kayıt — [Önizleme](https://senseituna.github.io/YTU-HACKATHON-SYNAPSE/anatomi-onizleme/?v=93f8ad6#atlas/organ/prostate/benign-prostatic-hyperplasia)
 - [x] **M35 · Bitti** · C · [Varikosel](promptlar/erkek-ureme/varicocele.md) · Vitruvian 01 · [Denetim](denetim/M28-M35.md) · Kayıt — [Önizleme](https://senseituna.github.io/YTU-HACKATHON-SYNAPSE/anatomi-onizleme/?v=93f8ad6#atlas/organ/testes/varicocele)
-- [ ] **M36 · Sırada** · A · [Yaşa bağlı katarakt](promptlar/goz/age-related-cataract.md) · Üretim dosyası hazır, sahne oluşturulacak.
+- [x] **M36 · Bitti** · A · [Yaşa bağlı katarakt](promptlar/goz/age-related-cataract.md) · Vitruvian 03 · [Denetim](denetim/M36-M41.md) · Kayıt — [Önizleme](https://senseituna.github.io/YTU-HACKATHON-SYNAPSE/anatomi-onizleme/?v=597b297#atlas/organ/eyes/age-related-cataract)
 
 ### 7. grup · Denge, yenidoğan ve ruh sağlığı
 
-- [ ] **M37 · Sırada** · A · [Akut orta kulak iltihabı](promptlar/kulak/acute-otitis-media.md) · Üretim dosyası hazır, sahne oluşturulacak.
-- [ ] **M38 · Sırada** · A · [Benign paroksismal pozisyonel vertigo · arka kanal](promptlar/kulak/posterior-canal-bppv.md) · Üretim dosyası hazır, sahne oluşturulacak.
-- [ ] **M39 · Sırada** · C · [Gestasyonel diyabet](promptlar/gebelik/gestational-diabetes.md) · Üretim dosyası hazır, sahne oluşturulacak.
-- [ ] **M40 · Sırada** · C · [Yenidoğan sarılığı · fizyolojik örnek](promptlar/gebelik/neonatal-jaundice.md) · Üretim dosyası hazır, sahne oluşturulacak.
-- [ ] **M41 · Sırada** · B · [Depresif dönem · işlevsellik ve zaman](promptlar/ruh/depressive-episode.md) · Üretim dosyası hazır, sahne oluşturulacak.
+- [x] **M37 · Bitti** · A · [Akut orta kulak iltihabı](promptlar/kulak/acute-otitis-media.md) · Vitruvian 02 · [Denetim](denetim/M36-M41.md) · Kayıt — [Önizleme](https://senseituna.github.io/YTU-HACKATHON-SYNAPSE/anatomi-onizleme/?v=597b297#atlas/organ/ears/acute-otitis-media)
+- [x] **M38 · Bitti** · A · [Benign paroksismal pozisyonel vertigo · arka kanal](promptlar/kulak/posterior-canal-bppv.md) · Vitruvian 06 · [Denetim](denetim/M36-M41.md) · Kayıt — [Önizleme](https://senseituna.github.io/YTU-HACKATHON-SYNAPSE/anatomi-onizleme/?v=597b297#atlas/organ/ears/posterior-canal-bppv)
+- [x] **M39 · Bitti** · C · [Gestasyonel diyabet](promptlar/gebelik/gestational-diabetes.md) · Vitruvian 01 · [Denetim](denetim/M36-M41.md) · Kayıt — [Önizleme](https://senseituna.github.io/YTU-HACKATHON-SYNAPSE/anatomi-onizleme/?v=597b297#atlas/organ/placenta/gestational-diabetes)
+- [x] **M40 · Bitti** · C · [Yenidoğan sarılığı · fizyolojik örnek](promptlar/gebelik/neonatal-jaundice.md) · Vitruvian 04 · [Denetim](denetim/M36-M41.md) · Kayıt — [Önizleme](https://senseituna.github.io/YTU-HACKATHON-SYNAPSE/anatomi-onizleme/?v=597b297#atlas/organ/liver/neonatal-jaundice)
+- [x] **M41 · Bitti** · B · [Depresif dönem · işlevsellik ve zaman](promptlar/ruh/depressive-episode.md) · Vitruvian 05 · [Denetim](denetim/M36-M41.md) · Kayıt — [Önizleme](https://senseituna.github.io/YTU-HACKATHON-SYNAPSE/anatomi-onizleme/?v=597b297#atlas/organ/brain/depressive-episode)
 - [ ] **M42 · Sırada** · B · [Panik bozukluğu · atak ve beklenti döngüsü](promptlar/ruh/panic-disorder.md) · Üretim dosyası hazır, sahne oluşturulacak.
 
 ### 8. grup · Onkoloji ve enfeksiyonlar

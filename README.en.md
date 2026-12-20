@@ -2,11 +2,11 @@
 
 [Task board](ATLAS-KAPSAMI/GOREVLER.md) · [Model licensing](ATLAS-KAPSAMI/LISANSLAR.md) · [First six model checks](ATLAS-KAPSAMI/denetim/ILK-ALTI.md) · [Six more models and checks](ATLAS-KAPSAMI/denetim/IKINCI-GRUP.md) · [Models 13–18](ATLAS-KAPSAMI/denetim/UCUNCU-GRUP.md) · [Models 19–24](ATLAS-KAPSAMI/denetim/DORDUNCU-GRUP.md) · [Adipose tissue and energy balance](https://senseituna.github.io/YTU-HACKATHON-SYNAPSE/anatomi-onizleme/en/?v=fe7376a#atlas/organ/adipose/obesity) · [Hashimoto’s disease](https://senseituna.github.io/YTU-HACKATHON-SYNAPSE/anatomi-onizleme/en/?v=1d983d5#atlas/organ/thyroid/hashimoto-hypothyroidism) · [Vitamin B12 absorption and megaloblastic anaemia](https://senseituna.github.io/YTU-HACKATHON-SYNAPSE/anatomi-onizleme/en/?v=c159a1a#atlas/organ/bone-marrow/b12-deficiency-anemia)
 
-[Explore the 70-model anatomy preview](https://senseituna.github.io/YTU-HACKATHON-SYNAPSE/anatomi-onizleme/en/?v=93f8ad6#atlas) · [Eight new comparisons and review notes in Turkish](ATLAS-KAPSAMI/denetim/M28-M35.md)
+[Explore the 76-model anatomy preview](https://senseituna.github.io/YTU-HACKATHON-SYNAPSE/anatomi-onizleme/en/?v=597b297#atlas) · [Six new comparisons and review notes in Turkish](ATLAS-KAPSAMI/denetim/M36-M41.md) · [M28–M35](ATLAS-KAPSAMI/denetim/M28-M35.md)
 
 [Open Vitruvian](https://senseituna.github.io/YTU-HACKATHON-SYNAPSE/v2/en/) · [Live atlas](https://senseituna.github.io/YTU-HACKATHON-SYNAPSE/v2/en/#atlas) · [Telemetry](https://senseituna.github.io/YTU-HACKATHON-SYNAPSE/v2/en/#telemetri) · [Türkçe](README.md)
 
-Vitruvian is an interactive anatomy and disease atlas built by Synapse for the YTU Startup House & Meta Student Hackathon. This development branch covers 40 organs, tissues and regions and 81 clinical cases across 16 anatomical systems and four clinical fields. There are 70 animated disease models. The other 11 cases open with the corresponding anatomy and clinical reading. The atlas, measurement viewer and Meta Llama–powered health assistant are available in Turkish and English. [Production order for the new models](ATLAS-KAPSAMI/URETIM-SIRASI.txt)
+Vitruvian is an interactive anatomy and disease atlas built by Synapse for the YTU Startup House & Meta Student Hackathon. This development branch covers 40 organs, tissues and regions and 81 clinical cases across 16 anatomical systems and four clinical fields. There are 76 animated disease models. The other five cases open with the corresponding anatomy and clinical reading. The atlas, measurement viewer and Meta Llama–powered health assistant are available in Turkish and English. [Production order for the new models](ATLAS-KAPSAMI/URETIM-SIRASI.txt)
 
 ## Compare anatomy in the Disease Atlas
 
@@ -36,7 +36,7 @@ Geometry and [credits](public/anatomy/credits.txt) are bundled locally. To rebui
 
 The overview opens with two lightweight geometry files. Select a system to load its original geometry. **Full detail** shows the size of the remaining visible layers. Quizzes wait for full resolution.
 
-`npm run build:portable` prepares a 27.1 MB bilingual web bundle in `dist-app/` for future iOS and Android apps. Full-body detail layers and silent recordings load on demand. Use `npm run build:portable:offline` to include all models and recordings in the same directory (109.45 MB). Run `npm run test:portable` after either build. Native packaging and physical device validation are separate steps. [Size, caching, connectivity and testing notes in Turkish](ATLAS-KAPSAMI/denetim/MOBIL.md).
+`npm run build:portable` prepares a 26.4 MB bilingual web bundle in `dist-app/` for future iOS and Android apps. Full-body detail layers and silent recordings load on demand. Use `npm run build:portable:offline` to include all models and recordings in the same directory (109.95 MB). Run `npm run test:portable` after either build. Native packaging and physical device validation are separate steps. [Size, caching, connectivity and testing notes in Turkish](ATLAS-KAPSAMI/denetim/MOBIL.md).
 
 ### Anatomy practice
 

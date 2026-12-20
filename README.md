@@ -2,11 +2,11 @@
 
 [Görevler ve sorumlular](ATLAS-KAPSAMI/GOREVLER.md) · [Model kaynakları ve ticari kullanım](ATLAS-KAPSAMI/LISANSLAR.md) · [İlk altı modelin kabul raporu](ATLAS-KAPSAMI/denetim/ILK-ALTI.md) · [İkinci grubun altı modeli](ATLAS-KAPSAMI/denetim/IKINCI-GRUP.md) · [Üçüncü grubun altı modeli](ATLAS-KAPSAMI/denetim/UCUNCU-GRUP.md) · [Dördüncü grubun altı modeli](ATLAS-KAPSAMI/denetim/DORDUNCU-GRUP.md) · [Yağ dokusu ve enerji dengesi](ATLAS-KAPSAMI/denetim/M25.md) · [Hashimoto tiroiditi](ATLAS-KAPSAMI/denetim/M26.md) · [B12 emilimi ve megaloblastik anemi](ATLAS-KAPSAMI/denetim/M27.md)
 
-[70 modelli anatomi önizlemesini aç](https://senseituna.github.io/YTU-HACKATHON-SYNAPSE/anatomi-onizleme/?v=93f8ad6#atlas) · [Son sekiz vaka ve karşılaştırmalar](ATLAS-KAPSAMI/denetim/M28-M35.md)
+[76 modelli anatomi önizlemesini aç](https://senseituna.github.io/YTU-HACKATHON-SYNAPSE/anatomi-onizleme/?v=597b297#atlas) · [M36–M41 ve karşılaştırmalar](ATLAS-KAPSAMI/denetim/M36-M41.md) · [M28–M35](ATLAS-KAPSAMI/denetim/M28-M35.md)
 
 [Vitruvian’ı aç](https://senseituna.github.io/YTU-HACKATHON-SYNAPSE/v2/) · [Canlı atlas](https://senseituna.github.io/YTU-HACKATHON-SYNAPSE/v2/#atlas) · [Telemetri](https://senseituna.github.io/YTU-HACKATHON-SYNAPSE/v2/#telemetri) · [English](README.en.md)
 
-Vitruvian, Synapse ekibinin YTU Startup House & Meta Student Hackathon için geliştirdiği etkileşimli anatomi ve hastalık atlasıdır. Bu geliştirme dalında 16 anatomik sistem ve dört klinik alan üzerinden 40 organ, doku veya bölge ve 81 klinik vaka incelenebilir. 70 vakanın animasyonlu modeli vardır. Diğer 11 vakanın klinik açıklamaları ilgili organla birlikte açılır. Atlas, ölçüm görselleştirmesi ve Meta Llama destekli sağlık asistanı Türkçe ve İngilizce kullanılabilir. [Yeni modellerin üretim sırası](ATLAS-KAPSAMI/URETIM-SIRASI.txt)
+Vitruvian, Synapse ekibinin YTU Startup House & Meta Student Hackathon için geliştirdiği etkileşimli anatomi ve hastalık atlasıdır. Bu geliştirme dalında 16 anatomik sistem ve dört klinik alan üzerinden 40 organ, doku veya bölge ve 81 klinik vaka incelenebilir. 76 vakanın animasyonlu modeli vardır. Kalan beş vakanın klinik açıklamaları ilgili organla birlikte açılır. Atlas, ölçüm görselleştirmesi ve Meta Llama destekli sağlık asistanı Türkçe ve İngilizce kullanılabilir. [Yeni modellerin üretim sırası](ATLAS-KAPSAMI/URETIM-SIRASI.txt)
 
 ## Hastalık Atlası’nda anatomiyi karşılaştır
 
@@ -38,7 +38,7 @@ Geometriler [kaynakları ve atıfları](public/anatomy/credits.txt) ile depoda b
 
 Genel görünüm iki küçük model dosyasıyla açılır. Tek sistem seçildiğinde o sistemin özgün geometrisi yüklenir. **Tam ayrıntı** düğmesi açık katmanların boyutunu gösterir. Anatomi pratiği tam çözünürlükte başlar.
 
-`npm run build:portable` gelecekteki iOS ve Android uygulamaları için `dist-app/` dizininde iki dilli, 27,1 MB’lık bir web paketi hazırlar. Ayrıntılı vücut katmanları ve sessiz kayıtlar istek üzerine indirilir. `npm run build:portable:offline` tüm modelleri ve kayıtları aynı dizinde paketler (109,45 MB). İstediğin sürümü derledikten sonra `npm run test:portable` ile sınayabilirsin. [Boyutlar, önbellek, ağ gereksinimleri ve cihaz testleri](ATLAS-KAPSAMI/denetim/MOBIL.md).
+`npm run build:portable` gelecekteki iOS ve Android uygulamaları için `dist-app/` dizininde iki dilli, 26,4 MB’lık bir web paketi hazırlar. Ayrıntılı vücut katmanları ve sessiz kayıtlar istek üzerine indirilir. `npm run build:portable:offline` tüm modelleri ve kayıtları aynı dizinde paketler (109,95 MB). İstediğin sürümü derledikten sonra `npm run test:portable` ile sınayabilirsin. [Boyutlar, önbellek, ağ gereksinimleri ve cihaz testleri](ATLAS-KAPSAMI/denetim/MOBIL.md).
 
 ### Anatomi pratiği
 

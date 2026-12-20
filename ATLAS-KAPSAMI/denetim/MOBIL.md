@@ -8,9 +8,9 @@ Node.js 24 ile proje kökünde `npm ci` çalıştır. Testlerde Chrome veya Play
 
 | Komut | Hedef | Boyut | İçerik |
 |---|---|---:|---|
-| `npm run build:site` | `dist/` | 130,9 MB | Türkçe ve İngilizce arayüzler aynı geometri, görsel, video ve yazı tipi dosyalarını paylaşır. |
-| `npm run build:portable` | `dist-app/` | 27,1 MB | Her iki vücudun genel görünümü, bölge çalışmaları, sınamalar ve etkileşimli vaka modelleri yereldir. Ayrıntılı sistemler ve sessiz kayıtlar gerektiğinde indirilir. |
-| `npm run build:portable:offline` | `dist-app/` | 109,45 MB | Tüm 3B katmanlar ve sessiz kayıtlar pakettedir. |
+| `npm run build:site` | `dist/` | 137,85 MB | Türkçe ve İngilizce arayüzler aynı geometri, görsel, video ve yazı tipi dosyalarını paylaşır. |
+| `npm run build:portable` | `dist-app/` | 26,37 MB | Her iki vücudun genel görünümü, bölge çalışmaları, sınamalar ve etkileşimli vaka modelleri yereldir. Ayrıntılı sistemler ve sessiz kayıtlar gerektiğinde indirilir. |
+| `npm run build:portable:offline` | `dist-app/` | 109,95 MB | Tüm 3B katmanlar ve sessiz kayıtlar pakettedir. |
 
 Taşınabilir derlemeler aynı klasöre yazılır. Son çalıştırılan komut hangi sürümün orada kalacağını belirler. Her derlemeden sonra `npm run test:portable` çalıştır. Kontrol, hafif pakette 32 MB, tam pakette 110 MB sınırı aşılırsa veya hafif pakete bir video kopyalanırsa durur. Yeni içerik eklerken boyut artışını incele.
 
@@ -26,9 +26,18 @@ Taşınabilir derlemeler aynı klasöre yazılır. Son çalıştırılan komut h
 
 [M25 modelinde](M25.md) etkileşimli iki örnek ortak hücre geometrisini kullanır. 1.338.773 baytlık kayıt hafif pakete dahil edilmez. O sürümün çevrimdışı paketi 109.672.959 bayttı.
 
-### Sekiz yeni sahneyle paket boyutu
+### M36–M41 ile paket boyutu
 
-[M28–M35](M28-M35.md) kayıtları birlikte 6.400.010 bayt. Web dizini 130.893.405 bayt, hafif paket 27.077.722 bayt, tam paket 109.449.646 bayt. Tam paketin 110.000.000 bayt sınırına 550.354 bayt kaldı. Bir sonraki grubu eklemeden önce özellikle video boyutunu yeniden ölç.
+[Altı sahnenin](M36-M41.md) sessiz kayıtları toplam 6.469.438 bayt. Web dizini 137.845.801 bayt, hafif paket 26.368.336 bayt ve tam paket 109.950.977 bayt. Önceki sekizli gruba göre hafif paket 709.386 bayt küçüldü. Tam paket 501.331 bayt büyüdü. **110 MB sınırına 49.023 bayt kaldı.** M42–M46 eklenmeden önce özellikle yerel video depolama maliyetini azaltmak gerekiyor.
+
+- Yüzey normalleri için [üçgenlerden kestirim](../../src/systems/meshPrediction.ts) ve gerçek değerle aradaki fark birlikte saklanıyor. Orijinal baytlar geri alınabiliyor. Önizleme katmanları hızlı yolda kaldı. Denenen 87 dosyanın 57’sinde VMS4, ikisinde VMS3, 26’sında VMS2, ikisinde VLS1 kullanıldı. Aynı varlıklarda 5.258.297 bayt kazanç ölçüldü.
+- En büyük kas katmanı 6.959.661 bayttan 6.152.080 bayta indi. Yerel Node.js ölçümünde dosya açma ve geometri çözme süresinin yedi çalışmadaki ortancası WebAssembly ile 110 ms’den 229 ms’ye, JavaScript ile 297 ms’den 390 ms’ye çıktı. Bu süreler telefon performansını göstermez. [Arka plan işlemi](../../src/systems/backgroundMesh.ts) büyük dosyaların çözülmesini arayüzden ayırıyor. Chrome’da işlem engellendiğinde de aynı kas görüntüsü elde edildi.
+- [Ortak dosyalar](../../scripts/portable-assets.mjs) için iki dilin bağımlılıkları ve içerikleri karşılaştırılıyor. Gerçek içe aktarma yolları dışında metinler korunuyor. Son iyileştirmeyle 18 ek dosya paylaşıldı ve 459.935 bayt daha kazanıldı. Beş ek görselin kayıpsız dönüşümünde saydamlık dahil piksel değerleri karşılaştırıldı. Video kalitesi ve süresi değiştirilmedi.
+- Hafif ve tam paket telefon ve tablet boyutlarında denendi. Dış bağlantılar kapalıyken 390 × 844 görünümde 21 örnek Türkçe ve İngilizce açıldı. M36–M41 için son evre seçimi kontrol edildi.
+
+### M28–M35 ile paket boyutu
+
+[M28–M35](M28-M35.md) kayıtları birlikte 6.400.010 bayt. Web dizini 130.893.405 bayt, hafif paket 27.077.722 bayt, tam paket 109.449.646 bayt. Bu sürümde tam paketin 110.000.000 bayt sınırına 550.354 bayt kalmıştı.
 
 [Geometri paketleyici](../../scripts/mesh-streams.mjs) üçgen indislerini meshoptimizer ile kodlayıp her üçgen için iki bit ayırarak ilk köşenin konumunu saklıyor. Bu düzen daha küçük olduğunda seçiliyor. 87 yerel geometri dosyasının 83’ünde kullanıldı. Kodlama değişikliği aynı varlıklarda tam pakette 5.531.348, hafif pakette 1.291.017 bayt kazandırdı. Her iki çözücüde de açılan baytlar kaynakla karşılaştırıldı. Paket dağıtımında meshoptimizer MIT bildirimi bulunur.
 
