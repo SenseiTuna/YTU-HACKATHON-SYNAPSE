@@ -18,13 +18,13 @@
         }
         var q=new URLSearchParams(route[1]), id=q.get('study'), list={"abdomen":true,"airways-male":true,"aorta":false,"bowel-female":true,"brain-female":true,"brain":true,"coronary-male":true,"deep-nuclei":true,"elbow":false,"eye-female":true,"frontal":true,"heart-cycle":false,"heart-male":true,"heart":true,"kidney":true,"knee":false,"liver-female":true,"lungs":true,"parietal":true,"pelvis-female":true,"pelvis-male":false,"pharynx-male":true,"segments-left":true,"segments-right":true,"shoulder":false,"temporal-occipital":true,"urinary":true,"visual-pathway":true};
         var inAnatomy=route[0]==='#anatomi';
-        if(inAnatomy)hint("assets/Systems-wRrH1kk0.js");
+        if(inAnatomy)hint("assets/Systems-DpksnX0t.js");
         else{
           var refs={"#atlas/organ/uterus":"pelvis-female","#atlas/organ/ovaries":"pelvis-female","#atlas/organ/prostate":"pelvis-male","#atlas/organ/testes":"pelvis-male","#atlas/organ/uterus/primary-dysmenorrhea":"pelvis-female","#atlas/organ/uterus/endometriosis":"pelvis-female","#atlas/organ/ovaries/endometriosis":"pelvis-female","#atlas/organ/ovaries/polycystic-ovary-syndrome":"pelvis-female","#atlas/organ/adipose/polycystic-ovary-syndrome":"pelvis-female","#atlas/organ/prostate/benign-prostatic-hyperplasia":"pelvis-male","#atlas/organ/bladder/benign-prostatic-hyperplasia":"pelvis-male","#atlas/organ/eyes/age-related-cataract":"eye-female","#atlas/organ/intestines/colorectal-adenocarcinoma":"bowel-female","#atlas?sistem=female-reproductive":"pelvis-female","#atlas?sistem=male-reproductive":"pelvis-male"};
           id=refs[route[0]==='#atlas'?'#atlas?sistem='+q.get('sistem'):route[0]];
           if(!id)return;
-          hint("assets/Console-Bkl_BErY.js");
-          hint("assets/CaseReferenceView-DjsLB1-K.js");
+          hint("assets/Console-CbAKodff.js");
+          hint("assets/CaseReferenceView-DquRRZ9b.js");
         }
         var body=q.get('model')==='female'?'female':'male';
         var comparison=inAnatomy && ['aortic','mitral','infarction'].includes(q.get('compare'));
@@ -51,8 +51,8 @@
           window.addEventListener('hashchange',clear);
           setTimeout(clear,25000);
         }
-        hint("assets/Practice-DqbRFY92.js");
-        hint("assets/three.module-QC2F0NGy.js");
+        hint("assets/Practice-BzT612Vl.js");
+        hint("assets/three.module-Kisje70Z.js");
         function load(path,priority){
           var link=document.createElement('link');
           link.rel='preload'; link.as='fetch'; link.crossOrigin='anonymous';
@@ -68,13 +68,13 @@
           if(overview)load(body+'/preview.bin','low');
         }
       })();</script>
-    <script type="module" crossorigin src="./assets/atlas-DOerb-hC.js"></script>
+    <script type="module" crossorigin src="./assets/atlas-C-B_Bchj.js"></script>
     <link rel="modulepreload" crossorigin href="./assets/modulepreload-polyfill-B5Qt9EMX.js">
     <link rel="modulepreload" crossorigin href="./assets/index-DZhvtroF.js">
     <link rel="modulepreload" crossorigin href="./assets/client-BWqxPUl5.js">
     <link rel="modulepreload" crossorigin href="./assets/locale-C3ifjFX9.js">
-    <link rel="stylesheet" crossorigin href="./assets/atlas-CQnemqFF.css">
     <link rel="stylesheet" crossorigin href="./assets/wght-DaLyhfX-.css">
+    <link rel="stylesheet" crossorigin href="./assets/wght-CQnemqFF.css">
   </head>
   <body>
     <div id="root"></div>

@@ -28,6 +28,12 @@ illustrative connections and animation. For full credits and changes see
 anatomy/credits.txt. No endorsement by the source providers is implied.
 https://github.com/slorksmo/Human-Atlas/tree/5bb5713aab18d7fe9380c3339eb09f173491ea06
 
+M25 · models/obesity
+Karın kesiti, hücreler ve sessiz kayıt bu proje için üretildi. Hipotalamus
+bağlantısı yukarıdaki BodyParts3D katmanını açar.
+The abdominal section, cells and silent recording were created for this project.
+The hypothalamus link opens the BodyParts3D layer credited above.
+
 Yazılım / Software
 
 Aşağıdaki izinler yalnızca belirtilen bileşenler için geçerlidir.
