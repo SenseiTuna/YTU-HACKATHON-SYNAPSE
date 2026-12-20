@@ -120,7 +120,7 @@ export default function Welcome() {
       </div>
       <header className="welcome-header">
         <div className="welcome-brand">
-          <img src={import.meta.env.BASE_URL + 'vitruvian-emblem.png'} alt="" width="42" height="42" />
+          <img src={import.meta.env.BASE_URL + 'vitruvian-emblem-96.webp'} alt="" width="42" height="42" />
           <span>Vitruvian</span>
         </div>
         <nav aria-label={copy.navigation}>

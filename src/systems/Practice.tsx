@@ -232,6 +232,7 @@ export function Practice({station,assets,reference}:{station:Practical; assets:s
     </header>}
     <div className="pr-body">
       <div className="an-stage">
+        {state==='loading' && <img className="an-standin" src={assets+'posters/'+station.id+'.webp'} alt=""/>}
         <canvas ref={canvas} aria-label={local(station.title)+' '+t('3B modeli','3D model')}/>
         <div className="an-presets" aria-label={t('Bakış yönü','View direction')}>
           {aspects.map(([id,name])=><button key={id} aria-pressed={side===id} onClick={()=>step(id)}>{name}</button>)}
@@ -241,7 +242,7 @@ export function Practice({station,assets,reference}:{station:Practical; assets:s
         )}</div>
         <div ref={tip} hidden className="an-hover"/>
         {!ready && (state==='loading' || state==='preview' ?
-          <div className={'an-notice'+(visible?' an-pending':'')} role="status">
+          <div className="an-notice an-pending" role="status">
             {visible ? t('Önizleme · Ayrıntılar yükleniyor','Preview · Loading detail') : t('Bölge yükleniyor…','Loading region…')}
             <progress aria-label={t('Model yükleniyor','Loading model')} value={percent || undefined} max={100}/>
           </div> :

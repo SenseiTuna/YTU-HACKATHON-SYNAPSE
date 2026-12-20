@@ -1,4 +1,69 @@
-import { expect, test } from '@playwright/test';
+import { expect, test, type Page } from '@playwright/test';
+
+function geometryRequests(page:Page){
+  const files:string[]=[];
+  page.on('request',request=>{
+    const path=new URL(request.url()).pathname;
+    if(path.endsWith('.bin'))files.push(path);
+  });
+  return files;
+}
+const overviewFiles=['/anatomy/male/preview.bin','/anatomy/overview/male.bin'];
+
+test('the default body fetches two overview files and restores only the selected cardiac layer',async({page})=>{
+  const files=geometryRequests(page);
+  await page.goto('./#anatomi');
+  const body=page.locator('.an-work');
+  await expect(body).toHaveAttribute('data-quality','overview',{timeout:30000});
+  await expect(body.locator('.an-detail-load')).toContainText('Tam ayrıntı');
+  await expect(body.locator('.an-stage canvas')).toBeVisible();
+  if(!await body.locator('.an-menu').isVisible())await body.locator('.an-open').click();
+  const cardiac=body.locator('.an-row[data-system="cardiac"] button').first();
+  await expect(cardiac).toBeVisible();
+  expect(files).toEqual(overviewFiles);
+  await cardiac.click();
+  await expect(body).toHaveAttribute('data-quality','ready',{timeout:20000});
+  await expect(cardiac).toHaveAttribute('aria-pressed','true');
+  await expect(body.locator('.an-detail-load')).toHaveCount(0);
+  expect(files).toEqual([...overviewFiles,'/anatomy/male/cardiac.bin']);
+});
+
+test('Full detail upgrades just the active overview layers',async({page})=>{
+  const files=geometryRequests(page);
+  const layers=['cardiac','endocrine','urinary'];
+  await page.goto('./en/#anatomi?layers='+layers.join(','));
+  const body=page.locator('.an-work');
+  await expect(body).toHaveAttribute('data-quality','overview',{timeout:30000});
+  const detail=body.getByRole('button',{name:/Full detail/});
+  await expect(detail).toContainText(/\d.*MB/);
+  expect(files).toEqual(overviewFiles);
+  await detail.click();
+  await expect(body).toHaveAttribute('data-quality','ready',{timeout:20000});
+  await expect(detail).toHaveCount(0);
+  expect(files.slice(2).sort()).toEqual(layers.map(layer=>'/anatomy/male/'+layer+'.bin'));
+});
+
+test('a deep link paints the matching poster before application scripts run',async({page})=>{
+  let release!:()=>void;
+  const blocked=new Promise<void>(done=>{release=done;});
+  await page.route(url=>/\/assets\/atlas-[^/]+\.js$/.test(url.pathname),async route=>{
+    await blocked;
+    await route.continue();
+  });
+  try{
+    await page.goto('./en/#anatomi?study=eye-female',{waitUntil:'commit'});
+    const poster=page.locator('#anatomy-boot[data-drawn] img[elementtiming="anatomy-preview"]');
+    await expect(poster).toBeVisible({timeout:15000});
+    const image=await poster.evaluate((img:HTMLImageElement)=>({
+      loaded:img.complete && img.naturalWidth>0,
+      path:new URL(img.currentSrc).pathname,
+    }));
+    expect(image).toEqual({loaded:true,path:'/anatomy/posters/eye-female.webp'});
+    await expect(page.locator('.pr-work')).toHaveCount(0);
+  }finally{release();}
+  await expect(page.locator('.pr-work')).toHaveAttribute('data-quality','ready',{timeout:20000});
+  await expect(page.locator('#anatomy-boot')).toHaveCount(0);
+});
 
 test('the closed assistant leaves inline model controls usable, including on narrow touch screens',async({page,isMobile})=>{
   for(const locale of ['./','./en/']){

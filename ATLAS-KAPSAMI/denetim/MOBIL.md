@@ -4,42 +4,51 @@
 
 ## Yerel paket
 
-Node.js 24 ve Chrome veya Playwright Chromium kurulu bir geliştirme ortamında proje kökünden çalıştır.
+Node.js 24 ile proje kökünde `npm ci` çalıştır. Testlerde Chrome veya Playwright Chromium kullanılır.
 
-```sh
-npm ci
-npm run build:portable
-npm run test:portable
-```
+| Komut | Hedef | Boyut | İçerik |
+|---|---|---:|---|
+| `npm run build:site` | `dist/` | 105,2 MB | Türkçe ve İngilizce arayüzler aynı geometri, görsel, video ve yazı tipi dosyalarını paylaşır. |
+| `npm run build:portable` | `dist-app/` | 31,2 MB | Her iki vücudun genel görünümü, bölge çalışmaları, sınamalar ve etkileşimli vaka modelleri yereldir. Ayrıntılı sistemler ve sessiz kayıtlar gerektiğinde indirilir. |
+| `npm run build:portable:offline` | `dist-app/` | 105,2 MB | Tüm 3B katmanlar ve sessiz kayıtlar pakettedir. |
 
-Çıktı `dist-app/` dizinidir. Bu dizin gelecekteki uygulamanın web içeriğidir. Telefonun kurulum dosyası ayrı üretilir. Betik sadece derlenmiş ön yüz kaynaklarını hazırlar. Bir mağaza hesabı, imzalama anahtarı veya mobil SDK kullanmaz.
+Taşınabilir derlemeler aynı klasöre yazılır. Son çalıştırılan komut hangi sürümün orada kalacağını belirler. Her derlemeden sonra `npm run test:portable` çalıştır. Kontrol, hafif pakette 32 MB, tam pakette 110 MB sınırı aşılırsa veya hafif pakete bir video kopyalanırsa durur. Yeni içerik eklerken boyut artışını incele.
 
-Önizlemeler eklendiğinde iki dilli web dizini 293,1 MB, taşınabilir dizin 180,8 MB tuttu. Bunlar dosya boyutlarının toplamıdır. İndirme boyutu, cihazın anlık bellek tüketimi ve imzalı uygulamanın kapladığı alan farklı olabilir. Geometri çözünürlüğü iki derlemede de aynıdır.
+Önceki iki dilli web derlemesi 293,1 MB, tam yerel paket 180,8 MB idi. Önceki Pages önizlemesinde eski derleme dosyalarıyla birlikte 311,0 MB vardı. Boyutlar dizindeki dosyaların bayt toplamıdır (1 MB = 1.000.000 bayt). Web sayfası açıldığında yalnızca istenen içerik aktarılır. Telefonda uygulamanın kaplayacağı alanı ve çalışan uygulamanın bellek kullanımını ayrıca ölçmek gerekir.
 
-- Türkçe ve İngilizce arayüzler kökteki aynı `anatomy/` dizinini kullanır. Aynı içeriğe sahip içe aktarılmış video dosyaları tek kopyadan sunulur.
-- Doğrudan bağlantıda tarayıcı yalnızca seçilen bölge için veri ister. 22 büyük pakette özgün veriyle birlikte küçük bir önizleme istenir. Önizlemenin boyutu özgün paketin en fazla dörtte biridir. Önizleme döndürülebilir ve büyütülebilir. Yapıya dokunarak seçim ve sınama tam çözünürlüğü bekler. Önizleme yüklenemezse özgün dosya kullanılmaya devam eder.
-- En son kullanılan doğrulanmış bölge paketleri açık sekmede en çok 4 MiB yer kaplayan bir önbellekte tutulur. Üç kalp karşılaştırması tek paketi paylaşır. Dokunmatik cihazlarda tam bedenin ayrıntılı katmanları sırayla çözülür. Kullanıcı katman kapattığında görüntüleyici o katmanın çizim kaynaklarını serbest bırakır.
-- Telefonda ve dokunmatik tablette kapalı **Sağlık Asistanı** düğmesi atlas aramasının yanındadır. Açılan panel sayfanın üzerine gelir. Kapatıldığında modelin alt araç çubuğuna erişilebilir. Sınamak için `tests/browser/anatomyFixes.spec.ts` dosyasını iki dilde çalıştıran tarayıcı testini kullan.
-- Yerleşik [gzip akışı](https://developer.mozilla.org/en-US/docs/Web/API/DecompressionStream) yoksa uygulama paketindeki çözücü kullanılır. 3B görünüm için WebGL 2 gerekir. Donanım desteği ve bellek kullanımı fiziksel cihazda kontrol edilmelidir.
-- Test sunucusu uygulama dosyalarını cihaz içindeki yerel adresi taklit ederek sunar. Dış ağ erişimi engellenir. Bu kontrol, internet sitesinin daha önce ziyaret edilmiş olmasını veya tarayıcı önbelleğini gerektirmez.
+## Ayrıntı ve depolama
 
-## İlk görüntü ve tam çözünürlük
+- Gövde açıldığında önce iskelet ve ana organlar, ardından kalan görünür sistemler gelir. Bu iki dosyanın toplamı erkek modelinde 5,30 MB, kadın modelinde 1,13 MB. Genel görünümde üçgen sayısı azaltılmıştır. Bir sistemi tek başına açmak veya bir yapı seçmek ilgili sistemin özgün paketini yükler. **Tam ayrıntı** kalan açık katmanları yükler. Düğmede yazan boyut, önbelleğe bakılmadan hesaplanan dosya toplamıdır.
+- Bölge çalışmalarında önce modelin sabit görüntüsü gösterilir. Büyük bölgelerde etkileşimli önizleme bunu izler. Yapı seçimi ve sınama özgün modeli bekler. Açık sekmede doğrulanmış bölge paketleri için 4 MiB bellek ayrılır. Üç kalp karşılaştırması aynı paketi paylaşır. Dokunmatik aygıtlarda ayrıntılı sistemler sırayla açılır ve kapatılan katmanların çizim kaynakları bırakılır.
+- Hafif paketin uzak dizini varsayılan olarak [anatomi önizlemesine](https://senseituna.github.io/YTU-HACKATHON-SYNAPSE/anatomi-onizleme/) işaret eder. Yeni dağıtımlar için web derlemesini sürüme özel bir HTTPS dizininde yayımla ve taşınabilir paketi derlerken `VITRUVIAN_MEDIA_BASE` değerini o dizine ayarla. Dizin, uygulama kökeninden dosya alımına ve video oynatımına izin vermeli. Önceki uygulama sürümlerinin ihtiyaç duyduğu dosyaları sunucuda koru.
+- Yalnızca hafif pakette, uzak 3B katmanın boyutu ve SHA-256 özeti kontrol edilir. Doğrulama için Web Crypto destekli güvenli bir uygulama kökeni gerekir. En son kullanılan sıkıştırılmış katmanların IndexedDB içindeki toplamı 16 MiB ile sınırlıdır. **Sistemler ve arama → İndirilen katmanları sil** bunları temizler. Bu sınır tarayıcının kendi medya önbelleğini veya veritabanı ek yükünü kapsamaz. Depolama kullanılamıyorsa model ağ üzerinden açılır.
+- Sessiz kayıtlar kullanıcı oynatmayı seçtiğinde yüklenir. 38 kaydın 25’i aynı çözünürlük ve süreyle yeniden kodlandı. Toplam boyut 70,2 MB’tan 27,9 MB’a indi. Kayıplı kodlama ince gölgeleri yumuşatabilir. Özgün kayıtlar `779ee7b` sürümünde bulunur. [Kalite kontrol betiğini](../../scripts/optimize-clips.mjs) özgün kayıtlar üzerinde çalıştır. `FFMPEG_PATH` ile libx264, libvpx-vp9 ve libvmaf içeren FFmpeg uygulamasının yolunu belirt. Betik sonuçları `.qa/optimized-clips/` altına yazar.
+- WebGL 2 gerekir. Yerleşik gzip akışı yoksa paket içindeki çözücü kullanılır. Yeni modeller eklendiğinde `npm run pack:anatomy` sonrasında `npm run build:site`, `npm run pack:posters` ve tekrar `npm run build:site` çalıştırarak bekleme görsellerini güncelle.
 
-Yerel üretim derlemesi, Chrome telefon emülasyonu, 390 × 844 piksel, 120 ms gecikme ve saniyede 400.000 bayt indirme sınırı kullanıldı. Her ölçüm yeni tarayıcı bağlamında iki kez çalıştırıldı. Tablo, sayfa başlangıcından görüntüleyicinin önizlemeyi kabul etmesine ve sınamanın etkinleşmesine kadar geçen sürelerin ortalamasını verir. Önceki sürüm `1534cb5` ilk kare için tam paketi bekliyordu.
+## Yükleme ölçümü
 
-| Doğrudan açılan bölge | Eski sürüm | İlk görüntü | Tam çözünürlük |
-|---|---:|---:|---:|
-| Sağ göz ve retina | 3,48 sn | 2,67 sn | 3,32 sn |
-| Koroner damarlar | 3,20 sn | 2,61 sn | 3,25 sn |
+`npm run measure:anatomy -- --body` komutu Chrome’da 390 × 844 piksel telefon emülasyonu kullanır. Yerel üretim derlemelerinde 120 ms gecikme, 400.000 bayt/sn indirme hızı ve her rota için temiz bir tarayıcı bağlamıyla yapılan tek karşılaştırmanın sonuçları aşağıdadır. Süreler sayfayı açtıktan sonra geçen saniyedir.
 
-Bu kısa deneme ilk görüntüyü sınar. Önizleme de veri aktarır. Koroner damarların tam paketi bu denemede ortalama 0,05 saniye daha geç hazır oldu. 22 önizlemenin toplamı 787.232 bayt, karşılık gelen tam paketler 9.097.522 bayt. Bir bölge seçildiğinde yalnızca o bölgenin dosyaları istenir. Gerçek ağda gecikme, tarayıcı önbelleği ve cihaz performansı süreleri değiştirir.
+| Görünüm | Önceki ilk 3B çizim | Yeni sabit görüntü | Yeni ilk 3B çizim | Önceki tam ayrıntı | Yeni tam ayrıntı |
+|---|---:|---:|---:|---:|---:|
+| Göz | 2,85 | 1,03 | 2,52 | 3,31 | 3,04 |
+| Koroner damarlar | 2,68 | 0,57 | 2,49 | 3,27 | 3,02 |
+| Pelvis | 3,25 | 0,64 | 2,72 | 3,25 | 2,72 |
+
+Gövde sayfasında ilk sabit görüntü 0,78 saniyede, ilk 3B çizim 4,06 saniyede, genel görünümün tamamı 15,86 saniyede hazırdı. Tam ayrıntı ayrıca seçilir. Sayfanın ilk aktarımı 23.202.498 bayttan 5.955.581 bayta düştü. Yerel sunucunun 600 saniyelik önbellek süresi içinde ikinci açılışta 0 bayt aktarıldı. Süreler gerçek bağlantıda, cihazda ve tarayıcının saklayabildiği veriye göre değişir.
+
+## Canlı önizleme
+
+[Pages sürümünde](https://senseituna.github.io/YTU-HACKATHON-SYNAPSE/anatomi-onizleme/?v=16c4518#anatomi) hız sınırı koymadan yaptığımız tek telefon emülasyonu denemesinde gövdenin ilk 3B çizimi 1,27 saniye, genel görünümün tamamı 2,36 saniye sürdü. Aynı sayfa ikinci kez 0,77 saniyede hazırdı. Göz modelinin tam çözünürlüğü ilk açılışta 2,29 saniye, ikinci açılışta 0,45 saniye sürdü. Bu değerler o denemenin bağlantısını ve makinesini yansıtır.
+
+Hafif paket yerel sunucuda açıldı. Canlı medya dizininden 237.456 baytlık kalp katmanı alındı, özeti doğrulandı ve dış ağ kapatıldığında aynı katman yeniden açıldı. İndirilen katmanları temizledikten sonra depodaki veri ve dizin sayısı sıfıra düştü. Mitral kapak kaydı canlı sunucudan bölüm bölüm alınarak oynatıldı.
 
 ## Kapsam
 
 | Akış | Doğrulama |
 |---|---|
 | Tablet | 820 × 1180 ve 1180 × 820. Korneayı gösterme, iki parmakla büyütme, tek parmakla döndürme, cihaz yönünü değiştirme, sınama moduna geçiş ve mitral karşılaştırma. |
-| Telefon | 844 × 390 ve 390 × 844. İngilizce diz incelemesi, kalp katmanı, vaka içinde normal kapak ve yerel sessiz kayıt. Yerleşik gzip akışı kapatılarak ikinci yol da denendi. |
+| Telefon | 844 × 390 ve 390 × 844. İngilizce diz incelemesi, kalp katmanı, vaka içinde normal kapak ve sessiz kayıt. Yerleşik gzip akışı kapatılarak ikinci yol da denendi. Hafif pakette bozuk katman, eksik video ve yeniden deneme akışları yerel test dosyalarıyla sınandı. |
 | İnternet gerektiren işlemler | Buluttaki sağlık asistanı, giriş, hesap eşitleme ve harici kaynak bağlantıları. Bu hizmetler yerel içerik testinin dışında. |
 
 Görüntüler `.qa/portable/` altında üretilir. Tarayıcı emülasyonu gerçek bir iPad, iPhone veya Android cihazının grafik sürücüsünü, ısınmasını ya da bellek sınırını ölçmez.

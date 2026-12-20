@@ -5,25 +5,55 @@ import { gunzipSync } from 'node:zlib';
 import { practicals } from '../src/systems/practicals.ts';
 import { organs } from '../src/v2/organCatalog.ts';
 import { readSpecimen, layerSize, previewLayers } from '../src/systems/geometry.ts';
-import type { Catalog } from '../src/systems/catalog.ts';
+import { presetLayers, type Catalog, type Part } from '../src/systems/catalog.ts';
 import { answerPoint, specimen } from './practicePicking.ts';
 
 const load=(file:string)=>readFileSync('public/anatomy/'+file);
 const data=(body:string):Catalog=>JSON.parse(load(body+'/index.json').toString());
 
-for (const body of ['male','female']) test(body+': temporary preview retains source IDs and bounds',()=>{
-  const original=data(body).parts.filter(p=>previewLayers.includes(p.system));
-  const pack=load(body+'/preview.bin');
-  assert.ok(pack.length<900000);
-  const layers=readSpecimen(Uint8Array.from(gunzipSync(pack)).buffer,original.map(p=>p.id));
-  for(const {batch} of layers) {
-    for(const {part} of batch.spans) {
-      const p=original.find(m=>m.id===part.id)!;
-      assert.deepEqual(part.bounds,p.bounds);
-      assert.ok(part.indexCount>0 && part.indexCount<=p.indexCount);
+function checkReducedPack(pack:Buffer, expected:Part[]) {
+  const original=new Map(expected.map(p=>[p.id,p]));
+  assert.equal(original.size,expected.length);
+  const layers=readSpecimen(Uint8Array.from(gunzipSync(pack)).buffer,[...original.keys()]);
+  for(const {system,batch:{spans,positions,indices}} of layers) {
+    assert.ok(positions.every(Number.isFinite),system);
+    for(const {part,vertex,index} of spans) {
+      const source=original.get(part.id)!;
+      const {vertexCount,indexCount}=part;
+      assert.deepEqual(part,{...source,vertexCount,indexCount},part.id);
+      assert.ok(vertexCount>=3 && vertexCount<=source.vertexCount,part.id);
+      assert.ok(indexCount>=3 && indexCount%3===0 && indexCount<=source.indexCount,part.id);
+      const end=vertex+vertexCount;
+      let surface=false;
+      for(let i=index;i<index+indexCount;i+=3) {
+        const a=indices[i], b=indices[i+1], c=indices[i+2];
+        assert.ok(a>=vertex && a<end && b>=vertex && b<end && c>=vertex && c<end,part.id);
+        assert.ok(a!==b && b!==c && a!==c,part.id);
+        // Quantization can flatten individual faces. Each part must still have area.
+        if(!surface) {
+          const x=positions[3*b]-positions[3*a], y=positions[3*b+1]-positions[3*a+1], z=positions[3*b+2]-positions[3*a+2];
+          const u=positions[3*c]-positions[3*a], v=positions[3*c+1]-positions[3*a+1], w=positions[3*c+2]-positions[3*a+2];
+          surface=y*w!==z*v || z*u!==x*w || x*v!==y*u;
+        }
+      }
+      assert.ok(surface,part.id+' has no triangle with area');
+      original.delete(part.id);
     }
-    assert.ok(batch.positions.every(Number.isFinite));
   }
+  assert.equal(original.size,0);
+}
+
+for (const body of ['male','female']) test(body+': preview and overview cover the default body exactly once within budget',()=>{
+  const {parts}=data(body);
+  const systems=presetLayers([...new Set(parts.map(p=>p.system))],'body');
+  const visible=parts.filter(p=>systems.includes(p.system));
+  assert.ok(visible.every(p=>!['integumentary','pregnancy','reproductive'].includes(p.system)));
+  const preview=load(body+'/preview.bin');
+  const overview=load('overview/'+body+'.bin');
+  assert.ok(preview.length<900_000,body+' preview bytes '+preview.length);
+  assert.ok(preview.length+overview.length<6_000_000,body+' combined bytes '+(preview.length+overview.length));
+  checkReducedPack(preview,visible.filter(p=>previewLayers.includes(p.system)));
+  checkReducedPack(overview,visible.filter(p=>!previewLayers.includes(p.system)));
 });
 
 test('the sides of the female brain match the body convention',()=>{

@@ -1,14 +1,24 @@
-// Exercise the packaged files over a local origin with external traffic blocked.
+// Exercise the packaged files over a local origin. Real external traffic is
+// blocked. In hybrid mode two fixtures model explicit requests for extra data.
 import { chromium } from '@playwright/test';
 import { preview } from 'vite';
-import { existsSync, mkdirSync } from 'node:fs';
+import { existsSync, mkdirSync, readFileSync, readdirSync, statSync } from 'node:fs';
 import assert from 'node:assert/strict';
+import { join } from 'node:path';
 
-assert.ok(existsSync('dist-app/index.html') && existsSync('dist-app/en/index.html'),'Run npm run build:portable');
-assert.ok(!existsSync('dist-app/en/anatomy'),'The app must use a single anatomy tree');
+const outDir=process.argv[2]||'dist-app';
+assert.ok(existsSync(join(outDir,'index.html')) && existsSync(join(outDir,'en/index.html')),'Run npm run build:portable');
+assert.ok(!existsSync(join(outDir,'en/anatomy')),'The app must use a single anatomy tree');
+const {offline,remoteBase}=JSON.parse(readFileSync(join(outDir,'portable.json'),'utf8'));
+const files=readdirSync(outDir,{recursive:true,withFileTypes:true}).filter(f=>f.isFile());
+const size=files.reduce((sum,f)=>sum+statSync(join(f.parentPath,f.name)).size,0);
+assert.ok(size<=(offline?110:32)*1e6,'Review portable bundle growth: '+size+' bytes');
+if(!offline)assert.ok(files.every(f=>!/[.](webm|mp4)$/i.test(f.name)),'Unexpected local recording');
+const layer='anatomy/female/cardiac.bin';
+assert.equal(existsSync(join(outDir,layer)),offline);
 const dir='.qa/portable';
 mkdirSync(dir,{recursive:true});
-const server=await preview({build:{outDir:'dist-app'},preview:{host:'127.0.0.1',port:0},logLevel:'error'});
+const server=await preview({build:{outDir},preview:{host:'127.0.0.1',port:0},logLevel:'error'});
 const root=server.resolvedUrls.local[0];
 const executablePath=process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE ||
   ['C:/Program Files/Google/Chrome/Application/chrome.exe','C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe'].find(existsSync);
@@ -19,16 +29,37 @@ try {
     hasTouch:true,isMobile:true,reducedMotion:'reduce',locale:'tr-TR',serviceWorkers:'block'});
   const session=await page.context().newCDPSession(page);
   const errors=[], models=new Set();
+  let allowLayer=false, allowClip=false, layerRequests=0, clipRequests=0, failClip=!offline, corrupt=false;
   page.setDefaultTimeout(15000);
   await page.route('**/*',route=>{
     const url=route.request().url();
     if (url.startsWith(root) || /^(blob|data):/.test(url)) return route.continue();
+    if(!offline && url.startsWith(remoteBase)) {
+      const path=url.slice(remoteBase.length).split('?')[0];
+      const headers={'Access-Control-Allow-Origin':'*'};
+      if(allowLayer&&path===layer){
+        layerRequests++;
+        if(corrupt){
+          const bytes=readFileSync(join('public',layer));
+          bytes[10]^=1;
+          return route.fulfill({body:bytes,contentType:'application/octet-stream',headers});
+        }
+        return route.fulfill({path:join('public',layer),contentType:'application/octet-stream',headers});
+      }
+      if(allowClip&&/^assets\/[^/]+\.webm$/.test(path)){
+        clipRequests++;
+        if(failClip)return route.fulfill({status:404,headers});
+        return route.fulfill({path:'teslim/mitral/sessiz-onizleme.webm',contentType:'video/webm',headers});
+      }
+    }
     errors.push(new URL(url).origin);
     return route.abort();
   });
   page.on('response',r=>{
-    if (r.status()>=400) errors.push([r.status(),r.url()]);
-    if (r.url().endsWith('.bin')) models.add(new URL(r.url()).pathname);
+    if (r.status()>=400 && !(failClip && r.status()===404 && r.url().startsWith(remoteBase+'assets/')))
+      errors.push([r.status(),r.url()]);
+    const path=new URL(r.url()).pathname;
+    if (path.endsWith('.bin')) models.add(path.slice(path.indexOf('/anatomy/')));
   });
   page.on('pageerror',err=>errors.push(err.message));
   const frame=async name=>{
@@ -92,19 +123,54 @@ try {
   await frame('phone-landscape');
   await page.setViewportSize({width:390,height:844});
   await frame('phone-portrait');
+  assert.deepEqual(errors,[],'Study regions should work with the network blocked');
+  allowLayer=true;
   await page.goto('./en/#anatomi?model=female&layers=cardiac');
   await page.locator('.an-row[data-on="true"]').first().waitFor({state:'attached'});
   await page.locator('.an-notice').waitFor({state:'hidden'});
   await frame('phone-heart');
+  assert.equal(layerRequests,offline?0:1);
+  allowLayer=false;
+  if(!offline){
+    await page.reload();
+    await page.locator('.an-row[data-on="true"]').first().waitFor({state:'attached'});
+    await page.locator('.an-notice').waitFor({state:'hidden'});
+    assert.deepEqual(errors,[],'The verified layer should reopen without connectivity');
+    if(!await page.locator('.an-menu').isVisible())await page.locator('.an-open').tap();
+    const clear=page.getByRole('button',{name:/Clear downloaded layers/});
+    await clear.tap();
+    await clear.waitFor({state:'detached'});
+    allowLayer=true;
+    corrupt=true;
+    await page.reload();
+    await page.locator('.an-work[data-quality="failed"]').waitFor();
+    assert.equal(layerRequests,2,'Cleared layer must be downloaded again');
+    corrupt=false;
+    await page.getByRole('button',{name:'Try again'}).tap();
+    await page.locator('.an-work[data-quality="ready"]').waitFor();
+    assert.equal(layerRequests,3,'Invalid bytes must not enter the cache');
+    allowLayer=false;
+  }
   await page.goto('./en/#atlas/mitral');
   await page.locator('.case-reference-toggle').tap();
   await page.locator('.pr-inline .pr-latin').filter({hasText:'Valva mitralis'}).waitFor();
+  assert.deepEqual(errors,[],'The interactive view should not start a video download');
+  allowClip=true;
   await page.locator('.case-tools button').last().tap();
+  if(!offline){
+    const retry=page.locator('.case-video-error button').first();
+    await retry.waitFor();
+    assert.ok(clipRequests>0,'A failed request should present a retry');
+    failClip=false;
+    await retry.tap();
+  }
   await page.waitForFunction(()=>document.querySelector('.case-model-video')?.readyState>=1);
-  assert.ok((await page.locator('.case-model-video').evaluate(v=>v.currentSrc)).startsWith(root+'assets/'));
+  assert.ok((await page.locator('.case-model-video').evaluate(v=>v.currentSrc)).startsWith((offline?root:remoteBase)+'assets/'));
+  assert.equal(clipRequests>0,!offline);
   assert.ok(models.has('/anatomy/study/knee.bin') && models.has('/anatomy/female/cardiac.bin'));
   assert.deepEqual(errors,[]);
-  console.log('Verified offline local assets, touch gestures, one anatomy tree, both languages and the fallback decoder.');
+  console.log('Verified '+(offline?'offline media':'on-demand video and layer requests with local fixtures')+
+    ', touch gestures, one anatomy tree, both languages and the fallback decoder.');
 } finally {
   await browser?.close();
   await server.close();

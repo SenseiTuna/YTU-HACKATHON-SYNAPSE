@@ -400,7 +400,7 @@ export default function Console() {
     <header className="command">
       <div className="command-inner">
         <a className="hud-brand" href="./" aria-label="Vitruvian ana ekran">
-          <img className="brand-icon" src={import.meta.env.BASE_URL + 'vitruvian-emblem.png'} width="41" height="41" alt="" />
+          <img className="brand-icon" src={import.meta.env.BASE_URL + 'vitruvian-emblem-96.webp'} width="41" height="41" alt="" />
           <span><strong>VITRUVIAN</strong><small>Anatomi ve telemetri <b>v2.4</b></small></span>
         </a>
         <nav className="command-tabs" aria-label="Çalışma modu">

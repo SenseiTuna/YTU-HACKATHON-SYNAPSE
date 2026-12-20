@@ -30,7 +30,9 @@ Geometry and [credits](public/anatomy/credits.txt) are bundled locally. To rebui
 
 ### Phones and tablets
 
-`npm run build:portable` prepares bilingual web assets in `dist-app/` for a future iOS or Android application. Both languages share one anatomy library. Run `npm run test:portable` to exercise the local bundle in phone and tablet emulation with external network requests blocked. Native packaging and physical device validation are separate steps. [Mobile testing notes in Turkish](ATLAS-KAPSAMI/denetim/MOBIL.md).
+The overview opens with two lightweight geometry files. Select a system to load its original geometry. **Full detail** shows the size of the remaining visible layers. Quizzes wait for full resolution.
+
+`npm run build:portable` prepares a 31.2 MB bilingual web bundle in `dist-app/` for future iOS and Android apps. Full-body detail layers and silent recordings load on demand. Use `npm run build:portable:offline` to include all models and recordings in the same directory (105.2 MB). Run `npm run test:portable` after either build. Native packaging and physical device validation are separate steps. [Size, caching, connectivity and testing notes in Turkish](ATLAS-KAPSAMI/denetim/MOBIL.md).
 
 ### Anatomy practice
 

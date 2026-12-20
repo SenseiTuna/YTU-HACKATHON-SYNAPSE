@@ -7,7 +7,8 @@ import { english, formatLocale, languageUrl, rememberLanguage } from '../v2/loca
 import { organCases, organs } from '../v2/organCatalog';
 import { buildTargets, layers, nameOf, presetLayers, searchIndex, type Body, type Catalog, type Layer,
   type Part, type Preset, type Target } from './catalog';
-import { fetchBundle, loadLayer, previewLayers, readSpecimen } from './geometry';
+import { decodeBundle, fetchBundle, loadLayer, previewLayers, readSpecimen, unpack } from './geometry';
+import { clearDetails, detailSize, layerManifest, remoteAnatomy, remoteDetail } from './detailStore';
 import { anatomyAssets as assets } from './assets';
 import { boxFor, makeScene, type Pin } from './scene';
 import { Vector3 } from 'three';
@@ -106,10 +107,18 @@ function Viewer({body, catalog, setBody}: {body: Body; catalog: Catalog; setBody
   const tip = useRef<HTMLDivElement>(null);
   const labels = useRef<HTMLDivElement>(null);
   const scene = useRef<ReturnType<typeof makeScene> | null>(null);
-  const loaded = useRef(new Set<string>());
+  const loaded = useRef(new Map<string,'overview'|'full'>());
+  const [full,setFull]=useState(false);
+  const [stored,setStored]=useState(0);
+  const [storageError,setStorageError]=useState(false);
+  useEffect(()=>{
+    if (remoteAnatomy) void detailSize().then(setStored);
+  },[]);
   const [arrivals, setArrivals] = useState(0);
   const [error, setError] = useState('');
   const [retry, setRetry] = useState(0);
+  const [recreate,setRecreate]=useState(0);
+  const fitted=useRef('');
   const [expanded, setExpanded] = useState(false);
   const [query, setQuery] = useState('');
   const [pan, setPan] = useState(false);
@@ -154,10 +163,24 @@ function Viewer({body, catalog, setBody}: {body: Body; catalog: Catalog; setBody
   }, [active, isolated, selected, parts]);
   const hidden = useMemo(()=>hiddenInOverview(catalog.parts,wanted,selected),[catalog,wanted,selected]);
   const tags = useMemo(() => markers(catalog.parts,targets,preset,body), [catalog,targets,preset,body]);
-  const ready = [...wanted].filter(s => loaded.current.has(s)).length;
+  const basic = useMemo(()=>new Set(presetLayers(available,'body')),[available]);
+  const detailed = useMemo(()=>{
+    const needed=new Set<string>();
+    for(const s of wanted) if (full || wanted.size<=2 || !basic.has(s)) needed.add(s);
+    for(const id of selected) {
+      const s=parts.get(id)?.system;
+      if (s) needed.add(s);
+    }
+    return needed;
+  },[full,basic,wanted,selected,parts]);
+  const missingBytes=[...wanted].reduce((n,s)=>n+(loaded.current.get(s)==='full'?0:layerManifest[body+'/'+s+'.bin'].size),0);
+  const ready = [...wanted].filter(s => loaded.current.get(s)==='full' || (!detailed.has(s) && loaded.current.has(s))).length;
   const pending = ready < wanted.size;
   const hasConnections = !pending && !isolated && visibleConnections({
-    has:id=>wanted.has(parts.get(id)?.system ?? '') && !hidden.has(id),
+    has:id=>{
+      const s=parts.get(id)?.system;
+      return !!s && wanted.has(s) && loaded.current.get(s)==='full' && !hidden.has(id);
+    },
   }).length>0;
   const viewport = isolated || fitLayers ? 'fit' : preset;
   const split = !custom && preset === 'torso' && body === 'male' && !isolated;
@@ -170,6 +193,7 @@ function Viewer({body, catalog, setBody}: {body: Body; catalog: Catalog; setBody
     setExpanded(false);
   }
   function reset(p: Preset) {
+    setFull(false);
     setPreset(p);
     setActive(presetLayers(available,p));
     setCustom(false);
@@ -180,6 +204,7 @@ function Viewer({body, catalog, setBody}: {body: Body; catalog: Catalog; setBody
     scene.current?.fit(p);
   }
   function layer(id: string, toggle: boolean) {
+    setFull(false);
     const current = [...wanted];
     if (!toggle && current.length === 1 && current[0] === id && !isolated) return reset(preset);
     const next = !toggle ? [id] : wanted.has(id) ? current.filter(key => key !== id) : [...current, id];
@@ -223,8 +248,8 @@ function Viewer({body, catalog, setBody}: {body: Body; catalog: Catalog; setBody
     }
     scene.current = viewer;
     const cache = loaded.current;
-    return () => { scene.current = null; viewer.dispose(); cache.clear(); };
-  }, [parts,targets,retry]);
+    return () => { scene.current = null; viewer.dispose(); cache.clear(); fitted.current=''; };
+  }, [parts,targets,recreate]);
 
   useLayoutEffect(() => {
     if (!scene.current) return;
@@ -233,9 +258,10 @@ function Viewer({body, catalog, setBody}: {body: Body; catalog: Catalog; setBody
       return element ? [{ element, anchor, side, system:part.system }] : [];
     });
     scene.current.show({layers:wanted, selected, hidden, isolate:isolated, split,
-      connections:hasConnections && showConnections, labels:showNames && !target && !custom}, pins);
+      connections:hasConnections && showConnections, connectionLayers:new Set([...wanted].filter(s=>loaded.current.get(s)==='full')),
+      labels:showNames && !target && !custom}, pins);
     scene.current.pan(pan);
-  },[wanted,selected,hidden,isolated,split,showNames,tags,pan,target,custom,retry,hasConnections,showConnections]);
+  },[wanted,selected,hidden,isolated,split,showNames,tags,pan,target,custom,recreate,hasConnections,showConnections,arrivals]);
 
   useEffect(() => {
     const viewer = scene.current;
@@ -244,43 +270,61 @@ function Viewer({body, catalog, setBody}: {body: Body; catalog: Catalog; setBody
     const touch = matchMedia('(pointer: coarse)').matches;
     if (touch) {
       viewer.retain(wanted);
-      for (const layer of loaded.current) if (!wanted.has(layer)) loaded.current.delete(layer);
+      for (const layer of loaded.current.keys()) if (!wanted.has(layer)) loaded.current.delete(layer);
     }
-    const queue = [...wanted].filter(s => !loaded.current.has(s));
+    setError('');
+    const queue = [...detailed].filter(s => loaded.current.get(s)!=='full');
     async function load() {
       while (queue.length && !ctrl.signal.aborted) {
         const sys = queue.shift()!;
-        const data = await loadLayer(assets + body + '/' + sys + '.bin', groups.get(sys)!,ctrl.signal);
+        const path=body+'/'+sys+'.bin', parts=groups.get(sys)!;
+        const data=remoteAnatomy
+          ? unpack(parts,await decodeBundle(await remoteDetail(path,ctrl.signal),ctrl.signal))
+          : await loadLayer(assets+path,parts,ctrl.signal);
         if (ctrl.signal.aborted) return;
         viewer!.add(sys, data);
-        loaded.current.add(sys);
+        loaded.current.set(sys,'full');
         setArrivals(v => v + 1);
       }
     }
     async function start() {
-      if (queue.length>5 && wanted.has('skeletal') && !viewer!.has('skeletal')) {
-        // Optional low-resolution first frame. It is never a source for practice
-        // targets and never counts as a completed full-resolution system.
+      // A requested structure takes priority over the rest of the body.
+      const upgrade=()=>Promise.all(Array.from({length:touch ? 1 : 3},load));
+      if (queue.length) await upgrade();
+      for (const first of [true,false]) {
+        const group=[...basic].filter(s=>previewLayers.includes(s)===first);
+        const required=group.filter(s=>wanted.has(s) && !loaded.current.has(s) && !detailed.has(s));
+        if (!required.length) continue;
         try {
-          const bytes=await fetchBundle(assets+body+'/preview.bin',ctrl.signal);
+          const path=first ? body+'/preview.bin' : 'overview/'+body+'.bin';
+          const bytes=await fetchBundle(assets+path,ctrl.signal);
           if (ctrl.signal.aborted) return;
-          const ids=previewLayers.flatMap(system=>groups.get(system)?.map(p=>p.id)??[]);
+          const ids=group.flatMap(system=>groups.get(system)!.map(p=>p.id));
           for (const {system,batch} of readSpecimen(bytes,ids)) {
-            if (!viewer!.has(system)) viewer!.add(system,batch);
+            if (!required.includes(system))continue;
+            viewer!.add(system,batch);
+            loaded.current.set(system,'overview');
           }
-        } catch { /* Missing optional preview: continue with the original layers. */ }
+          setArrivals(v=>v+1);
+        } catch(e) {
+          if (ctrl.signal.aborted || remoteAnatomy) throw e;
+          queue.push(...required);
+        }
       }
-      // On touch devices decode one full layer at a time to limit temporary buffers.
-      await Promise.all(Array.from({length:touch ? 1 : 3},load));
+      if (queue.length) await upgrade();
+      if(remoteAnatomy && !ctrl.signal.aborted) setStored(await detailSize());
     }
     start().catch(() => {
       if (!ctrl.signal.aborted) setError(tr('Model verisi yüklenemedi. Bağlantıyı kontrol edin.','Could not load model data. Check the connection.'));
     });
     return () => ctrl.abort();
-  }, [wanted,body,groups,retry]);
+  }, [wanted,body,groups,retry,recreate,detailed,basic]);
 
   useLayoutEffect(() => {
-    if (!pending) {
+    // Upgrading geometry in place must not reset a zoomed or rotated view.
+    const frame=JSON.stringify([viewport,active,isolated ? target?.id : '']);
+    if (!pending && fitted.current!==frame) {
+      fitted.current=frame;
       scene.current?.fit(viewport);
       setAngle(0);
     }
@@ -295,7 +339,8 @@ function Viewer({body, catalog, setBody}: {body: Body; catalog: Catalog; setBody
     {icon:RotateCcw, text:tr('Görünümü sıfırla','Reset view'), action:refit},
   ];
 
-  return <main className="an-work">
+  const mb=(bytes:number)=>(bytes/1e6).toLocaleString(formatLocale,{maximumFractionDigits:1})+' MB';
+  return <main className="an-work" data-quality={error?'failed':pending?'loading':missingBytes?'overview':'ready'}>
     <div className="an-mobile-row">
     <button className="an-open" onClick={() => setExpanded(true)} aria-expanded={expanded}>
       <Layers3 size={17}/>{tr('Sistemler ve arama','Layers and search')}<Search size={16}/>
@@ -351,6 +396,10 @@ function Viewer({body, catalog, setBody}: {body: Body; catalog: Catalog; setBody
         </div>
       </>}
       <div className="an-source">
+        {remoteAnatomy && stored>0 && <button className="pr-target" onClick={async()=>{
+          try {await clearDetails();setStored(0);setStorageError(false);}catch{setStorageError(true);}
+        }}>{tr('İndirilen katmanları sil','Clear downloaded layers')} · {mb(stored)}</button>}
+        {storageError && <span role="alert">{tr('Katmanlar silinemedi.','Could not clear layers.')}</span>}
         {hasConnections && <button className="pr-target" aria-pressed={showConnections} onClick={()=>setShowConnections(!showConnections)}>
           {showConnections ? <Eye size={16}/> : <EyeOff size={16}/>}
           {tr('Temsilî bağlantılar','Illustrative connections')}
@@ -361,15 +410,21 @@ function Viewer({body, catalog, setBody}: {body: Body; catalog: Catalog; setBody
       </div>
     </aside>
     <div className="an-stage">
+      {pending && !error && !ready && !custom && !isolated && preset==='torso' &&
+        <img className="an-standin" src={assets+'posters/torso-'+body+'.webp'} alt=""/>}
       <canvas ref={canvas} aria-label={tr('Etkileşimli 3B anatomi modeli','Interactive 3D anatomy model')}/>
       <div className="an-presets">{views.map(([key,title])=>
         <button key={key} aria-pressed={!custom && !isolated && preset===key} onClick={()=>reset(key)}>{title}</button>)}</div>
       <div className="an-pins" ref={labels}>{tags.map(({part,target:t,side})=>
         <button key={part.id} data-side={side} onClick={()=>select(t,true)}>{name(t)}</button>)}</div>
       <div ref={tip} hidden className="an-hover"/>
+      {!pending && !error && missingBytes>0 && <button className="an-detail-load" onClick={()=>setFull(true)}>
+        <ScanLine size={15}/>{tr('Tam ayrıntı','Full detail')} · {mb(missingBytes)}
+      </button>}
       {error ? <div role="alert" className="an-notice">{error}
-        <button onClick={()=>{setError(''); setRetry(r=>r+1);}}>{tr('Yeniden dene','Try again')}</button></div> :
-        pending ? <div role="status" className="an-notice an-pending">{tr('Ayrıntılı katmanlar yükleniyor','Loading detailed layers')} {ready}/{wanted.size}
+        <button onClick={()=>{setError(''); if(scene.current)setRetry(r=>r+1);else setRecreate(r=>r+1);}}>{tr('Yeniden dene','Try again')}</button>
+        {remoteAnatomy && <button onClick={()=>reset(preset)}>{tr('Genel görünüme dön','Return to overview')}</button>}</div> :
+        pending ? <div role="status" className="an-notice an-pending">{detailed.size?tr('Ayrıntılı katmanlar yükleniyor','Loading detailed layers'):tr('Genel görünüm yükleniyor','Loading overview')} {ready}/{wanted.size}
           <progress value={ready} max={wanted.size}/></div> :
         !wanted.size && <div className="an-notice">{tr('Tüm katmanlar gizli.','All layers are hidden.')}
           <button onClick={()=>reset(preset)}>{tr('Katmanları göster','Restore layers')}</button></div>}
@@ -445,7 +500,7 @@ export default function Systems() {
     <header className="command">
       <div className="command-inner">
         <a className="hud-brand" href="./" aria-label={tr('Vitruvian ana ekran','Vitruvian home')}>
-          <img className="brand-icon" src={import.meta.env.BASE_URL + 'vitruvian-emblem.png'} width="41" height="41" alt=""/>
+          <img className="brand-icon" fetchPriority="low" src={import.meta.env.BASE_URL + 'vitruvian-emblem-96.webp'} width="41" height="41" alt=""/>
           <strong>VITRUVIAN</strong>
         </a>
         <nav className="command-tabs" aria-label={tr('Çalışma modu','Workspace')}>

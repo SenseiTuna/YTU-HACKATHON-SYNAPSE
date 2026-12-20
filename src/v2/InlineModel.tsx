@@ -105,11 +105,14 @@ export function InlineModel({ id, page, title, embolismView = false, organModel 
   const recording = recordings[id];
   const available = hasWebGL2();
   const [video, setVideo] = useState(!available && Boolean(recording));
+  const [failedClip,setFailedClip]=useState('');
+  const [retry,setRetry]=useState(0);
   const [anatomy,setAnatomy]=useState(false);
   const [compare,setCompare]=useState(false);
   const reference = available ? caseReferences[id] : undefined;
   const [alternate, setAlternate] = useState(embolismView || guidance?.params?.mode === 'route' || guidance?.params?.scene === 'ulcer' || guidance?.params?.scene === 'upper');
   const variant = recordingVariants[id];
+  const clip=alternate && variant ? variant[2] : recording;
   const params = new URLSearchParams('inline=1' + (embolismView ? '&mode=route' : openingViews[id] ?? ''));
   if (guidance) {
     params.set('guided', '1');
@@ -142,9 +145,13 @@ export function InlineModel({ id, page, title, embolismView = false, organModel 
           <button aria-pressed={!alternate} onClick={() => setAlternate(false)}>{variant[0]}</button>
           <button aria-pressed={alternate} onClick={() => setAlternate(true)}>{variant[1]}</button>
         </div>}
-        <video className="case-model-video" aria-label={title + ' sessiz kaydı'} controls playsInline muted preload="metadata"
+        {failedClip && failedClip===clip ? <div className="case-video-error" role="alert">
+          <p>{english?'The recording could not be loaded. Check your connection and try again.':'Kayıt yüklenemedi. İnternet bağlantını kontrol edip yeniden dene.'}</p>
+          <button className="motion-button" onClick={()=>{setFailedClip('');setRetry(v=>v+1);}}>
+            {english?'Try again':'Yeniden dene'}</button>
+        </div> : <video key={retry} className="case-model-video" aria-label={title + ' sessiz kaydı'} controls playsInline muted preload="metadata"
           autoPlay={Boolean(guidance) && !matchMedia('(prefers-reduced-motion: reduce)').matches}
-          src={alternate && variant ? variant[2] : recording} /></>
+          src={clip} onError={()=>setFailedClip(clip ?? '')} />}</>
       : <ModelFrame src={page + '?' + params} title={title} organModel={organModel} frameRef={frameRef} />}
   </>;
 }

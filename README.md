@@ -32,7 +32,9 @@ Geometriler [kaynakları ve atıfları](public/anatomy/credits.txt) ile depoda b
 
 ### Telefon ve tablet
 
-`npm run build:portable` komutu iOS ve Android uygulamasında kullanılabilecek web dosyalarını `dist-app/` dizinine hazırlar. İki dil tek anatomi kütüphanesi kullanır. `npm run test:portable` yerel paketi dış bağlantılara kapalı bir tarayıcıda, dokunmatik telefon ve tablet emülasyonunda sınar. [Paket içeriği, bağlantı gereksinimleri ve cihaz testleri](ATLAS-KAPSAMI/denetim/MOBIL.md).
+Genel görünüm iki küçük model dosyasıyla açılır. Tek sistem seçildiğinde o sistemin özgün geometrisi yüklenir. **Tam ayrıntı** düğmesi açık katmanların boyutunu gösterir. Anatomi pratiği tam çözünürlükte başlar.
+
+`npm run build:portable` gelecekteki iOS ve Android uygulamaları için `dist-app/` dizininde iki dilli, 31,2 MB’lık bir web paketi hazırlar. Ayrıntılı vücut katmanları ve sessiz kayıtlar istek üzerine indirilir. `npm run build:portable:offline` tüm modelleri ve kayıtları aynı dizinde paketler (105,2 MB). İstediğin sürümü derledikten sonra `npm run test:portable` ile sınayabilirsin. [Boyutlar, önbellek, ağ gereksinimleri ve cihaz testleri](ATLAS-KAPSAMI/denetim/MOBIL.md).
 
 ### Anatomi pratiği
 

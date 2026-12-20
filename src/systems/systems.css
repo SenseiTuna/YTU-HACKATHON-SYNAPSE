@@ -48,6 +48,7 @@
 .an-stage::before { content: ''; position: absolute; inset: 0; background: radial-gradient(circle,var(--an-dot) .8px,var(--clear) 1px) center/23px 23px; pointer-events: none; }
 .an-stage canvas { position: absolute; inset: 0; display: block; width: 100%; height: 100%; touch-action: none; cursor: grab; }
 .an-stage canvas:active { cursor: grabbing; }
+.an-standin { position:absolute; inset:0; width:100%; height:100%; object-fit:contain; background:#081422; pointer-events:none; }
 .an-presets, .an-tools { position: absolute; display: flex; align-items: stretch; top: 20px; left: 50%; transform: translateX(-50%); max-width: calc(100% - 16px); padding: 4px; background: var(--an-fade); border: 1px solid var(--an-edge); border-radius: 9px; }
 .an-tools { top: auto; bottom: 22px; }
 .an-presets button, .an-tools button { border-radius: var(--an-radius); min-height: 35px; padding: 0 20px; color: var(--an-steel); font-size: .87rem; white-space: nowrap; }
@@ -303,3 +304,10 @@
   .pr-inline-bar { align-items:flex-end; }
   .pr-inline-bar .pr-return { flex:none; }
 }
+.an-work .an-detail-load {
+  position:absolute; bottom:82px; left:50%; transform:translateX(-50%); white-space:nowrap;
+  min-height:36px; padding:0 12px; border-radius:var(--an-radius); background:var(--an-glass);
+  border:1px solid var(--an-edge); color:var(--an-mark); font-size:.82rem;
+}
+@media(max-width:700px){ .an-work .an-detail-load { bottom:68px; } }
+@media(max-height:540px){ .an-work .an-detail-load { bottom:67px; } }

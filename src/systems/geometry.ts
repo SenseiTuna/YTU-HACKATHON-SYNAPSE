@@ -44,7 +44,10 @@ export function unpack(parts: Part[], data: ArrayBuffer) {
 }
 
 export async function fetchBundle(url: string, signal: AbortSignal, received?:(bytes:number)=>void) {
-  const response = await fetch(url, {signal});
+  return decodeBundle(await fetch(url, {signal}), signal, received);
+}
+
+export async function decodeBundle(response:Response, signal:AbortSignal, received?:(bytes:number)=>void) {
   if (!response.ok) throw Error('Missing layer');
   if (response.body?.pipeThrough && typeof DecompressionStream === 'function') {
     let bytes=0;

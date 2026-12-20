@@ -7,7 +7,7 @@ import { organCases } from './src/v2/organCatalog';
 import { clinicalProfiles } from './src/v2/clinicalProfiles';
 import { telemetryChannels } from './src/v2/telemetryChannels';
 import { englishAssets } from './scripts/localize';
-import { anatomyPreload, bundles } from './scripts/anatomyPreload';
+import { anatomyPreload, bundles, layerManifest } from './scripts/anatomyPreload';
 import translations from './localization/en.json';
 
 // Each delivered model may provide its own standalone Vite entry.
@@ -31,9 +31,16 @@ export default defineConfig(({ mode }) => ({
   base: './',
   server: { proxy: { '/api/assistant': 'http://127.0.0.1:8787' } },
   define: { __STUDY_BUNDLES__: JSON.stringify(bundles), __MODEL_PAGES__: JSON.stringify(modelPages), __VITRUVIAN_ENGLISH__: JSON.stringify(mode === 'english'),
+    __ANATOMY_REMOTE__: JSON.stringify(process.env.VITRUVIAN_REMOTE_ANATOMY || ''),
+    __ANATOMY_LAYERS__: JSON.stringify(layerManifest),
     __SOURCE_TITLES__: JSON.stringify(mode === 'english' ? englishSourceTitles : {}) },
   build: {
     license: { fileName: 'bagimlilik-lisanslari.txt' },
-    rollupOptions: { input: { atlas: 'index.html', ...modelPages } },
+    rollupOptions: { input: { atlas: 'index.html', ...modelPages }, output: {
+      onlyExplicitManualChunks:true,
+      manualChunks(id) {
+        if(id.includes('/node_modules/lucide-react/'))return 'icons';
+      },
+    } },
   },
 }));

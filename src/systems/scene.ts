@@ -12,7 +12,7 @@ type View = Preset | 'fit';
 export type Section = 'off' | 'coronal' | 'sagittal' | 'axial';
 export type Filters = {
   hidden?: Set<string>; study?: boolean;
-  connections?: boolean; detail?: Connection;
+  connections?: boolean; connectionLayers?:Set<string>; detail?: Connection;
   clearCornea?: boolean;
   layers: Set<string>; selected: Set<string>; isolate: boolean; split: boolean; labels: boolean;
 };
@@ -201,7 +201,7 @@ export function makeScene(canvas: HTMLCanvasElement, onPick: (id: string) => voi
   function updateLinks() {
     const active=new Set<string>();
     if (filters.connections && !filters.isolate) {
-      for(const b of batches.values()) if(b.mesh.visible) {
+      for(const [system,b] of batches) if(b.mesh.visible && (!filters.connectionLayers || filters.connectionLayers.has(system))) {
         for(const piece of b.pieces) if(piece.pick.visible && linkParts.has(piece.part.id)) active.add(piece.part.id);
       }
     }
