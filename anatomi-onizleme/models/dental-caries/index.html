@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#0c171a">
+  <link rel="icon" href="../../vitruvian-emblem-96.webp" type="image/webp">
+  <meta name="description" content="Sağlam ve çürük gelişen iki azı dişinin eşlenmiş, etkileşimli kesitlerini inceleyin.">
+  <title>Diş çürüğü | Vitruvian</title>
+  <script type="module" crossorigin src="../../assets/dental-caries-Bd2NaP93.js"></script>
+  <link rel="modulepreload" crossorigin href="../../assets/modulepreload-polyfill-B5Qt9EMX.js">
+  <link rel="modulepreload" crossorigin href="../../assets/three.module-TO73BsUg.js">
+  <link rel="stylesheet" crossorigin href="../../assets/dental-caries-CpKIXitT.css">
+  <link rel="stylesheet" crossorigin href="../../assets/wght-DaLyhfX-.css">
+</head>
+<body>
+  <main id="root">
+    <header class="heading"><h1 id="title">Diş çürüğü</h1><p id="question">Fissürdeki mineral kaybı nasıl kaviteye dönüşebilir?</p></header>
+    <section class="instrument">
+      <div class="tools">
+        <label class="selectfield"><span id="structurelabel">Yapı</span><select id="structure"></select></label>
+        <div class="options"><button id="labels" aria-pressed="true">Etiketler</button><button id="mono" aria-pressed="false">Tek renk</button><button id="lang" aria-label="English">EN</button></div>
+      </div>
+      <div class="pair" data-pair>
+        <section class="specimen" data-specimen="healthy" tabindex="0"><span class="caption" id="healthy">Sağlıklı referans</span><span class="pin"></span></section>
+        <section class="specimen" data-specimen="case" tabindex="0"><span class="caption" id="diseased">Çürük gelişimi</span><span class="pin"></span></section>
+      </div>
+      <div class="transport">
+        <button id="play">Oynat</button>
+        <label class="selectfield"><span id="stagelabel">Evre</span><select id="phase"></select></label>
+        <input id="timeline" type="range" min="0" max="1" step=".001" value="0" aria-label="Zaman çizgisi">
+        <button id="restart">Başa al</button>
+      </div>
+      <div class="viewtools"><span id="gestures">Sürükle · Döndür ve kaydır</span><button id="zoomout" aria-label="Uzaklaştır">−</button><button id="zoomin" aria-label="Yakınlaştır">+</button><button id="viewreset">Görünümü sıfırla</button></div>
+      <p id="process" class="process"></p>
+    </section>
+    <noscript><p>Diş kesitlerini karşılaştırmak için JavaScript’i etkinleştirin.</p></noscript>
+  </main>
+</body>
+</html>

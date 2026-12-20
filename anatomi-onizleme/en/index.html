@@ -18,13 +18,13 @@
         }
         var q=new URLSearchParams(route[1]), id=q.get('study'), list={"abdomen":true,"airways-male":true,"aorta":false,"bowel-female":true,"brain-female":true,"brain":true,"coronary-male":true,"deep-nuclei":true,"elbow":false,"eye-female":true,"frontal":true,"heart-cycle":false,"heart-male":true,"heart":true,"kidney":true,"knee":false,"liver-female":true,"lungs":true,"parietal":true,"pelvis-female":true,"pelvis-male":false,"pharynx-male":true,"segments-left":true,"segments-right":true,"shoulder":false,"temporal-occipital":true,"urinary":true,"visual-pathway":true};
         var inAnatomy=route[0]==='#anatomi';
-        if(inAnatomy)hint("assets/Systems-CxMZkvcV.js");
+        if(inAnatomy)hint("assets/Systems-BFhG99Cy.js");
         else{
-          var refs={"#atlas/organ/uterus":"pelvis-female","#atlas/organ/ovaries":"pelvis-female","#atlas/organ/prostate":"pelvis-male","#atlas/organ/testes":"pelvis-male","#atlas/organ/knee/knee-osteoarthritis":"knee","#atlas/organ/eyes/axial-myopia":"eye-female","#atlas/organ/heart/bicuspid-aortic-valve":"heart","#atlas/organ/vessels/bicuspid-aortic-valve":"heart","#atlas/organ/airways/acute-bronchitis":"airways-male","#atlas/organ/intestines/slow-transit-constipation":"bowel-female","#atlas/organ/intestines/acute-appendicitis":"bowel-female","#atlas/organ/kidneys/acute-kidney-injury":"kidney","#atlas/organ/vessels/acute-kidney-injury":"kidney","#atlas/organ/shoulder/rotator-cuff-tear":"shoulder","#atlas/organ/skeletal-muscle/rotator-cuff-tear":"shoulder","#atlas/organ/elbow/lateral-elbow-tendinopathy":"elbow","#atlas/organ/uterus/primary-dysmenorrhea":"pelvis-female","#atlas/organ/uterus/endometriosis":"pelvis-female","#atlas/organ/ovaries/endometriosis":"pelvis-female","#atlas/organ/ovaries/polycystic-ovary-syndrome":"pelvis-female","#atlas/organ/adipose/polycystic-ovary-syndrome":"pelvis-female","#atlas/organ/prostate/benign-prostatic-hyperplasia":"pelvis-male","#atlas/organ/bladder/benign-prostatic-hyperplasia":"pelvis-male","#atlas/organ/eyes/age-related-cataract":"eye-female","#atlas/organ/intestines/colorectal-adenocarcinoma":"bowel-female","#atlas?sistem=female-reproductive":"pelvis-female","#atlas?sistem=male-reproductive":"pelvis-male"};
+          var refs={"#atlas/organ/uterus":"pelvis-female","#atlas/organ/ovaries":"pelvis-female","#atlas/organ/prostate":"pelvis-male","#atlas/organ/testes":"pelvis-male","#atlas/organ/heart/bicuspid-aortic-valve":"heart","#atlas/organ/vessels/bicuspid-aortic-valve":"heart","#atlas/organ/airways/acute-bronchitis":"airways-male","#atlas/organ/intestines/slow-transit-constipation":"bowel-female","#atlas/organ/intestines/acute-appendicitis":"bowel-female","#atlas/organ/kidneys/acute-kidney-injury":"kidney","#atlas/organ/vessels/acute-kidney-injury":"kidney","#atlas/organ/shoulder/rotator-cuff-tear":"shoulder","#atlas/organ/skeletal-muscle/rotator-cuff-tear":"shoulder","#atlas/organ/elbow/lateral-elbow-tendinopathy":"elbow","#atlas/organ/uterus/primary-dysmenorrhea":"pelvis-female","#atlas/organ/uterus/endometriosis":"pelvis-female","#atlas/organ/ovaries/endometriosis":"pelvis-female","#atlas/organ/ovaries/polycystic-ovary-syndrome":"pelvis-female","#atlas/organ/adipose/polycystic-ovary-syndrome":"pelvis-female","#atlas/organ/prostate/benign-prostatic-hyperplasia":"pelvis-male","#atlas/organ/bladder/benign-prostatic-hyperplasia":"pelvis-male","#atlas/organ/eyes/age-related-cataract":"eye-female","#atlas/organ/intestines/colorectal-adenocarcinoma":"bowel-female","#atlas?sistem=female-reproductive":"pelvis-female","#atlas?sistem=male-reproductive":"pelvis-male"};
           id=refs[route[0]==='#atlas'?'#atlas?sistem='+q.get('sistem'):route[0]];
           if(!id)return;
-          hint("assets/Console-BB1HICjT.js");
-          hint("assets/CaseReferenceView-BntjFc7R.js");
+          hint("assets/Console-DnKgbyzP.js");
+          hint("assets/CaseReferenceView-D1CSVTaU.js");
         }
         var body=q.get('model')==='female'?'female':'male';
         var comparison=inAnatomy && ['aortic','mitral','infarction'].includes(q.get('compare'));
@@ -51,8 +51,8 @@
           window.addEventListener('hashchange',clear);
           setTimeout(clear,25000);
         }
-        hint("assets/Practice-KH2w23IB.js");
-        hint("assets/three.module-CrR4XpGj.js");
+        hint("assets/Practice-BvQy8P5j.js");
+        hint("assets/three.module-TO73BsUg.js");
         function load(path,priority){
           var link=document.createElement('link');
           link.rel='preload'; link.as='fetch'; link.crossOrigin='anonymous';
@@ -68,9 +68,10 @@
           if(overview)load(body+'/preview.bin','low');
         }
       })();</script>
-    <script type="module" crossorigin src="./assets/atlas-TFfQPoLB.js"></script>
+    <script type="module" crossorigin src="./assets/atlas-CNDF9HKE.js"></script>
+    <link rel="modulepreload" crossorigin href="./assets/modulepreload-polyfill-B5Qt9EMX.js">
     <link rel="modulepreload" crossorigin href="./assets/index-DZhvtroF.js">
-    <link rel="modulepreload" crossorigin href="./assets/client-CY6OvxHq.js">
+    <link rel="modulepreload" crossorigin href="./assets/client-BWqxPUl5.js">
     <link rel="modulepreload" crossorigin href="./assets/locale-BsH3zzqR.js">
     <link rel="stylesheet" crossorigin href="./assets/atlas-CTX-GZ5C.css">
     <link rel="stylesheet" crossorigin href="./assets/wght-B7OFAXJm.css">

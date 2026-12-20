@@ -1,0 +1,81 @@
+Vitruvian · Model kaynakları ve lisanslar / Model sources and licenses
+
+Anatomi verileri / Anatomy data
+
+BodyParts3D, © The Database Center for Life Science licensed under CC Attribution 4.0 International.
+https://dbarchive.biosciencedbc.jp/en/bodyparts3d/lic.html
+
+Kristen Browne and Heidi Schlehlein · Human Reference Atlas / HuBMAP
+3D Reference Organ Set for Female v1.10 with selected structures from v1.5
+https://humanatlas.io/3d-reference-library
+
+Thor E. Andreassen, Donald R. Hume, Landon D. Hamilton, Karen E. Walker,
+Sean E. Higinbotham and Kevin B. Shelburne · Visible Human Female
+https://digitalcommons.du.edu/visiblehuman/1/
+
+Bu veri setlerinin lisansı / License for these datasets
+CC BY 4.0 · https://creativecommons.org/licenses/by/4.0/
+
+Kaynak verileri Human-Atlas üzerinden uyarladık. Referans geometrisini
+sistemlere ayırdık, bazı yüzeyleri sadeleştirdik ve sahneye uyarladık.
+Renkler, etiketler, açıklayıcı bağlantılar ve hareketler ekledik.
+Anatomi katmanlarında yapılan değişiklikler ve ek atıflar anatomy/credits.txt
+dosyasında yer alıyor.
+
+Adapted through Human-Atlas. We grouped structures into systems, simplified
+selected surfaces, adjusted their placement, and added colors, labels,
+illustrative connections and animation. For full credits and changes see
+anatomy/credits.txt. No endorsement by the source providers is implied.
+https://github.com/slorksmo/Human-Atlas/tree/5bb5713aab18d7fe9380c3339eb09f173491ea06
+
+Yazılım / Software
+
+Aşağıdaki izinler yalnızca belirtilen bileşenler için geçerlidir.
+The following notices apply to the named components only.
+Diğer bağımlılıklar / Other dependencies · bagimlilik-lisanslari.txt
+
+Type 2 diabetes model · models/type-2-diabetes
+The MIT License
+
+Copyright (c) 2026 Vitruvian model contributors
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in
+all copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
+THE SOFTWARE.
+
+@react-three/fiber · https://github.com/pmndrs/react-three-fiber/blob/master/LICENSE
+MIT License
+
+Copyright (c) 2019-2025 Poimandres
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.

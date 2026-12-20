@@ -1,0 +1,20 @@
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="Compare where light focuses relative to the retina in a healthy eye and a longer eye."><title>Retina and focus | Vitruvian</title>  <script type="module" crossorigin src="../../assets/axial-myopia-dsbH-Xwf.js"></script>
+  <link rel="modulepreload" crossorigin href="../../assets/modulepreload-polyfill-B5Qt9EMX.js">
+  <link rel="modulepreload" crossorigin href="../../assets/three.module-TO73BsUg.js">
+  <link rel="stylesheet" crossorigin href="../../assets/axial-myopia-CzLIG5I8.css">
+</head>
+<body>
+<main id="root">
+<header><h1 data-i="heading">Retina and focus</h1><button id="language" lang="en" aria-label="English">EN</button></header>
+<section class="workbench">
+<div class="scene"><canvas id="eye" tabindex="0" aria-label="Section of the eye along the optical axis"></canvas><svg class="leader" aria-hidden="true"><path id="leader"></path><circle id="dot" r="3"></circle></svg><span id="tag" hidden></span><noscript>Enable JavaScript to interact with the model.</noscript></div>
+<div class="panel">
+<div class="row"><label class="field"><span data-i="view">View</span><select id="mode"><option value="case" data-i="case">Axial myopia</option><option value="healthy" data-i="healthy">Healthy reference</option><option value="corrected" data-i="corrected">Myopia with a negative lens</option></select></label>
+<label class="field"><span data-i="structure">Structure</span><select id="structure"><option value="retina">Retina</option><option value="cornea">Cornea</option><option value="lens">Lens</option><option value="globe">Bulbus oculi</option></select></label></div>
+<div class="phases" role="group" aria-label="Phase"><button data-phase="0"></button><button data-phase=".26"></button><button data-phase=".55"></button><button data-phase=".85"></button></div>
+<div class="transport"><button id="play"></button><button id="restart" data-i="restart">Restart</button><input id="timeline" type="range" min="0" max="1000" value="0" aria-label="Time"><output id="time">0,0 / 8 s</output></div>
+<div class="options"><label><input type="checkbox" id="labels" checked><span data-i="labels">Labels</span></label><label><input id="color" type="checkbox" checked><span data-i="color">Colour</span></label><label><span data-i="glass">Outer wall</span><input id="glass" aria-label="Outer wall" type="range" min="0" max="100" value="50"></label><button id="reset" data-i="reset">Reset view</button></div>
+<p id="hint" data-i="hint">Light rays are shown in slow motion. Scroll or pinch to zoom. Drag to rotate and pan.</p>
+</div></section></main></body></html>

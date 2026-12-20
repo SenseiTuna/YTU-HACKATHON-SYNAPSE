@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#0c171a">
+  <link rel="icon" href="../../vitruvian-emblem-96.webp" type="image/webp">
+  <meta name="description" content="Explore matched interactive sections of a healthy molar and a molar with developing caries.">
+  <title>Dental caries | Vitruvian</title>
+  <script type="module" crossorigin src="../../assets/dental-caries-Kd3oKtV8.js"></script>
+  <link rel="modulepreload" crossorigin href="../../assets/modulepreload-polyfill-B5Qt9EMX.js">
+  <link rel="modulepreload" crossorigin href="../../assets/three.module-TO73BsUg.js">
+  <link rel="stylesheet" crossorigin href="../../assets/dental-caries-CpKIXitT.css">
+  <link rel="stylesheet" crossorigin href="../../assets/wght-B7OFAXJm.css">
+</head>
+<body>
+  <main id="root">
+    <header class="heading"><h1 id="title">Dental caries</h1><p id="question">How can mineral loss in a fissure progress to a cavity?</p></header>
+    <section class="instrument">
+      <div class="tools">
+        <label class="selectfield"><span id="structurelabel">Structure</span><select id="structure"></select></label>
+        <div class="options"><button id="labels" aria-pressed="true">Labels</button><button id="mono" aria-pressed="false">Monochrome</button><button id="lang" aria-label="English">EN</button></div>
+      </div>
+      <div class="pair" data-pair>
+        <section class="specimen" data-specimen="healthy" tabindex="0"><span class="caption" id="healthy">Healthy reference</span><span class="pin"></span></section>
+        <section class="specimen" data-specimen="case" tabindex="0"><span class="caption" id="diseased">Caries progression</span><span class="pin"></span></section>
+      </div>
+      <div class="transport">
+        <button id="play">Play</button>
+        <label class="selectfield"><span id="stagelabel">Phase</span><select id="phase"></select></label>
+        <input id="timeline" type="range" min="0" max="1" step=".001" value="0" aria-label="Timeline">
+        <button id="restart">Restart</button>
+      </div>
+      <div class="viewtools"><span id="gestures">Drag to rotate and pan</span><button id="zoomout" aria-label="Zoom out">−</button><button id="zoomin" aria-label="Zoom in">+</button><button id="viewreset">Reset view</button></div>
+      <p id="process" class="process"></p>
+    </section>
+    <noscript><p>Enable JavaScript to compare the tooth sections.</p></noscript>
+  </main>
+</body>
+</html>
