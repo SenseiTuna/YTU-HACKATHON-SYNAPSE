@@ -4,7 +4,7 @@
 
 ## Şu anda
 
-**46 yeni vakadan 41’i teknik kabulü geçti.** [İlk altı modeli](denetim/ILK-ALTI.md), [ikinci grubu](denetim/IKINCI-GRUP.md), [üçüncü grubu](denetim/UCUNCU-GRUP.md) ve [dördüncü grubu](denetim/DORDUNCU-GRUP.md) önizlemede açabilirsin. Beşinci grupta [M25 obezite](denetim/M25.md), [M26 Hashimoto](denetim/M26.md) ve [M27 B12 eksikliği](denetim/M27.md) hazır. [M28–M35](denetim/M28-M35.md) ile sekiz model daha eklendi. [M36–M41](denetim/M36-M41.md) ile toplam 76 vaka hareketli modele kavuştu. Kalan beş sahnede sıradaki vaka M42 panik bozukluğu. 46 vakanın klinik metinleri katalogda yer alıyor. Klinik değerlendirme ile ticari yayın için ayrı görevler var.
+**46 yeni vakanın tamamı teknik kabulü geçti.** [İlk altı modeli](denetim/ILK-ALTI.md), [ikinci grubu](denetim/IKINCI-GRUP.md), [üçüncü grubu](denetim/UCUNCU-GRUP.md) ve [dördüncü grubu](denetim/DORDUNCU-GRUP.md) önizlemede açabilirsin. Beşinci grupta [M25 obezite](denetim/M25.md), [M26 Hashimoto](denetim/M26.md) ve [M27 B12 eksikliği](denetim/M27.md) hazır. [M28–M35](denetim/M28-M35.md) ile sekiz model daha eklendi. [M36–M41](denetim/M36-M41.md) ve [M42–M46](denetim/M42-M46.md) ile etkileşimli vaka sayısı 81’e çıktı. 46 vakanın klinik metinleri katalogda yer alıyor. Klinik değerlendirme ile ticari yayın için ayrı görevler var.
 
 ### Nasıl güncellenir?
 İşe başlarken `Sırada` durumunu `Çalışılıyor` yap. İncelemeye gönderdiğinde `Kontrolde` yaz. Sonuç olumsuzsa `Düzeltilecek` durumuna al ve sorunu aynı satıra ekle. Kabul şartları sağlandığında kutuyu `[x]` olarak işaretle, durumu `Bitti` yap ve kanıt bağlantısını ekle. Yeni sohbette ilk olarak açık kalan görevi oku.
@@ -40,12 +40,12 @@ A, B ve C sonraki gruplar için planlanan iş dağılımını da gösterir. Gör
 - [x] **P07 · Bitti** · Entegrasyon · Paketlerdeki kaynak ve izin metinlerini doğrula, [lisans incelemesini](LISANSLAR.md) tamamla. · Kayıt — [Dağıtılan metinler](../public/model-notices.txt)
 - [x] **P08 · Bitti** · Entegrasyon · İkinci grubu eklerken tekrar eden geometri ve kodu azalt. Kayıt kalitesini ve 110 MB sınırını denetle. · Kayıt — [Paket ölçümleri](denetim/IKINCI-GRUP.md)
 - [x] **P09 · Bitti** · Entegrasyon · M07–M24 model dallarındaki sahneleri ve lisansları doğrula, atlasla birleştir. M07–M24 için kayıtlar her görevde ayrı ayrı listeleniyor. · Kayıt — [Son grup ve kabul raporu](denetim/DORDUNCU-GRUP.md)
-- [ ] **P10 · Çalışılıyor** · A, B, C · M25–M46 için önce [ortak anatomiyi](ANATOMI-URETIMI.md) kontrol et. Eksik parçaları ayrı oluştur, vaka değişikliklerini ayrı katmanda uygula.
+- [x] **P10 · Bitti** · A, B, C · M25–M46 için önce [ortak anatomiyi](ANATOMI-URETIMI.md) kontrol et. Eksik parçaları ayrı oluştur, vaka değişikliklerini ayrı katmanda uygula. · Kayıt — [Model grupları](MEVCUT-ATLAS.md) · [Son beş teslim](denetim/M42-M46.md)
 - [x] **P11 · Bitti** · Entegrasyon · M19–M24 ile birlikte katalog, görüntü ve kayıt boyutlarını kontrol et. Yeni paketi açarak özgün geometri, kayıt kalitesi ve dokunmatik oynatmayı tekrar denetle. · Kayıt — [Paket ölçümleri](denetim/DORDUNCU-GRUP.md)
 - [x] **P12 · Bitti** · Entegrasyon · M26 öncesinde [çevrimdışı paketi](denetim/MOBIL.md) küçült. Özgün kayıtların görsel kalitesini, iki dilde yüklemeyi ve 110 MB sınırını koru. · Kayıt — [Kayıpsız paketleme](denetim/MOBIL.md)
 - [x] **P13 · Bitti** · Entegrasyon · Geometri paketinde üçgen sırasını ve yüzeyleri kayıpsız koru. Yeni sekiz modeli [taşınabilir sürümlerde](denetim/MOBIL.md) sına. · Kayıt — [Kayıpsız geometri ve paket ölçümleri](denetim/MOBIL.md)
 - [x] **P14 · Bitti** · Entegrasyon · M36–M41 sahnelerini ve kayıtlarını iki dilde bağla. Geometri ve görselleri kaynak verileri koruyarak küçült. · Kayıt — [Paket ölçümleri](denetim/MOBIL.md)
-- [ ] **P15 · Sırada** · Entegrasyon · M42–M46 öncesinde çevrimdışı pakette yer aç. Kayıtların süre, okunabilirlik ve görüntü kalitesini karşılaştır.
+- [x] **P15 · Bitti** · Entegrasyon · Tam çevrimdışı paket için boyut tavanını kaldır. Kayıt bütünlüğünü ve oynatma kalitesini doğrula. · Kayıt — [Paket ve video ölçümleri](denetim/MOBIL.md)
 
 ## Vaka kabulü
 
@@ -116,14 +116,14 @@ A, B ve C sonraki gruplar için planlanan iş dağılımını da gösterir. Gör
 - [x] **M39 · Bitti** · C · [Gestasyonel diyabet](promptlar/gebelik/gestational-diabetes.md) · Vitruvian 01 · [Denetim](denetim/M36-M41.md) · Kayıt — [Önizleme](https://senseituna.github.io/YTU-HACKATHON-SYNAPSE/anatomi-onizleme/?v=597b297#atlas/organ/placenta/gestational-diabetes)
 - [x] **M40 · Bitti** · C · [Yenidoğan sarılığı · fizyolojik örnek](promptlar/gebelik/neonatal-jaundice.md) · Vitruvian 04 · [Denetim](denetim/M36-M41.md) · Kayıt — [Önizleme](https://senseituna.github.io/YTU-HACKATHON-SYNAPSE/anatomi-onizleme/?v=597b297#atlas/organ/liver/neonatal-jaundice)
 - [x] **M41 · Bitti** · B · [Depresif dönem · işlevsellik ve zaman](promptlar/ruh/depressive-episode.md) · Vitruvian 05 · [Denetim](denetim/M36-M41.md) · Kayıt — [Önizleme](https://senseituna.github.io/YTU-HACKATHON-SYNAPSE/anatomi-onizleme/?v=597b297#atlas/organ/brain/depressive-episode)
-- [ ] **M42 · Sırada** · B · [Panik bozukluğu · atak ve beklenti döngüsü](promptlar/ruh/panic-disorder.md) · Üretim dosyası hazır, sahne oluşturulacak.
+- [x] **M42 · Bitti** · B · [Panik bozukluğu · atak ve beklenti döngüsü](promptlar/ruh/panic-disorder.md) · Vitruvian 05 · Bağımsız inceleme Vitruvian 06. · Kayıt — [Önizleme](https://senseituna.github.io/YTU-HACKATHON-SYNAPSE/anatomi-onizleme/?v=113e1d1#atlas/organ/brain/panic-disorder) · [İnceleme](denetim/M42-M46.md)
 
 ### 8. grup · Onkoloji ve enfeksiyonlar
 
-- [ ] **M43 · Sırada** · C · [İnvaziv meme karsinomu · duktal örnek](promptlar/onkoloji/invasive-breast-carcinoma.md) · Üretim dosyası hazır, sahne oluşturulacak.
-- [ ] **M44 · Sırada** · C · [Kolorektal adenokarsinom · adenom örneği](promptlar/onkoloji/colorectal-adenocarcinoma.md) · Üretim dosyası hazır, sahne oluşturulacak.
-- [ ] **M45 · Sırada** · A · [Mevsimsel influenza](promptlar/enfeksiyon/seasonal-influenza.md) · Üretim dosyası hazır, sahne oluşturulacak.
-- [ ] **M46 · Sırada** · A · [Akut viral gastroenterit · norovirüs örneği](promptlar/enfeksiyon/viral-gastroenteritis.md) · Üretim dosyası hazır, sahne oluşturulacak.
+- [x] **M43 · Bitti** · C · [İnvaziv meme karsinomu · duktal örnek](promptlar/onkoloji/invasive-breast-carcinoma.md) · Vitruvian 01 · Bağımsız inceleme Vitruvian 06. · Kayıt — [Önizleme](https://senseituna.github.io/YTU-HACKATHON-SYNAPSE/anatomi-onizleme/?v=113e1d1#atlas/organ/breast/invasive-breast-carcinoma) · [İnceleme](denetim/M42-M46.md)
+- [x] **M44 · Bitti** · C · [Kolorektal adenokarsinom · adenom örneği](promptlar/onkoloji/colorectal-adenocarcinoma.md) · Vitruvian 04 · Bağımsız inceleme Vitruvian 06. · Kayıt — [Önizleme](https://senseituna.github.io/YTU-HACKATHON-SYNAPSE/anatomi-onizleme/?v=113e1d1#atlas/organ/intestines/colorectal-adenocarcinoma) · [İnceleme](denetim/M42-M46.md)
+- [x] **M45 · Bitti** · A · [Mevsimsel influenza](promptlar/enfeksiyon/seasonal-influenza.md) · Vitruvian 02 · Bağımsız inceleme Vitruvian 06. · Kayıt — [Önizleme](https://senseituna.github.io/YTU-HACKATHON-SYNAPSE/anatomi-onizleme/?v=113e1d1#atlas/organ/airways/seasonal-influenza) · [İnceleme](denetim/M42-M46.md)
+- [x] **M46 · Bitti** · A · [Akut viral gastroenterit · norovirüs örneği](promptlar/enfeksiyon/viral-gastroenteritis.md) · Vitruvian 03 · Bağımsız inceleme Vitruvian 06. · Kayıt — [Önizleme](https://senseituna.github.io/YTU-HACKATHON-SYNAPSE/anatomi-onizleme/?v=113e1d1#atlas/organ/intestines/viral-gastroenteritis) · [İnceleme](denetim/M42-M46.md)
 
 ## Klinik ve ticari yayın
 

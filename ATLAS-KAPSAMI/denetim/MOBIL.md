@@ -8,11 +8,11 @@ Node.js 24 ile proje kökünde `npm ci` çalıştır. Testlerde Chrome veya Play
 
 | Komut | Hedef | Boyut | İçerik |
 |---|---|---:|---|
-| `npm run build:site` | `dist/` | 137,85 MB | Türkçe ve İngilizce arayüzler aynı geometri, görsel, video ve yazı tipi dosyalarını paylaşır. |
-| `npm run build:portable` | `dist-app/` | 26,37 MB | Her iki vücudun genel görünümü, bölge çalışmaları, sınamalar ve etkileşimli vaka modelleri yereldir. Ayrıntılı sistemler ve sessiz kayıtlar gerektiğinde indirilir. |
-| `npm run build:portable:offline` | `dist-app/` | 109,95 MB | Tüm 3B katmanlar ve sessiz kayıtlar pakettedir. |
+| `npm run build:site` | `dist/` | 404,35 MB | Türkçe ve İngilizce arayüzler aynı geometri, görsel, video ve yazı tipi dosyalarını paylaşır. |
+| `npm run build:portable` | `dist-app/` | 26,63 MB | Her iki vücudun genel görünümü, bölge çalışmaları, sınamalar ve etkileşimli vaka modelleri yereldir. Ayrıntılı sistemler ve sessiz kayıtlar gerektiğinde indirilir. |
+| `npm run build:portable:offline` | `dist-app/` | 376,27 MB | Tüm 3B katmanlar ve sessiz kayıtlar pakettedir. |
 
-Taşınabilir derlemeler aynı klasöre yazılır. Son çalıştırılan komut hangi sürümün orada kalacağını belirler. Her derlemeden sonra `npm run test:portable` çalıştır. Kontrol, hafif pakette 32 MB, tam pakette 110 MB sınırı aşılırsa veya hafif pakete bir video kopyalanırsa durur. Yeni içerik eklerken boyut artışını incele.
+Taşınabilir derlemeler aynı klasöre yazılır. Son çalıştırılan komut hangi sürümün orada kalacağını belirler. Her derlemeden sonra `npm run test:portable` çalıştır. Tam çevrimdışı pakette boyut sınırı yoktur. Derleyici kayıtların SHA-256 özetlerini `portable.json` içine yazar. Test paket boyutunu bildirir, her kaydın değişmeden kopyalandığını sınar ve eksik ya da fazladan kayıt bulursa durur. Hafif sürümde 32 MB kontrolü ve videoların gerektiğinde yüklenmesi korunur.
 
 Önceki iki dilli web derlemesi 293,1 MB, tam yerel paket 180,8 MB idi. Önceki Pages önizlemesinde eski derleme dosyalarıyla birlikte 311,0 MB vardı. Boyutlar dizindeki dosyaların bayt toplamıdır (1 MB = 1.000.000 bayt). Web sayfası açıldığında yalnızca istenen içerik aktarılır. Telefonda uygulamanın kaplayacağı alanı ve çalışan uygulamanın bellek kullanımını ayrıca ölçmek gerekir.
 
@@ -26,9 +26,25 @@ Taşınabilir derlemeler aynı klasöre yazılır. Son çalıştırılan komut h
 
 [M25 modelinde](M25.md) etkileşimli iki örnek ortak hücre geometrisini kullanır. 1.338.773 baytlık kayıt hafif pakete dahil edilmez. O sürümün çevrimdışı paketi 109.672.959 bayttı.
 
+### M42–M46 ile paket boyutu
+
+[Son beş vaka](M42-M46.md) ile bütün modeller ve kayıtlar çevrimdışı pakette. Boyutlar iki dil birlikte ölçüldü. Aşağıdaki değerler derleme dizinlerinin toplamıdır. Sayfa açılışındaki ağ trafiği ve telefon belleği farklı ölçümlerdir.
+
+| Çıktı | M36–M41 sonu, bayt | M42–M46 sonu, bayt | Artış, bayt |
+|---|---:|---:|---:|
+| Web | 137.845.801 | 404.351.512 | 266.505.711 |
+| Hafif paket | 26.368.336 | 26.627.012 | 258.676 |
+| Tam çevrimdışı paket | 109.950.977 | 376.265.890 | 266.314.913 |
+
+Beş kayıpsız video toplam 266.048.310 bayt. Önceki 79 kaydın içeriği aynen kaldı. Tam paketin 84 kaydı 323.880.824 bayt tutuyor. Bu pakette 110 MB tavanı kaldırıldı. Yeni kayıtlar için [üretim betiği](../../scripts/record-comparison.mjs) orijinal ve çözülmüş her karede RGB değerlerini karşılaştırır. Eski kayıplı kayıtların önceki sürümleri aşağıda belgelenmiştir.
+
+Hafif pakete video eklenmedi. Etkileşimli sahnede video indirilmediği [oynatma testinde](../../tests/browser/inlinePlayback.ts) kontrol edildi. Kullanıcı kaydı açtığında veya WebGL kullanılamadığında seçili video indirilir. Yavaş bağlantılarda bu işlem zaman alabilir. Yeni videolar VP9 RGB destekleyen bir oynatıcı gerektirir.
+
+Her iki pakette dokunma, dil seçimi ve katman yükleme denetlendi. Çevrimdışı modda 26 örnek model dış bağlantılar kapalıyken Türkçe ve İngilizce açıldı. Yeni beş modelin son evre seçimi de denendi. Önceki sayılar aşağıda sürüm geçmişi için korunuyor.
+
 ### M36–M41 ile paket boyutu
 
-[Altı sahnenin](M36-M41.md) sessiz kayıtları toplam 6.469.438 bayt. Web dizini 137.845.801 bayt, hafif paket 26.368.336 bayt ve tam paket 109.950.977 bayt. Önceki sekizli gruba göre hafif paket 709.386 bayt küçüldü. Tam paket 501.331 bayt büyüdü. **110 MB sınırına 49.023 bayt kaldı.** M42–M46 eklenmeden önce özellikle yerel video depolama maliyetini azaltmak gerekiyor.
+[Altı sahnenin](M36-M41.md) sessiz kayıtları toplam 6.469.438 bayt. Web dizini 137.845.801 bayt, hafif paket 26.368.336 bayt ve tam paket 109.950.977 bayt. Önceki sekizli gruba göre hafif paket 709.386 bayt küçüldü. Tam paket 501.331 bayt büyüdü. Bu aşamada kullanılan 110 MB eşiği M42–M46 ile kaldırıldı.
 
 - Yüzey normalleri için [üçgenlerden kestirim](../../src/systems/meshPrediction.ts) ve gerçek değerle aradaki fark birlikte saklanıyor. Orijinal baytlar geri alınabiliyor. Önizleme katmanları hızlı yolda kaldı. Denenen 87 dosyanın 57’sinde VMS4, ikisinde VMS3, 26’sında VMS2, ikisinde VLS1 kullanıldı. Aynı varlıklarda 5.258.297 bayt kazanç ölçüldü.
 - En büyük kas katmanı 6.959.661 bayttan 6.152.080 bayta indi. Yerel Node.js ölçümünde dosya açma ve geometri çözme süresinin yedi çalışmadaki ortancası WebAssembly ile 110 ms’den 229 ms’ye, JavaScript ile 297 ms’den 390 ms’ye çıktı. Bu süreler telefon performansını göstermez. [Arka plan işlemi](../../src/systems/backgroundMesh.ts) büyük dosyaların çözülmesini arayüzden ayırıyor. Chrome’da işlem engellendiğinde de aynı kas görüntüsü elde edildi.
@@ -47,13 +63,13 @@ Her iki paketin dokunma, dil ve veri yükleme kontrolleri geçti. Tam pakette d�
 
 ### M27 ile paket boyutu
 
-[B12 emilim modeli](M27.md) eklendiğinde tam paket 108.011.078 bayta çıktı. Önceki sürüme göre fark 725.888 bayt. Yeni sessiz kayıt 667.108 bayt ve yalnızca web ile tam pakette bulunuyor. Hafif pakette kayıt seçilince indirilir. 110 MB sınırına kadar 1.988.922 bayt kaldı. Bu sayı ilk yüklemede indirilen veri miktarını göstermez.
+[B12 emilim modeli](M27.md) eklendiğinde tam paket 108.011.078 bayta çıktı. Önceki sürüme göre fark 725.888 bayt. Yeni sessiz kayıt 667.108 bayt ve yalnızca web ile tam pakette bulunuyor. Hafif pakette kayıt seçilince indirilir. O sürümdeki 110 MB eşiğine 1.988.922 bayt kalmıştı. Bu sayı ilk yüklemede indirilen veri miktarını göstermez.
 
 Telefon ve tablet emülasyonunda iki paket de denetlendi. Ağ erişimi kapatıldığında M27 dahil yedi örnek her iki dilde yerel dosyalardan açıldı. Web sürümündeki 65 kayıtta oynatma, sona atlama ve bitiş olayı kontrol edildi.
 
 ### M26 ile paket boyutu
 
-[P12 paketleme değişikliği](../../scripts/portable-assets.mjs) ile önce M25 sürümü yeniden derlendi. Çevrimdışı paket 106.561.105 bayta düştü. [M26 Hashimoto sahnesi](M26.md) eklenince 107.285.190 bayt oldu. 110 MB bütçesinde 2.714.810 bayt kaldı. Bu boyutlar paket dizininin toplamıdır.
+[P12 paketleme değişikliği](../../scripts/portable-assets.mjs) ile önce M25 sürümü yeniden derlendi. Çevrimdışı paket 106.561.105 bayta düştü. [M26 Hashimoto sahnesi](M26.md) eklenince 107.285.190 bayt oldu. Dönemin 110 MB hedefinde 2.714.810 bayt kalmıştı. Bu boyutlar paket dizininin toplamıdır.
 
 - İki dilde aynı olan yerel betik ve stiller ortak kopyayı kullanır. Betiğin statik bağımlılıkları da aynı olmalıdır. Dil farkı, dinamik bağımlılık, çevrim veya modül adresine bağlı kod varsa her iki kopya korunur. Kendi içinde bağlantı barındıran stiller ayrıdır.
 - Paketlemede Sharp 11 opak PNG dosyasını daha küçük kayıpsız WebP dosyalarına çevirdi. Çözülmüş RGBA değerleri karşılaştırıldı. Kazanç 1.597.315 bayt oldu. Saydamlık, farklı renk profili veya piksel farkı varsa PNG dosyası korunur. Uygulama çalışırken Sharp gerekmez.
