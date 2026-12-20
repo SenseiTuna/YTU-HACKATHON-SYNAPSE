@@ -8,9 +8,9 @@ Node.js 24 ile proje kökünde `npm ci` çalıştır. Testlerde Chrome veya Play
 
 | Komut | Hedef | Boyut | İçerik |
 |---|---|---:|---|
-| `npm run build:site` | `dist/` | 152,01 MB | Türkçe ve İngilizce arayüzler aynı geometri, görsel, video ve yazı tipi dosyalarını paylaşır. |
+| `npm run build:site` | `dist/` | 166,01 MB | Türkçe ve İngilizce arayüzler aynı geometri, görsel, video ve yazı tipi dosyalarını paylaşır. |
 | `npm run build:portable` | `dist-app/` | 26,63 MB | Her iki vücudun genel görünümü, bölge çalışmaları, sınamalar ve etkileşimli vaka modelleri yereldir. Ayrıntılı sistemler ve sessiz kayıtlar gerektiğinde indirilir. |
-| `npm run build:portable:offline` | `dist-app/` | 123,92 MB | Tüm 3B katmanlar ve sessiz kayıtlar pakettedir. |
+| `npm run build:portable:offline` | `dist-app/` | 137,93 MB | Tüm 3B katmanlar ve sessiz kayıtlar pakettedir. |
 
 Taşınabilir derlemeler aynı klasöre yazılır. Son çalıştırılan komut hangi sürümün orada kalacağını belirler. Her derlemeden sonra `npm run test:portable` çalıştır. Tam çevrimdışı pakette boyut sınırı yoktur. Derleyici kayıtların SHA-256 özetlerini `portable.json` içine yazar. Test paket boyutunu bildirir, her kaydın değişmeden kopyalandığını sınar ve eksik ya da fazladan kayıt bulursa durur. Hafif sürümde 32 MB kontrolü ve videoların gerektiğinde yüklenmesi korunur.
 
@@ -24,9 +24,13 @@ Taşınabilir derlemeler aynı klasöre yazılır. Son çalıştırılan komut h
 
 [Dördüncü grupta](DORDUNCU-GRUP.md) altı sahne eklendi. İki taşınabilir sürümde de vücut katalogları `catalog.bin` içinde gzip ile saklanıyor. Web, `index.json` kullanmaya devam ediyor. İki katalog toplam 1.119.274 bayt küçüldü. `npm run test:portable` açılan veriyi kaynakla karşılaştırıyor ve ön yükleme yolunu denetliyor.
 
-[M25 modelinde](M25.md) etkileşimli iki örnek ortak hücre geometrisini kullanır. 1.338.773 baytlık kayıt hafif pakete dahil edilmez. O sürümün çevrimdışı paketi 109.672.959 bayttı.
+[M25 modelinde](M25.md) etkileşimli iki örnek ortak hücre geometrisini kullanır. O tarihteki 1.338.773 baytlık kayıt hafif pakete dahil edilmedi. O sürümün çevrimdışı paketi 109.672.959 bayttı.
 
-### VP9 RGB ile dağıtım
+### İlk 76 vakanın kayıtları
+
+[Kalite denetimi](KAYIT-76.md) sonucunda 27 kayıt yeniden üretildi. Web derlemesi 166.010.943 bayt, tam paket 137.925.321 bayt oldu. 84 video toplam 85.540.255 bayt tutuyor. Videoları ihtiyaç anında alan hafif sürüm 26.627.012 bayt olarak kaldı. Karşılaştırma sayfası dahil önizleme dizini 167.796.727 bayt. Adresleri yenilenen kayıtlara erişmek için güncel hafif paketi kullan.
+
+### Önceki sürümde M42–M46 için VP9 RGB dağıtımı
 
 [Beş kayıtta kalite karşılaştırması](M42-M46.md) sonucunda panik bozukluğu, meme karsinomu ve influenza için CRF 46 seçildi. Kolorektal adenokarsinom ile viral gastroenteritte ince yüzey ayrıntılarını korumak için CRF 40 kullanıldı. Kaynaklar Git geçmişindedir. Etkileşimli modeller ve diğer 79 kaydın içerikleri değişmedi.
 
