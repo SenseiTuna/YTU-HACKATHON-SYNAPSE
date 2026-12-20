@@ -1,5 +1,6 @@
 import type { Part } from './catalog.ts';
 import { expandLayer } from './layerSlices.ts';
+import { restoreMesh } from './meshStreams.ts';
 
 export const previewLayers = ['skeletal','borrowed','cardiac','respiratory'];
 
@@ -63,7 +64,7 @@ export async function decodeBundle(response:Response, signal:AbortSignal, receiv
     const stream = input.pipeThrough(new DecompressionStream('gzip'));
     const data = await new Response(stream).arrayBuffer();
     if (signal.aborted) throw new DOMException('Aborted','AbortError');
-    return data;
+    return restoreMesh(data);
   }
   // Some embedded browsers have fetch but no streaming gzip decoder.
   const [{gunzipSync}, compressed] = await Promise.all([
@@ -71,7 +72,7 @@ export async function decodeBundle(response:Response, signal:AbortSignal, receiv
   ]);
   if (signal.aborted) throw new DOMException('Aborted','AbortError');
   const bytes=gunzipSync(new Uint8Array(compressed));
-  return bytes.buffer.slice(bytes.byteOffset,bytes.byteOffset+bytes.byteLength) as ArrayBuffer;
+  return restoreMesh(bytes.buffer.slice(bytes.byteOffset,bytes.byteOffset+bytes.byteLength) as ArrayBuffer);
 }
 
 export async function loadLayer(url: string, parts: Part[], signal: AbortSignal) {

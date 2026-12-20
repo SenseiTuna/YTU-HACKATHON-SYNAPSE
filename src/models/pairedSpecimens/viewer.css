@@ -1,0 +1,94 @@
+:root {
+  --base:#0c1518; --surface:#152126; --field:#102026; --middle:#192d33; --line:#3c5459;
+  --text:#f0f5f2; --muted:#bdd1ce; --accent:#a7eed0; --deep:#102521; --selected:#2b4949;
+  --focus:#c7fff3; --transparent:transparent; --font:'Space Grotesk Variable',system-ui,sans-serif;
+  color-scheme:dark; font-family:var(--font); background:var(--base); color:var(--text);
+}
+* {box-sizing:border-box}
+html,body {margin:0; overflow-x:clip}
+body {font-size:16px}
+#root {max-width:1440px; margin:auto; padding:clamp(16px,3vw,40px)}
+h1 {font-size:clamp(28px,3.3vw,51px); line-height:1; letter-spacing:-.055em; font-weight:530; margin:0; min-width:0; text-wrap:balance; overflow-wrap:break-word}
+.heading {display:flex; align-items:baseline; flex-wrap:wrap; gap:8px 24px; margin-bottom:24px}
+.heading p {color:var(--muted); margin:0}
+.instrument {border:1px solid var(--line); border-radius:10px; overflow:clip; background:var(--surface)}
+.tools,.transport,.viewtools,.options,.selectfield {display:flex; align-items:center; gap:8px}
+.tools,.transport,.viewtools {padding:8px 16px; flex-wrap:wrap}
+.tools,.viewtools {justify-content:space-between}
+.selectfield {font-size:.86rem; color:var(--muted)}
+button,select,input {font:inherit; accent-color:var(--accent)}
+button,select {color:var(--text); border:1px solid var(--transparent); background:var(--transparent); min-height:40px; padding:4px 12px; border-radius:5px; cursor:pointer; font-size:.9rem}
+button:disabled {background:var(--field); color:var(--muted); cursor:not-allowed}
+select {border-color:var(--muted); background:var(--surface); max-width:100%; text-overflow:ellipsis}
+button:hover,button[aria-pressed="true"] {background:var(--selected)}
+button:active {transform:translateY(1px)}
+:where(button,input,select,.specimen):focus-visible {outline:2px solid var(--focus); outline-offset:-2px}
+.pair {display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:1px; background:var(--line); border-block:1px solid var(--line)}
+.specimen {position:relative; overflow:clip; min-width:0; height:clamp(340px,54vh,600px); padding-block:28px 34px; background:radial-gradient(ellipse at center,var(--middle),var(--field) 78%); cursor:grab; user-select:none}
+.specimen:active {cursor:grabbing}
+canvas {touch-action:none;width:100%;height:100%;display:block}
+.caption,.pin {position:absolute; z-index:1; pointer-events:none; font-size:.84rem}
+.caption {top:4px;left:8px;border-inline-start:2px solid var(--accent);padding:2px 8px;color:var(--text);font-weight:600}
+.pin {display:grid;place-items:center;bottom:0;left:0;width:100%;height:34px;font-size:.8rem;text-align:center;line-height:1.15;padding-inline:4px}
+.pin[hidden] {display:none}
+.pin::before,.pin::after {content:"";position:absolute;left:var(--tip);transform:translateX(-50%)}
+.pin::before {bottom:100%;height:var(--length);width:1px;background:var(--muted);box-shadow:0 0 2px var(--base)}
+.pin::after {bottom:calc(100% + var(--length) - 3px);width:5px;height:5px;border-radius:50%;border:1px solid var(--text);box-shadow:0 0 0 1px var(--base)}
+.transport {border-bottom:1px solid var(--line);gap:12px}
+#play {min-width:100px; background:var(--accent); color:var(--deep);font-weight:650}
+#timeline {flex:1;min-width:100px;cursor:pointer}
+.viewtools {justify-content:flex-end;padding-block:4px}
+#gestures {margin-right:auto;color:var(--muted);font-size:.78rem}
+#zoomout,#zoomin {font-size:1.25rem;min-width:42px}
+
+body.inline #root {padding:0;max-width:none}
+body.inline .heading {display:none}
+body.inline .specimen {height:clamp(315px,43vw,480px)}
+body.mono .specimen canvas {filter:grayscale(1)}
+body.clean #root {max-width:none;padding:0}
+body.clean .heading,body.clean .tools,body.clean .transport,body.clean .viewtools,body.clean .pin,body.clean .caption {display:none}
+body.clean .instrument,body.clean .pair {border:0;border-radius:0}
+body.clean .specimen {height:100dvh;padding:0}
+
+@media(max-width:640px){
+  #root {padding:12px}
+  .heading {margin:8px 0 12px;gap:8px}
+  .heading p {font-size:.9rem}
+  .tools,.transport,.viewtools {padding:8px;gap:4px 8px}
+  .tools {align-items:center}
+  .options {gap:4px}
+  .options button {padding:4px 8px}
+  .selectfield {gap:4px}
+  .pair {grid-template-columns:minmax(0,1fr)}
+  .specimen,body.inline .specimen {height:clamp(233px,68vw,292px)}
+  body.clean .specimen {height:calc((100dvh - 1px)/2)}
+  .caption {top:4px;left:6px;font-size:.79rem}
+  .transport {display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:4px}
+  .transport button {padding-inline:6px}
+  .transport .selectfield {grid-column:1/-1;grid-row:1}
+  .selectfield select {flex:1}
+  .tools .selectfield {flex:1 1 260px}
+  #timeline {grid-column:2;grid-row:2;width:100%;margin:0;min-width:0;min-height:36px}
+  .viewtools {display:grid;grid-template-columns:auto auto minmax(0,1fr) auto}
+  .glass {grid-column:1/-1}
+  #zoomout {grid-column:1}
+  #viewreset {grid-column:4}
+  .viewtools button {padding-inline:6px}
+  #play {min-width:80px;grid-column:1;grid-row:2}
+  #restart {grid-column:3;grid-row:2}
+  #gestures {font-size:.75rem;grid-column:1/-1}
+}
+@media(min-width:340px) and (max-width:640px) {
+  .viewtools:has(.glass) {grid-template-columns:1fr 1fr}
+  .viewtools:has(.glass) .glass {grid-column:1}
+  .viewtools:has(.glass) #gestures {grid-column:2}
+  .viewtools:has(.glass) #zoomout {grid-column:1;grid-row:2;justify-self:start}
+  .viewtools:has(.glass) #zoomin {grid-column:1;grid-row:2;justify-self:center}
+  .viewtools:has(.glass) #viewreset {grid-column:2;grid-row:2}
+}
+@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto}}
+
+.legend {margin:0;padding:4px 12px 8px;color:var(--muted);font-size:.78rem}
+
+.glass{display:flex;align-items:center;gap:.45rem;font-size:.78rem}.glass input{width:4rem}.viewtools{flex-wrap:wrap}
+.selectfield{max-width:100%;min-width:0}.selectfield select{min-width:0}

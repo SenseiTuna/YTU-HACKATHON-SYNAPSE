@@ -3,6 +3,7 @@ import { join } from 'node:path';
 import { gzipSync, gunzipSync } from 'node:zlib';
 import { layerSize } from '../src/systems/geometry.ts';
 import { expandLayer, sliceMagic } from '../src/systems/layerSlices.ts';
+import { compactMesh } from './mesh-streams.mjs';
 
 // An offline build can read local studies without network requests. Keep the web
 // and on-demand files independent, including their original URLs and checksums.
@@ -10,7 +11,7 @@ export async function offlineLayers(root='public/anatomy') {
   const slices=new Map(), studies=new Map(), output=new Map();
   for(const file of readdirSync(join(root,'study')).filter(f=>f.endsWith('.bin')).sort()){
     const id=file.slice(0,-4);
-    const data=gunzipSync(readFileSync(join(root,'study',file)));
+    const source=readFileSync(join(root,'study',file)), data=gunzipSync(source);
     let at=4+data.readUInt32LE(0);
     const parts=JSON.parse(data.subarray(4,at));
     studies.set(id,data);
@@ -22,13 +23,15 @@ export async function offlineLayers(root='public/anatomy') {
       at=end;
     }
     if(at!==data.length)throw Error('Invalid local study: '+file);
+    const compact=compactMesh(data,4+data.readUInt32LE(0),parts,source);
+    if(compact!==source)output.set('anatomy/study/'+file,compact);
   }
   for(const body of ['male','female']){
     const {parts}=JSON.parse(readFileSync(join(root,body,'index.json')));
     for(const [system,group] of Object.entries(Object.groupBy(parts,p=>p.system))){
       const file=body+'/'+system+'.bin';
       const source=readFileSync(join(root,file)), raw=gunzipSync(source);
-      const table=new Map(), blocks=[];
+      const table=new Map(), blocks=[], localParts=[];
       let offset=0,local=0;
       for(const part of group){
         const length=layerSize(part), bytes=raw.subarray(offset,offset+length);
@@ -40,22 +43,28 @@ export async function offlineLayers(root='public/anatomy') {
         const spans=table.get(id), last=spans.at(-1);
         if(last && last[0]+last[2]===offset && last[1]+last[2]===start)last[2]+=length;
         else spans.push([offset,start,length]);
-        if(!shared){blocks.push(bytes);local+=length;}
+        if(!shared){blocks.push(bytes);localParts.push(part);local+=length;}
         offset+=length;
       }
       if(offset!==raw.length)throw Error('Invalid body layer: '+file);
-      if(local===raw.length)continue;
+      const path='anatomy/'+file;
+      if(local===raw.length){
+        const compact=compactMesh(raw,0,group,source);
+        if(compact!==source)output.set(path,compact);
+        continue;
+      }
       const json=Buffer.from(JSON.stringify([...table]));
       if(8+json.length+local===raw.length)continue;
       const prefix=Buffer.alloc(8);
       prefix.writeUInt32LE(sliceMagic,0);
       prefix.writeUInt32LE(json.length,4);
-      const packed=gzipSync(Buffer.concat([prefix,json,...blocks]),{level:9});
+      const payload=Buffer.concat([prefix,json,...blocks]);
+      const packed=gzipSync(payload,{level:9});
       if(packed.length>=source.length)continue;
       const decoded=await expandLayer(Uint8Array.from(gunzipSync(packed)).buffer,raw.length,
         async id=>studies.get(id));
       if(!raw.equals(new Uint8Array(decoded)))throw Error('Changed anatomy data: '+file);
-      output.set('anatomy/'+file,packed);
+      output.set(path,compactMesh(payload,8+json.length,localParts,packed));
     }
   }
   return output;

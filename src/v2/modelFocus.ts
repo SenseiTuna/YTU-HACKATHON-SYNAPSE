@@ -1,4 +1,10 @@
 export const modelFocus: Readonly<Record<string, { label: string; params?: Readonly<Record<string, string>> }>> = {
+  'acute-appendicitis': { label: 'Apendiks lümeninde tıkanma ve duvarda ödem' },
+  'stress-urinary-incontinence': { label: 'Öksürürken mesane boynu ve üretra desteği' },
+  'acute-kidney-injury': { label: 'Böbrek kan akımı ve glomerüler filtrasyon' },
+  'tension-type-headache': { label: 'Gerilim tipi baş ağrısında iki taraflı basınç hissi' },
+  'migraine-with-aura': { label: 'Sağ görme korteksi ve sol görme alanı' },
+  'carpal-tunnel-syndrome': { label: 'Karpal tünelde median sinir basısı' },
   'orthostatic-hypotension': { label: 'Ayağa kalkarken kalbe venöz dönüş ve beyin kan akımı' },
   'bicuspid-aortic-valve': { label: 'Aort kapağında iki ve üç yaprakçığın hareketi' },
   'common-cold': { label: 'Burun boşluğu ve nazofarenks mukozası' },

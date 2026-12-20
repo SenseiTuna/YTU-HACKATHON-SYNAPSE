@@ -1,0 +1,63 @@
+import { test, expect, type FrameLocator } from '@playwright/test';
+
+const cases = [
+  ['acute-appendicitis', 'intestines', true],
+  ['stress-urinary-incontinence', 'pelvic-floor', true],
+  ['acute-kidney-injury', 'kidneys', true],
+  ['tension-type-headache', 'brain', false],
+  ['migraine-with-aura', 'brain', true],
+  ['carpal-tunnel-syndrome', 'wrist', false],
+] as const;
+
+async function position(frame: FrameLocator) {
+  return frame.locator('#timeline, #case-phase').evaluate((input: HTMLInputElement) =>
+    input.valueAsNumber / Number(input.max));
+}
+
+for (const [id, organ, reference] of cases) {
+  test(id + ' plays the full timeline, reopens in reduced motion and has a recording', async ({page, isMobile}) => {
+    test.setTimeout(100_000);
+    const errors:string[]=[];
+    page.on('pageerror',e=>errors.push(e.message));
+    await page.emulateMedia({reducedMotion:'no-preference'});
+    await page.goto((isMobile?'./en/':'./')+'#atlas/organ/'+organ+'/'+id);
+    await expect(page.locator('.clinical-reading dd')).toHaveCount(5);
+    await expect(page.locator('.case-reference-toggle')).toHaveCount(reference?1:0);
+    const host=page.locator('iframe.case-model-frame');
+    await expect(host).toHaveAttribute('src',new RegExp('models/'+id+'/index[.]html[?]inline=1'));
+    const frame=host.contentFrame();
+    const play=frame.locator('#play');
+    const html=frame.locator('html');
+    const lang=isMobile?'en':'tr';
+    await expect(html).toHaveAttribute('lang',lang);
+    await expect(frame.locator('canvas:visible').first()).toBeVisible();
+    await expect.poll(()=>html.evaluate(n=>n.scrollWidth-n.clientWidth)).toBeLessThanOrEqual(1);
+    await expect.poll(()=>position(frame)).toBeGreaterThan(0);
+    await expect(play).toHaveText(isMobile?'Pause':'Duraklat');
+    await play.click();
+    const paused=await position(frame);
+    await page.waitForTimeout(250);
+    expect(await position(frame)).toBe(paused);
+    // No seeking or synthetic clock. This catches a stall anywhere, even mid-scene.
+    await play.click();
+    await expect.poll(()=>position(frame),{timeout:55_000,intervals:[500,1000]}).toBe(1);
+    await expect(play).toHaveText(isMobile?'Play':'Oynat');
+    await page.locator('.case-tools button').last().click();
+    await expect(host).toHaveCount(0);
+    const clip=page.locator('video.case-model-video');
+    await expect(clip).toHaveJSProperty('muted',true);
+    await clip.evaluate((v:HTMLVideoElement)=>v.play());
+    await expect.poll(()=>clip.evaluate((v:HTMLVideoElement)=>v.currentTime)).toBeGreaterThan(0);
+    await page.emulateMedia({reducedMotion:'reduce'});
+    await page.locator('.language-toggle').click();
+    await expect(html).toHaveAttribute('lang',isMobile?'tr':'en');
+    await expect(play).toHaveText(isMobile?'Oynat':'Play');
+    expect(await position(frame)).toBe(0);
+    await frame.locator('#timeline, #case-phase').evaluate((input: HTMLInputElement)=>{
+      input.valueAsNumber=Number(input.max)*0.48;
+      input.dispatchEvent(new Event('input',{bubbles:true}));
+    });
+    await expect.poll(()=>position(frame)).toBeCloseTo(.48,3);
+    expect(errors).toEqual([]);
+  });
+}

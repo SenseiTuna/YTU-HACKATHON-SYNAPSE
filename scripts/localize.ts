@@ -85,7 +85,7 @@ export function englishAssets(translations: Translations): Plugin {
       const path = file.replaceAll('\\', '/');
       if (!path.includes('/src/') || path.includes('/node_modules/') || path.endsWith('/caseMatching.ts')) return;
       // These players own both dictionaries and let the user switch in place.
-      if (/\/src\/models\/(?:knee-osteoarthritis|bicuspid-aortic-valve|common-cold|slow-transit-constipation)\//.test(path)
+      if (/\/src\/models\/(?:knee-osteoarthritis|bicuspid-aortic-valve|common-cold|slow-transit-constipation|acute-appendicitis|carpal-tunnel-syndrome|pairedSpecimens)\//.test(path)
         || path.endsWith('/src/models/dental-caries/viewer.ts')) return;
       return translateSource(file, source, translations);
     },

@@ -45,6 +45,8 @@ export const caseReferences:Partial<Record<string, CaseReference>> = {
   'rotator-cuff-tear':{region:'shoulder'}, 'lateral-elbow-tendinopathy':{region:'elbow'},
   'axial-myopia':{region:'eye-female'}, 'age-related-cataract':{region:'eye-female',mesh:'HRAF0033'},
   'acute-bronchitis':{region:'airways-male'}, 'acute-appendicitis':{region:'bowel-female',mesh:'HRAF0520'},
+  'stress-urinary-incontinence':{region:'urinary',mesh:'HRAF0610'},
+  'migraine-with-aura':{region:'brain-female',mesh:'HRAF0292'},
   'acute-kidney-injury':kidney(), 'slow-transit-constipation':{region:'bowel-female'},
   'colorectal-adenocarcinoma':{region:'bowel-female'}, 'bicuspid-aortic-valve':heart('HRAF0625'),
   'primary-dysmenorrhea':{region:'pelvis-female',mesh:'HRAF0435'},

@@ -1,0 +1,40 @@
+/* Hallmark · Vitruvian · pelvis workbench · signature: bladder neck moving against its pelvic support */
+/* Critique: the fixed pubis gives both views one reference point. */
+:root{color-scheme:dark;--bg:#080f17;--surface:#101d27;--line:#33434c;--text:#e2efeb;--muted:#acbfbe;--accent:#a6f0cd;--ink:#0e211d;--clear:transparent;--face:Inter,"Segoe UI",sans-serif;--display:Georgia,serif}
+*{box-sizing:border-box}html,body{margin:0;overflow-x:clip}body{background:var(--bg);color:var(--text);font:16px/1.35 var(--face)}main{max-width:1100px;margin:auto;padding:16px clamp(12px,3vw,40px)}header,.transport,.options,.row{display:flex;align-items:center;gap:12px}header{justify-content:space-between;margin-bottom:12px}h1{font:normal clamp(26px,4vw,44px)/1.05 var(--display);margin:0;min-width:0;text-wrap:balance;overflow-wrap:break-word}button,select,input{font:inherit;accent-color:var(--accent)}button,select{color:var(--text);background:var(--surface);border:1px solid var(--line);border-radius:6px;padding:8px 12px;min-height:36px;cursor:pointer}button:hover,select:hover{border-color:var(--accent)}:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.scene{position:relative;isolation:isolate;height:clamp(200px,54dvh,620px);border-bottom:1px solid var(--line);overflow:clip}canvas{display:block;width:100%;height:100%;touch-action:none;cursor:grab}canvas:active{cursor:grabbing}.leader{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;fill:var(--accent);stroke:var(--accent)}.leader path{fill:none;stroke-width:1}#tag{position:absolute;padding:4px 8px;font-size:13px;color:var(--text);background:var(--bg);border:1px solid var(--line);border-radius:4px;pointer-events:none}.panel{display:grid;gap:12px;padding-top:12px}.field{display:flex;align-items:center;gap:8px}.field>span,.options,#hint,output{font-size:13px;color:var(--muted)}.phases{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px}.phases button{background:var(--clear);border:0;border-top:2px solid var(--line);border-radius:0;text-align:left}.phases button[aria-current=true]{border-color:var(--accent);color:var(--accent)}#play{background:var(--accent);color:var(--ink);min-width:90px}#timeline{flex:1;min-width:36px}output{font-variant-numeric:tabular-nums;white-space:nowrap}.options{flex-wrap:wrap}.options label{display:flex;align-items:center;gap:4px}.options input[type=range]{width:64px}#hint{margin:0}body.blind main{max-width:none;padding:0}body.blind .scene{height:100dvh;border:0}body.blind header,body.blind .panel,body.blind .leader,body.blind #tag{display:none}.inline header{display:none}.inline main{padding-top:0}.inline .scene{height:clamp(150px,55dvh,700px)}
+@media(max-width:600px){main{padding:12px}.scene{height:clamp(185px,44dvh,360px)}.panel{gap:8px}.row{align-items:end;gap:8px}.field{display:grid;gap:4px;min-width:0}.field select{max-width:100%;font-size:14px}.phases button{font-size:13px;padding:8px 4px}.transport,.options{gap:8px}#play{min-width:70px}button{font-size:14px}#hint{font-size:12px}.inline .scene{height:clamp(145px,46dvh,360px)}}@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto}}
+
+button:disabled,select:disabled{background:var(--surface);color:var(--muted);border-style:dashed;cursor:not-allowed}
+
+.inline header{display:flex;justify-content:flex-end;margin:0}.inline header h1{display:none}.inline .scene{height:auto;aspect-ratio:2.2}.inline main{padding:4px 8px}.inline header button{min-height:32px}@media(max-width:600px){.inline .scene{aspect-ratio:1.6}}
+.panel{grid-template-columns:minmax(0,1fr)}.row,.field,.transport{min-width:0}@media(max-width:600px){.row{display:grid;grid-template-columns:minmax(0,.95fr) minmax(0,1.05fr)}.field select{width:100%;min-width:0}}
+
+#views{position:relative;touch-action:none}#views.paired{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px}#reference{position:relative;border-bottom:1px solid var(--line)}#reference canvas{position:absolute;inset:0}.inline .paired .scene{aspect-ratio:1.05}.inline .paired{min-height:160px}
+@media(max-width:600px){.paired .scene{height:38dvh}.inline .paired .scene{aspect-ratio:.78;height:auto}}
+.question{margin:0 0 8px;color:var(--muted)}.blind .question,.inline .question{display:none}#tag{max-width:calc(100% - 12px)}
+#pairTitles:not([hidden]){display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px;font-size:13px;color:var(--muted);margin:4px 0}
+@media(max-width:600px){.row{grid-template-columns:minmax(0,1fr);gap:4px}.field{grid-template-columns:64px minmax(0,1fr);align-items:center}.phases button{min-height:44px}.field select{font-size:14px}}
+@media(max-width:385px) {
+  .field select {font-size:13px;padding-inline:4px}
+  .phases {grid-template-columns:repeat(2,minmax(0,1fr))}
+  .transport {flex-wrap:wrap}
+  #timeline {order:1;flex-basis:100%;min-height:28px}
+  #time {margin-left:auto}
+}
+
+/* Reserve a row for annotations so the two canvases always use the same scale. */
+#views { container-type:inline-size; --tag-height:0px }
+#views.labeled { --tag-height:36px }
+#tag { line-height:1.15; padding:3px 5px }
+@container (width < 604px) {
+  .paired :is(.scene,#reference) { --tag-height:0px }
+  .labeled.paired :is(.scene,#reference) { --tag-height:52px }
+  .paired #tag { font-size:12px; padding:2px 4px }
+}
+#views :is(#pelvis,#comparison) { position:absolute; top:var(--tag-height); height:calc(100% - var(--tag-height)) }
+.inline .scene { min-height:210px }
+@media(max-width:600px){
+  .inline .scene { aspect-ratio:1.24 }
+  .inline .paired .scene { aspect-ratio:.65; min-height:220px }
+}

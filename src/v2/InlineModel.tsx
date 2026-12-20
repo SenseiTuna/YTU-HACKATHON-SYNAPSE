@@ -40,6 +40,12 @@ import coldClip from '../../teslim/common-cold/sessiz.webm?url';
 import apneaClip from '../../deliverables/obstructive-sleep-apnea/silent.webm?url';
 import bronchitisClip from '../../deliverables/acute-bronchitis/silent.webm?url';
 import transitClip from '../../teslim/slow-transit-constipation/sessiz.webm?url';
+import appendixClip from '../../models/acute-appendicitis/media/silent.mp4?url';
+import urethralSupportClip from '../../artifacts/stress-urinary-incontinence/blind-comparison.webm?url';
+import renalPerfusionClip from '../../deliverables/acute-kidney-injury/sessiz.webm?url';
+import tensionHeadacheClip from '../../deliverables/tension-type-headache/sessiz.webm?url';
+import visualAuraClip from '../../artifacts/migraine-with-aura/sessiz.webm?url';
+import wristClip from '../../models/carpal-tunnel-syndrome/media/silent.mp4?url';
 
 declare const __MODEL_PAGES__: Partial<Record<string, string>>;
 
@@ -50,6 +56,12 @@ const recordings: Partial<Record<string, string>> = {
   'obstructive-sleep-apnea': apneaClip,
   'acute-bronchitis': bronchitisClip,
   'slow-transit-constipation': transitClip,
+  'acute-appendicitis': appendixClip,
+  'stress-urinary-incontinence': urethralSupportClip,
+  'acute-kidney-injury': renalPerfusionClip,
+  'tension-type-headache': tensionHeadacheClip,
+  'migraine-with-aura': visualAuraClip,
+  'carpal-tunnel-syndrome': wristClip,
   'type-2-diabetes': diabetesClip, 'knee-osteoarthritis': kneeClip, 'dental-caries': cariesClip,
   'iron-deficiency-anemia': ironClip, 'axial-myopia': myopiaClip, 'primary-hypercholesterolemia': ldlClip,
   mitral: mitralClip, aortic: aorticClip, coronary: coronaryClip, infarction: infarctionClip,
@@ -93,6 +105,8 @@ const openingViews: Partial<Record<string, string>> = {
   arrhythmia: '&view=both', hypertension: '&view=section', congenital: '&view=septum',
   infarction: '&frame=0.603',
   'orthostatic-hypotension': '&mode=pair',
+  'stress-urinary-incontinence': '&mode=pair',
+  'migraine-with-aura': '&mode=pair',
 };
 
 function ModelFrame({ src, title, organModel, frameRef }: { src: string; title: string; organModel: boolean; frameRef?: Ref<HTMLIFrameElement> }) {

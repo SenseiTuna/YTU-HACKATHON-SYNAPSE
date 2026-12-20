@@ -4,7 +4,7 @@
 
 ## Şu anda
 
-**46 yeni vakadan 12’si teknik kabulü geçti.** [İlk altı modeli](denetim/ILK-ALTI.md) ve [ikinci grubu](denetim/IKINCI-GRUP.md) önizlemede açabilirsin. Sırada M13 akut apandisit var. M13–M24 için ayrı model dalları, M25–M46 için üretim dosyaları var. 46 vakanın klinik metinleri katalogda yer alıyor. Klinik değerlendirme ile ticari yayın için ayrı görevler var.
+**46 yeni vakadan 18’i teknik kabulü geçti.** [İlk altı modeli](denetim/ILK-ALTI.md), [ikinci grubu](denetim/IKINCI-GRUP.md) ve [üçüncü grubu](denetim/UCUNCU-GRUP.md) önizlemede açabilirsin. Sırada P11 paket kontrolü ve M19 osteoporoz var. M19–M24 için ayrı model dalları, M25–M46 için üretim dosyaları var. 46 vakanın klinik metinleri katalogda yer alıyor. Klinik değerlendirme ile ticari yayın için ayrı görevler var.
 
 ### Nasıl güncellenir?
 İşe başlarken `Sırada` durumunu `Çalışılıyor` yap. İncelemeye gönderdiğinde `Kontrolde` yaz. Sonuç olumsuzsa `Düzeltilecek` durumuna al ve sorunu aynı satıra ekle. Kabul şartları sağlandığında kutuyu `[x]` olarak işaretle, durumu `Bitti` yap ve kanıt bağlantısını ekle. Yeni sohbette ilk olarak açık kalan görevi oku.
@@ -13,10 +13,10 @@ Markdown satırını düzenleyebilir veya proje kökünden aşağıdaki komutlar
 
 ```sh
 npm run gorev
-npm run gorev -- M13 Çalışılıyor
-npm run gorev -- M13 Kontrolde
-npm run gorev -- M13 Düzeltilecek "Telefon ekranında son evrenin etiketi görünmüyor"
-npm run gorev -- M13 Bitti "Kabul raporunun bağlantısı"
+npm run gorev -- M19 Çalışılıyor
+npm run gorev -- M19 Kontrolde
+npm run gorev -- M19 Düzeltilecek "Telefon ekranında son evrenin etiketi görünmüyor"
+npm run gorev -- M19 Bitti "Kabul raporunun bağlantısı"
 ```
 
 | Atama | Sorumluluk |
@@ -39,8 +39,9 @@ A, B ve C sonraki gruplar için planlanan iş dağılımını da gösterir. Gör
 - [x] **P06 · Bitti** · Entegrasyon · İlk altı vakayı iki dilde telefonda ve masaüstünde test et. Önizlemede tekrar aç. · Kayıt — [Kabul raporu](denetim/ILK-ALTI.md)
 - [x] **P07 · Bitti** · Entegrasyon · Paketlerdeki kaynak ve izin metinlerini doğrula, [lisans incelemesini](LISANSLAR.md) tamamla. · Kayıt — [Dağıtılan metinler](../public/model-notices.txt)
 - [x] **P08 · Bitti** · Entegrasyon · İkinci grubu eklerken tekrar eden geometri ve kodu azalt. Kayıt kalitesini ve 110 MB sınırını denetle. · Kayıt — [Paket ölçümleri](denetim/IKINCI-GRUP.md)
-- [ ] **P09 · Çalışılıyor** · Entegrasyon · M07–M24 model dallarındaki sahneleri ve lisansları doğrula, atlasla birleştir. M07–M12 tamamlandı. M13–M24 sırada.
+- [ ] **P09 · Çalışılıyor** · Entegrasyon · M07–M24 model dallarındaki sahneleri ve lisansları doğrula, atlasla birleştir. M07–M18 tamamlandı. M19–M24 sırada.
 - [ ] **P10 · Sırada** · A, B, C · M25–M46 için önce [ortak anatomiyi](ANATOMI-URETIMI.md) kontrol et. Eksik parçaları ayrı oluştur, vaka değişikliklerini ayrı katmanda uygula.
+- [ ] **P11 · Sırada** · Entegrasyon · M19–M24 öncesinde paket boyutunu kontrol et. Tam pakette 110 MB sınırına yaklaşık 0,7 MB kaldı. Önce katalog ve ortak görüntü dosyalarını ölç. Yeni paketi açarak özgün geometri, kayıt kalitesi ve dokunmatik oynatmayı tekrar denetle.
 
 ## Vaka kabulü
 
@@ -70,12 +71,12 @@ A, B ve C sonraki gruplar için planlanan iş dağılımını da gösterir. Gör
 
 ### 3. grup · Sindirim, idrar yolları ve sinirler
 
-- [ ] **M13 · Sırada** · B · [Akut apandisit](promptlar/sindirim/acute-appendicitis.md) · Model dalı `codex/model-acute-appendicitis` · `e9102da`
-- [ ] **M14 · Sırada** · C · [Stres tipi idrar kaçırma](promptlar/uriner/stress-urinary-incontinence.md) · Model dalı `codex/model-stress-urinary-incontinence` · `6878e8f`
-- [ ] **M15 · Sırada** · A · [Akut böbrek hasarı · perfüzyon azalması](promptlar/uriner/acute-kidney-injury.md) · Model dalı `codex/model-acute-kidney-injury` · `0ebcb21`
-- [ ] **M16 · Sırada** · C · [Gerilim tipi baş ağrısı](promptlar/sinir/tension-type-headache.md) · Model dalı `codex/model-tension-type-headache` · `d9bffd6`
-- [ ] **M17 · Sırada** · A · [Migren · tipik görsel aura](promptlar/sinir/migraine-with-aura.md) · Model dalı `codex/model-migraine-with-aura` · `bfe2bae`
-- [ ] **M18 · Sırada** · A · [Karpal tünel sendromu](promptlar/sinir/carpal-tunnel-syndrome.md) · Model dalı `codex/model-carpal-tunnel-syndrome` · `a068f34`
+- [x] **M13 · Bitti** · B · [Akut apandisit](promptlar/sindirim/acute-appendicitis.md) · Model dalı `codex/model-acute-appendicitis` · `e9102da` · Kayıt — [Canlı model](https://senseituna.github.io/YTU-HACKATHON-SYNAPSE/anatomi-onizleme/?v=fa753b4#atlas/organ/intestines/acute-appendicitis)
+- [x] **M14 · Bitti** · C · [Stres tipi idrar kaçırma](promptlar/uriner/stress-urinary-incontinence.md) · Model dalı `codex/model-stress-urinary-incontinence` · `6878e8f` · Kayıt — [Canlı model](https://senseituna.github.io/YTU-HACKATHON-SYNAPSE/anatomi-onizleme/?v=fa753b4#atlas/organ/pelvic-floor/stress-urinary-incontinence)
+- [x] **M15 · Bitti** · A · [Akut böbrek hasarı · perfüzyon azalması](promptlar/uriner/acute-kidney-injury.md) · Model dalı `codex/model-acute-kidney-injury` · `0ebcb21` · Kayıt — [Canlı model](https://senseituna.github.io/YTU-HACKATHON-SYNAPSE/anatomi-onizleme/?v=fa753b4#atlas/organ/kidneys/acute-kidney-injury)
+- [x] **M16 · Bitti** · C · [Gerilim tipi baş ağrısı](promptlar/sinir/tension-type-headache.md) · Model dalı `codex/model-tension-type-headache` · `d9bffd6` · Kayıt — [Canlı model](https://senseituna.github.io/YTU-HACKATHON-SYNAPSE/anatomi-onizleme/?v=fa753b4#atlas/organ/brain/tension-type-headache)
+- [x] **M17 · Bitti** · A · [Migren · tipik görsel aura](promptlar/sinir/migraine-with-aura.md) · Model dalı `codex/model-migraine-with-aura` · `bfe2bae` · Kayıt — [Canlı model](https://senseituna.github.io/YTU-HACKATHON-SYNAPSE/anatomi-onizleme/?v=fa753b4#atlas/organ/brain/migraine-with-aura)
+- [x] **M18 · Bitti** · A · [Karpal tünel sendromu](promptlar/sinir/carpal-tunnel-syndrome.md) · Model dalı `codex/model-carpal-tunnel-syndrome` · `a068f34` · Kayıt — [Canlı model](https://senseituna.github.io/YTU-HACKATHON-SYNAPSE/anatomi-onizleme/?v=fa753b4#atlas/organ/wrist/carpal-tunnel-syndrome)
 
 ### 4. grup · Hareket ve deri
 

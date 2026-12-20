@@ -8,9 +8,9 @@ Node.js 24 ile proje kökünde `npm ci` çalıştır. Testlerde Chrome veya Play
 
 | Komut | Hedef | Boyut | İçerik |
 |---|---|---:|---|
-| `npm run build:site` | `dist/` | 116,9 MB | Türkçe ve İngilizce arayüzler aynı geometri, görsel, video ve yazı tipi dosyalarını paylaşır. |
-| `npm run build:portable` | `dist-app/` | 31,1 MB | Her iki vücudun genel görünümü, bölge çalışmaları, sınamalar ve etkileşimli vaka modelleri yereldir. Ayrıntılı sistemler ve sessiz kayıtlar gerektiğinde indirilir. |
-| `npm run build:portable:offline` | `dist-app/` | 108,1 MB | Tüm 3B katmanlar ve sessiz kayıtlar pakettedir. |
+| `npm run build:site` | `dist/` | 120,9 MB | Türkçe ve İngilizce arayüzler aynı geometri, görsel, video ve yazı tipi dosyalarını paylaşır. |
+| `npm run build:portable` | `dist-app/` | 31,4 MB | Her iki vücudun genel görünümü, bölge çalışmaları, sınamalar ve etkileşimli vaka modelleri yereldir. Ayrıntılı sistemler ve sessiz kayıtlar gerektiğinde indirilir. |
+| `npm run build:portable:offline` | `dist-app/` | 109,3 MB | Tüm 3B katmanlar ve sessiz kayıtlar pakettedir. |
 
 Taşınabilir derlemeler aynı klasöre yazılır. Son çalıştırılan komut hangi sürümün orada kalacağını belirler. Her derlemeden sonra `npm run test:portable` çalıştır. Kontrol, hafif pakette 32 MB, tam pakette 110 MB sınırı aşılırsa veya hafif pakete bir video kopyalanırsa durur. Yeni içerik eklerken boyut artışını incele.
 
@@ -19,6 +19,8 @@ Taşınabilir derlemeler aynı klasöre yazılır. Son çalıştırılan komut h
 [İlk altı vaka](ILK-ALTI.md) eklenince hafif paket 31,2 MB’tan 31,5 MB’a, tam çevrimdışı paket 105,2 MB’tan 109,3 MB’a çıktı. Altı sessiz kaydın toplamı 3,75 MB. Aşağıdaki süre ölçümleri 16c4518 sürümüne aittir.
 
 [İkinci grupta](IKINCI-GRUP.md) altı kayıt 7,29 MB yer kaplıyor. Hafif pakette iki dilde aynı içeriğe sahip, bağımsız kitaplık dosyaları ortak kullanılıyor. Tam çevrimdışı pakette ayrıca 25 katman, yerel bölge dosyalarında bulunan yüzeyleri tekrar kullanıyor. Üretim betiği bu katmanların açılmış verisini kaynakla bayt bayt karşılaştırıyor. Kazanç 8.083.480 bayt. Tam paketi taşırken `dist-app/` dizinini bir bütün olarak kopyala. Bölge dosyalarının silinmesi bunlara bağlı gövde katmanlarının açılmasını engeller.
+
+[Üçüncü grupta](UCUNCU-GRUP.md) altı kayıt toplam 3,70 MB. Tam pakette geometri verileri artık sıkıştırmadan önce konum, yüzey normali, gölgeleme ve üçgen indislerine göre gruplanabiliyor. [Paketleyici](../../scripts/mesh-streams.mjs) yalnızca daha küçük çıkan ve açıldığında kaynakla birebir eşleşen dosyalara bu düzeni uyguluyor. 52 dosyada 2.835.753 bayt daha kazanıldı. Web ve hafif paketin geometri dosyaları aynı kaldı.
 
 ## Ayrıntı ve depolama
 
