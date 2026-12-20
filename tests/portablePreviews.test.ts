@@ -5,6 +5,7 @@ import { join } from 'node:path';
 import { gunzipSync } from 'node:zlib';
 import { portableLayers } from '../scripts/offline-layers.mjs';
 import { decodeBundle, readSpecimen } from '../src/systems/geometry.ts';
+import { predictedMagic, predictedTriangleMagic } from '../src/systems/meshStreams.ts';
 
 test('local previews load losslessly in streaming and embedded viewers without aliasing remote layers',async()=>{
   const packed=await portableLayers('hybrid');
@@ -18,6 +19,9 @@ test('local previews load losslessly in streaming and embedded viewers without a
   for(const path of paths) {
     const source=readFileSync(join('public',path)), raw=gunzipSync(source);
     const local=packed.get(path)??source;
+    // Startup previews intentionally skip the new shading prediction pass.
+    const magic=gunzipSync(local).readUInt32LE();
+    assert.ok(magic!==predictedMagic && magic!==predictedTriangleMagic,path);
     if(packed.has(path))assert.ok(local.length<source.length,path);
     saved+=source.length-local.length;
     const data=Uint8Array.from(local);

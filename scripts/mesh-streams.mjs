@@ -1,6 +1,9 @@
 import { gzipSync, gunzipSync } from 'node:zlib';
 import { MeshoptDecoder, MeshoptEncoder } from 'meshoptimizer';
-import { loadTriangleDecoder, restoreMesh, streamMagic, triangleMagic } from '../src/systems/meshStreams.ts';
+import {
+  loadTriangleDecoder, predictedMagic, predictedTriangleMagic, restoreMesh, streamMagic, triangleMagic,
+} from '../src/systems/meshStreams.ts';
+import { predictShading } from '../src/systems/meshPrediction.ts';
 
 const [decodeJS]=await Promise.all([loadTriangleDecoder(false),MeshoptEncoder.ready,MeshoptDecoder.ready]);
 
@@ -28,9 +31,50 @@ function encodeTriangles(raw,offset,width,m){
   return bytes;
 }
 
+// Estimate the cost of the signed residuals to choose between area and
+// uniform weighting. Only the final gzip size decides which layout to ship.
+function cost(bytes){
+  let bits=0;
+  for(let i=0;i<bytes.length;i++){
+    const x=bytes[i];
+    bits+=32-Math.clz32(Math.min(x,256-x));
+  }
+  return bits;
+}
+
+function predictedMesh(raw,prefix,parts,packed,triangles){
+  const first=12+8*parts.length;
+  const table=Buffer.alloc(7*parts.length);
+  const input=new DataView(raw.buffer,raw.byteOffset,raw.length);
+  const scales=new DataView(table.buffer,table.byteOffset,table.length);
+  const vertices=parts.reduce((total,p)=>total+p.vertexCount,0);
+  const start=first+prefix+6*vertices;
+  const normals=Buffer.alloc(4*vertices);
+  const sums=new Float64Array(parts.reduce((max,p)=>Math.max(max,7*p.vertexCount),0));
+  let offset=prefix,normal=0;
+  for(const [i,{vertexCount:n,indexCount:m,bounds}] of parts.entries()){
+    const size=[0,1,2].map(axis=>bounds[axis+3]-bounds[axis]);
+    const max=Math.max(...size);
+    if(!(max>0))return;
+    for(let axis=0;axis<3;axis++)table.writeUInt16LE(Math.round(65535*size[axis]/max),7*i+1+2*axis);
+    const area=normals.subarray(normal,normal+4*n), unit=Buffer.alloc(4*n);
+    predictShading(input,offset,n,m,scales,7*i+1,false,area,true,sums);
+    predictShading(input,offset,n,m,scales,7*i+1,true,unit,true,sums);
+    if(cost(unit)<cost(area)){
+      table[7*i]=1;
+      area.set(unit);
+    }
+    normal+=4*n;
+    offset+=10*n+m*(n>65535?4:2);
+  }
+  const indices=triangles?triangles.slice(1):[packed.subarray(start+normals.length)];
+  packed.writeUInt32LE(triangles?predictedTriangleMagic:predictedMagic);
+  return gzipSync(Buffer.concat([packed.subarray(0,first),table,packed.subarray(first,start),normals,...indices]),{level:9});
+}
+
 // Store low and high bytes separately, with differences along each axis.
 // Input indices are already delta-coded. The caller retains the smaller file.
-export function compactMesh(raw, prefix, parts, original){
+export function compactMesh(raw, prefix, parts, original, {predict=true}={}){
   if(!parts.length || original.length<4096)return original;
   const first=12+8*parts.length;
   const packed=Buffer.alloc(first+raw.length);
@@ -73,15 +117,20 @@ export function compactMesh(raw, prefix, parts, original){
   }
   if(offset!==raw.length)throw Error('Mismatched mesh metadata');
   let candidate=gzipSync(packed,{level:9});
+  let useTriangles=false;
   if(triangles){
     packed.writeUInt32LE(triangleMagic,0);
     const v2=gzipSync(Buffer.concat(triangles),{level:9});
-    if(v2.length<candidate.length)candidate=v2;
+    if(v2.length<candidate.length){candidate=v2;useTriangles=true;}
+    if(predict && parts.every(p=>p.vertexCount && p.bounds?.length===6)){
+      const predicted=predictedMesh(raw,prefix,parts,packed,useTriangles?triangles:null);
+      if(predicted && predicted.length<candidate.length)candidate=predicted;
+    }
   }
   if(candidate.length>=original.length)return original;
   const data=Uint8Array.from(gunzipSync(candidate)).buffer;
   const codecs=[MeshoptDecoder.decodeIndexBuffer];
-  if(new DataView(data).getUint32(0,true)===triangleMagic)codecs.push(decodeJS);
+  if(useTriangles)codecs.push(decodeJS);
   for(const decode of codecs){
     const restored=restoreMesh(data,decode);
     if(!raw.equals(new Uint8Array(restored)))throw Error('Mesh stream round trip failed');

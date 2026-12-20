@@ -1,7 +1,9 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import sharp from 'sharp';
-import {portableAssets,smallerStill} from '../scripts/portable-assets.mjs';
+import {readFile} from 'node:fs/promises';
+import {publicLinks} from '../scripts/package-assets.mjs';
+import {portableAssets,portablePosters,smallerStill} from '../scripts/portable-assets.mjs';
 
 test('shared code must have a complete identical import graph, including the React singleton',async()=>{
   const link=portableAssets();
@@ -32,4 +34,23 @@ test('a portable still must be smaller and identical in RGBA, with alpha origina
   const pixels=(buffer:Buffer)=>sharp(buffer).ensureAlpha().raw().toBuffer();
   assert.deepEqual(await pixels(replacement),await pixels(source));
   assert.equal(await smallerStill(await sharp(source).ensureAlpha().png().toBuffer()),undefined);
+});
+
+test('portable no-script and WebGL posters retain every RGBA value and use local links in both languages',async()=>{
+  const read=(name:string)=>readFile('public/'+name);
+  const replacements=await portablePosters(read);
+  assert.equal(replacements.size,5);
+  const pixels=(data:Buffer)=>sharp(data).ensureAlpha().raw().toBuffer({resolveWithObject:true});
+  for(const [name,{path,source}] of replacements){
+    const original=await read(name);
+    const a=await pixels(original),b=await pixels(source);
+    assert.ok(source.length<original.length && a.data.equals(b.data));
+    assert.deepEqual([a.info.width,a.info.height],[b.info.width,b.info.height]);
+    for(const english of [true,false]){
+      const images=new Set<string>();
+      const url=publicLinks('"./'+name+'"',english,'https://example.org/',images,replacements);
+      assert.equal(url,'"'+(english?'../':'./')+path+'"');
+      assert.ok(images.has(name));
+    }
+  }
 });

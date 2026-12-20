@@ -184,6 +184,39 @@ try {
   assert.ok((await page.locator('.case-model-video').evaluate(v=>v.currentSrc)).startsWith((offline?root:remoteBase)+'assets/'));
   assert.equal(clipRequests>0,!offline);
   assert.ok(models.has('/anatomy/study/knee.bin') && models.has('/anatomy/female/cardiac.bin'));
+  if(offline){
+    // Exercise a large real layer. Distinguish a result posted by a worker
+    // from a silent main-thread fallback. Then emulate a restrictive WebView.
+    await page.addInitScript(()=>{
+      window.geometryMessages=[];
+      const NativeWorker=window.Worker;
+      window.Worker=class extends NativeWorker {
+        constructor(url,opts){
+          if(opts?.name==='vitruvian-geometry' && location.search==='?no-worker'){
+            window.geometryMessages.push('blocked');
+            throw new DOMException('Workers disabled','SecurityError');
+          }
+          super(url,opts);
+          if(opts?.name==='vitruvian-geometry'){
+            this.addEventListener('message',e=>window.geometryMessages.push(e.data?.byteLength||0));
+          }
+        }
+      };
+    });
+    for(const blocked of [false,true]){
+      await page.goto('./'+(blocked?'?no-worker':'?worker')+'#anatomi?model=male&layers=muscular');
+      await page.locator('.an-row[data-system="muscular"][data-on="true"]').waitFor({state:'attached'});
+      await page.locator('.an-work:not([data-quality="loading"])').waitFor();
+      const detail=page.locator('.an-detail-load');
+      if(await detail.isVisible())await detail.tap();
+      await page.locator('.an-work[data-quality="ready"]').waitFor({timeout:30000});
+      const messages=await page.evaluate(()=>window.geometryMessages);
+      if(blocked)assert.deepEqual(messages,['blocked']);
+      else assert.ok(messages.some(n=>n>1024*1024),'Large layer should decode off the UI thread');
+      await frame(blocked?'muscle-without-worker':'muscle-worker');
+      console.log('Layer decode',messages);
+    }
+  }
   assert.deepEqual(errors,[]);
   console.log('Verified '+(offline?'offline media':'on-demand video and layer requests with local fixtures')+
     ', touch gestures, one anatomy tree, both languages and the fallback decoder.');

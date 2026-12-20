@@ -1,6 +1,21 @@
 import type { Part } from './catalog.ts';
 import { expandLayer } from './layerSlices.ts';
-import { restorePortableMesh } from './meshStreams.ts';
+import { predictedMagic, predictedTriangleMagic, restorePortableMesh } from './meshStreams.ts';
+
+declare const __PACKED_CATALOGS__:boolean;
+async function decodeMesh(data:ArrayBuffer,signal:AbortSignal) {
+  if(typeof __PACKED_CATALOGS__!=='undefined' && __PACKED_CATALOGS__ &&
+      typeof Worker!=='undefined' && data.byteLength>=1024*1024) {
+    const magic=new DataView(data).getUint32(0,true);
+    if(magic===predictedMagic || magic===predictedTriangleMagic){
+      const {backgroundMesh}=await import('./backgroundMesh.ts');
+      const result=await backgroundMesh(data,signal);
+      if(result)return result;
+      if(signal.aborted)throw new DOMException('Aborted','AbortError');
+    }
+  }
+  return restorePortableMesh(data,signal);
+}
 
 export const previewLayers = ['skeletal','borrowed','cardiac','respiratory'];
 
@@ -64,7 +79,7 @@ export async function decodeBundle(response:Response, signal:AbortSignal, receiv
     const stream = input.pipeThrough(new DecompressionStream('gzip'));
     const data = await new Response(stream).arrayBuffer();
     if (signal.aborted) throw new DOMException('Aborted','AbortError');
-    return restorePortableMesh(data,signal);
+    return decodeMesh(data,signal);
   }
   // Some embedded browsers have fetch but no streaming gzip decoder.
   const [{gunzipSync}, compressed] = await Promise.all([
@@ -72,7 +87,7 @@ export async function decodeBundle(response:Response, signal:AbortSignal, receiv
   ]);
   if (signal.aborted) throw new DOMException('Aborted','AbortError');
   const bytes=gunzipSync(new Uint8Array(compressed));
-  return restorePortableMesh(bytes.buffer.slice(bytes.byteOffset,bytes.byteOffset+bytes.byteLength) as ArrayBuffer,signal);
+  return decodeMesh(bytes.buffer.slice(bytes.byteOffset,bytes.byteOffset+bytes.byteLength) as ArrayBuffer,signal);
 }
 
 export async function loadLayer(url: string, parts: Part[], signal: AbortSignal) {

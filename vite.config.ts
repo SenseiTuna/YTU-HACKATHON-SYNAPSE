@@ -29,6 +29,7 @@ Object.assign(englishSourceTitles, {
 export default defineConfig(({ mode }) => ({
   plugins: [...(mode === 'english' ? [englishAssets(translations)] : []), react(), anatomyPreload(mode==='english',modelPages)],
   base: './',
+  worker: { format: 'es' },
   server: { proxy: { '/api/assistant': 'http://127.0.0.1:8787' } },
   define: { __STUDY_BUNDLES__: JSON.stringify(bundles), __MODEL_PAGES__: JSON.stringify(modelPages), __VITRUVIAN_ENGLISH__: JSON.stringify(mode === 'english'),
     __ANATOMY_REMOTE__: JSON.stringify(process.env.VITRUVIAN_REMOTE_ANATOMY || ''),

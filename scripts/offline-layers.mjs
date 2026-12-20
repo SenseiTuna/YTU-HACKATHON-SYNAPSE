@@ -17,7 +17,8 @@ export async function portableLayers(mode,root='public/anatomy') {
     const source=readFileSync(join(root,file)), raw=gunzipSync(source);
     const prefix=4+raw.readUInt32LE(0);
     const parts=JSON.parse(raw.subarray(4,prefix));
-    const compact=compactMesh(raw,prefix,parts,source);
+    // These appear during startup. Preserve the faster VMS1/2 decoding path.
+    const compact=compactMesh(raw,prefix,parts,source,{predict:false});
     if(compact!==source)output.set('anatomy/'+file,compact);
   }
   return output;

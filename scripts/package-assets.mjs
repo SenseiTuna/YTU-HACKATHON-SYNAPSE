@@ -22,13 +22,13 @@ export function mediaBase(value=defaultBase) {
 // Public URLs in standalone scenes and the inline player are document-relative.
 // The DVT directory is used to construct two video links. The other computed
 // directory URLs name local WebGL fallback images.
-export function publicLinks(code,english,remote,images) {
+export function publicLinks(code,english,remote,images,posters) {
   return code.replace(/(["'])(\.\/(?:evidence|models)\/[\w./-]+)\1/g,(match,quote,original)=>{
     const path=original.slice(2);
     const clip=video.test(path)||path==='models/dvt/media/';
     if(!clip && !path.endsWith('/') && !path.endsWith('.png'))return match;
     if(!clip)images.add(path);
-    const href=clip && remote ? new URL(path,remote).href : (english?'../':'./')+path;
+    const href=clip && remote ? new URL(path,remote).href : (english?'../':'./')+(posters?.get(path)?.path??path);
     return quote+href+quote;
   });
 }
@@ -52,14 +52,16 @@ export async function packageAssets({outDir,mode}){
   const hybrid=mode==='hybrid';
   const remote=hybrid?mediaBase(process.env.VITRUVIAN_MEDIA_BASE):'';
   const images=new Set(), originals=new Map();
-  const optimize=mode==='web'?null:(await import('./portable-assets.mjs')).portableAssets();
+  const portable=mode==='web'?null:await import('./portable-assets.mjs');
+  const optimize=portable?.portableAssets();
+  const posters=await portable?.portablePosters(path=>readFile(join('public',path)));
   const previous=process.env.VITRUVIAN_REMOTE_ANATOMY;
   if(remote)process.env.VITRUVIAN_REMOTE_ANATOMY=new URL('anatomy/',remote).href;
   else delete process.env.VITRUVIAN_REMOTE_ANATOMY;
   try {
     for(const english of [false,true]){
       const localized=english?join(outDir,'en'):outDir;
-      const rewrite=code=>publicLinks(code,english,remote,images);
+      const rewrite=code=>publicLinks(code,english,remote,images,posters);
       await build({
         mode:english?'english':'production',
         define:{__PACKED_CATALOGS__:mode!=='web'},
@@ -79,6 +81,15 @@ export async function packageAssets({outDir,mode}){
         },
         plugins:[{
           name:'vitruvian-shared-assets',
+          outputOptions(options){
+            // Keep the lazy account module localized, share its language-neutral
+            // SDK using the same graph and byte checks as other portable chunks.
+            const base=options.manualChunks;
+            if(!portable||typeof base!=='function')return;
+            return {...options,manualChunks(id,api) {
+              return id.includes('/node_modules/@supabase/')?'supabase':base(id,api);
+            }};
+          },
           transform(code,id){
             if(!id.replaceAll('\\','/').includes('/src/')||!code.includes('./'))return;
             const changed=rewrite(code);
@@ -116,13 +127,15 @@ export async function packageAssets({outDir,mode}){
     const source=join(item.parentPath,item.name);
     const path=relative('public',source).replaceAll('\\','/');
     if(!keepPublic(path,hybrid,images))continue;
-    const dest=join(outDir,path);
+    const poster=posters?.get(path);
+    const dest=join(outDir,poster?.path??path);
     await mkdir(dirname(dest),{recursive:true});
     // Local app servers need not implement HTTP compression. The viewer uses
     // the same streaming decoder as the meshes, including its JS fallback.
     if(mode!=='web' && /^anatomy\/(male|female)\/index\.json$/.test(path)){
       await writeFile(join(dirname(dest),'catalog.bin'),gzipSync(await readFile(source),{level:9}));
     }
+    else if(poster)await writeFile(dest,poster.source);
     else if(compact.has(path))await writeFile(dest,compact.get(path));
     else await copyFile(source,dest);
     // Root-level icon, licences and downloadable examples are small and use

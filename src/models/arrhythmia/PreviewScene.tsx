@@ -74,7 +74,7 @@ export function PreviewScene(props: SceneProps) {
   const marker = useRef<HTMLSpanElement>(null);
   const frame = useRef<HTMLDivElement>(null);
   const fallback = <div className="static-view"><img alt="Önden açılmış dört kalp boşluğunun sabit görünümü"
-    src={'./models/arrhythmia/media/' + props.variant + '.png'} /><p>3B görünüm bu tarayıcıda açılamadı. <a href="./models/arrhythmia/media/walls.mp4">Sessiz kaydı izle</a></p></div>;
+    src={props.variant==='healthy' ? './models/arrhythmia/media/healthy.png' : './models/arrhythmia/media/affected.png'} /><p>3B görünüm bu tarayıcıda açılamadı. <a href="./models/arrhythmia/media/walls.mp4">Sessiz kaydı izle</a></p></div>;
   return <div className="scene" ref={frame} data-variant={props.variant}>
     <CanvasBoundary fallback={fallback}>
       <Canvas orthographic dpr={[1,1.5]} camera={{position:[0,0,30],near:.1,far:100}}

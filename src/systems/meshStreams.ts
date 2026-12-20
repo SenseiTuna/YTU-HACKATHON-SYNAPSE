@@ -1,7 +1,11 @@
 // Portable mesh files may group like values before gzip. This reversible
 // layout keeps the same coordinates, shading, index order and original header.
+import { predictShading } from './meshPrediction.ts';
+
 export const streamMagic=0x31534d56; // VMS1
 export const triangleMagic=0x32534d56; // VMS2
+export const predictedMagic=0x33534d56; // VMS3, planar indices
+export const predictedTriangleMagic=0x34534d56; // VMS4, meshopt indices
 type Decode=typeof import('meshoptimizer/meshopt_decoder.module.js').MeshoptDecoder.decodeIndexBuffer;
 declare const __PACKED_CATALOGS__:boolean;
 const portable=typeof __PACKED_CATALOGS__==='undefined'||__PACKED_CATALOGS__;
@@ -42,7 +46,8 @@ export async function loadTriangleDecoder(allowWasm=typeof WebAssembly!=='undefi
 
 let decoder:Promise<Decode>|undefined;
 export function restorePortableMesh(data:ArrayBuffer,signal?:AbortSignal){
-  if(portable && data.byteLength>=4 && new DataView(data).getUint32(0,true)===triangleMagic){
+  const magic=data.byteLength>=4?new DataView(data).getUint32(0,true):0;
+  if(portable && (magic===triangleMagic || magic===predictedTriangleMagic)){
     return (decoder??=loadTriangleDecoder()).then(decode=>{
       if(signal?.aborted)throw new DOMException('Aborted','AbortError');
       return restoreMesh(data,decode);
@@ -53,23 +58,32 @@ export function restorePortableMesh(data:ArrayBuffer,signal?:AbortSignal){
 
 export function restoreMesh(data:ArrayBuffer,decode?:Decode):ArrayBuffer {
   const header=new DataView(data);
-  const magic=data.byteLength>=4?header.getUint32(0,true):0, triangles=portable && magic===triangleMagic;
-  if(!triangles && magic!==streamMagic)return data;
+  const magic=data.byteLength>=4?header.getUint32(0,true):0;
+  const triangles=portable && (magic===triangleMagic || magic===predictedTriangleMagic);
+  const predicted=portable && (magic===predictedMagic || magic===predictedTriangleMagic);
+  if(!triangles && !predicted && magic!==streamMagic)return data;
   if(data.byteLength<12)throw Error('Truncated mesh streams');
   const prefix=header.getUint32(4,true), count=header.getUint32(8,true);
-  const first=12+8*count;
+  // VMS3/4 insert a weighting flag and three uint16 scales per part, after
+  // the usual table of counts. The original header and XYZ follow as before.
+  const table=12+8*count;
+  const first=table+(predicted?7*count:0);
   if(!count || first+prefix>data.byteLength)throw Error('Invalid mesh header');
-  let vertices=0, indices=0, largest=0;
-  for(let at=12;at<first;at+=8){
+  let vertices=0, indices=0, largest=0, largestPart=0;
+  for(let at=12,mode=table;at<table;at+=8,mode+=7){
     const n=header.getUint32(at,true), m=header.getUint32(at+4,true);
+    if(predicted && (!n || !m || m%3 || header.getUint8(mode)>1 ||
+        Math.max(header.getUint16(mode+1,true),header.getUint16(mode+3,true),header.getUint16(mode+5,true))!==65535))
+      throw Error('Invalid mesh prediction');
     vertices+=n;
     indices+=m*(n>65535?4:2);
     largest=Math.max(largest,m);
+    largestPart=Math.max(largestPart,n);
   }
   let end=first+prefix+vertices*10;
   if(triangles){
     if(!decode)throw Error('Missing triangle decoder');
-    for(let at=12;at<first;at+=8){
+    for(let at=12;at<table;at+=8){
       const m=header.getUint32(at+4,true);
       if(!m || m%3 || end+4>data.byteLength)throw Error('Invalid triangle count');
       const length=header.getUint32(end,true);
@@ -83,9 +97,11 @@ export function restoreMesh(data:ArrayBuffer,decode?:Decode):ArrayBuffer {
   out.set(src.subarray(first,first+prefix));
   const view=new DataView(out.buffer);
   const values=new Uint32Array(triangles?largest:0);
+  const sums=new Float64Array(predicted?7*largestPart:0);
   let xyz=first+prefix, normal=xyz+vertices*6, index=normal+vertices*4, offset=prefix;
-  for(let at=12;at<first;at+=8){
+  for(let at=12,mode=table;at<table;at+=8,mode+=7){
     const n=header.getUint32(at,true), m=header.getUint32(at+4,true);
+    const start=offset;
     for(let axis=0;axis<3;axis++){
       let value=0;
       for(let i=0, dst=offset+2*axis;i<n;i++,dst+=6){
@@ -96,7 +112,7 @@ export function restoreMesh(data:ArrayBuffer,decode?:Decode):ArrayBuffer {
       xyz+=n*2;
     }
     offset+=n*6;
-    for(let channel=0;channel<4;channel++){
+    if(!predicted)for(let channel=0;channel<4;channel++){
       let value=0;
       for(let i=0;i<n;i++)out[offset+4*i+channel]=value=(value+src[normal++])&255;
     }
@@ -126,12 +142,16 @@ export function restoreMesh(data:ArrayBuffer,decode?:Decode):ArrayBuffer {
         offset+=width*3;
       }
       index+=Math.ceil(m/12);
-      continue;
+    }else{
+      for(let byte=0;byte<width;byte++){
+        for(let i=0;i<m;i++)out[offset+width*i+byte]=src[index++];
+      }
+      offset+=m*width;
     }
-    for(let byte=0;byte<width;byte++){
-      for(let i=0;i<m;i++)out[offset+width*i+byte]=src[index++];
+    if(predicted){
+      predictShading(view,start,n,m,header,mode+1,header.getUint8(mode)===1,src.subarray(normal,normal+4*n),false,sums);
+      normal+=4*n;
     }
-    offset+=m*width;
   }
   return out.buffer;
 }

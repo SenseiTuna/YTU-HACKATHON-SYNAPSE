@@ -4,20 +4,35 @@ import {createHash} from 'node:crypto';
 
 const hash = data => createHash('sha256').update(data).digest('hex');
 
-export async function smallerStill(bytes) {
-  // Keep alpha, embedded profiles, animation and higher bit depths untouched.
+export async function smallerStill(bytes, verifyAlpha=false) {
+  // Only opt into alpha for the standalone posters after comparing every channel.
   // Only replace the asset if the decoded, unscaled samples match byte for byte.
   const {default:sharp}=await import('sharp');
   const source=sharp(bytes);
   const meta=await source.metadata();
-  if (meta.format!=='png'||meta.hasProfile||meta.hasAlpha||meta.orientation||
+  if (meta.format!=='png'||meta.hasProfile||(!verifyAlpha&&meta.hasAlpha)||meta.orientation||
       meta.depth!=='uchar'||meta.space!=='srgb'||meta.pages>1) return;
-  const encoded=await source.clone().webp({lossless:true,effort:5}).toBuffer();
+  const encoded=await source.clone().webp({lossless:true,effort:verifyAlpha?6:5}).toBuffer();
   if(encoded.length>=bytes.length) return;
   const check=await sharp(encoded).ensureAlpha().raw().toBuffer({resolveWithObject:true});
   if(check.info.width!==meta.width || check.info.height!==meta.height ||
     !check.data.equals(await source.ensureAlpha().raw().toBuffer())) return;
   return encoded;
+}
+
+// Explicit no-script and WebGL fallback posters. Avoid scanning or encoding
+// the full evidence archive and keep variable directory references intact.
+export async function portablePosters(read) {
+  const conversions=new Map();
+  for(const path of [
+    'evidence/hypertension/healthy.png','evidence/hypertension/affected.png',
+    'models/arrhythmia/media/healthy.png','models/arrhythmia/media/affected.png',
+    'models/dvt/media/affected.png',
+  ]) {
+    const source=await smallerStill(await read(path),true);
+    if(source)conversions.set(path,{path:path.slice(0,-4)+'.webp',source});
+  }
+  return conversions;
 }
 
 function scriptSignature(item) {
