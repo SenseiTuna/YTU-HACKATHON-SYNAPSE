@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Akut orta kulak iltihabı</title>
+  <meta name="description" content="Aynı ses uyaranında sağlıklı kulak zarı ile orta kulakta sıvı biriken örneği karşılaştırın.">
+  <link rel="icon" href="data:,">
+  <script type="module" crossorigin src="../../assets/acute-otitis-media-DrUrz18b.js"></script>
+  <link rel="modulepreload" crossorigin href="../../assets/modulepreload-polyfill-B5Qt9EMX.js">
+  <link rel="modulepreload" crossorigin href="../../assets/three.module-3_l5xhz3.js">
+  <link rel="modulepreload" crossorigin href="../../assets/scene-CaT3oZQW.js">
+  <link rel="stylesheet" crossorigin href="../../assets/wght-DaLyhfX-.css">
+  <link rel="stylesheet" crossorigin href="../../assets/wght-CQnemqFF.css">
+  <link rel="stylesheet" crossorigin href="../../assets/acute-otitis-media-aTW1bevn.css">
+</head>
+<body>
+<main>
+  <header><h1 data-i="title">Periodontitis ve diş desteği</h1><button id="lang" lang="en" aria-label="English">EN</button></header>
+  <div class="viewer" aria-busy="true">
+    <canvas id="plate" tabindex="0" aria-label="Dış kulak yolu, kulak zarı, kemikçikler ve işitme tüpü kesiti"></canvas>
+    <div id="margin"></div>
+    <div id="status" role="status" hidden></div>
+    <noscript>Karşılaştırmalı kulak kesitini görüntülemek için JavaScript gerekir.</noscript>
+  </div>
+  <div class="deck">
+    <div id="phases" role="group" aria-label="Evreler">
+      <button data-i="start">Sağlıklı kulak</button><button data-i="block">Tüp daralması</button>
+      <button data-i="fill">Sıvı birikimi</button><button data-i="pressure">Bombeleşme</button>
+    </div>
+    <div class="transport">
+      <button id="play">Oynat</button>
+      <button id="restart" aria-label="Başa al"><svg viewBox="0 0 24 24"><path d="M4 5v6h6M4 11a8 8 0 1 1 2 7"/></svg></button>
+      <input id="timeline" type="range" min="0" max="1000" value="0" aria-label="Zaman">
+      <output id="time" aria-live="off">0:00 / 0:18</output>
+      <div id="tools">
+        <button id="in" aria-label="Yakınlaştır"><svg viewBox="0 0 24 24"><path d="M4 12h16M12 4v16"/></svg></button>
+        <button id="out" aria-label="Uzaklaştır"><svg viewBox="0 0 24 24"><path d="M4 12h16"/></svg></button>
+        <button id="reset" aria-label="Görünümü sıfırla"><svg viewBox="0 0 24 24"><path d="M9 3H3v6m12-6h6v6M3 15v6h6m12-6v6h-6"/><circle cx="12" cy="12" r="3"/></svg></button>
+      </div>
+    </div>
+    <div class="explain" aria-live="polite" aria-atomic="true">
+      <strong id="anatomy"></strong>
+      <span id="description"></span>
+    </div>
+    <div class="selectors">
+      <label><span data-i="part">Yapı</span>
+        <select id="structure">
+          <option value="auto" data-i="auto">Başlangıç</option>
+          <option value="canal" data-i="outer">Dış kulak yolu</option>
+          <option value="drum" data-i="membrane">Kulak zarı</option>
+          <option value="malleus" data-i="hammer">Çekiç</option>
+          <option value="incus" data-i="anvil">Örs</option>
+          <option value="stapes" data-i="stirrup">Üzengi</option>
+          <option value="tube" data-i="auditory">İşitme tüpü</option>
+          <option value="pharynx" data-i="throat">Nazofarenks</option>
+          <option value="cavity" data-i="middle">Orta kulak boşluğu</option>
+          <option value="fluid" data-i="effusion">Orta kulakta sıvı</option>
+          <option value="bulge" data-i="convex">Bombeleşme</option>
+          <option value="motion" data-i="response">Zar hareketi</option>
+        </select>
+      </label>
+      <label><span data-i="view">Görünüm</span><select id="view">
+        <option value="pair" data-i="pair">Karşılaştır</option><option value="ref" data-i="ref">Referans</option><option value="case" data-i="case">Vaka</option>
+      </select></label>
+      <label><span data-i="glass">Saydamlık</span><input type="range" id="glass" min="0" max="100" value="66"></label>
+      <label><input type="checkbox" id="labels" checked><span data-i="labels">Etiket</span></label>
+      <label><input type="checkbox" id="color" checked><span data-i="color">Renk</span></label>
+    </div>
+    <details>
+      <summary data-i="more">Zar hareketi nasıl karşılaştırılır?</summary>
+      <div class="contexts" role="group" aria-label="İşitme">
+        <button data-i="auditory">İşitme tüpü</button><button data-i="effusion">Orta kulakta sıvı</button><button data-i="response">Zar hareketi</button>
+      </div>
+      <p id="context" aria-live="polite"></p>
+      <p data-i="limit"></p>
+      <div class="references">
+        <a id="brain" href="https://www.nidcd.nih.gov/health/how-do-we-hear" target="_blank" rel="noopener noreferrer" data-i="hearing"></a>
+        <a href="https://www.nidcd.nih.gov/health/ear-infections-children" target="_blank" rel="noopener noreferrer" data-i="nidcd"></a>
+        <a href="https://www.cdc.gov/antibiotic-use/hcp/clinical-care/pediatric-outpatient.html" target="_blank" rel="noopener noreferrer" data-i="cdc"></a>
+        <a href="https://www.ncbi.nlm.nih.gov/books/NBK482338/" target="_blank" rel="noopener noreferrer" data-i="anatomyRef"></a>
+      </div>
+    </details>
+    <p id="hint" data-i="hint"></p>
+  </div>
+</main>
+</body>
+</html>

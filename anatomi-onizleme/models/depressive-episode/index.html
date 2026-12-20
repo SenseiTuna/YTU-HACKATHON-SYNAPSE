@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Depresif dönem · İşlevsellik ve zaman</title>
+  <meta name="description" content="Uyku, ilgi ve günlük işlevi iki olası üç haftada karşılaştırın.">
+  <link rel="icon" href="data:,">
+  <script type="module" crossorigin src="../../assets/depressive-episode-CT-nFlEG.js"></script>
+  <link rel="modulepreload" crossorigin href="../../assets/modulepreload-polyfill-B5Qt9EMX.js">
+  <link rel="modulepreload" crossorigin href="../../assets/three.module-3_l5xhz3.js">
+  <link rel="modulepreload" crossorigin href="../../assets/scene-CaT3oZQW.js">
+  <link rel="stylesheet" crossorigin href="../../assets/wght-DaLyhfX-.css">
+  <link rel="stylesheet" crossorigin href="../../assets/wght-CQnemqFF.css">
+  <link rel="stylesheet" crossorigin href="../../assets/depressive-episode-D9C3dCAH.css">
+</head>
+<body>
+<main id="root">
+  <header><h1 data-i="title">Depresif dönem · İşlevsellik ve zaman</h1><button id="lang" lang="en" aria-label="English">EN</button></header>
+  <div class="viewer" aria-busy="true">
+    <canvas id="plate" tabindex="0" aria-label="Öğrencinin odası ve üç haftalık takvim"></canvas>
+    <div id="margin"></div>
+    <div id="status" role="status" hidden></div>
+    <noscript>Öğrencinin uyku günlüğünü ve çizim çalışmalarını karşılaştırmak için JavaScript gerekir.</noscript>
+  </div>
+  <div class="deck">
+    <div id="phases" role="group" aria-label="Evre">
+      <button data-i="start">İlk akşam</button><button data-i="rest">Gece</button>
+      <button data-i="returning">İlk hafta</button><button data-i="weeks">Üç hafta</button>
+    </div>
+    <div class="transport">
+      <div id="tools">
+        <button id="in" aria-label="Yakınlaştır"><svg viewBox="0 0 24 24"><path d="M4 12h16M12 4v16"/></svg></button>
+        <button id="out" aria-label="Uzaklaştır"><svg viewBox="0 0 24 24"><path d="M4 12h16"/></svg></button>
+        <button id="reset" aria-label="Görünümü sıfırla"><svg viewBox="0 0 24 24"><path d="M9 3H3v6m12-6h6v6M3 15v6h6m12-6v6h-6"/><circle cx="12" cy="12" r="3"/></svg></button>
+      </div>
+      <button id="play">Oynat</button>
+      <button id="restart" aria-label="Başa al"><svg viewBox="0 0 24 24"><path d="M4 5v6h6M4 11a8 8 0 1 1 2 7"/></svg></button>
+      <input type="range" id="timeline" min="0" max="1000" value="0" aria-label="Zaman">
+      <output id="time" aria-live="off">0:00 / 0:18</output>
+    </div>
+    <div class="explain" aria-live="polite" aria-atomic="true">
+      <div><strong id="anatomy"></strong><span id="source"></span></div>
+      <span id="description"></span>
+    </div>
+    <div class="selectors">
+      <label><span data-i="part">Kayıt</span>
+        <select id="structure">
+          <option value="auto" data-i="auto">Başlangıç</option>
+          <option value="evening" data-i="eveningLabel">Akşam</option>
+          <option value="sleep" data-i="sleepLabel">Uyku</option>
+          <option value="mood" data-i="moodLabel">Duygu durumu</option>
+          <option value="interest" data-i="interestLabel">İlgi</option>
+          <option value="activity" data-i="activityLabel">Çizim çalışması</option>
+          <option value="calendar" data-i="calendarLabel">Üç haftalık takvim</option>
+        </select>
+      </label>
+      <label><span data-i="view">Görünüm</span>
+        <select id="view"><option value="pair" data-i="pair">Karşılaştır</option><option value="ref" data-i="ref">Referans</option><option value="case" data-i="case">Vaka</option></select>
+      </label>
+      <label><span data-i="glass">Cam saydamlığı</span><input id="glass" type="range" min="0" max="100" value="38"></label>
+      <label><input id="labels" type="checkbox" checked><span data-i="labels">Etiket</span></label>
+      <label><input id="color" type="checkbox" checked><span data-i="color">Renk</span></label>
+    </div>
+    <details>
+      <summary data-i="more">Takvim ve konuşma balonu nasıl okunur?</summary>
+      <div class="contexts" role="group" aria-label="Kayıt türleri">
+        <button data-i="self">Bildirim</button><button data-i="record">Gözlem</button><button data-i="duration">Süre</button>
+      </div>
+      <p id="context" aria-live="polite"></p>
+      <p data-i="limit"></p>
+      <div class="references">
+        <a id="brain" href="https://www.who.int/news-room/fact-sheets/detail/depression" target="_blank" rel="noopener noreferrer" data-i="who"></a>
+        <a href="https://www.nimh.nih.gov/health/topics/depression" target="_blank" rel="noopener noreferrer" data-i="nimh"></a>
+        <a href="https://www.nice.org.uk/guidance/ng222/chapter/Recommendations" target="_blank" rel="noopener noreferrer" data-i="nice"></a>
+      </div>
+    </details>
+    <p id="hint" data-i="hint"></p>
+  </div>
+</main>
+</body>
+</html>

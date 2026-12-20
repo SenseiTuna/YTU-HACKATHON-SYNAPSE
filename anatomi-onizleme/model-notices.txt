@@ -28,6 +28,7 @@ illustrative connections and animation. For full credits and changes see
 anatomy/credits.txt. No endorsement by the source providers is implied.
 https://github.com/slorksmo/Human-Atlas/tree/5bb5713aab18d7fe9380c3339eb09f173491ea06
 
+M36–M41 · age-related-cataract, acute-otitis-media, posterior-canal-bppv, gestational-diabetes, neonatal-jaundice, depressive-episode
 M28–M35 · allergic-rhinitis, secondary-lymphedema, periodontitis, primary-dysmenorrhea, endometriosis, polycystic-ovary-syndrome, benign-prostatic-hyperplasia, varicocele
 Bu sahnelerin temsili geometrisi, hareketleri ve sessiz kayıtları bu proje için
 Three.js ile üretildi. Normal anatomi görünümü için yukarıdaki kaynak ve

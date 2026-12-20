@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Gestasyonel diyabet ve plasenta</title>
+  <meta name="description" content="Glikozun plasentadan geçişini ve fetüsün insülin yanıtını karşılaştırın.">
+  <link rel="icon" href="data:,">
+  <script type="module" crossorigin src="../../assets/gestational-diabetes-BlXn6nXd.js"></script>
+  <link rel="modulepreload" crossorigin href="../../assets/modulepreload-polyfill-B5Qt9EMX.js">
+  <link rel="modulepreload" crossorigin href="../../assets/three.module-3_l5xhz3.js">
+  <link rel="modulepreload" crossorigin href="../../assets/scene-CaT3oZQW.js">
+  <link rel="stylesheet" crossorigin href="../../assets/wght-DaLyhfX-.css">
+  <link rel="stylesheet" crossorigin href="../../assets/wght-CQnemqFF.css">
+  <link rel="stylesheet" crossorigin href="../../assets/gestational-diabetes-B6HOTEq4.css">
+</head>
+<body>
+<main id="root">
+  <header><h1 data-i="title">Gestasyonel diyabet ve plasenta</h1><button id="lang" lang="en" aria-label="English">EN</button></header>
+  <div class="viewer" aria-busy="true">
+    <canvas id="plate" tabindex="0" aria-label="Plasenta kesiti ile anne ve fetüs pankreası"></canvas>
+    <div id="margin"></div>
+    <div id="status" role="status" hidden></div>
+    <noscript>Plasenta kesitini 3B görmek için JavaScript gerekir.</noscript>
+  </div>
+  <div class="deck">
+    <div id="phases" role="group" aria-label="Evre">
+      <button data-i="origin">Anne</button><button data-i="barrier">Villus</button>
+      <button data-i="cord">Kordon</button><button data-i="response">Fetüs</button>
+    </div>
+    <div class="transport">
+      <div id="tools">
+        <button id="in" aria-label="Yakınlaştır"><svg viewBox="0 0 24 24"><path d="M4 12h16M12 4v16"/></svg></button>
+        <button id="out" aria-label="Uzaklaştır"><svg viewBox="0 0 24 24"><path d="M4 12h16"/></svg></button>
+        <button id="reset" aria-label="Görünümü sıfırla"><svg viewBox="0 0 24 24"><path d="M9 3H3v6m12-6h6v6M3 15v6h6m12-6v6h-6"/><circle cx="12" cy="12" r="3"/></svg></button>
+      </div>
+      <button id="play">Oynat</button>
+      <button id="restart" aria-label="Başa al"><svg viewBox="0 0 24 24"><path d="M4 5v6h6M4 11a8 8 0 1 1 2 7"/></svg></button>
+      <input type="range" id="timeline" min="0" max="1000" value="0" aria-label="Zaman">
+      <output id="time" aria-live="off">0:00 / 0:18</output>
+    </div>
+    <div class="explain" aria-live="polite" aria-atomic="true">
+      <strong id="anatomy"></strong>
+      <span id="description"></span>
+    </div>
+    <div class="selectors">
+      <label><span data-i="depot">Yapı</span>
+        <select id="structure">
+          <option value="auto" data-i="auto">Başlangıç</option>
+          <option value="placenta" data-i="plateName">Plasenta</option>
+          <option value="mother" data-i="maternalName">Anne pankreası</option>
+          <option value="space" data-i="spaceName">İntervillöz aralık</option>
+          <option value="villus" data-i="villusName">Koryon villusu</option>
+          <option value="capillary" data-i="capillaryName">Fetal kılcal damar</option>
+          <option value="umbilical" data-i="veinName">Umbilikal ven</option>
+          <option value="fetal" data-i="fetalName">Fetüs pankreası</option>
+        </select>
+      </label>
+      <label><span data-i="view">Görünüm</span>
+        <select id="view"><option value="pair" data-i="pair">Karşılaştır</option><option value="ref" data-i="ref">Referans</option><option value="case" data-i="case">Vaka</option></select>
+      </label>
+      <label><span data-i="glass">Saydamlık</span><input id="glass" type="range" min="0" max="100" value="42"></label>
+      <label><input id="labels" type="checkbox" checked><span data-i="labels">Etiket</span></label>
+      <label><input id="color" type="checkbox" checked><span data-i="color">Renk</span></label>
+    </div>
+    <details id="energy">
+      <summary data-i="energy">Anne kanındaki glikoz fetüsü nasıl etkiler?</summary>
+      <div class="contexts" role="group" aria-label="Mekanizma">
+        <button data-i="need">İnsülin ihtiyacı</button>
+        <button data-i="exchange">Geçiş</button>
+        <button data-i="reading">Simgeler</button>
+      </div>
+      <p id="context" aria-live="polite"></p>
+      <p data-i="limit"></p>
+      <div class="references">
+        <a id="brain" href="../../#anatomi?model=female&amp;part=HRAF0494&amp;solo=1" target="_blank" rel="noopener noreferrer" data-i="brain"></a>
+        <a href="https://www.cdc.gov/diabetes/about/gestational-diabetes.html" target="_blank" rel="noopener noreferrer" data-i="r1"></a>
+        <a href="https://www.guysandstthomas.nhs.uk/health-information/diabetes-and-pregnancy/how-your-diabetes-can-affect-your-baby" target="_blank" rel="noopener noreferrer" data-i="r2"></a>
+        <a href="https://www.ncbi.nlm.nih.gov/books/NBK53254/" target="_blank" rel="noopener noreferrer" data-i="r3"></a>
+      </div>
+    </details>
+    <p id="hint" data-i="hint"></p>
+  </div>
+</main>
+</body>
+</html>
