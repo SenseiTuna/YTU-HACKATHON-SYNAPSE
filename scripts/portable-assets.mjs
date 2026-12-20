@@ -1,5 +1,6 @@
 // Only used by the two installed builds. The web tree and the URLs of remote
 // layers and recordings stay independent of the installed application's build.
+import {parseAst} from 'vite';
 import {createHash} from 'node:crypto';
 
 const hash = data => createHash('sha256').update(data).digest('hex');
@@ -39,6 +40,30 @@ function scriptSignature(item) {
   if(item.type!=='chunk'||item.dynamicImports.length||item.code.includes('import.meta')||
     item.referencedFiles?.length||item.exports.includes('default')) return;
   return hash(item.code);
+}
+
+// Different CSS hashes can rename an otherwise identical static dependency.
+// Resolve only import/export specifiers already proven to target the same
+// module. Text that happens to look like a filename must stay byte-identical.
+function resolvedSignature(item,linked) {
+  if(item.imports.some(dep=>!linked.has(dep)))return;
+  if(item.imports.every(dep=>linked.get(dep)===dep))return 'js:'+hash(item.code);
+  const pending=new Set(item.imports);
+  let code=item.code;
+  for(const node of parseAst(code).body.reverse()) {
+    if(!['ImportDeclaration','ExportNamedDeclaration','ExportAllDeclaration'].includes(node.type))continue;
+    const src=node.source;
+    if(!src)continue;
+    if(!src.value.startsWith('./'))return;
+    const dep='assets/'+src.value.slice(2);
+    const target=linked.get(dep);
+    if(!target)return;
+    pending.delete(dep);
+    if(target===dep)continue;
+    const literal=JSON.stringify('./'+target.slice('assets/'.length));
+    code=code.slice(0,src.start)+literal+code.slice(src.end);
+  }
+  if(!pending.size)return 'js:'+hash(code);
 }
 
 // Share a module only if its whole static dependency graph is shared. In
@@ -84,7 +109,7 @@ export function portableAssets() {
     }
     if(!english)return;
 
-    const linked=new Set();
+    const linked=new Map();
     // Iterate from leaves up. Cycles, unknown imports and translated modules
     // deliberately keep their original sources and therefore their local URLs.
     let changed=true, saved=0;
@@ -92,11 +117,12 @@ export function portableAssets() {
       changed=false;
       for(const [file,id] of signatures) {
         if(linked.has(file))continue;
-        const target=original.get(file)===id ? file : byDigest.get(id);
-        if(!target)continue;
         const item=bundle[file];
         const css=item.type==='asset';
-        if(!css && item.imports.some(dep=>!linked.has(dep)||original.get(dep)!==signatures.get(dep)))continue;
+        const resolved=css?id:resolvedSignature(item,linked);
+        if(!resolved)continue;
+        const target=original.get(file)===resolved ? file : byDigest.get(resolved);
+        if(!target)continue;
         const path=JSON.stringify('../../'+target);
         const redirect=(css?'@import ':item.exports.length?'export * from ':'import ')+path+';\n';
         const key=css?'source':'code';
@@ -104,7 +130,7 @@ export function portableAssets() {
         if(diff<=0) continue;
         item[key]=redirect;
         saved+=diff;
-        linked.add(file);
+        linked.set(file,target);
         changed=true;
       }
     }

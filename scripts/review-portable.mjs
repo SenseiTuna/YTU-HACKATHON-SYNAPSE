@@ -216,6 +216,19 @@ try {
       await frame(blocked?'muscle-without-worker':'muscle-worker');
       console.log('Layer decode',messages);
     }
+    // Locale-specific HTML can now share a whole comparison with the other
+    // language. Check its actual controls and navigation with the network off.
+    for(const lang of ['tr','en']) {
+      for(const id of ['age-related-cataract','acute-otitis-media','posterior-canal-bppv',
+        'gestational-diabetes','neonatal-jaundice','depressive-episode']) {
+        await page.goto('./'+(lang==='en'?'en/':'')+'models/'+id+'/index.html?inline=1');
+        await page.locator('.viewer[data-t]').waitFor();
+        assert.equal(await page.locator('html').getAttribute('lang'),lang);
+        await page.locator('#phases button').last().tap();
+        assert.ok(Number(await page.locator('#timeline').inputValue())>600,id+' final phase');
+        assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),id+' width');
+      }
+    }
   }
   assert.deepEqual(errors,[]);
   console.log('Verified '+(offline?'offline media':'on-demand video and layer requests with local fixtures')+

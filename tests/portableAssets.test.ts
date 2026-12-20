@@ -54,3 +54,22 @@ test('portable no-script and WebGL posters retain every RGBA value and use local
     }
   }
 });
+
+test('shared static dependencies may have different chunk names without rewriting data or translated strings',async()=>{
+  const link=portableAssets();
+  const js=(code:string,imports:string[]=[])=>({type:'chunk',code,imports,exports:['a'],dynamicImports:[]});
+  const graph=(tag:string)=>({
+    'assets/core.js':js('export const a=()=>new Array(100).fill("data to share");'),
+    ['assets/scene-'+tag+'.js']:js('import {a} from "./core.js";export const scene=()=>a().length;',['assets/core.js']),
+    ['assets/plate-'+tag+'.js']:js('export {scene} from "./scene-'+tag+'.js";export const stable="identical";',['assets/scene-'+tag+'.js']),
+    'assets/view.js':js('import {scene} from "./plate-'+tag+'.js";export const current=scene();',['assets/plate-'+tag+'.js']),
+    'assets/label.js':js('import {scene} from "./plate-'+tag+'.js";export const label="./plate-'+tag+'.js";',['assets/plate-'+tag+'.js']),
+    'assets/dynamic.js':{...js('export const inspect=()=>import("./core.js").then(m=>m.a);'),dynamicImports:['assets/core.js']},
+  });
+  const english=graph('en');
+  await link(graph('tr'),false);
+  await link(english,true);
+  assert.equal(english['assets/view.js'].code,'export * from "../../assets/view.js";\n');
+  assert.match(english['assets/label.js'].code,/label="\.\/plate-en\.js"/);
+  assert.match(english['assets/dynamic.js'].code,/inspect/);
+});
