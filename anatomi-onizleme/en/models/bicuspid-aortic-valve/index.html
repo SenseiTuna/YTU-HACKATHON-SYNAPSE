@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#0c171a">
+  <meta name="description" content="Compare how a healthy and a bicuspid aortic valve open and close at the same point in the cardiac cycle.">
+  <title>Bicuspid aortic valve | Vitruvian</title>
+  <script type="module" crossorigin src="../../assets/bicuspid-aortic-valve-PvGIZNT2.js"></script>
+  <link rel="modulepreload" crossorigin href="../../assets/modulepreload-polyfill-B5Qt9EMX.js">
+  <link rel="modulepreload" crossorigin href="../../assets/three.module-B7vGblO9.js">
+  <link rel="stylesheet" crossorigin href="../../assets/bicuspid-aortic-valve-BroAr4Ll.css">
+  <link rel="stylesheet" crossorigin href="../../assets/wght-B7OFAXJm.css">
+</head>
+<body>
+  <main id="root">
+    <header class="heading"><h1 id="title">Bicuspid aortic valve</h1><p id="question">How do the two valves open in the same systole?</p></header>
+    <section class="instrument">
+      <div class="tools">
+        <label class="selectfield"><span id="structurelabel">Structure</span><select id="structure"></select></label>
+        <div class="options"><button id="labels" aria-pressed="true">Labels</button><button id="mono" aria-pressed="false">Monochrome</button><button id="lang" aria-label="English">EN</button></div>
+      </div>
+      <div class="pair" data-pair>
+        <section class="specimen" data-specimen="healthy" tabindex="0"><span class="caption" id="healthy">Healthy reference</span><span class="pin"></span></section>
+        <section class="specimen" data-specimen="case" tabindex="0"><span class="caption" id="diseased">Bicuspid valve</span><span class="pin"></span></section>
+      </div>
+      <div class="transport">
+        <button id="play">Play</button>
+        <label class="selectfield"><span id="stagelabel">Phase</span><select id="phase"></select></label>
+        <input id="timeline" type="range" min="0" max="1" step=".001" value="0" aria-label="Timeline">
+        <button id="restart">Restart</button>
+      </div>
+      <div class="viewtools"><span id="gestures">Drag to rotate and pan</span><button id="zoomout" aria-label="Zoom out">−</button><button id="zoomin" aria-label="Zoom in">+</button><button id="viewreset">Reset view</button></div>
+
+    </section>
+    <noscript><p>Enable JavaScript to compare the aortic valves.</p></noscript>
+  </main>
+</body>
+</html>

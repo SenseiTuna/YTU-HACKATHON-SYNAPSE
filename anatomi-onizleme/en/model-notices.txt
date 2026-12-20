@@ -35,6 +35,9 @@ The following notices apply to the named components only.
 Diğer bağımlılıklar / Other dependencies · bagimlilik-lisanslari.txt
 
 Type 2 diabetes model · models/type-2-diabetes
+Orthostatic hypotension model · models/orthostatic-hypotension
+Obstructive sleep apnea model · models/obstructive-sleep-apnea
+Acute bronchitis model · models/acute-bronchitis
 The MIT License
 
 Copyright (c) 2026 Vitruvian model contributors

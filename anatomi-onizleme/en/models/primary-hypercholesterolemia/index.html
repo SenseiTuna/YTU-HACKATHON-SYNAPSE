@@ -16,8 +16,16 @@ select{border-color:var(--muted)}button:hover,select:hover{background:var(--tool
 button:disabled{color:var(--muted);cursor:wait}.toolbar{justify-content:space-between;flex-wrap:wrap;margin:0 0 8px}.group{gap:4px;flex-wrap:wrap}
 #language{font-weight:600}.sample button{min-width:84px}.viewport{position:relative;border:1px solid var(--rule);border-radius:6px;overflow:clip;background:var(--field);isolation:isolate}
 canvas{display:block;background:var(--field);width:100%;height:clamp(285px,41vw,465px);touch-action:none;cursor:grab}canvas:active{cursor:grabbing}
-#marker{position:absolute;pointer-events:none;left:0;top:0;border-left:1px solid var(--accent);padding:0 0 12px 8px;display:flex;align-items:flex-start;flex-direction:column-reverse;transform:translateY(-100%);line-height:1.15}
-#marker span{font-size:12px;color:var(--text);background:var(--glass);padding:8px;border-radius:3px;max-width:185px}#marker.reverse{border-left:0;border-right:1px solid var(--accent);padding:0 8px 12px 0;transform:translate(-100%,-100%)}#marker[hidden],[hidden]{display:none!important}
+#marker{position:absolute;pointer-events:none;inset:20px calc(100% - var(--x)) calc(100% - var(--y)) 20px;border:solid #93e5d1bf;border-width:0 0 1px 1px}
+#marker.reverse{inset-inline:var(--x) 20px;border-inline-width:0 1px}
+#marker.below{inset-block:var(--y) 20px;border-block-width:1px 0}
+#marker::after{content:"";position:absolute;right:-3px;bottom:-3px;width:5px;height:5px;box-sizing:border-box;border:1px solid var(--accent);box-shadow:0 0 0 1px #0b131a80;border-radius:50%}
+#marker.reverse::after{left:-3px;right:auto}
+#marker.below::after{top:-3px;bottom:auto}
+#marker span{position:absolute;left:-12px;top:-14px;width:max-content;max-width:min(275px,80vw);font-size:13px;line-height:1.25;color:var(--text);background:var(--glass);padding:6px 8px;border-radius:3px}
+#marker.reverse span{left:auto;right:-12px}
+#marker.below span{top:auto;bottom:-14px}
+[hidden]{display:none!important}
 .caption{justify-content:space-between;flex-wrap:wrap;color:var(--muted);font-size:13px;margin:8px 0 12px}
 .transport,.settings{flex-wrap:wrap;border-top:1px solid var(--rule);padding:12px 0;gap:12px}.settings{padding-bottom:0}.field{display:flex;align-items:center;gap:8px;font-size:14px;color:var(--muted)}.field select{min-width:0}#play{background:var(--accent);color:var(--ink);border-color:var(--accent);min-width:92px;font-weight:650}#play:hover{filter:brightness(1.08)}
 .timeline{flex:1 1 140px;min-width:100px}input[type=range]{accent-color:var(--accent);cursor:pointer;height:32px;width:100%;margin:0}#glass{width:72px}.zoom{margin-inline-start:auto}
@@ -26,7 +34,7 @@ canvas{display:block;background:var(--field);width:100%;height:clamp(285px,41vw,
 @media(max-width:648px){main{padding:12px}header{align-items:flex-start;gap:8px;margin-bottom:12px}h1{font-size:25px}header p{font-size:14px}.group{gap:4px}.toolbar{gap:4px}.toolbar button{min-width:0;padding-inline:8px}.transport,.settings{gap:8px;padding-top:8px;padding-bottom:8px}.timeline{flex:1 1 100%}.settings .field{flex-wrap:wrap}.zoom{margin-inline-start:0}.caption{gap:4px;margin-bottom:8px}canvas{height:clamp(300px,95vw,440px)}.field select{max-width:100%}.settings .field:first-child{width:100%}.inline header{float:none;position:absolute;right:8px;top:8px}.inline .toolbar{padding-right:48px}}
 @media(prefers-reduced-motion:reduce){button:active{transform:none}}
 #sample-label{color:var(--muted);font-size:14px;margin-inline-end:4px}
-#comparison{position:absolute;inset:0 0 auto;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));text-align:center;pointer-events:none;font-size:13px;color:var(--muted)}
+#comparison{position:absolute;z-index:1;inset:0 0 auto;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));text-align:center;pointer-events:none;font-size:13px;color:var(--muted)}
 #comparison span{justify-self:center;background:var(--glass);padding:4px 8px;border-radius:0 0 3px 3px}
 .caption{display:grid;grid-template-columns:minmax(0,1fr) auto;min-height:44px;align-content:start;row-gap:2px}
 #key{grid-column:1/-1}#gesture{text-align:end}
@@ -49,9 +57,9 @@ canvas{display:block;background:var(--field);width:100%;height:clamp(285px,41vw,
 }
 @media(max-width:400px){.toolbar .group{flex-basis:100%}}
 </style>
-  <script type="module" crossorigin src="../../assets/primary-hypercholesterolemia-CovEDz_v.js"></script>
+  <script type="module" crossorigin src="../../assets/primary-hypercholesterolemia-BpzghhBj.js"></script>
   <link rel="modulepreload" crossorigin href="../../assets/modulepreload-polyfill-B5Qt9EMX.js">
-  <link rel="modulepreload" crossorigin href="../../assets/three.module-TO73BsUg.js">
+  <link rel="modulepreload" crossorigin href="../../assets/three.module-B7vGblO9.js">
 </head>
 <body>
 <main id="root">
