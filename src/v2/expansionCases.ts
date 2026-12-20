@@ -164,7 +164,8 @@ export const expansionCases: OrganCase[] = [
     id: "b12-deficiency-anemia", name: "B12 eksikliğine bağlı megaloblastik anemi", system: "Kan ve hematopoez",
     organs: ["bone-marrow", "stomach", "intestines", "nerves"],
     structures: ["Eritroid öncül hücre", "Mide pariyetal hücresi ve intrinsik faktör", "Terminal ileum"],
-    aliases: ["Megaloblastic anaemia due to vitamin B12 deficiency", "b12 eksikliği anemisi", "megaloblastik anemi", "b12 deficiency anemia", "b12 deficiency anaemia"],
+    aliases: ["Megaloblastic anaemia due to vitamin B12 deficiency", "b12 eksikliği anemisi", "megaloblastik anemi", "b12 deficiency anemia", "b12 deficiency anaemia",
+      "b12 eksikliği", "b12 vitamini eksikliği", "b12 deficiency", "pernisiyöz anemi", "pernicious anaemia", "pernicious anemia"],
   },
   {
     id: "allergic-rhinitis", name: "Alerjik rinit", system: "Lenf ve bağışıklık",

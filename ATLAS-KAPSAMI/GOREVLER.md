@@ -4,7 +4,7 @@
 
 ## Şu anda
 
-**46 yeni vakadan 26’sı teknik kabulü geçti.** [İlk altı modeli](denetim/ILK-ALTI.md), [ikinci grubu](denetim/IKINCI-GRUP.md), [üçüncü grubu](denetim/UCUNCU-GRUP.md) ve [dördüncü grubu](denetim/DORDUNCU-GRUP.md) önizlemede açabilirsin. Beşinci grupta [M25 obezite](denetim/M25.md) ve [M26 Hashimoto](denetim/M26.md) hazır. Sırada M27 B12 eksikliğine bağlı megaloblastik anemi var. M27–M46 için üretim dosyaları hazır. 46 vakanın klinik metinleri katalogda yer alıyor. Klinik değerlendirme ile ticari yayın için ayrı görevler var.
+**46 yeni vakadan 27’si teknik kabulü geçti.** [İlk altı modeli](denetim/ILK-ALTI.md), [ikinci grubu](denetim/IKINCI-GRUP.md), [üçüncü grubu](denetim/UCUNCU-GRUP.md) ve [dördüncü grubu](denetim/DORDUNCU-GRUP.md) önizlemede açabilirsin. Beşinci grupta [M25 obezite](denetim/M25.md), [M26 Hashimoto](denetim/M26.md) ve [M27 B12 eksikliği](denetim/M27.md) hazır. Sırada M28 alerjik rinit var. M28–M46 için üretim dosyaları hazır. 46 vakanın klinik metinleri katalogda yer alıyor. Klinik değerlendirme ile ticari yayın için ayrı görevler var.
 
 ### Nasıl güncellenir?
 İşe başlarken `Sırada` durumunu `Çalışılıyor` yap. İncelemeye gönderdiğinde `Kontrolde` yaz. Sonuç olumsuzsa `Düzeltilecek` durumuna al ve sorunu aynı satıra ekle. Kabul şartları sağlandığında kutuyu `[x]` olarak işaretle, durumu `Bitti` yap ve kanıt bağlantısını ekle. Yeni sohbette ilk olarak açık kalan görevi oku.
@@ -92,7 +92,7 @@ A, B ve C sonraki gruplar için planlanan iş dağılımını da gösterir. Gör
 
 - [x] **M25 · Bitti** · A · [Obezite · yağ dokusu ve enerji dengesi](promptlar/endokrin/obesity.md) · [Geometri ve test raporu](denetim/M25.md) · Kayıt — [Canlı model](https://senseituna.github.io/YTU-HACKATHON-SYNAPSE/anatomi-onizleme/?v=fe7376a#atlas/organ/adipose/obesity)
 - [x] **M26 · Bitti** · A · [Primer hipotiroidi · Hashimoto örneği](promptlar/endokrin/hashimoto-hypothyroidism.md) · [Geometri ve test raporu](denetim/M26.md) · Kayıt — [Canlı model](https://senseituna.github.io/YTU-HACKATHON-SYNAPSE/anatomi-onizleme/?v=1d983d5#atlas/organ/thyroid/hashimoto-hypothyroidism)
-- [ ] **M27 · Sırada** · C · [B12 eksikliğine bağlı megaloblastik anemi](promptlar/kan/b12-deficiency-anemia.md) · Üretim dosyası hazır, sahne oluşturulacak.
+- [x] **M27 · Bitti** · C · [B12 eksikliğine bağlı megaloblastik anemi](promptlar/kan/b12-deficiency-anemia.md) · Terra (sindirim), Sol (kan hücreleri), Luna (asistan ve testler), entegrasyon (ilik, kayıt ve yayın) · [Denetim](denetim/M27.md) · Kayıt — [Canlı model](https://senseituna.github.io/YTU-HACKATHON-SYNAPSE/anatomi-onizleme/?v=c159a1a#atlas/organ/bone-marrow/b12-deficiency-anemia)
 - [ ] **M28 · Sırada** · A · [Alerjik rinit](promptlar/lenf-bagisiklik/allergic-rhinitis.md) · Üretim dosyası hazır, sahne oluşturulacak.
 - [ ] **M29 · Sırada** · C · [Sekonder üst ekstremite lenfödemi](promptlar/lenf-bagisiklik/secondary-lymphedema.md) · Üretim dosyası hazır, sahne oluşturulacak.
 - [ ] **M30 · Sırada** · B · [Periodontitis](promptlar/agiz-dis/periodontitis.md) · Üretim dosyası hazır, sahne oluşturulacak.

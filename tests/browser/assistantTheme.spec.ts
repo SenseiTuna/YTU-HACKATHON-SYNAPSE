@@ -77,6 +77,7 @@ for (const [prompt, scene] of [
   ['multiple scleroz nedir', '#atlas/organ/brain/multiple-sclerosis?sahne=multiple-sclerosis'],
   ['Obeziteyi açıkla', '#atlas/organ/adipose/obesity?sahne=obesity'],
   ['Hashimoto tiroiditi nedir?', '#atlas/organ/thyroid/hashimoto-hypothyroidism?sahne=hashimoto-hypothyroidism'],
+  ['B12 eksikliği nedir?', '#atlas/organ/bone-marrow/b12-deficiency-anemia?sahne=b12-deficiency-anemia'],
 ]) {
   test(`"${prompt}" yazıldığında yerel model yanıt ekranda göründükten sonra açılır`, async ({ page }) => {
     let release!: () => void;

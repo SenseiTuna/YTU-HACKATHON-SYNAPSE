@@ -1,7 +1,7 @@
 import '@fontsource-variable/space-grotesk/wght.css';
 import '@fontsource-variable/jetbrains-mono/wght.css';
 
-export function startComparison({createViewer,seconds,chapters,frameAt,tr,en,describe,selectionTime,tapTime}) {
+export function startComparison({createViewer,seconds,chapters,frameAt,tr,en,describe,selectionTime,tapTime,panWhenZoomed=false}) {
   const $ = id => document.getElementById(id);
   const params = new URLSearchParams(location.search);
   const blind = params.get('blind')==='1';
@@ -11,7 +11,7 @@ export function startComparison({createViewer,seconds,chapters,frameAt,tr,en,des
   const phases = [...$('phases').children];
   const contexts = [...document.querySelectorAll('.contexts button')];
   const controls = [...document.querySelectorAll('.deck input, .deck button, .deck select, #tools button')];
-  const state = {zoom:1,pan:0,yaw:0,mode:'pair'};
+  const state = {zoom:1,pan:0,panX:0,yaw:0,mode:'pair'};
   const panes = ['ref','case'].map(key=>{
     const pane = document.createElement('div');
     pane.className='pane';
@@ -95,11 +95,12 @@ export function startComparison({createViewer,seconds,chapters,frameAt,tr,en,des
     if(playing)raf=requestAnimationFrame(tick);
   }
   function seek(x) { t=clamp(x,0,1); setPlaying(false); }
-  function reset() { Object.assign(state,{zoom:1,pan:0,yaw:0}); show(); }
+  function reset() { Object.assign(state,{zoom:1,pan:0,panX:0,yaw:0}); show(); }
   function zoom(factor) {
     const next=clamp(state.zoom*factor,.7,3.5);
     // Preserve the tissue under the centre, including when a pinch ends.
     state.pan*=next/state.zoom;
+    state.panX=next>1?state.panX*next/state.zoom:0;
     state.zoom=next;
     show();
   }
@@ -144,7 +145,14 @@ export function startComparison({createViewer,seconds,chapters,frameAt,tr,en,des
     if(d)zoom(gap()/d);
     else if(pointers.size===1){
       const stacked=state.mode==='pair'&&matchMedia('(max-width:600px)').matches;
-      move((e.clientX-old.clientX)*.008,(e.clientY-old.clientY)*(stacked?2:1)/canvas.clientHeight);
+      const dx=e.clientX-old.clientX;
+      const panning=panWhenZoomed && state.zoom>1 && !e.shiftKey;
+      if(panning) {
+        const panels=state.mode==='pair'&&!stacked?2:1;
+        const limit=(state.zoom-1)*.5;
+        state.panX=clamp(state.panX+dx*panels/canvas.clientWidth,-limit,limit);
+      }
+      move(panning?0:dx*.008,(e.clientY-old.clientY)*(stacked?2:1)/canvas.clientHeight);
     }
   };
   canvas.onpointercancel=canvas.onlostpointercapture=e=>{tap=null;pointers.delete(e.pointerId);};

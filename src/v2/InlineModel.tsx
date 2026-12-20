@@ -53,6 +53,7 @@ import acneClip from '../../models/acne-vulgaris/media/silent.mp4?url';
 import dermatitisClip from '../../artifacts/atopic-dermatitis/blind-comparison.webm?url';
 import obesityClip from '../../models/obesity/media/silent.webm?url';
 import hashimotoClip from '../../models/hashimoto-hypothyroidism/media/silent.webm?url';
+import b12Clip from '../../models/b12-deficiency-anemia/media/silent.webm?url';
 import wristClip from '../../models/carpal-tunnel-syndrome/media/silent.mp4?url';
 
 declare const __MODEL_PAGES__: Partial<Record<string, string>>;
@@ -78,6 +79,7 @@ const recordings: Partial<Record<string, string>> = {
   'atopic-dermatitis': dermatitisClip,
   obesity: obesityClip,
   'hashimoto-hypothyroidism': hashimotoClip,
+  'b12-deficiency-anemia': b12Clip,
   'type-2-diabetes': diabetesClip, 'knee-osteoarthritis': kneeClip, 'dental-caries': cariesClip,
   'iron-deficiency-anemia': ironClip, 'axial-myopia': myopiaClip, 'primary-hypercholesterolemia': ldlClip,
   mitral: mitralClip, aortic: aorticClip, coronary: coronaryClip, infarction: infarctionClip,

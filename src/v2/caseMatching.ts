@@ -47,7 +47,7 @@ const anatomyTerms: Partial<Record<string, string[]>> = {
 };
 
 const normalize = (text: string) => text.toLocaleLowerCase('tr').normalize('NFKD')
-  .replace(/\p{M}/gu, '').replaceAll('ı', 'i').replace(/[^a-z0-9]+/g, ' ').trim();
+  .replace(/\p{M}/gu, '').replaceAll('ı', 'i').replace(/[^a-z0-9]+/g, ' ').replace(/\bb (?=\d)/g, 'b').trim();
 const caseEndings = [
   'ndan', 'nden', 'nda', 'nde', 'dan', 'den', 'tan', 'ten', 'nin', 'nun',
   'da', 'de', 'ta', 'te', 'in', 'un', 'na', 'ne', 'ni', 'nu', 'ya', 'ye', 'yi', 'yu', 'a', 'e', 'i', 'u',
@@ -74,8 +74,12 @@ const catalog = [...caseIds].map(id => {
   return { id, names, queries, mentions };
 });
 
+// Keep vitamin codes and numbered disease types intact when tolerating typos.
+const numericTerms = (text: string) => text.match(/[a-z]*\d+/g)?.join(' ');
+
 function differsByOneEdit(first: string, second: string) {
   if (Math.abs(first.length - second.length) > 1) return false;
+  if (/\d/.test(first) && numericTerms(first) !== numericTerms(second)) return false;
   if (first.length < second.length) [first, second] = [second, first];
   let offset = 0;
   while (offset < second.length && first[offset] === second[offset]) offset++;

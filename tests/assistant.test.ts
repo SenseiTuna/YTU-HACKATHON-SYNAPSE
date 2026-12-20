@@ -367,6 +367,21 @@ test('tüm atlas vakaları aynı cümle kalıbına bağımlı olmadan bilgi soru
   assert.equal(findDiseaseMentions('anfizemin sonuçları nedir?')[0]?.id, 'emphysema');
 });
 
+test('B12 emilimi örneği kısa sorulardan açılır ve yazım toleransı vitamin ya da hastalık tipini değiştirmez', async () => {
+  for (const content of [
+    'B12 eksikliğini açıkla', 'B12 vitamini eksikliği', 'B12 esikliği', 'Pernisiyöz anemi',
+    'Vitamin B-12 deficiency', 'Pernicious anaemia', 'B12 deficiency anemia',
+  ]) {
+    assert.deepEqual(findDiseaseMentions(content).map(entry => entry.id), ['b12-deficiency-anemia'], content);
+    const result = await worker.fetch(request({ kind: 'chat', caseId: 'aortic', messages: [{ role: 'user', content }] }), env);
+    assert.equal((await result.json()).scene, 'b12-deficiency-anemia', content);
+  }
+  for (const content of ['B1 eksikliği', 'B2 vitamini eksikliği', 'B11 deficiency', 'B21 deficiency', 'D12 eksikliği', 'Type 1 diabetes']) {
+    assert.deepEqual(findDiseaseMentions(content), [], content);
+    assert.equal(findNamedCase(content), undefined, content);
+  }
+});
+
 test('iki kelimesinde yazım farkı olan vaka soruları atlas modeline bağlanır', async () => {
   for (const content of [
     'multiple scleroz nedir', 'multiple sclerozu açıkla', 'multpil sckleroz',

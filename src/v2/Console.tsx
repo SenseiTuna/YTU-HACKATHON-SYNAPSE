@@ -232,7 +232,9 @@ export default function Console() {
     return executeSceneCommands(frame, modelId, commands, signal,
       () => modelFrame.current === frame && window.location.hash === route);
   }
-  const preset = readScenePreset(new URLSearchParams(query).get('sahne'));
+  // A shared guided link must survive switching the interface language.
+  const sceneQuery = new URLSearchParams(query);
+  const preset = readScenePreset(sceneQuery.get('sahne') ?? sceneQuery.get('scene'));
   const guidance = preset && scenePresets[preset].model === modelId ? scenePresets[preset] : undefined;
   const organMap = atlas && !pathology;
   const visibleOrgans = useMemo(() => pathology ? undefined : visibleOrganIds(system, organ?.id, selection),

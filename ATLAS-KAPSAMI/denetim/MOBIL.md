@@ -8,9 +8,9 @@ Node.js 24 ile proje kökünde `npm ci` çalıştır. Testlerde Chrome veya Play
 
 | Komut | Hedef | Boyut | İçerik |
 |---|---|---:|---|
-| `npm run build:site` | `dist/` | 123,2 MB | Türkçe ve İngilizce arayüzler aynı geometri, görsel, video ve yazı tipi dosyalarını paylaşır. |
-| `npm run build:portable` | `dist-app/` | 27,7 MB | Her iki vücudun genel görünümü, bölge çalışmaları, sınamalar ve etkileşimli vaka modelleri yereldir. Ayrıntılı sistemler ve sessiz kayıtlar gerektiğinde indirilir. |
-| `npm run build:portable:offline` | `dist-app/` | 107,3 MB | Tüm 3B katmanlar ve sessiz kayıtlar pakettedir. |
+| `npm run build:site` | `dist/` | 123,9 MB | Türkçe ve İngilizce arayüzler aynı geometri, görsel, video ve yazı tipi dosyalarını paylaşır. |
+| `npm run build:portable` | `dist-app/` | 27,8 MB | Her iki vücudun genel görünümü, bölge çalışmaları, sınamalar ve etkileşimli vaka modelleri yereldir. Ayrıntılı sistemler ve sessiz kayıtlar gerektiğinde indirilir. |
+| `npm run build:portable:offline` | `dist-app/` | 108,0 MB | Tüm 3B katmanlar ve sessiz kayıtlar pakettedir. |
 
 Taşınabilir derlemeler aynı klasöre yazılır. Son çalıştırılan komut hangi sürümün orada kalacağını belirler. Her derlemeden sonra `npm run test:portable` çalıştır. Kontrol, hafif pakette 32 MB, tam pakette 110 MB sınırı aşılırsa veya hafif pakete bir video kopyalanırsa durur. Yeni içerik eklerken boyut artışını incele.
 
@@ -25,6 +25,12 @@ Taşınabilir derlemeler aynı klasöre yazılır. Son çalıştırılan komut h
 [Dördüncü grupta](DORDUNCU-GRUP.md) altı sahne eklendi. İki taşınabilir sürümde de vücut katalogları `catalog.bin` içinde gzip ile saklanıyor. Web, `index.json` kullanmaya devam ediyor. İki katalog toplam 1.119.274 bayt küçüldü. `npm run test:portable` açılan veriyi kaynakla karşılaştırıyor ve ön yükleme yolunu denetliyor.
 
 [M25 modelinde](M25.md) etkileşimli iki örnek ortak hücre geometrisini kullanır. 1.338.773 baytlık kayıt hafif pakete dahil edilmez. O sürümün çevrimdışı paketi 109.672.959 bayttı.
+
+### M27 ile paket boyutu
+
+[B12 emilim modeli](M27.md) eklendiğinde tam paket 108.011.078 bayta çıktı. Önceki sürüme göre fark 725.888 bayt. Yeni sessiz kayıt 667.108 bayt ve yalnızca web ile tam pakette bulunuyor. Hafif pakette kayıt seçilince indirilir. 110 MB sınırına kadar 1.988.922 bayt kaldı. Bu sayı ilk yüklemede indirilen veri miktarını göstermez.
+
+Telefon ve tablet emülasyonunda iki paket de denetlendi. Ağ erişimi kapatıldığında M27 dahil yedi örnek her iki dilde yerel dosyalardan açıldı. Web sürümündeki 65 kayıtta oynatma, sona atlama ve bitiş olayı kontrol edildi.
 
 ### M26 ile paket boyutu
 

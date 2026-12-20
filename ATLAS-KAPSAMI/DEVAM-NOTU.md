@@ -1,6 +1,6 @@
 # Vitruvian · Çalışmaya dönüş notu
 
-Güncel çalışma sırası ve açık işler [görev panosunda](GOREVLER.md). `npm run gorev` durumları listeler. [İlk altı vaka](denetim/ILK-ALTI.md), [M07–M12](denetim/IKINCI-GRUP.md), [M13–M18](denetim/UCUNCU-GRUP.md) ve [M19–M24](denetim/DORDUNCU-GRUP.md) önizlemeye eklendi. [M25 obezite](denetim/M25.md) ile beşinci grup başladı. [P12 paketleme](denetim/MOBIL.md) ve [M26 Hashimoto](denetim/M26.md) tamamlandı. Sırada M27 B12 eksikliğine bağlı megaloblastik anemi var. Aşağıdaki kayıt ilk planlama dönemini anlatır.
+Güncel çalışma sırası ve açık işler [görev panosunda](GOREVLER.md). `npm run gorev` durumları listeler. [İlk altı vaka](denetim/ILK-ALTI.md), [M07–M12](denetim/IKINCI-GRUP.md), [M13–M18](denetim/UCUNCU-GRUP.md) ve [M19–M24](denetim/DORDUNCU-GRUP.md) önizlemeye eklendi. [M25 obezite](denetim/M25.md) ile beşinci grup başladı. [P12 paketleme](denetim/MOBIL.md) ve [M26 Hashimoto](denetim/M26.md) tamamlandı. [M27 B12 eksikliği](denetim/M27.md) tamamlandı. Sırada M28 alerjik rinit var. Çevrimdışı paketin 110 MB sınırına ulaşmasına yaklaşık 2 MB kaldı. Aşağıdaki kayıt ilk planlama dönemini anlatır.
 
 **9 Aralık 2026.** Atlas genişletme planı ve üretim promptları hazır. Önceki oturumda kaydedilen 43 taslak kontrol edildi. Yaygınlık ve anatomik kapsam gözden geçirilirken primer hiperkolesterolemi, soğuk algınlığı ve primer dismenore eklendi. Toplam 46 vakanın her biri için yeni bir model sohbetine verilebilecek ayrı dosya var.
 

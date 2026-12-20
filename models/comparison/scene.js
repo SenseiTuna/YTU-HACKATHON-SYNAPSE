@@ -51,15 +51,16 @@ export function createPairViewer(canvas,{specimens,inset,point,showMarker,showRi
     renderer.setViewport(x,y,widthPx,heightPx);
     renderer.setScissor(x,y,widthPx,heightPx);
     renderer.clear();
+    const xShift = (view.panX??0) * halfW * 2;
     const yShift = pan * halfH * 2;
     if (reveal < 1) {
-      macro.update({open,glass,depot:chapter>0?depot:null,mono});
+      macro.update({open,glass,depot:chapter>0?depot:null,mono,view});
       const body=macro.group;
       body.rotation.set(-.16*(1-open),yaw,0);
       body.scale.setScalar(.97+.03*open+.35*approach);
       body.position.set(0,0,0);
       at.copy(macro.targets[depot]).applyQuaternion(body.quaternion).multiplyScalar(body.scale.x);
-      body.position.set(-at.x*approach,yShift-at.y*approach,0);
+      body.position.set(xShift-at.x*approach,yShift-at.y*approach,0);
       at.add(body.position);
       renderer.render(scene,camera);
       if (showRing(view) && reveal<.05) {
@@ -80,7 +81,7 @@ export function createPairViewer(canvas,{specimens,inset,point,showMarker,showRi
       }
       micro.update(view);
       const tissue=micro.group;
-      tissue.position.y=yShift;
+      tissue.position.set(xShift,yShift,0);
       tissue.rotation.y=yaw;
       tissue.traverse(node=>{if(node.isMesh)node.material.stencilWrite=clipped;});
       renderer.render(cells,camera);
