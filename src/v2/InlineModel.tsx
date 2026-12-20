@@ -51,6 +51,7 @@ import cuffClip from '../../deliverables/rotator-cuff-tear/silent.webm?url';
 import lateralElbowClip from '../../teslim/lateral-elbow-tendinopathy/sessiz.webm?url';
 import acneClip from '../../models/acne-vulgaris/media/silent.mp4?url';
 import dermatitisClip from '../../artifacts/atopic-dermatitis/blind-comparison.webm?url';
+import obesityClip from '../../models/obesity/media/silent.webm?url';
 import wristClip from '../../models/carpal-tunnel-syndrome/media/silent.mp4?url';
 
 declare const __MODEL_PAGES__: Partial<Record<string, string>>;
@@ -74,6 +75,7 @@ const recordings: Partial<Record<string, string>> = {
   'lateral-elbow-tendinopathy': lateralElbowClip,
   'acne-vulgaris': acneClip,
   'atopic-dermatitis': dermatitisClip,
+  obesity: obesityClip,
   'type-2-diabetes': diabetesClip, 'knee-osteoarthritis': kneeClip, 'dental-caries': cariesClip,
   'iron-deficiency-anemia': ironClip, 'axial-myopia': myopiaClip, 'primary-hypercholesterolemia': ldlClip,
   mitral: mitralClip, aortic: aorticClip, coronary: coronaryClip, infarction: infarctionClip,

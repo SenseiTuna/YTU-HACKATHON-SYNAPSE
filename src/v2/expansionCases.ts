@@ -151,7 +151,7 @@ export const expansionCases: OrganCase[] = [
   {
     id: "obesity", name: "Obezite · yağ dokusu ve enerji dengesi", system: "Endokrin ve metabolizma",
     organs: ["adipose", "liver", "skeletal-muscle"],
-    structures: ["Deri altı ve viseral yağ depoları", "Adiposit (yağ hücresi)"],
+    structures: ["Deri altı ve visseral yağ depoları", "Adiposit (yağ hücresi)"],
     aliases: ["Obesity", "obezite", "obesity"],
   },
   {

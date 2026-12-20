@@ -1,6 +1,6 @@
 # Vitruvian’da hangi modeller var?
 
-[Anatomi önizlemesinde](https://senseituna.github.io/YTU-HACKATHON-SYNAPSE/anatomi-onizleme/#atlas) 81 vakanın 59’unda etkileşimli model bulunuyor. Aşağıdaki 35 modele eklenen 24 sahneyi [M01–M06](denetim/ILK-ALTI.md), [M07–M12](denetim/IKINCI-GRUP.md), [M13–M18](denetim/UCUNCU-GRUP.md) ve [M19–M24](denetim/DORDUNCU-GRUP.md) raporlarından açabilirsin. Kalan 22 vakanın durumunu [görev panosundan](GOREVLER.md) takip edebilirsin.
+[Anatomi önizlemesinde](https://senseituna.github.io/YTU-HACKATHON-SYNAPSE/anatomi-onizleme/#atlas) 81 vakanın 60’ında etkileşimli model bulunuyor. Aşağıdaki 35 modele eklenen 25 sahneyi [M01–M06](denetim/ILK-ALTI.md), [M07–M12](denetim/IKINCI-GRUP.md), [M13–M18](denetim/UCUNCU-GRUP.md) ve [M19–M24](denetim/DORDUNCU-GRUP.md) grup raporlarından ve [M25](denetim/M25.md) vaka raporundan açabilirsin. Kalan 21 vakanın durumunu [görev panosundan](GOREVLER.md) takip edebilirsin.
 
 ## Ana sürümde başlangıç envanteri
 

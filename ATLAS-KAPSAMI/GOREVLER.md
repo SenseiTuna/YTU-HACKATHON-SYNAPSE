@@ -4,7 +4,7 @@
 
 ## Şu anda
 
-**46 yeni vakadan 24’ü teknik kabulü geçti.** [İlk altı modeli](denetim/ILK-ALTI.md), [ikinci grubu](denetim/IKINCI-GRUP.md), [üçüncü grubu](denetim/UCUNCU-GRUP.md) ve [dördüncü grubu](denetim/DORDUNCU-GRUP.md) önizlemede açabilirsin. Sırada M25 obezite için yağ dokusu ve enerji dengesi sahnesi var. M25–M46 için üretim dosyaları hazır. 46 vakanın klinik metinleri katalogda yer alıyor. Klinik değerlendirme ile ticari yayın için ayrı görevler var.
+**46 yeni vakadan 25’i teknik kabulü geçti.** [İlk altı modeli](denetim/ILK-ALTI.md), [ikinci grubu](denetim/IKINCI-GRUP.md), [üçüncü grubu](denetim/UCUNCU-GRUP.md) ve [dördüncü grubu](denetim/DORDUNCU-GRUP.md) önizlemede açabilirsin. [M25 obezite](denetim/M25.md) ile beşinci grup başladı. Sırada çevrimdışı paket boyutunu düşürmek ve M26 Hashimoto örneğini oluşturmak var. M26–M46 için üretim dosyaları hazır. 46 vakanın klinik metinleri katalogda yer alıyor. Klinik değerlendirme ile ticari yayın için ayrı görevler var.
 
 ### Nasıl güncellenir?
 İşe başlarken `Sırada` durumunu `Çalışılıyor` yap. İncelemeye gönderdiğinde `Kontrolde` yaz. Sonuç olumsuzsa `Düzeltilecek` durumuna al ve sorunu aynı satıra ekle. Kabul şartları sağlandığında kutuyu `[x]` olarak işaretle, durumu `Bitti` yap ve kanıt bağlantısını ekle. Yeni sohbette ilk olarak açık kalan görevi oku.
@@ -40,8 +40,9 @@ A, B ve C sonraki gruplar için planlanan iş dağılımını da gösterir. Gör
 - [x] **P07 · Bitti** · Entegrasyon · Paketlerdeki kaynak ve izin metinlerini doğrula, [lisans incelemesini](LISANSLAR.md) tamamla. · Kayıt — [Dağıtılan metinler](../public/model-notices.txt)
 - [x] **P08 · Bitti** · Entegrasyon · İkinci grubu eklerken tekrar eden geometri ve kodu azalt. Kayıt kalitesini ve 110 MB sınırını denetle. · Kayıt — [Paket ölçümleri](denetim/IKINCI-GRUP.md)
 - [x] **P09 · Bitti** · Entegrasyon · M07–M24 model dallarındaki sahneleri ve lisansları doğrula, atlasla birleştir. M07–M24 için kayıtlar her görevde ayrı ayrı listeleniyor. · Kayıt — [Son grup ve kabul raporu](denetim/DORDUNCU-GRUP.md)
-- [ ] **P10 · Sırada** · A, B, C · M25–M46 için önce [ortak anatomiyi](ANATOMI-URETIMI.md) kontrol et. Eksik parçaları ayrı oluştur, vaka değişikliklerini ayrı katmanda uygula.
+- [ ] **P10 · Çalışılıyor** · A, B, C · M25–M46 için önce [ortak anatomiyi](ANATOMI-URETIMI.md) kontrol et. Eksik parçaları ayrı oluştur, vaka değişikliklerini ayrı katmanda uygula.
 - [x] **P11 · Bitti** · Entegrasyon · M19–M24 ile birlikte katalog, görüntü ve kayıt boyutlarını kontrol et. Yeni paketi açarak özgün geometri, kayıt kalitesi ve dokunmatik oynatmayı tekrar denetle. · Kayıt — [Paket ölçümleri](denetim/DORDUNCU-GRUP.md)
+- [ ] **P12 · Sırada** · Entegrasyon · M26 öncesinde [çevrimdışı paketi](denetim/MOBIL.md) küçült. Özgün kayıtların görsel kalitesini, iki dilde yüklemeyi ve 110 MB sınırını koru.
 
 ## Vaka kabulü
 
@@ -89,7 +90,7 @@ A, B ve C sonraki gruplar için planlanan iş dağılımını da gösterir. Gör
 
 ### 5. grup · Metabolizma, bağışıklık ve ağız
 
-- [ ] **M25 · Sırada** · A · [Obezite · yağ dokusu ve enerji dengesi](promptlar/endokrin/obesity.md) · Üretim dosyası hazır, sahne oluşturulacak.
+- [x] **M25 · Bitti** · A · [Obezite · yağ dokusu ve enerji dengesi](promptlar/endokrin/obesity.md) · [Geometri ve test raporu](denetim/M25.md) · Kayıt — [Canlı model](https://senseituna.github.io/YTU-HACKATHON-SYNAPSE/anatomi-onizleme/?v=fe7376a#atlas/organ/adipose/obesity)
 - [ ] **M26 · Sırada** · A · [Primer hipotiroidi · Hashimoto örneği](promptlar/endokrin/hashimoto-hypothyroidism.md) · Üretim dosyası hazır, sahne oluşturulacak.
 - [ ] **M27 · Sırada** · C · [B12 eksikliğine bağlı megaloblastik anemi](promptlar/kan/b12-deficiency-anemia.md) · Üretim dosyası hazır, sahne oluşturulacak.
 - [ ] **M28 · Sırada** · A · [Alerjik rinit](promptlar/lenf-bagisiklik/allergic-rhinitis.md) · Üretim dosyası hazır, sahne oluşturulacak.
