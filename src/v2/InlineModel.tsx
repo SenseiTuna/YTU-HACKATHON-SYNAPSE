@@ -54,6 +54,14 @@ import dermatitisClip from '../../artifacts/atopic-dermatitis/blind-comparison.w
 import obesityClip from '../../models/obesity/media/silent.webm?url';
 import hashimotoClip from '../../models/hashimoto-hypothyroidism/media/silent.webm?url';
 import b12Clip from '../../models/b12-deficiency-anemia/media/silent.webm?url';
+import rhinitisClip from '../../models/allergic-rhinitis/media/silent.webm?url';
+import lymphedemaClip from '../../models/secondary-lymphedema/media/silent.webm?url';
+import periodontitisClip from '../../models/periodontitis/media/silent.webm?url';
+import dysmenorrheaClip from '../../models/primary-dysmenorrhea/media/silent.webm?url';
+import endometriosisClip from '../../models/endometriosis/media/silent.webm?url';
+import pcosClip from '../../models/polycystic-ovary-syndrome/media/silent.webm?url';
+import bphClip from '../../models/benign-prostatic-hyperplasia/media/silent.webm?url';
+import varicoceleClip from '../../models/varicocele/media/silent.webm?url';
 import wristClip from '../../models/carpal-tunnel-syndrome/media/silent.mp4?url';
 
 declare const __MODEL_PAGES__: Partial<Record<string, string>>;
@@ -80,6 +88,14 @@ const recordings: Partial<Record<string, string>> = {
   obesity: obesityClip,
   'hashimoto-hypothyroidism': hashimotoClip,
   'b12-deficiency-anemia': b12Clip,
+  'allergic-rhinitis': rhinitisClip,
+  'secondary-lymphedema': lymphedemaClip,
+  periodontitis: periodontitisClip,
+  'primary-dysmenorrhea': dysmenorrheaClip,
+  endometriosis: endometriosisClip,
+  'polycystic-ovary-syndrome': pcosClip,
+  'benign-prostatic-hyperplasia': bphClip,
+  varicocele: varicoceleClip,
   'type-2-diabetes': diabetesClip, 'knee-osteoarthritis': kneeClip, 'dental-caries': cariesClip,
   'iron-deficiency-anemia': ironClip, 'axial-myopia': myopiaClip, 'primary-hypercholesterolemia': ldlClip,
   mitral: mitralClip, aortic: aorticClip, coronary: coronaryClip, infarction: infarctionClip,

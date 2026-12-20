@@ -78,6 +78,14 @@ for (const [prompt, scene] of [
   ['Obeziteyi açıkla', '#atlas/organ/adipose/obesity?sahne=obesity'],
   ['Hashimoto tiroiditi nedir?', '#atlas/organ/thyroid/hashimoto-hypothyroidism?sahne=hashimoto-hypothyroidism'],
   ['B12 eksikliği nedir?', '#atlas/organ/bone-marrow/b12-deficiency-anemia?sahne=b12-deficiency-anemia'],
+  ['Saman nezlesi nedir?', '#atlas/organ/nose/allergic-rhinitis?sahne=allergic-rhinitis'],
+  ['Sekonder lenfödem nasıl gelişir?', '#atlas/organ/lymphatics/secondary-lymphedema?sahne=secondary-lymphedema'],
+  ['Periodontitis nasıl gelişir?', '#atlas/organ/teeth/periodontitis?sahne=periodontitis'],
+  ['Adet sancısı neden olur?', '#atlas/organ/uterus/primary-dysmenorrhea?sahne=primary-dysmenorrhea'],
+  ['Endometriozisi açıkla', '#atlas/organ/uterus/endometriosis?sahne=endometriosis'],
+  ['PKOS nedir?', '#atlas/organ/ovaries/polycystic-ovary-syndrome?sahne=polycystic-ovary-syndrome'],
+  ['İyi huylu prostat büyümesi nedir?', '#atlas/organ/prostate/benign-prostatic-hyperplasia?sahne=benign-prostatic-hyperplasia'],
+  ['Varikosel nasıl oluşur?', '#atlas/organ/testes/varicocele?sahne=varicocele'],
 ]) {
   test(`"${prompt}" yazıldığında yerel model yanıt ekranda göründükten sonra açılır`, async ({ page }) => {
     let release!: () => void;
