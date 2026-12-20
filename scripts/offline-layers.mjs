@@ -5,6 +5,24 @@ import { layerSize } from '../src/systems/geometry.ts';
 import { expandLayer, sliceMagic } from '../src/systems/layerSlices.ts';
 import { compactMesh } from './mesh-streams.mjs';
 
+// Both installed bundles keep these previews locally. They are standalone
+// specimens with their own part lists, never references to a remote layer.
+export async function portableLayers(mode,root='public/anatomy') {
+  if(mode!=='hybrid' && mode!=='offline')throw Error('Invalid portable mode: '+mode);
+  const output=mode==='offline'?await offlineLayers(root):new Map();
+  const previews=['male/preview.bin','female/preview.bin','overview/male.bin','overview/female.bin'];
+  for(const file of readdirSync(join(root,'quick')).filter(f=>f.endsWith('.bin')).sort())
+    previews.push('quick/'+file);
+  for(const file of previews) {
+    const source=readFileSync(join(root,file)), raw=gunzipSync(source);
+    const prefix=4+raw.readUInt32LE(0);
+    const parts=JSON.parse(raw.subarray(4,prefix));
+    const compact=compactMesh(raw,prefix,parts,source);
+    if(compact!==source)output.set('anatomy/'+file,compact);
+  }
+  return output;
+}
+
 // An offline build can read local studies without network requests. Keep the web
 // and on-demand files independent, including their original URLs and checksums.
 export async function offlineLayers(root='public/anatomy') {
