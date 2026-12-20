@@ -13,11 +13,13 @@
 
 **Oynatıcı.** Ortak `startComparison` ve `createPairViewer` kullanılır. `#structure` odakları ve 0–1000 çizgisindeki konumları `utricle` 0, `posterior` 170, `otoconia` 310, `endolymph` 400, `ampulla` 487, `cupula` 550, `recovery` 1000. `?inline=1&lang=en` gömülü İngilizce, `?blind=1` etiketsiz, `&mono=1` renksiz. `vitruvian-frame` olayında `detail.t` 0–1. Önerilen eş açılı kareler 0,47 ve 1.
 
-**Dayanaklar.** [NIH/NIDCD](https://www.nidcd.nih.gov/health/balance-disorders) otokoniler ve kupulanın görevini, [NCBI MeSH](https://www.ncbi.nlm.nih.gov/mesh/68012665) kanal düzlemlerini ve ortak bacağı açıklar. [Klinik derleme](https://pmc.ncbi.nlm.nih.gov/articles/PMC6542326/) serbest kristallerin arka kanaldaki yönünü, [biyomekanik çalışma](https://pubmed.ncbi.nlm.nih.gov/15212918/) çökelme ile geçici basınç farkını destekler. Üç düzlem eğitim için tam dikleştirildi. Kristal boyutu, sayı, süre ve sapma temsili. Sönümlü hareket modeli klinik ölçüm veya manevra öğretimi sunmaz.
+**Dayanaklar.** [NIH/NIDCD](https://www.nidcd.nih.gov/health/balance-disorders) otokoniler ve kupulanın görevini, [NCBI MeSH](https://www.ncbi.nlm.nih.gov/mesh/68012665) kanal düzlemlerini ve ortak bacağı açıklar. [Klinik derleme](https://pmc.ncbi.nlm.nih.gov/articles/PMC6542326/) serbest kristallerin arka kanaldaki yönünü, [biyomekanik çalışma](https://pubmed.ncbi.nlm.nih.gov/15212918/) çökelme ile geçici basınç farkını destekler. Sol kanal düzlemleri [Della Santina ve ark. BT çalışmasının](https://pmc.ncbi.nlm.nih.gov/articles/PMC2504595/) ortalama normallerine göre kuruldu. Ön ve arka kanalın ampullasız uçları ortak bacağa bağlanır. Yanal kanalın iki ucu ayrı açılır. Kristal boyutu, sayı, süre ve sapma temsili. Sönümlü hareket modeli klinik ölçüm veya manevra öğretimi sunmaz.
 
 **Varlıklar.** Geometri, cam gölgelendiricisi ve hareket kodla üretildi. Dış görsel ve model yok. Mevcut Three.js MIT, Space Grotesk Variable ve JetBrains Mono Variable OFL-1.1. Ortak dosyalarda değişiklik yok.
 
-**Yerel kanıtlar** çalışma ağacında `.qa/m38/` altında bulunur.
+**Güncel kontroller** `.qa/realism25/g03/canals.mjs` üç düzlemi, beş utrikül açıklığını, ortak bacak uçlarını, duvar aralıklarını ve 2.161 hareket örneğini denetler. Ortalama normaller arasındaki açılar ön–arka 93,95°, yatay–arka 90,35° ve ön–yatay 90,40°. Serbest kristaller lümende kalır. Sapma yaklaşık 8,68 saniyede en büyük değerine ulaşır. 1080 × 432 ve 390 × 844 örnekleri aynı klasörde `ear-*.png` dosyalarındadır.
+
+**İlk sürümün arşiv kontrolleri** aşağıdaki `.qa/m38/` kayıtlarını kapsıyordu. Bu ölçümler önceki geometrinin sonuçlarıdır.
 
 - `geometry.json` üç açıyı 90° ölçtü. 2.161 zaman örneğinde kristaller lümen içinde kaldı. Üç bakış açısından 303 kontrolde yerçekimi yönü sabitti ve baş ile labirent eşleşti. Kupula yanıtı yaklaşık 8,63 sn'de tepe yaptı.
 - `desktop-checks.json`, `mobile-checks.json`, `interactions.json`, `autoplay.json` ve `widths.json` yerel Chrome sonuçlarıdır. 1440 × 900 ve 390 × 844 dokunma öykünmesinde yedi odak, dört evrede duraklat ve sürdür, başa al, azaltılmış hareket, TR/EN ve son kare geçti. Kesintisiz oynatma 18,176 sn ölçüldü. 320 pikselde de taşma bulunmadı.

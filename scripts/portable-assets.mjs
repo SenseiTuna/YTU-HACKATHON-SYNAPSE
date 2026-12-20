@@ -1,5 +1,5 @@
-// Only used by the two installed builds. The web tree and the URLs of remote
-// layers and recordings stay independent of the installed application's build.
+// All builds can share byte-equivalent module graphs across languages.
+// Still-image conversion is reserved for the installed builds.
 import {parseAst} from 'vite';
 import {createHash} from 'node:crypto';
 
@@ -68,12 +68,12 @@ function resolvedSignature(item,linked) {
 
 // Share a module only if its whole static dependency graph is shared. In
 // particular, sharing react-dom without React would create two React instances.
-export function portableAssets() {
+export function portableAssets({convertStills=true}={}) {
   const conversions=new Map(), original=new Map(), byDigest=new Map();
   return async function optimize(bundle,english) {
     const renames=new Map();
     for(const [file,item] of Object.entries(bundle)) {
-      if(item.type!=='asset' || !/^assets\/[^/]+\.png$/.test(file)) continue;
+      if(!convertStills || item.type!=='asset' || !/^assets\/[^/]+\.png$/.test(file)) continue;
       const digest=hash(item.source);
       if(!conversions.has(digest))conversions.set(digest,await smallerStill(item.source));
       const source=conversions.get(digest);

@@ -1,7 +1,7 @@
 import { useMemo } from 'react';
-import { Color, Quaternion, Vector3 } from 'three';
-import { ease, mix, curve, surface, tau, Tissue, Tube, type Point } from './geometry';
-import { stretchAt } from './ColonSection';
+import { Color, Shape, Vector3, type CatmullRomCurve3 } from 'three';
+import { ease, curve, surface, tau, Tissue, Tube, type Point } from './geometry';
+import { stretchAt, sensoryContact } from './ColonSection';
 
 const cortexColor=new Color('#847c9b'), grooveColor=new Color('#4a506b');
 const brainCenter:Point=[.38,.95,-.065];
@@ -26,8 +26,6 @@ function cortexPoint(side:number,u:number,v:number): Point {
 }
 const stemPath=curve([[.40,.29,-.13],[.413,.49,-.11],[.403,.61,-.088],[.387,.704,-.062],[.381,.80,-.075],[.38,.87,-.076]]);
 const cord:Point[]=[[.40,-.79,-.14],[.416,-.56,-.12],[.415,-.30,-.12],[.404,.07,-.13],[.405,.36,-.13]];
-const spineRoot:Point[]=[[.22,-.45,-.02],[.29,-.40,-.04],[.36,-.34,-.05],[.415,-.32,-.065]];
-const terminals:Point[]=[[.29,.98,.113],[.48,1.035,.098],[.55,.91,.106]];
 function CentralNervousSystem() {
   const hemispheres=useMemo(()=>[-1,1].map(side=>surface(88,52,(u,v)=>cortexPoint(side,u,v),
     (u,v)=>cortexColor.clone().lerp(grooveColor,.64*sulcus(u,v)))),[]);
@@ -44,70 +42,157 @@ function CentralNervousSystem() {
   return <group name="conceptual-central-relay">
     <Tube path={cord} radius={.050} color="#708395" segments={28}/>
     <Tissue geometry={cerebellum}/>
-    <Tissue geometry={stem}/>    <Tube path={spineRoot} radius={.017} color="#9b93a7" segments={16}/>
-    <mesh position={[.225,-.45,-.02]} rotation={[0,0,-.35]} scale={[.051,.025,.028]}>
-      <sphereGeometry args={[1,18,12]}/><meshStandardMaterial color="#939ba8"/>
-    </mesh>
+    <Tissue geometry={stem}/>
     {hemispheres.map((g,i)=><Tissue key={i} geometry={g}/>)}
   </group>;
 }
 
-const terminalCurves=terminals.map((p,i)=>{
-  const spread=(i-1)*.040;
-  return curve([[-.078,-.28,.053],[.025,-.31+spread,.052],[.115,-.41+spread,.035],[.22,-.445+spread*.26,.015],
-    [.32,-.379+spread*.5,.023],[.406+spread,-.30,-.037],[.414+spread,-.06,-.04],[.405+spread,.31,-.048],
-    [.405+spread,.62,-.004],[.382+spread,.78,.022],[p[0],.85,.070],p]);
+// Dorsal surface up. This transverse slice enlarges the entry level of the
+// same cord. The slender dorsal horns receive the central afferent branches.
+const horn:Point=[.376,-.286,.116];
+const ganglion:Point=[.085,-.245,.073];
+const junction:Point=[.088,-.232,.145];
+const relay:Point=[.445,.827,.142];
+const nucleus:Point=[.084,-.286,.147];
+const cutCenter:Point=[.475,-.370,-.013];
+const ivory='#dbc2b2';
+const grayMatter=new Shape();
+grayMatter.moveTo(0,.018);
+for(const sign of [1,-1]){
+  if(sign===-1)grayMatter.moveTo(0,.018);
+  grayMatter.bezierCurveTo(.068*sign,.013,.067*sign,.100,.142*sign,.132);
+  grayMatter.bezierCurveTo(.143*sign,.09,.084*sign,.05,.089*sign,.003);
+  grayMatter.bezierCurveTo(.112*sign,-.032,.178*sign,-.103,.105*sign,-.125);
+  grayMatter.bezierCurveTo(.045*sign,-.129,.052*sign,-.023,0,-.018);
+  grayMatter.lineTo(0,.018);
+}
+const graySettings={depth:.009,bevelSize:.004,bevelThickness:.004,bevelSegments:2};
+function Cell({at,size,color}:{at:Point;size:Point;color:string}){
+  return <mesh position={at} scale={size}><sphereGeometry args={[1,20,14]}/>
+    <meshStandardMaterial color={color} roughness={.55}/></mesh>;
+}
+const roots=Array.from({length:4},(_,i)=>{
+  const y=(i-1.5)*.012;
+  return {dorsal:[[.156,-.234+y,.083],[.213,-.188+y,.097],[.267,-.181+1.7*y,.096],
+      [.319+1.6*y,-.222-1.2*y,.081]] as Point[],
+    ventral:[[-.018,-.246,.097],[.017,-.340+y,.048],[.086,-.401+y,.019],[.194,-.489+y,.030],
+      [.305+1.6*y,-.499-1.2*y,.042]] as Point[]};
 });
-const fiberPoints=terminalCurves.map(c=>c.getPoints(78).map(p=>p.toArray() as Point));
-const neuronBranches:Point[][]=[
-  [[-.074,-.28,.053],[-.103,-.19,.055],[-.115,-.12,.041],[-.099,-.063,.029]],
-  [[-.103,-.19,.055],[-.143,-.156,.061],[-.147,-.11,.053]],
-  [[-.074,-.28,.053],[-.106,-.36,.058],[-.106,-.405,.041],[-.126,-.462,.021]],
-  [[-.105,-.36,.058],[-.14,-.392,.052],[-.153,-.416,.035]],
-  [[-.074,-.28,.053],[-.138,-.267,.068],[-.163,-.30,.045]],
-];
-const axisY=new Vector3(0,1,0);
-function Impulse({ fiber, phase, active }: { fiber:number; phase:number; active:boolean }) {
-  const path=terminalCurves[fiber];
-  const delay=.225+.052*fiber;
-  const t=ease((phase-delay)/.53);
-  const response=active?ease((phase-delay-.41)/.17):0;
-  const terminal=terminals[fiber];
-  return <group name={'afferent-fiber-'+fiber}>
-    <Tube path={fiberPoints[fiber]} radius={.009} color={response>.05?'#76ac9e':'#708397'}/>
-    {active && phase>delay && t<1 && Array.from({length:6},(_,i)=>{
-      const k=Math.max(0,t-i*.024), position=path.getPointAt(k);
-      const direction=path.getTangentAt(k);
-      return <mesh key={i} position={position} quaternion={new Quaternion().setFromUnitVectors(axisY,direction)}>
-        {i===0?<coneGeometry args={[.026,.075,10]}/>:<sphereGeometry args={[.020*(1-i*.085),9,6]}/>}
-        <meshBasicMaterial color={i===0?'#d0ffe0':'#86dfbd'}/>
-      </mesh>;
+function SpinalSlice(){
+  const section=useMemo(()=>surface(96,13,(u,v)=>{
+    const a=tau*u;
+    const cleft=Math.exp(-((Math.cos(a)/.103)**2))*(Math.sin(a)<0?.072:.014);
+    return [.475+.24*v*Math.cos(a),-.37+(.219-cleft)*v*Math.sin(a),.063-.064*v**16];
+  },(u,v)=>new Color('#c1a9ac').multiplyScalar(.92+.056*Math.cos(80*u+v*4))),[]);
+  return <group name="spinal-cord:transverse-dorsal-up">
+    {roots.map(({dorsal,ventral},i)=><group key={i}>
+      <Tube path={ventral} radius={.006} color="#aa9499" segments={18}/>
+      <Tube path={dorsal} radius={.007} color={ivory} segments={18}/>
+    </group>)}
+    <Cell at={cutCenter} size={[.231,.209,.067]} color="#907d91"/>
+    <Tissue geometry={section}/>
+    <mesh position={[.475,-.37,.064]}><extrudeGeometry args={[grayMatter,graySettings]}/>
+      <meshStandardMaterial color="#80516a" roughness={.8}/></mesh>
+    <Cell at={[.475,-.37,.082]} size={[.013,.010,.008]} color="#343450"/>
+    <Cell at={horn} size={[.025,.022,.019]} color="#b88573"/>
+    <Cell at={[horn[0],horn[1],horn[2]+.016]} size={[.011,.012,.008]} color="#634760"/>
+    {[-1,0,1].map((s,i)=><Tube key={i} path={[horn,[.374+s*.016,-.263,.115],[.357+s*.02,-.252,.11]]} radius={.004} color={ivory} segments={8}/>)}
+  </group>;
+}
+function DorsalGanglion(){
+  return <group name="ganglion-spinale:pseudounipolar-somata">
+    <Cell at={ganglion} size={[.111,.074,.064]} color="#ab7f76"/>
+    {Array.from({length:9},(_,i)=>{
+      const a=i*tau/9,x=.086+.079*Math.cos(a),y=-.245+.049*Math.sin(a);
+      return <group key={i}><Cell at={[x,y,.111]} size={[.021,.020,.015]} color="#d6ac96"/>
+        <Cell at={[x,y,.124]} size={[.009,.009,.005]} color="#715574"/></group>;
     })}
-    <mesh position={terminal} scale={.016+.023*response}>
-      <sphereGeometry args={[1,16,10]}/><meshBasicMaterial color={response>.02?'#bafaaf':'#85929d'}/>
-    </mesh>
-    {response>.001 && <mesh position={terminal} scale={.053+.024*response}>
-      <sphereGeometry args={[1,14,10]}/><meshBasicMaterial color="#a7edba" opacity={response*.21} transparent depthWrite={false}/>
-    </mesh>}
+    {/* The soma is a side branch of the through-running axon. There is no synapse in the ganglion. */}
+    <Tube path={[junction,[.107,-.249,.153],[.091,-.260,.151],nucleus]} radius={.006} color="#f1cd9c"/>
+    <Cell at={nucleus} size={[.032,.031,.020]} color="#e7b282"/>
+    <Cell at={[.083,-.285,.166]} size={[.014,.014,.006]} color="#70627f"/>
+    <group name="anchor:drg" position={nucleus}/>
+  </group>;
+}
+
+// Intramuscular endings are continuous with a spinal afferent. The local
+// myenteric plexus sits alongside it, between circular and longitudinal muscle.
+function endings(stretch:number){
+  const at=(y:number,d:number)=>sensoryContact(y,d,stretch,.011);
+  const plexus=[-.414,-.331,-.249,-.162,-.067,.031,.117,.202,.294].map(y=>at(y,.736));
+  const twigs=[-1,1].flatMap(s=>[.154,.235].map((extent,i)=>[
+    at(-.04,.57),at(-.04+s*.054,.52+.09*i),at(-.04+s*extent*.73,.46+.18*i),at(-.04+s*extent,.53+.1*i)
+  ]));
+  const origin=at(-.04,.57);
+  const stalk=at(-.04,.974);
+  const peripheral=curve([origin,stalk,[stalk[0]+.032,-.294,.047],[-.018,-.246,.097],
+    [.025,-.237,.14],junction,[.16,-.219,.127],[.212,-.182,.113],[.269,-.177,.112],
+    [.321,-.218,.116],[.355,-.251,.119],[.362,-.272,.118]]);
+  return {plexus,twigs,peripheral,origin};
+}
+const ascending=curve([horn,[.406,-.332,.107],[.431,-.405,.092],[.479,-.421,.101],
+  [.560,-.448,.106],[.638,-.465,.092],[.671,-.390,.090],[.643,-.272,.087],
+  [.54,-.172,.076],[.445,-.09,-.041],[.442,.18,-.067],[.44,.42,-.061],
+  [.435,.613,.015],[.43,.714,.102],relay]);
+const fields:Point[]=[[.289,.987,.15],[.462,1.049,.144],[.561,.938,.144]];
+const cortical=fields.map((p,i)=>curve([relay,[.439+(i-1)*.057,.882,.162],p]));
+function fiber(axis:CatmullRomCurve3){return axis.getPoints(72).map(v=>v.toArray() as Point)}
+const ascendingPath=fiber(ascending),corticalPaths=cortical.map(fiber);
+
+function Signal({axis,progress}:{axis:CatmullRomCurve3;progress:number}){
+  if(progress<=0||progress>=1)return null;
+  const length=axis.getLength();
+  return <group name="afferent-activity">
+    {[0,1,2,3].map(i=>{
+      const f=Math.max(0,progress-i*.019/length);
+      const r=.021-.0035*i;
+      return <mesh key={i} position={axis.getPointAt(f)}><sphereGeometry args={[r,12,9]}/>
+        <meshBasicMaterial color={i?'#c59964':'#ffedbb'}/></mesh>;
+    })}
   </group>;
 }
 export function SensoryRoute({phase,affected}: {phase:number;affected:boolean}) {
-  const shift=.055*stretchAt(phase);
-  // The readout is a model of afferent recruitment at equal local stretch.
-  // The gross spinal and cerebral forms mark scale changes along this schematic route.
+  const stretch=stretchAt(phase);
+  const field=useMemo(()=>endings(stretch),[stretch]);
+  const nerve=useMemo(()=>fiber(field.peripheral),[field]);
+  const first=ease((phase-.216)/.207), tract=ease((phase-.429)/.234);
   return <group name="wall-to-central-sensory-path">
     <CentralNervousSystem/>
-    <group name="plexus-entericus" position={[shift,0,0]}>
-      {neuronBranches.map((p,i)=><Tube key={i} path={p} radius={.008} color="#92b7ae" segments={12}/>)}
-      <mesh position={[-.074,-.28,.053]} scale={[.026,.036,.018]}>
-        <sphereGeometry args={[1,14,9]}/><meshStandardMaterial color="#a0c8ba"/>
-      </mesh>
-      <group name="anchor:plexus" position={[-.106,-.36,.058]}/>
+    <SpinalSlice/>
+    <DorsalGanglion/>
+    <group name="plexus-entericus">
+      <Tube path={field.plexus} radius={.005} color="#86ada3"/>
+      {field.plexus.map((p,i)=><Cell key={i} at={p} size={[.011,.016,.011]} color="#99b09e"/>)}
+      <group name="anchor:plexus" position={field.plexus[2]}/>
     </group>
-    <mesh position={[-.074+.5*shift,-.28,.05]} rotation={[0,0,Math.PI/2]}>
-      <cylinderGeometry args={[.008,.008,.006+shift,9]}/><meshStandardMaterial color="#91b8ad"/>
-    </mesh>
-    {terminalCurves.map((_,i)=><Impulse key={i} fiber={i} phase={phase} active={affected || i===0}/>)}
-    <group name="anchor:afferent" position={[.31,-.39,.03]}/>
+    <group name="intramuscular-mechanosensitive-endings">
+      {field.twigs.map((path,i)=><group key={i}>
+        <Tube path={path} radius={.004} color="#e4bc89" segments={14}/>
+        <Cell at={path[3]} size={[.006,.014,.006]} color="#e6c496"/>
+      </group>)}
+    </group>
+    <Tube path={nerve} radius={.012} color="#e5bc95" segments={82}/>
+    <Tube path={ascendingPath} radius={.009} color="#c19b88" segments={95}/>
+    <group name="anchor:afferent" position={[.254,-.176,.112]}/>
+    <Cell at={relay} size={[.042,.025,.026]} color="#b98175"/>
+    <Signal axis={field.peripheral} progress={first}/>
+    <Signal axis={ascending} progress={tract}/>
+    {affected&&<>
+      <Signal axis={field.peripheral} progress={ease((phase-.357)/.207)}/>
+      <Signal axis={ascending} progress={ease((phase-.57)/.234)}/>
+      <Signal axis={field.peripheral} progress={ease((phase-.494)/.207)}/>
+      <Signal axis={ascending} progress={ease((phase-.707)/.234)}/>
+    </>}
+    {corticalPaths.map((path,i)=>{
+      const active=i===1||affected;
+      const f=active?ease((phase-.668-i*.022)/.091):0;
+      const response=active?ease((phase-.70-i*.019)/.095):0;
+      return <group key={i}>
+        <Tube path={path} radius={.005} color="#b39c99" segments={20}/>
+        <Signal axis={cortical[i]} progress={f}/>
+        <Cell at={fields[i]} size={[.013+.026*response,.012+.016*response,.010+.008*response]}
+          color={response>.1?'#edc18c':'#998396'}/>
+      </group>;
+    })}
   </group>;
 }

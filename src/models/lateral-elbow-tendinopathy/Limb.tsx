@@ -8,7 +8,14 @@ export interface LimbProps {angle:number;opacity:number;monochrome:boolean}
 export const wristPivot:Point=[1.30,0,0]
 // Palm-local footprint just inside the dorsal base of the middle metacarpal.
 // Both the hand and the distal tendon use this same attachment as the wrist turns.
-export const thirdMetacarpalInsertion:Point=[.205,.004,.102]
+export const thirdMetacarpalInsertion:Point=[.205,-.017,.117]
+// Roll the dorsum toward the viewer. Extension swings about the transverse
+// carpal axis in that frame, keeping the thumb on the radial side.
+const roll=-.83
+export function dorsalPoint(p:Point,angle:number):Point {
+ const [x,y,z]=p, c=Math.cos(angle), s=Math.sin(angle), depth=x*s+z*c
+ return [wristPivot[0]+x*c-z*s, y*Math.cos(roll)-depth*Math.sin(roll), y*Math.sin(roll)+depth*Math.cos(roll)]
+}
 const clamp=(n:number)=>Math.max(0,Math.min(1,n))
 /** Smooth connected organic sweep with a softly changing elliptical section. */
 function organic(points:Point[], widths:number[], depths:number[], segments=64, rings=24){
@@ -47,7 +54,12 @@ export default function Limb({angle,opacity,monochrome}:LimbProps){
   <BoneJoint kind={2} monochrome={monochrome}/>
   <Sweep points={[[-1.16,-.11,-.12],[-.72,-.18,-.12],[-.18,-.14,-.11],[.48,-.10,-.09],[.95,-.06,-.07]]} widths={[.05,.12,.11,.06,.02]} depths={[.035,.10,.09,.045,.015]} color={monochrome?'#777777':'#718c88'} opacity={.22}/>
   <Sweep points={[[-1.18,.05,-.08],[-.77,.12,-.10],[-.25,.11,-.09],[.32,.08,-.07],[.84,.05,-.06]]} widths={[.04,.09,.09,.05,.015]} depths={[.03,.08,.07,.04,.012]} color={monochrome?'#777777':'#668e83'} opacity={.18}/>
-  <group position={wristPivot} rotation={[0,0,angle]}>
+  {/* Extensor retinaculum over the second dorsal tendon compartment. */}
+  {[0,.026,.052,.078].map((dx,i)=><Sweep key={i}
+    points={[[1.166+dx,.165,-.044],[1.164+dx,.218,.087],[1.16+dx,.191,.223],[1.158+dx,.063,.239]]}
+    widths={[.017,.016,.016,.016]} depths={[.011,.012,.012,.011]}
+    color={monochrome?'#ababab':'#abaca5'} opacity={.56}/>)}
+  <group position={wristPivot} rotation={[roll,0,0]}><group rotation={[0,-angle,0]}>
    {/* Carpal cluster and third metacarpal move with the hand. */}
    {[[-.02,.06,.04],[.05,-.04,.03],[.10,.07,-.04],[.14,-.02,-.05]].map((p,i)=><Ball key={i} p={p as Point} s={[.09,.075,.075]} color={bone}/>)}
    <Sweep points={palm} widths={[.17,.20,.22,.17]} depths={[.14,.16,.15,.12]} color={skin} opacity={glass}/>
@@ -72,6 +84,6 @@ export default function Limb({angle,opacity,monochrome}:LimbProps){
    <Sweep points={[thumb[1],thumb[2],thumb[3]]} widths={[.032,.025,.014]} depths={[.030,.022,.013]} color={bone}/>
    <Ball p={thumb[1]} s={[.037,.034,.033]} color={bone}/><Ball p={thumb[3]} s={[.036,.035,.03]} color={skin} opacity={glass}/>
 
-  </group>
+  </group></group>
  </group>
 }

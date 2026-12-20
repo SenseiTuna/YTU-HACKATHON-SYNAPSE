@@ -23,7 +23,7 @@ export const expansionCases: OrganCase[] = [
   {
     id: "iron-deficiency-anemia", name: "Demir eksikliği anemisi", system: "Kan ve hematopoez",
     organs: ["bone-marrow"],
-    structures: ["Medulla ossium rubra (kırmızı kemik iliği)", "Eritroblast (alyuvar öncülü)", "Dolaşımdaki eritrosit"],
+    structures: ["Medulla ossium rubra (kırmızı kemik iliği)", "Eritroblast (alyuvar öncülü)", "Dolaşımdaki eritrosit", "Femurun proksimal metafizi", "Eritroblast adacığı ve merkezî makrofaj"],
     aliases: ["Iron deficiency anaemia", "demir eksikliği kansızlığı", "iron deficiency anemia"],
   },
   {
@@ -47,7 +47,7 @@ export const expansionCases: OrganCase[] = [
   {
     id: "bicuspid-aortic-valve", name: "Biküspit aort kapağı", system: "Dolaşım",
     organs: ["heart", "vessels"],
-    structures: ["Valva aortae (aort kapağı)", "İşlevsel yaprakçıklar ve komissürler", "Aorta ascendens (çıkan aort)"],
+    structures: ["Valva aortae (aort kapağı)", "İşlevsel yaprakçıklar ve komissürler", "Birleşik yaprakçıktaki rafe", "Koroner arter ağızları", "Aorta ascendens (çıkan aort)"],
     aliases: ["Bicuspid aortic valve", "biküspid aort kapağı", "biküspit aorta kapağı", "BAV"],
   },
   {
@@ -59,13 +59,13 @@ export const expansionCases: OrganCase[] = [
   {
     id: "obstructive-sleep-apnea", name: "Obstrüktif uyku apnesi", system: "Solunum",
     organs: ["pharynx"],
-    structures: ["Palatum molle (yumuşak damak)", "Radix linguae (dil kökü)", "Orofarenks lümeni"],
+    structures: ["Palatum molle (yumuşak damak)", "Radix linguae (dil kökü)", "Orofarenks lümeni", "Diyafram ve göğüs duvarı"],
     aliases: ["Obstructive sleep apnoea", "obstrüktif uyku apne sendromu", "uyku apnesi", "obstructive sleep apnea", "OSA"],
   },
   {
     id: "acute-bronchitis", name: "Akut bronşit", system: "Solunum",
     organs: ["airways"],
-    structures: ["Bronchus segmentalis (segment bronşu)", "Bronş mukozası ve mukosiliyer yüzey"],
+    structures: ["Bronchus segmentalis (segment bronşu)", "Bronş mukozası ve mukosiliyer yüzey", "Silli epitel ve mukus tabakası"],
     aliases: ["Acute bronchitis", "akut bronşit"],
   },
   {
@@ -133,7 +133,7 @@ export const expansionCases: OrganCase[] = [
   {
     id: "lateral-elbow-tendinopathy", name: "Lateral dirsek tendinopatisi", system: "Kaslar ve tendonlar",
     organs: ["elbow"],
-    structures: ["Epicondylus lateralis humeri (dış epikondil)", "Ortak ekstansör tendon"],
+    structures: ["Epicondylus lateralis humeri (dış epikondil)", "Ortak ekstansör tendon", "Musculus extensor carpi radialis brevis (kısa radyal el bileği ekstansörü)"],
     aliases: ["Lateral elbow tendinopathy", "tenisçi dirseği", "lateral epikondilit", "tennis elbow", "lateral epicondylitis"],
   },
   {
@@ -145,7 +145,7 @@ export const expansionCases: OrganCase[] = [
   {
     id: "atopic-dermatitis", name: "Atopik dermatit", system: "Deri",
     organs: ["skin"],
-    structures: ["Stratum corneum (boynuzsu tabaka)", "Epidermal bariyer", "Yüzeyel dermis"],
+    structures: ["Stratum corneum (boynuzsu tabaka)", "Epidermal bariyer", "Yüzeyel dermis", "Epidermis içindeki duyu lifleri"],
     aliases: ["Atopic dermatitis", "atopik egzama", "atopic eczema"],
   },
   {
@@ -188,19 +188,19 @@ export const expansionCases: OrganCase[] = [
   {
     id: "primary-dysmenorrhea", name: "Primer dismenore", system: "Kadın üreme ve meme",
     organs: ["uterus"],
-    structures: ["Endometrium (rahim iç zarı)", "Myometrium (rahim kası)"],
+    structures: ["Endometrium (rahim iç zarı)", "Myometrium (rahim kası)", "Miyometriyal damarlar"],
     aliases: ["Primary dysmenorrhoea", "adet sancısı", "primer dismenore", "primary dysmenorrhea", "painful periods"],
   },
   {
     id: "endometriosis", name: "Endometriozis", system: "Kadın üreme ve meme",
     organs: ["uterus", "ovaries"],
-    structures: ["Pelvis peritonu", "Ovarium (yumurtalık)", "Uterus dışındaki endometrium benzeri doku"],
+    structures: ["Pelvis peritonu", "Ovarium (yumurtalık)", "Uterus dışındaki endometrium benzeri doku", "Excavatio rectouterina (Douglas boşluğu)"],
     aliases: ["Endometriosis", "endometriozis", "endometriyoz"],
   },
   {
     id: "polycystic-ovary-syndrome", name: "Polikistik over sendromu", system: "Kadın üreme ve meme",
     organs: ["ovaries", "adipose"],
-    structures: ["Folliculi ovarici (over folikülleri)", "Teka hücreleri", "Hipotalamus-hipofiz-over ekseni"],
+    structures: ["Folliculi ovarici (over folikülleri)", "Teka hücreleri", "Corpus luteum (sarı cisim)", "Hipotalamus-hipofiz-over ekseni"],
     aliases: ["Polycystic ovary syndrome", "polikistik over", "PKOS", "PCOS", "polycystic ovarian syndrome"],
   },
   {
@@ -224,7 +224,7 @@ export const expansionCases: OrganCase[] = [
   {
     id: "acute-otitis-media", name: "Akut orta kulak iltihabı", system: "İşitme ve denge",
     organs: ["ears", "pharynx"],
-    structures: ["Cavitas tympani (orta kulak boşluğu)", "Membrana tympanica (kulak zarı)", "Tuba auditiva (östaki tüpü)"],
+    structures: ["Cavitas tympani (orta kulak boşluğu)", "Membrana tympanica (kulak zarı)", "Tuba auditiva (östaki tüpü)", "Malleus, incus ve stapes (çekiç, örs ve üzengi)"],
     aliases: ["Acute otitis media", "orta kulak iltihabı", "akut otitis media", "middle ear infection"],
   },
   {
@@ -236,7 +236,7 @@ export const expansionCases: OrganCase[] = [
   {
     id: "gestational-diabetes", name: "Gestasyonel diyabet", system: "Gebelik ve yenidoğan",
     organs: ["placenta", "pancreas"],
-    structures: ["Plasenta kaynaklı hormonlar", "Maternal pankreas beta hücreleri", "Plasental glukoz geçişi"],
+    structures: ["Plasenta kaynaklı hormonlar", "Maternal pankreas beta hücreleri", "Plasental glukoz geçişi", "Koryon villusları ve fetal kılcal damarlar"],
     aliases: ["Gestational diabetes", "gebelik diyabeti", "gebelik şekeri", "gestational diabetes mellitus", "GDM"],
     anatomyNote: "Plasenta ayrı bir şematik yapıdır. Gösterilen konum ve boyut gebelik haftasını temsil etmez.",
   },
@@ -282,7 +282,7 @@ export const expansionCases: OrganCase[] = [
   {
     id: "viral-gastroenteritis", name: "Akut viral gastroenterit · norovirüs örneği", system: "Enfeksiyonlar",
     organs: ["intestines"],
-    structures: ["İnce bağırsak epiteli", "Villuslar ve emilim yüzeyi"],
+    structures: ["İnce bağırsak epiteli", "Villuslar ve emilim yüzeyi", "Bağırsak kriptleri ve villus kılcalları"],
     aliases: ["Acute viral gastroenteritis", "viral gastroenterit", "norovirüs", "norovirus", "viral gastroenteritis"],
   },
 ];

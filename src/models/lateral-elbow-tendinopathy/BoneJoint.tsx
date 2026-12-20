@@ -18,9 +18,21 @@ const joints:{lines:L[];ellipses:E[]}[]=[
   {a:[.53,.037,.096],b:[1.18,.073,.098],r:.076,endRadius:.118},
   {a:[-1.32,.13,.08],b:[-1.12,.095,.08],r:.09}],ellipses:[{c:[-1.32,.13,.09],r:[.145,.09,.12]}]}
 ]
+// The tendon footprint is sampled on the same lateral epicondylar surface
+// as the bone renderer, not on a freestanding disc in front of it.
+const humerusDistance=boneDistance(joints[0].lines,joints[0].ellipses,.10)
+export function enthesisDepth(x:number,y:number){
+  let lo=.24,hi=.5
+  for(let k=0;k<12;k++){
+    const mid=(lo+hi)/2
+    if(humerusDistance(x,y,mid)>0) hi=mid
+    else lo=mid
+  }
+  return (lo+hi)/2
+}
 function surface(kind: number) {
   // Each entire bone is one contour, including the shaft-to-joint transition.
-  const [nx, ny, nz] = kind === 0 ? [54, 82, 34] : [128, 33, 34];
+  const [nx, ny, nz] = kind === 0 ? [68, 98, 44] : [128, 33, 34];
   const x0 = kind === 0 ? -2.37 : -1.96;
   const y0 = kind === 0 ? -.25 : -.42;
   return boneSurface({

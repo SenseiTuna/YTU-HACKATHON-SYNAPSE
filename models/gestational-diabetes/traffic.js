@@ -11,7 +11,7 @@ const hex=new T.CylinderGeometry(.91,1,.376,6).rotateX(Math.PI/2);
 const loop=new T.TorusGeometry(.47,.143,7,18);
 
 function pool(group,geometry,material) {
-  const obj=new T.InstancedMesh(geometry,material,90);
+  const obj=new T.InstancedMesh(geometry,material,128);
   obj.frustumCulled=false;
   group.add(obj);
   const t=new T.Object3D();
@@ -31,7 +31,9 @@ function pool(group,geometry,material) {
 export function crossing(cap,u) {
   const on=cap.getPointAt(.683);
   if(u<.48) {
-    const x=u/.48;
+    // Stretch the part of the trajectory crossing the trophoblast for
+    // clarity. This is a teaching time scale, not a transport rate.
+    const x=u<.23?.64*u/.23:.64+.36*(u-.23)/.25;
     return v([mix(-.605,on.x,x),on.y+.104*(1-x)**2,mix(.129,on.z,x)]);
   }
   return cap.getPointAt(mix(.683,1,(u-.48)/.52));
@@ -51,7 +53,7 @@ export function insulinPosition(organ,i,u) {
   return p;
 }
 
-export function traffic(group,m,caseMode,{cap,maternal},{venous,arteries},organs) {
+export function traffic(group,m,caseMode,{cap,maternal,loops,bridge},{venous,arteries},organs) {
   const maternalBlood=pool(group,cell,m.cell),fetalBlood=pool(group,cell,m.red);
   const glucose=pool(group,hex,m.sugar),insulin=pool(group,loop,m.insulin);
   const batches=[maternalBlood,fetalBlood,glucose,insulin];
@@ -84,6 +86,14 @@ export function traffic(group,m,caseMode,{cap,maternal},{venous,arteries},organs
         maternalBlood.add(p,.064*fade(u),1+.49*sin(i+u*16),.35,3*u);
       }
     }
+    for(let i=0;i<loops.length;i++){
+      const u=phase(i*.618+t*(2.11+.29*cos(i)));
+      fetalBlood.add(loops[i].getPointAt(u),.008*fade(u),1+.14*sin(i),.17,u*8);
+    }
+    for(let i=0;i<3;i++){
+      const u=phase(i/3+t*2.86);
+      fetalBlood.add(bridge.getPointAt(u),.016*fade(u),1.1,.17,u*5);
+    }
     for(let i=0;i<10;i++){
       const u=phase(i/10+t*2.153);
       fetalBlood.add(cap.getPointAt(u),.046*fade(u),1.21+.312*cos(i+u*13),.17,u*8);
@@ -102,7 +112,7 @@ export function traffic(group,m,caseMode,{cap,maternal},{venous,arteries},organs
     for(let i=0;i<7;i++){
       const u=phase(t*2.4+i*3/7+.09);
       const p=crossing(cap,u);
-      p.z+=.045;
+      p.z+=.056+.093*smooth(u,.16,.29)*(1-smooth(u,.38,.48));
       glucose.add(p,.044*fade(u)*(i<2?1:excess),.13,-.19,u*.7);
     }
     for(let i=0;i<4;i++){

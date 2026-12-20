@@ -1,21 +1,24 @@
 import { BufferGeometry, CatmullRomCurve3, ConeGeometry, CylinderGeometry, DoubleSide, Float32BufferAttribute, Quaternion, SphereGeometry, TubeGeometry, Vector3 } from 'three'
-import { organPieces } from '../../v2/organGeometry'
+import { dissect, tone } from '../epilepsy/atlas'
+import nuclei from './nuclei.json'
 
 type Point = [number, number, number]
 export interface ModelProps { diseased: boolean; loss: number; phase: number; view: 'overview' | 'pathway' | 'terminal'; particles: boolean }
-export const cameraTargets: Record<ModelProps['view'], Point> = { overview: [0,0,0], pathway: [-.70,-.15,.34], terminal: [-1.14,.57,.48] }
+export const cameraTargets: Record<ModelProps['view'], Point> = { overview: [0,0,0], pathway: [-.90,-.24,.18], terminal: [-1.29,.24,.39] }
 const point = (x:number,y:number,z:number):Point => [x,y,z]
 const vector = (p:Point) => new Vector3(...p)
 const curve = (...points:Point[]) => new CatmullRomCurve3(points.map(vector))
 const sphere = new SphereGeometry(1,24,16)
 const dot = new SphereGeometry(1,10,8)
-const arrowHead = new ConeGeometry(.043,.092,10)
-const arrowTrail = new CylinderGeometry(.017,.006,.11,8)
+const arrowHead = new ConeGeometry(.031,.072,10)
+const arrowTrail = new CylinderGeometry(.011,.004,.079,8)
 const vertical = new Vector3(0,1,0)
 
 // Native atlas coordinates. Split each intersected triangle at the coronal plane
 // to retain the posterior shell and the true cortical intersection as a contour.
-const atlasBrain = organPieces.find(p=>p.id==='brain' && !p.detail)!.geometry
+const world=(x:number,y:number,z:number):Point=>[x*.05,y*.05,z*.05]
+const select=dissect(nuclei,world)
+const atlasBrain=tone(select(id=>id>=133&&id<=174||id>=266&&id<=307),()=>'#dcd0c6',()=>1)
 function cutBrain() {
   const surface = atlasBrain.index ? atlasBrain.toNonIndexed() : atlasBrain
   const pos = surface.attributes.position, tone = surface.attributes.color
@@ -46,41 +49,68 @@ function cutBrain() {
 const section=cutBrain()
 function Tissue({at,size,color,alpha=1,tilt=0}:{at:Point;size:Point;color:string;alpha?:number;tilt?:number}){
   return <mesh geometry={sphere} position={at} scale={size} rotation={[0,0,tilt]}>
-    <meshStandardMaterial color={color} transparent={alpha<1} opacity={alpha} depthWrite={alpha===1} roughness={.68}/>
+    <meshStandardMaterial color={color} emissive={color} emissiveIntensity={.23} transparent={alpha<1} opacity={alpha} depthWrite={alpha===1} roughness={.68}/>
   </mesh>
 }
+// Real bilateral HRA nuclei in the same anterior view (+X patient left).
+const layers=[
+  ['Corpus callosum',[120,253],'#d4c4a5',.195],
+  ['Thalamus',[97,232],'#968198',.26],
+  ['Mesencephalon',[177,311,312,342,345,347,183,184,318,319],'#9c8291',.22],
+  ['Nucleus ruber',[309,346],'#be7a65',.32],
+  ['Crus cerebri',[178,313],'#c7b39a',.16],
+  ['Nucleus subthalamicus',[340,349],'#d19e6b',.33],
+  ['Pallidum internum',[82,217],'#daba83',.33],
+  ['Pallidum externum',[81,216],'#bba284',.38],
+  ['Nucleus caudatus',[76,77,78,211,212,213],'#71a3b0',.46],
+  ['Nucleus accumbens',[80,215],'#6fa499',.43],
+  ['Putamen',[79,214],'#569e98',.40],
+  ['Substantia nigra',[176,310],'#87503c',.32],
+] as const
+const anatomy=layers.map(([name,ids,color,opacity])=>{
+  const set=new Set<number>(ids)
+  return {name,opacity,geometry:tone(select(id=>set.has(id)),()=>color,()=>1)}
+})
 function Brain({view}:{view:ModelProps['view']}){
   const overview=view==='overview'
   return <group>
-    <group position={[0,-14.1,-.10]} scale={[4.9,4.9,4]}>
-      <mesh geometry={overview?atlasBrain:section.shell}><meshStandardMaterial color="#867fa8" vertexColors transparent opacity={overview?.27:.16} side={DoubleSide} depthWrite={false}/></mesh>
-      <lineSegments geometry={section.rim}><lineBasicMaterial color="#aea6c8" transparent opacity={overview?.52:.37}/></lineSegments>
+    <group name="Sectio coronalis">
+      <mesh geometry={section.shell} renderOrder={-20}>
+        <meshStandardMaterial color="#8e888b" vertexColors transparent opacity={overview?.31:.071} side={DoubleSide} depthWrite={false}/>
+      </mesh>
+      <lineSegments geometry={section.rim} renderOrder={-19}><lineBasicMaterial color="#beb8ad" transparent opacity={overview?.5:.16} depthWrite={false}/></lineSegments>
     </group>
-    {overview && <mesh position={[0,.52,-.10]}><planeGeometry args={[4.45,3.65]}/><meshBasicMaterial color="#97b4bd" transparent opacity={.052} side={DoubleSide} depthWrite={false}/></mesh>}
-    <Tissue at={[0,-1.29,-.24]} size={[.44,.53,.34]} color="#5d617e" alpha={.45}/>
-    {[-1,1].map(s=><group key={s} scale={[s,1,1]}>
-      <Tissue at={[-.32,-.91,-.03]} size={[.39,.44,.32]} color="#80718c" alpha={.55} tilt={-.22}/>
-      <Tissue at={[-.45,-.96,.25]} size={[.37,.105,.14]} color="#605372" alpha={.90} tilt={-.26}/>
-      <Tissue at={[-1.13,.54,.32]} size={[.35,.49,.22]} color="#6b94a3" alpha={.47} tilt={-.32}/>
-      <Tissue at={[-.62,.81,.00]} size={[.20,.32,.20]} color="#6b94a3" alpha={.30} tilt={-.26}/>
-    </group>)}
+    {anatomy.map(({geometry,name,opacity},i)=>
+      <mesh key={name} name={name} geometry={geometry} renderOrder={-15+i}>
+        <meshStandardMaterial vertexColors transparent opacity={opacity} roughness={.76} depthWrite={false}/>
+      </mesh>)}
   </group>
 }
 
-const tracks=Array.from({length:7},(_,i)=>{
-  const u=i/6
-  const soma=point(-.71+.54*u,-.90-.19*u+.022*Math.sin(i*2),.49+.016*(i%3))
-  const terminal=point(-1.40+.51*u,.44+.28*u+.052*Math.sin(i*2.3),.50+.018*(i%3))
-  const axon=curve(soma,point(soma[0]-.04,-.64,.47),point(-.80+.36*u,-.25,.38+.055*u),point(-1.18+.53*u,.16,.45),terminal)
-  const collaterals=[-1,1].map((side,j)=>{
-    const tip=point(terminal[0]+side*(.044+.018*u),terminal[1]+.082+.015*j,terminal[2]+.014*side)
-    return {tip,geo:new TubeGeometry(curve(terminal,point(terminal[0]+side*.045,terminal[1]+.033,tip[2]),tip),9,.011,6,false)}
+// Interior samples in millimetres, checked against the right nigra and
+// putamen with anterior/posterior ray intersections. SNpc is represented
+// by the dorsal row of neurons, not a separately segmented HRA subregion.
+const origin:Point[]=[[-13,-15,-0.2],[-12,-15.8,-1.5],[-11,-16.3,-0.6],[-10,-17.2,1],[-9,-17.7,1.6],[-8,-18.6,2.4],[-6.9,-19.2,3.5]]
+const destination:Point[]=[[-30,1.8,4],[-28.7,3.4,1.2],[-27,1.3,4.8],[-26,4.9,6.2],[-24.5,2.8,8.8],[-23.1,5.2,12],[-21.6,3.1,17]]
+const tracks=origin.map((start,i)=>{
+  const u=i/6,soma=world(...start),terminal=world(...destination[i])
+  const axon=curve(soma,world(start[0]-.5,-13.7+u,4+5*u),
+    world(-14.6+6*u,-10.4+u,9+7*u),world(-19.3+6.2*u,-7.6,10+11*u),
+    world(-25+6.6*u,-4.9,7+14*u),world(destination[i][0]+1.5,-2.42,4+14*u),terminal)
+  const collaterals=[-1,1].map(side=>{
+    const tip=point(terminal[0]+side*.0415,terminal[1]+.056,terminal[2])
+    const fork=point(terminal[0]+side*.026,terminal[1]+.028,terminal[2]-.014)
+    const branch=curve(terminal,fork,tip)
+    const varicosities=[.28,.65].map(t=>branch.getPointAt(t))
+    return {tip,geo:new TubeGeometry(branch,12,.006,6,false),varicosities}
   })
-  const dendrites=[-1,1].map(side=>{
-    const end=point(soma[0]+side*(.064+.03*u),soma[1]-.115-.014*(i%2),soma[2]+side*.018)
-    return new TubeGeometry(curve(soma,point(soma[0]+side*.029,soma[1]-.055,soma[2]),end),8,.010,6,false)
+  const dendrites=[-1,1].flatMap(side=>{
+    const node=point(soma[0]+side*.026,soma[1]-.047,soma[2]-.018)
+    return [new TubeGeometry(curve(soma,point(soma[0]+side*.013,soma[1]-.019,soma[2]+.008),node),8,.006,6,false),
+      ...[-1,1].map(dir=>new TubeGeometry(curve(node,point(node[0]+side*.012,node[1]-.021,node[2]+dir*.016),
+        point(node[0]+side*.023+dir*.017,node[1]-.037,node[2]+dir*.028)),7,.0036,5,false))]
   })
-  return {soma,terminal,axon,shaft:new TubeGeometry(axon,48,.014,8,false),collaterals,dendrites}
+  return {soma,terminal,axon,shaft:new TubeGeometry(axon,72,.009,8,false),collaterals,dendrites}
 })
 const dropout=[1,4,0,5,3]
 function Pathway({diseased,loss,phase,particles}:ModelProps){
@@ -93,22 +123,23 @@ function Pathway({diseased,loss,phase,particles}:ModelProps){
     const impulse=axon.getPointAt(progress)
     const direction=new Quaternion().setFromUnitVectors(vertical,axon.getTangentAt(progress))
     return <group key={i}>
-      <mesh geometry={shaft}><meshStandardMaterial color="#75d3bf" roughness={.52}/></mesh>
+      <mesh geometry={shaft}><meshStandardMaterial color="#79d3c7" emissive="#185045" roughness={.52}/></mesh>
       {dendrites.map((g,j)=><mesh geometry={g} key={j}><meshStandardMaterial color="#d09770"/></mesh>)}
-      <Tissue at={soma} size={[.047,.058,.047]} color="#e6a275" tilt={-.3}/>
-      <mesh geometry={dot} position={[soma[0],soma[1],soma[2]+.041]} scale={.019}><meshBasicMaterial color="#653f40"/></mesh>
+      <Tissue at={soma} size={[.027,.036,.026]} color="#e6a275" tilt={-.3}/>
+      <mesh geometry={dot} position={[soma[0],soma[1],soma[2]+.024]} scale={.011}><meshBasicMaterial color="#653f40"/></mesh>
       {particles && travelling && (progress<.025 ?
-        <mesh position={[soma[0],soma[1],soma[2]+.04]} geometry={dot} scale={.032}><meshBasicMaterial color="#fff9d5"/></mesh> :
+        <mesh position={[soma[0],soma[1],soma[2]+.04]} geometry={dot} scale={.021}><meshBasicMaterial color="#fff9d5"/></mesh> :
         <group position={impulse} quaternion={direction}>
           <mesh position={[0,-.07,.02]} geometry={arrowTrail}><meshBasicMaterial color="#a4dadb"/></mesh>
           <mesh position={[0,.008,.02]} geometry={arrowHead}><meshBasicMaterial color="#f3ffef"/></mesh>
         </group>)}
-      {collaterals.map(({tip,geo},j)=><group key={j}>
+      {collaterals.map(({tip,geo,varicosities},j)=><group key={j}>
         <mesh geometry={geo}><meshStandardMaterial color="#8ce5cb"/></mesh>
-        <Tissue at={tip} size={[.026,.030,.024]} color="#a5e9c5"/>
+        {varicosities.map((v,k)=><Tissue key={k} at={v.toArray()} size={[.011,.012,.01]} color="#a5e9c5"/>)}
+        <Tissue at={tip} size={[.017,.02,.017]} color="#a5e9c5"/>
         {particles && !travelling && [0,1,2].map((k)=>{
-          const a=.26+k*1.22+j*.65+i*.13, distance=.028+.14*release
-          return <mesh key={k} geometry={dot} position={[tip[0]+distance*Math.cos(a),tip[1]+distance*Math.sin(a),tip[2]+.012+.034*release]} scale={.020+.005*Math.sin(Math.PI*release)}>
+          const a=.26+k*1.22+j*.65+i*.13, distance=.019+.071*release
+          return <mesh key={k} geometry={dot} position={[tip[0]+distance*Math.cos(a),tip[1]+distance*Math.sin(a),tip[2]+.012+.034*release]} scale={.013+.004*Math.sin(Math.PI*release)}>
             <meshBasicMaterial color="#ffd175" transparent opacity={1-.40*release}/>
           </mesh>
         })}
@@ -117,11 +148,11 @@ function Pathway({diseased,loss,phase,particles}:ModelProps){
   })}</group>
 }
 export function anchors({view}:ModelProps):{label:string;point:Point}[] {
-  const cortex={label:'Cortex cerebri (beyin kabuğu)',point:point(-1.63,1.47,-.10)}
-  const midbrain={label:'Mesencephalon (orta beyin)',point:point(.29,-1.06,.22)}
+  const cortex={label:'Cortex cerebri (beyin kabuğu)',point:world(-50,38,0)}
+  const midbrain={label:'Mesencephalon (orta beyin)',point:world(6,-16,-6)}
   const source={label:'Substantia nigra pars compacta (kara cevherin kompakt kısmı)',point:tracks[2].soma}
-  const target={label:'Striatum (çizgili cisim)',point:point(-.62,.89,.16)}
-  const putamen={label:'Putamen (putamen)',point:point(-1.40,.56,.43)}
+  const target={label:'Striatum (çizgili cisim)',point:world(-13,12,26)}
+  const putamen={label:'Putamen (putamen)',point:world(-28,7,10)}
   const tips={label:'Nigrostriatal akson uçları',point:tracks[2].collaterals[0].tip}
   if(view==='terminal')return [putamen,tips]
   return view==='overview'?[cortex,midbrain,source,target,putamen]:[source,putamen,tips]

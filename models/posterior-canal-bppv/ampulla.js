@@ -25,8 +25,8 @@ export function sensor(parent,detail=false) {
     }
     cells.push(hair);
   }
-  const liquid=tissue(0x8ff4dc,{emissive:0x184e47,transparent:true,opacity:.68,depthWrite:false});
-  const sail=mesh(group,new T.SphereGeometry(1,26,28),liquid,'cupula');
+  const liquid=tissue(0x8bcab8,{emissive:0x102923,transparent:true,opacity:.68,depthWrite:false});
+  const sail=mesh(group,new T.SphereGeometry(1,48,52),liquid,'cupula');
   sail.renderOrder=6;
   const lines=[];
   for(let j=-4;j<=4;j++){
@@ -40,13 +40,21 @@ export function sensor(parent,detail=false) {
   }
   const deform=[sail,...lines].map(obj=>{
     const a=obj.geometry.attributes.position;
-    if(obj===sail)for(let i=0;i<a.count;i++)a.setXYZ(i,.061*a.getX(i),.275*a.getY(i)+.084,.226*a.getZ(i));
+    // Spread the cupula from the crista to both sidewalls and roof.
+    // The basal indentation accommodates the sensory crest.
+    if(obj===sail)for(let i=0;i<a.count;i++){
+      const z=.364*a.getZ(i), y=.364*a.getY(i);
+      const ridge=Math.sqrt(Math.max(0,1-(z/.238)**2));
+      a.setXYZ(i,.061*a.getX(i),y<0?y*(1-.501*ridge):y,z);
+    }
     const rest=a.array.slice();
     obj.frustumCulled=false;
     return bend=>{
       for(let i=0;i<a.count;i++){
         const y=rest[i*3+1],z=rest[i*3+2];
-        a.setX(i,rest[3*i]+bend*Math.max(0,1-((y-.084)/.275)**2-(z/.29)**2));
+        const wall=Math.max(0,1-(y*y+z*z)/.364**2);
+        const crest=T.MathUtils.smoothstep(y,-.184,.064);
+        a.setX(i,rest[3*i]+bend*wall*crest);
       }
       a.needsUpdate=true;
       obj.geometry.computeVertexNormals();
@@ -60,7 +68,7 @@ export function sensor(parent,detail=false) {
     const bow=.214*response;
     for(const f of deform)f(bow);
     for(const hair of cells)hair.rotation.z=-.74*response;
-    return V(bow,.084,.079);
+    return V(bow*.90,.084,.079);
   }};
 }
 

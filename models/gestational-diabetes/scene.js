@@ -4,16 +4,20 @@ import {v,mix,palette} from './forms.js';
 import {placentalSection,umbilicus} from './placenta.js';
 import {organs} from './sections.js';
 import {traffic} from './traffic.js';
+import {smooth} from './narrative.js';
 
 // Keep the whole umbilical route in one scene during the pull-back from the villus.
 function framing(view,aspect) {
   const {maternal,close,follow,fetalZoom,detail}=view;
+  // Start with the branching villous trees. Then centre on one exchange
+  // surface before following the umbilical vein at organ scale.
+  const exchange=smooth(view.t,.302,.421)*(1-smooth(view.t,.479,.548));
   const bound=(wide,high)=>Math.max(wide/aspect,high);
   const phase=(a,b,c,d,e)=>mix(mix(mix(mix(a,b,maternal),c,close),d,follow),e,fetalZoom);
   return {
-    x:phase(0,0,-.04,.03,1.01+.123*detail),
-    y:phase(0,1.745,.371,-1.144,-1.579-.344*detail),
-    h:phase(bound(2.543,2.801),bound(1.969,1.131),bound(.865,.851),bound(2.243,1.763),
+    x:phase(0,0,-.04-.075*exchange,.03,1.01+.123*detail),
+    y:phase(0,1.745,.290+.081*exchange,-1.144,-1.579-.344*detail),
+    h:phase(bound(2.543,2.801),bound(1.969,1.131),mix(bound(1.04,.876),bound(.739,.579),exchange),bound(2.243,1.763),
       mix(bound(1.186,1.162),bound(.815,.697),detail)),
   };
 }

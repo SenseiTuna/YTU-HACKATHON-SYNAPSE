@@ -2,9 +2,14 @@ import * as T from 'three';
 import {createPairViewer} from '../comparison/scene.js';
 import {V,ink,mesh,oval,cord,buildLabyrinth,posterior,centrelines} from './labyrinth.js';
 import {sensor,closeup,maculaWindow} from './ampulla.js';
-import {headAt,down,arc,neck,grainAt} from './motion.js';
+import {headAt,down,nose,arc,neck,grainAt} from './motion.js';
 
-const cameraBasis=new T.Quaternion().setFromEuler(new T.Euler(.235,-.723,0));
+// Orient the gravity vector vertically in the image before applying yaw.
+const cameraBasis=new T.Quaternion().setFromAxisAngle(V(0,1,0),-.628)
+  .multiply(new T.Quaternion().setFromUnitVectors(down,V(0,-1,0)));
+const up=down.clone().negate(), back=nose.clone().negate();
+const skull=new T.Quaternion().setFromRotationMatrix(
+  new T.Matrix4().makeBasis(back,up,back.clone().cross(up)));
 const toWorld=(q,v)=>v.clone().applyQuaternion(q);
 const samples=centrelines.flatMap(fn=>Array.from({length:61},(_,i)=>fn(i/60)));
 samples.push(V(-.58,-.62,.69),V(-.27,-.84,-.44),V(-.76,-.715,-.94));
@@ -12,9 +17,10 @@ samples.push(V(-.58,-.62,.69),V(-.27,-.84,-.44),V(-.76,-.715,-.94));
 // The small head is a direction key. The arrow belongs to the gravity
 // frame and is not a child of either moving head or labyrinth.
 function directionKey(parent){
-  const rig=new T.Group(),head=new T.Group();
+  const rig=new T.Group(),mount=new T.Group(),head=new T.Group();
   parent.add(rig);
-  rig.add(head);
+  rig.add(mount);mount.add(head);
+  head.quaternion.copy(skull);
   const profile=[[-.092,-.364],[-.309,-.352],[-.403,-.323],[-.401,-.246],
     [-.428,-.214],[-.399,-.171],[-.412,-.132],[-.52,-.102],[-.403,.076],[-.422,.208],
     [-.345,.43],[-.132,.558],[.156,.534],[.362,.402],[.439,.13],[.36,-.096],
@@ -34,7 +40,7 @@ function directionKey(parent){
   const gold=ink(0xffcc82);
   mesh(gravity,new T.CylinderGeometry(.022,.022,.875,14),gold).position.y=.062;
   mesh(gravity,new T.ConeGeometry(.095,.216,20),gold).position.y=.463;
-  return {rig,head,gravity};
+  return {rig,head:mount,gravity};
 }
 
 export function specimen(affected,aspect){
@@ -78,7 +84,7 @@ export function specimen(affected,aspect){
     key.rig.scale.setScalar(scale);
     key.head.quaternion.copy(basis);
     key.gravity.position.copy(V(-.83,0,0).applyQuaternion(inverse));
-    key.gravity.quaternion.setFromUnitVectors(V(0,1,0),toWorld(cameraBasis,down));
+    key.gravity.quaternion.setFromUnitVectors(V(0,1,0),toWorld(inverse,V(0,-1,0)));
     const factor=v.macula+v.inside;
     const lens=v.macula?patchView:enlargement.lens;
     patchView.visible=v.macula>.001;

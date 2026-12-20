@@ -35,6 +35,7 @@ h1 { font-size: clamp(1.85rem, 3.55vw, 3.45rem); line-height: 1.07; letter-spaci
 .viewer-head { border-bottom: 1px solid var(--line); flex-wrap: wrap; }
 .viewer-foot { border-top: 1px solid var(--line); color: var(--muted); font-size: .86rem; }
 .view-options, .tools { display: flex; gap: 4px; }
+.view-options { flex-wrap: wrap; min-width: 0; }
 .viewer-head button, .tools button { min-height: 38px; font-size: .87rem; }
 .viewer-head button { padding: 8px 12px; border-radius: 3px; color: var(--muted); white-space: nowrap; }
 .viewer-head button[aria-pressed=true] { background: var(--wash); color: var(--jade); }

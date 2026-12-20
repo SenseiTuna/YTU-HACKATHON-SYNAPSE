@@ -52,9 +52,11 @@ export async function packageAssets({outDir,mode}){
   const hybrid=mode==='hybrid';
   const remote=hybrid?mediaBase(process.env.VITRUVIAN_MEDIA_BASE):'';
   const images=new Set(), originals=new Map();
-  const portable=mode==='web'?null:await import('./portable-assets.mjs');
-  const optimize=portable?.portableAssets();
-  const posters=await portable?.portablePosters(path=>readFile(join('public',path)));
+  const {portableAssets,portablePosters}=await import('./portable-assets.mjs');
+  // Keep large atlas meshes in one locale-neutral module. Web PNGs retain
+  // their public URLs for existing links and previously installed clients.
+  const optimize=portableAssets({convertStills:mode!=='web'});
+  const posters=mode==='web'?null:await portablePosters(path=>readFile(join('public',path)));
   const previous=process.env.VITRUVIAN_REMOTE_ANATOMY;
   if(remote)process.env.VITRUVIAN_REMOTE_ANATOMY=new URL('anatomy/',remote).href;
   else delete process.env.VITRUVIAN_REMOTE_ANATOMY;
@@ -85,7 +87,7 @@ export async function packageAssets({outDir,mode}){
             // Keep the lazy account module localized, share its language-neutral
             // SDK using the same graph and byte checks as other portable chunks.
             const base=options.manualChunks;
-            if(!portable||typeof base!=='function')return;
+            if(mode==='web'||typeof base!=='function')return;
             return {...options,manualChunks(id,api) {
               return id.includes('/node_modules/@supabase/')?'supabase':base(id,api);
             }};
@@ -99,7 +101,7 @@ export async function packageAssets({outDir,mode}){
           generateBundle:{
             order:'post',
             async handler(_,bundle){
-              if(optimize)await optimize(bundle,english);
+              await optimize(bundle,english);
               for(const [file,item] of Object.entries(bundle)){
                 if(item.type!=='asset'||!shared.test(file))continue;
                 const digest=sha(item.source);

@@ -1,21 +1,6 @@
 import * as T from 'three';
 import {grid,put,orb,instances,fract} from './tissue.js';
 
-export function arrow(parent,paint,color,filled=true) {
-  const group=new T.Group();
-  parent.add(group);
-  const shape=new T.Shape();
-  const points=filled?[[-.105,.028],[0,.153],[.105,.028],[.038,.028],[.038,-.106],[-.038,-.106],[-.038,.028]]:
-    [[-.115,.018],[0,.153],[.115,.018],[.072,-.017],[0,.07],[-.072,-.017]];
-  points.forEach(([x,y],i)=>i?shape.lineTo(x,y):shape.moveTo(x,y));
-  shape.closePath();
-  const geom=new T.ShapeGeometry(shape);
-  const edge=put(group,geom,paint(0x102331,'SYMBOL'));
-  edge.scale.set(1.35,1.33,1);edge.position.z=-.006;
-  put(group,geom,paint(color,'SYMBOL'));
-  return group;
-}
-
 function current(parent,paint) {
   const surface=grid(136,14,(u,v)=>[u,v,0]);
   const front=grid(136,12,(u,v)=>[u,v,0]);
@@ -24,8 +9,8 @@ function current(parent,paint) {
   put(parent,back,paint(0x0b4d69,'WATER'),'lumen');
   put(parent,surface,paint(0x339ebf,'WATER',.88),'lumen',3);
   put(parent,front,paint(0x259bc4,'WATER WASH',.23),'lumen',4);
-  put(parent,edge,paint(0x99fffe,'SYMBOL',.89),'lumen',6);
-  const trails=instances(parent,orb,91,paint(0x7ce3f4,'SHINE'),'lumen');
+  put(parent,edge,paint(0xadd6d8,'SYMBOL',.89),'lumen',6);
+  const trails=instances(parent,orb,91,paint(0x83becd,'SHINE'),'lumen');
   const height=(x,state)=>1.28+.582*state.retention+.044*Math.sin(x*5.2-state.flow*23)+
     .029*Math.cos(x*8.4-state.flow*29);
   return state=>{
@@ -59,41 +44,58 @@ function current(parent,paint) {
   };
 }
 
-// Solid drops enter the villus. Hollow rings leave the crypt for the lumen.
-export function transport(parent,paint) {
-  const fluid=current(parent,paint);
-  const solid=instances(parent,orb,12,paint(0x89ffde,'SHINE'),'enterocyte');
-  const hollow=instances(parent,new T.TorusGeometry(.8,.20,6,20),12,paint(0xe1c2ff,'SYMBOL'),'lumen');
-  const down=[-1,1].map(()=>arrow(parent,paint,0x75ffde));
-  const up=[-1,1].map(()=>arrow(parent,paint,0xe0b3ff,false));
-  const parallel=[0,1,2].map(()=>arrow(parent,paint,0xb0f6ff,false));
-  return (state,tops)=>{
-    const y=fluid(state);
-    const capacity=1-.52*state.impaired, discharge=.56+.73*state.impaired;
-    for(const i of [0,1]){
-      const x=i?1.145:-1.145, apex=i?tops.right:tops.left;
-      const d=down[i],s=up[i];
-      d.rotation.z=Math.PI;
-      d.position.set(x,apex-.29,.685);
-      d.scale.setScalar(1.11*capacity);
-      s.position.set(x*.5,.46+.36*state.retention,.695);
-      s.scale.setScalar(1.01*discharge);
-      for(let j=0;j<5;j++){
-        const a=fract(j/5+state.inward+i*.271);
-        const b=fract(j/5+state.outward+i*.174);
-        const width=.071*capacity*(.46+.54*Math.sin(Math.PI*a));
-        const r=.068*discharge*(.46+.54*Math.sin(Math.PI*b));
-        solid.set(x-.169*a+.03*Math.sin(a*9),apex+.34-a*1.52,.66,width,width*1.18,width);
-        hollow.set(x*.5+.02*Math.sin(9*b),-.97+b*(y+.79),.65,r,r,r);
+// A short, tapered ribbon visualizes the direction of net transepithelial
+// transport. Its leading end enters the cut capillary or the open crypt;
+// there is no separate conduit between these two fluid compartments.
+function flux(parent,paint,absorption) {
+  const n=22;
+  const g=grid(n,6,()=>[0,0,0]);
+  const material=paint(absorption?0x99ddca:0x8ccbe4,'WATER SHINE',.92);
+  const mesh=put(parent,g,material,absorption?'enterocyte':'lumen',7);
+  const p=new T.Vector3(),d=new T.Vector3();
+  const line=new T.CatmullRomCurve3();
+  return (points,t,width)=>{
+    if(points!==line.points)line.points=points;
+    // Surface-tangent sweep of a translucent pulse. Keep it at the exposed
+    // cut surface so it remains legible in both en face and oblique views.
+    for(let i=0;i<=n;i++){
+      const u=i/n;
+      const length=absorption?.38:.28;
+      const f=Math.max(0,Math.min(1,t*(1+length)-length*(1-u)));
+      line.getPoint(f,p);line.getTangent(f,d);
+      const r=width*(.14+u)*Math.sin(Math.PI*u)**.37*Math.min(1,f*12,12*(1-f));
+      for(let j=0;j<=6;j++){
+        const a=j*Math.PI/3;
+        g.attributes.position.setXYZ(i*7+j,p.x-d.y*r*Math.cos(a),p.y+d.x*r*Math.cos(a),
+          p.z+.053+.47*r*Math.sin(a));
       }
     }
-    for(const [i,m] of parallel.entries()){
-      m.rotation.z=-Math.PI/2;
-      m.scale.setScalar(.67+.29*state.retention);
-      m.position.set(-.24+i*.218,y-.146,.676);
-      m.visible=i===0||state.retention>i*.34;
+    mesh.visible=t>.005&&t<.995;
+    g.attributes.position.needsUpdate=true;g.computeVertexNormals();g.boundingSphere=null;
+  };
+}
+
+export function transport(parent,paint) {
+  const fluid=current(parent,paint);
+  const absorption=Array.from({length:6},()=>flux(parent,paint,true));
+  const secretion=Array.from({length:4},()=>flux(parent,paint,false));
+  return (state,tops)=>{
+    const y=fluid(state);
+    for(const [i,update] of absorption.entries()){
+      const points=tops.uptake[i].map(p=>new T.Vector3(...p));
+      update(points,fract(state.inward*1.47+.42*i),.053-.029*state.impaired);
     }
-    solid.finish();hollow.finish();
+    for(const [i,update] of secretion.entries()){
+      const side=i%2?1:-1, x=i<2?-.5725:.5725;
+      // Interstitium → crypt epithelium → crypt lumen → villus interval.
+      // The two opposed vectors traverse opposite walls of the same gland.
+      const points=[[x+side*.147,-1.262,.09],[x+side*.094,-1.256,.118],
+        [x+side*.028,-1.231,.12],[x+side*.016,-1.103,.14],
+        [x+side*.027,-.76,.147],[x+side*.043,-.33,.151],
+        [x+side*.031,.127,.16],[x+side*.048,.48,.149],
+        [x+side*.083,.83,.106],[x+side*.119,Math.min(y-.11,1.22),.041]];
+      update(points.map(p=>new T.Vector3(...p)),fract(state.outward*1.41+i*.43),.024+.028*state.impaired);
+    }
     return y;
   };
 }

@@ -63,13 +63,14 @@ function Guide({ disease, beat }: { disease: number; beat: number }) {
 function Section({ disease, beat, guides, texture }: { disease: number; beat: number; guides: boolean; texture: Texture }) {
   const parts = useMemo(makeSection, []);
   const edge = useMemo(() => surface(144, 2, (u, v, d, s) => {
-    const p = ringPoint(u * tau, 'outer', d, s);
-    return [p[0] - (v * .008) * Math.cos(u * tau), p[1] - (v * .008) * Math.sin(u * tau), .118];
-  }, () => new Color('#aeb8c5')), []);
+    const a = mix(4.08,tau+1.13,u);
+    const p = ringPoint(a, 'outer', d, s);
+    return [p[0] - (v * .008) * Math.cos(a), p[1] - (v * .008) * Math.sin(a), .118];
+  }, () => new Color('#f0cc9f')), []);
   useEffect(() => () => {
     const geometries = [
       parts.face, parts.outer, parts.cavity, parts.rvFace,
-      parts.rvCavity, parts.rvOuter, ...parts.papillary, edge,
+      parts.rvCavity, parts.rvOuter, ...parts.papillary, ...parts.trabeculae, edge,
     ];
     geometries.forEach(geometry => geometry.dispose());
   }, [parts, edge]);
@@ -85,6 +86,7 @@ function Section({ disease, beat, guides, texture }: { disease: number; beat: nu
     <Tissue name="myocardium:section" geometry={parts.face} {...moving} />
     <Tissue name="myocardium:epicardial-edge" geometry={edge} disease={disease} beat={beat} />
     {parts.papillary.map((g, i) => <Tissue key={i} name={'musculus-papillaris:' + i} geometry={g} {...moving} />)}
+    {parts.trabeculae.map((g, i) => <Tissue key={i} name={'trabecula-carnea:' + i} geometry={g} {...moving} />)}
     {guides && <Guide disease={disease} beat={beat} />}
     <group name={hypertensionLabels[0].name} position={[.19, -.03, .04]} />
     <group name={hypertensionLabels[1].name} position={[mix(marker[0], outer[0], .5), mix(marker[1], outer[1], .5), .14]} />

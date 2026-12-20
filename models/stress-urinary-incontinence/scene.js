@@ -18,9 +18,10 @@ export function createScene(canvas) {
   const fixed = new T.Group(), moving = new T.Group(); root.add(fixed, moving);
   let lastKey = '', materialKey = '', lastWidth=0, lastHeight=0;
   const palette = {
-    bladder: 0x59e2bd, urine: 0xe2d19a, urethra: 0x8cf1d5,
-    lumen: 0x071f2b, floor: 0xd3a4ed, pubis: 0xc8e2db,
-    vagina: 0xb48fc7, rectum: 0x7189a0, outline: 0xbafbea,
+    bladder: 0xb97668, urine: 0xe2d19a, urethra: 0xd3917e,
+    sphincter: 0x9f3e3e, muscle: 0xbc6153, mucosa: 0xf6baa4, fascia: 0xbb9283, stria: 0xe0a389,
+    lumen: 0x071f2b, floor: 0x914850, pubis: 0xc8e2db,
+    vagina: 0xb48fc7, rectum: 0x7189a0, outline: 0xd7917a,
     droplet: 0xffe0a7
   };
   let mats = {};
@@ -33,7 +34,7 @@ export function createScene(canvas) {
     const g = Math.max(.16, Math.min(.82, typeof glass === 'number' ? glass : .48));
     for (const [name, color] of Object.entries(palette)) {
       let c = color;
-      if (!colored) c = ({bladder:0xb7c6c5,urine:0x889a9a,urethra:0xe4e9e5,lumen:0x17252a,floor:0xaab0b6,pubis:0xe3e9e4,vagina:0x859098,rectum:0x617078,outline:0xe1e8e5,droplet:0xffffff})[name];
+      if (!colored) c = ({bladder:0xb7c6c5,urine:0x889a9a,urethra:0xe4e9e5,lumen:0x17252a,floor:0xaab0b6,pubis:0xe3e9e4,vagina:0x859098,rectum:0x617078,outline:0xe1e8e5,droplet:0xffffff,sphincter:0x6d6e72,muscle:0x7c7f83,mucosa:0xe3dfd9,fascia:0x989799,stria:0xbabbbb})[name];
       let opacity = name === 'bladder' ? g : name === 'urine' ? .86 : name === 'vagina' || name === 'rectum' ? .72 : 1;
       if (selected && selected !== 'all' && ['bladder','urethra','floor','pubis'].includes(name) && name !== selected) opacity *= .74;
       mats[name] = mat(c, opacity, name === selected ? .23 : .06);
@@ -111,6 +112,84 @@ export function createScene(canvas) {
     geo.setAttribute('color',new T.Float32BufferAttribute(colors,3));geo.setIndex(indices);geo.computeVertexNormals();
     moving.add(new T.Mesh(geo,mats.urine));
   }
+  // A cut through a curved lamina. The same parameterization drives its
+  // landmarks, musculature and boundary, including during the pressure pulse.
+  function lamina(steps, rows, point, material) {
+    const pos=[], index=[];
+    for(let i=0;i<=steps;i++) for(let j=0;j<=rows;j++){
+      pos.push(...point(i/steps,j/rows));
+      if(i && j){
+        const d=i*(rows+1)+j, a=d-rows-2;
+        index.push(a,d-1,d,a,d,a+1);
+      }
+    }
+    const g=new T.BufferGeometry();
+    g.setAttribute('position',new T.Float32BufferAttribute(pos,3));
+    g.setIndex(index);g.computeVertexNormals();
+    moving.add(new T.Mesh(g,material));
+  }
+  function fibre(steps, point, radius, material){
+    const points=Array.from({length:steps+1},(_,i)=>new T.Vector3(...point(i/steps)));
+    moving.add(new T.Mesh(new T.TubeGeometry(new T.CatmullRomCurve3(points),steps,radius,6),material));
+  }
+  function detrusor(outer,inner){
+    // Leave the bladder outlet open between the two cut edges.
+    const edge=(s,d)=>{
+      const p=outer.getPoint(s), q=inner.getPoint(s);
+      const w=Math.sin(Math.PI*d), f=d+.018*w*Math.sin(66*s+2*d);
+      return [p.x+(q.x-p.x)*f,p.y+(q.y-p.y)*f,.225+.03*w+.008*w*Math.sin(320*s+8*d)];
+    };
+    lamina(176,9,(s,d)=>edge(.015+.97*s,d),mats.bladder);
+    for(let k=0;k<3;k++)fibre(110,s=>edge(.015+.97*s,[.02,.53,.98][k]),k===1?.006:.012,k===2?mats.mucosa:mats.outline);
+    for(let i=0;i<46;i++)fibre(6,u=>edge(.021+.0208*i+.012*u+.0025*Math.sin(i*2.87),.16+.70*u),.006,i%3?mats.muscle:mats.outline);
+  }
+  function outlet(nx,ny,endX,endY,sag,load,diseased) {
+    const opening=diseased?load:0, brace=diseased?0:load;
+    const axis=new T.CatmullRomCurve3([[nx,ny+.11],[nx-.008,ny-.10],
+      [nx+(endX-nx)*.65,ny+.58*(endY-ny)],[endX,endY]].map(([x,y])=>new T.Vector3(x,y,0)));
+    const cut=(s,offset,z)=>{
+      const p=axis.getPoint(s),t=axis.getTangent(s);
+      return [p.x-t.y*offset,p.y+t.x*offset,z];
+    };
+    const bell=s=>Math.exp(-(((s-.54)/.20)**2));
+    const radius=s=>.014+.045*opening+(.04+.035*opening)*Math.exp(-14*s);
+    const wall=s=>.097+.056*Math.exp(-12*s)+.018*Math.sin(Math.PI*s)+.015*opening;
+    // Far pubovisceral sheet wraps to the anorectal junction, behind the hiatus.
+    const sling=(s,d)=>{
+      const a=Math.sin(Math.PI*s);
+      return [-1.119+2.08*s+.035*d, -.70-.49*s-.194*d-a*(.15+.13*d+sag*.52-.045*brace)
+        +.155*s**7, -.276-.31*a+.06*Math.sin(d*Math.PI)];
+    };
+    lamina(48,10,sling,mats.floor);
+    for(let i=0;i<11;i++)fibre(20,s=>sling(s,(i+.4)/11),i%3?.009:.014,i%3?mats.stria:mats.floor);
+    // The anterior vaginal wall buttresses the posterior urethra. The
+    // adjacent fascia descends with it, instead of crossing either lumen.
+    const hammock=(s,d)=>{
+      const [x,y]=cut(.13+(.70-.09*opening)*s,wall(.13+(.70-.09*opening)*s)-.01,.12);
+      const fan=.18+.81*Math.sin(Math.PI*s);
+      return [x+(.313-.138*s-x)*d,y+(.16-.08*s+.11*opening)*d+.18*fan*d*(1-d),
+        .23-.18*d+.085*fan*Math.sin(Math.PI*d)+.018*Math.sin(31*s+3*d)];
+    };
+    lamina(28,9,hammock,mats.fascia);
+    for(let i=0;i<9;i++)fibre(10,d=>hammock(.03+i*.096+.14*d,d),.006,i%3?mats.stria:mats.floor);
+    // Smooth muscle and coapted mucosa line the full urethra. Midurethral
+    // striated muscle is sectioned on either side of the patent cut plane.
+    lamina(40,3,(s,d)=>cut(s,(2*d-1)*radius(s),.392),mats.lumen);
+    for(const side of [-1,1]){
+      const layer=(s,d)=>cut(s,side*(radius(s)+(wall(s)-radius(s))*d),.407+.035*Math.sin(Math.PI*d));
+      lamina(40,7,layer,mats.urethra);
+      fibre(30,s=>layer(s,.11),.011,mats.mucosa);
+      fibre(30,s=>layer(s,.8),.007,mats.muscle);
+      const sleeve=(s,d)=>{
+        const u=.235+.565*s;
+        return cut(u,side*(wall(u)-.007+(.028+(.05+.025*brace)*bell(u))*d*Math.sin(Math.PI*s)**.45),
+          .363+.074*Math.sin(Math.PI*d)+.04*bell(u));
+      };
+      lamina(32,8,sleeve,mats.sphincter);
+      for(let j=0;j<10;j++)fibre(10,d=>sleeve(.043+.093*j+.052*Math.sin(d*Math.PI+j*.36),d),.009,j%3?mats.muscle:mats.stria);
+    }
+    if(diseased && load>0)return s=>cut(s,0,.414);
+  }
   function makeMoving(load, diseased, t) {
     clear(moving);
     const sag = diseased ? .30 * load : 0;
@@ -121,26 +200,11 @@ export function createScene(canvas) {
     bladderBowl(bladder);
     const fill = shapeFrom([['moveTo',nx,ny+.08],['bezierCurveTo',nx-.17,ny+.17,-.79,.05,-.79,.47],['bezierCurveTo',-.80,.89,-.56,1.16,-.25,1.16],['bezierCurveTo',.08,1.16,.34,.96,.33,.55],['bezierCurveTo',.32,.15,nx+.13,ny+.15,nx,ny+.08],['closePath']]);
     liquidSection(fill);
-    outline(moving,bladder,mats.outline,.018,.23);
-    // Compound suburethral hammock: anchored at pubis, descending with the outlet.
-    const sy = -1.10 - sag * .62;
-    const support = shapeFrom([['moveTo',-1.13,-.83],['bezierCurveTo',-.97,-.91,-.83,sy+.12,nx-.06,sy+.10],['bezierCurveTo',.13,sy+.08,.53,-1.15,.76,-1.19],['lineTo',.72,-1.34],['bezierCurveTo',.40,-1.32,.09,sy-.04,nx-.08,sy-.06],['bezierCurveTo',-.83,sy-.06,-1.04,-1.05,-1.17,-.96],['closePath']]);
-    solidShape(moving,support,mats.floor,.25,-.02,.045); outline(moving,support,mats.floor,.015,.27);
-    // Oblique fascicles reveal the hammock's curvature and its change in tension.
-    for (let i=0;i<7;i++) {
-      const x=-.91+i*.20;
-      const q=(x+1.13)/1.85;
-      const y=(-.92)*(1-q)+(-1.20)*q - (diseased ? .20*load*Math.sin(Math.PI*q) : .015*Math.sin(Math.PI*q));
-      tube(moving,[[x-.035,y+.035],[x+.025,y-.075]],.008,mats.outline,.30);
-    }
+    detrusor(bladder,fill);
     const endX = -.55 + shift*.65, endY = -1.53 - sag*.42;
-    const path = [[nx,ny+.05],[nx-.01,ny-.20],[endX+.04,endY+.25],[endX,endY]];
-    tube(moving,path,.115,mats.urethra,.34);
-    // Dark central lumen widens only in the failed closure; it remains continuous with the bladder.
-    tube(moving,path,diseased ? .014 + .045 * load : .014,mats.lumen,.443);
+    const stream=outlet(nx,ny,endX,endY,sag,load,diseased);
     if (diseased && t >= .48 && t < .65) {
-      // A narrow moving fluid column begins in the bladder and exits the meatus.
-      tube(moving,[[nx,ny+.13], ...path.slice(1)],.025,mats.droplet,.527);
+      fibre(36,stream,Math.min(.025,.012+.043*load),mats.droplet);
       for (let i=0;i<3;i++) {
         const phase = ((t-.48)*12 - i/3 + 3) % 1;
         const drop = new T.Mesh(new T.SphereGeometry(.035 + .009*phase, 16, 12), mats.droplet);
@@ -190,7 +254,7 @@ export function createScene(canvas) {
     canvas.dataset.visibleDrops = String(moving.children.filter(mesh=>mesh.userData.externalDrop).length);
     canvas.dataset.aperture = String(diseased ? .014 + .045 * load : .014);
     canvas.dataset.neckShift = String(diseased ? .30 * load : 0);
-    const anchors = { bladder:[-.25,.55,.3], urethra:[-.46+(.18*load*(diseased?1:0)),-1.05,.5], floor:[-.30,-1.18-(diseased?.18*load:0),.3], pubis:[-1.2,-.15,.2] };
+    const anchors = { bladder:[-.25,.55,.3], urethra:[-.46+(.18*load*(diseased?1:0)),-1.05,.5], floor:[-.68,-1.06-(diseased?.13*load:0),-.32], pubis:[-1.2,-.15,.2] };
     const a = anchors[selected];
     if (!a) return null;
     root.updateMatrixWorld();

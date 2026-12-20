@@ -1,7 +1,7 @@
 import { useMemo } from 'react';
 import { BufferGeometry, Color, Float32BufferAttribute, Quaternion, Vector3 } from 'three';
-import { clamp, curve, ease, mix, surface, tau, Tissue, Tube, type Point } from './geometry';
-import { frameAt, pinch, point, radius, travel, type Variant } from './anatomy';
+import { ease, mix, surface, tau, Tissue, Tube, type Point } from './geometry';
+import { frameAt, pinch, radius, travel, type Variant } from './anatomy';
 
 const axis=new Vector3(0,1,0);
 function Contents({position,variant}:{position:number;variant:Variant}) {
@@ -29,19 +29,21 @@ export function IntraluminalContents({variant,phase}:{variant:Variant;phase:numb
 }
 
 type LiquidNode={x:number;y:number;frontZ:number;backZ:number};
-function liquidGeometry(amount:number) {
+type PoolVariant=Exclude<Variant,'healthy'>;
+function liquidGeometry(amount:number,variant:PoolVariant) {
   // Intersect each tetrahedral column of the cut lumen with a horizontal liquid
   // level. The cap bridges from the anterior cut face to the curved posterior wall.
-  const level=mix(-1.02,.055,ease(amount));
+  const diffuse=variant==='ileus';
+  const level=diffuse?-.185:mix(-1.02,.055,ease(amount));
   const sample=(u:number,v:number):LiquidNode=>{
-    const t=mix(.025,pinch-.015,u);
-    const {c,n}=frameAt(t,'mechanical');
-    const r=radius(t,'mechanical',amount)*.968, w=2*v-1;
+    const t=mix(.025,diffuse?1:pinch-.015,u);
+    const {c,n}=frameAt(t,variant);
+    const r=radius(t,variant,amount)*.965, w=2*v-1;
     return {x:c[0]+n[0]*w*r,y:c[1]+n[1]*w*r,frontZ:c[2]-.008,
       backZ:c[2]-.008-.97*r*Math.sqrt(Math.max(0,1-w*w))};
   };
   const vertices:number[]=[],colors:number[]=[];
-  const plum=new Color('#766fa4'),lit=new Color('#a2a7c8'), surfaceColor=new Color('#a9ced1');
+  const plum=new Color('#39788a'),lit=new Color('#7fb9b4'), surfaceColor=new Color('#bce0d1');
   const face=(nodes:LiquidNode[],back:boolean)=>{
     if(nodes.length<3)return;
     for(let i=1;i<nodes.length-1;i++){
@@ -72,7 +74,7 @@ function liquidGeometry(amount:number) {
       }
     }
   }
-  const cols=74,rows=14;
+  const cols=diffuse?160:90,rows=18;
   const grid=Array.from({length:cols+1},(_,i)=>Array.from({length:rows+1},(_,j)=>sample(i/cols,j/rows)));
   for(let i=0;i<cols;i++)for(let j=0;j<rows;j++){
     const a=grid[i][j],b=grid[i+1][j],c=grid[i+1][j+1],d=grid[i][j+1];
@@ -84,10 +86,10 @@ function liquidGeometry(amount:number) {
   g.computeVertexNormals();
   return {g,level};
 }
-function GasPocket({t,amount,index}:{t:number;amount:number;index:number}) {
-  const f=frameAt(t,'mechanical');
-  const long=.052+(.075+index*.008)*amount;
-  const width=.024+.043*amount;
+function GasPocket({t,amount,index,variant}:{t:number;amount:number;index:number;variant:PoolVariant}) {
+  const f=frameAt(t,variant);
+  const long=.052+(.055+.014*Math.cos(index*2))*amount;
+  const width=.025+(.036+.012*Math.sin(index*3))*amount;
   const gloss=useMemo(()=>Array.from({length:15},(_,i)=>{
     const a=mix(.80,2.48,i/14);
     return [.68*Math.cos(a),.68*Math.sin(a),.73] as Point;
@@ -97,14 +99,16 @@ function GasPocket({t,amount,index}:{t:number;amount:number;index:number}) {
     rotation={[0,0,Math.atan2(f.tangent[1],f.tangent[0])]}
     scale={[long*ease(amount/.35),width*ease(amount/.35),width*ease(amount/.35)]}>
     <mesh><sphereGeometry args={[1,28,18]}/><meshStandardMaterial color="#79b6ba" opacity={.24} transparent depthWrite={false} roughness={.2}/></mesh>
-    <Tube path={hoop} radius={.042} color="#abcfc9" segments={42}/>
-    <Tube path={gloss} radius={.058} color="#e4f5d9" segments={13}/>
+    <Tube path={hoop} radius={.027} color="#abcfc9" segments={42}/>
+    <Tube path={gloss} radius={.041} color="#e4f5d9" segments={13}/>
   </group>;
 }
-export function Accumulation({amount}:{amount:number}) {
-  const liquid=useMemo(()=>liquidGeometry(amount),[amount]);
-  return <group name="proximal-gas-and-fluid">
-    <Tissue geometry={liquid.g} opacity={.90}/>
-    {amount>.012 && [.058,.118,.165].map((t,i)=><GasPocket key={t} t={t} index={i} amount={amount}/>)}
+export function Accumulation({amount,variant}:{amount:number;variant:PoolVariant}) {
+  const diffuse=variant==='ileus';
+  const liquid=useMemo(()=>liquidGeometry(amount,variant),[amount,variant]);
+  const pockets=diffuse?[.050,.191,.586,.672,.751]:[.058,.118,.165];
+  return <group name={diffuse?'diffuse-stasis':'proximal-gas-and-fluid'}>
+    <Tissue geometry={liquid.g} opacity={diffuse?.72:.84}/>
+    {amount>.012 && pockets.map((t,i)=><GasPocket key={t} variant={variant} t={t} index={i} amount={amount}/>)}
   </group>;
 }

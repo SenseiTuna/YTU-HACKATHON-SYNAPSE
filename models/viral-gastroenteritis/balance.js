@@ -1,6 +1,5 @@
 import * as T from 'three';
 import {put,orb,grid,combine,instances,fract,tau,tube} from './tissue.js';
-import {arrow} from './flow.js';
 
 function outline(parent,paint) {
   // A translucent anatomical locator, distinct from the fluid balance symbol.
@@ -59,7 +58,8 @@ function tract(parent,paint) {
   g.position.z=.40;
   parent.add(g);
   const gut=paint(0xfac186,'SHINE');
-  put(g,tube([[.098,1.318,0],[0,1.31,0],[0,1.079,0],[.026,.609,0],[.105,.347,0]],.04),gut,'losses');
+  const esophagus=[[.098,1.318,0],[0,1.31,0],[0,1.079,0],[.026,.609,0],[.105,.347,0]];
+  put(g,tube(esophagus,.04),gut,'losses');
   const body=new T.CatmullRomCurve3([
     [.09,.309,.07],[.167,.36,.143],[.244,.236,.131],[.16,.08,.104],[-.01,.053,.066],[-.106,.091,.035],
   ].map(p=>new T.Vector3(...p)));
@@ -73,35 +73,50 @@ function tract(parent,paint) {
   put(g,tube(loops.map(([x,y])=>[x,y,.035]),.051,98),paint(0xffb185,'SHINE'),'bowel');
   const lower=[[-.28,-.665],[-.335,-.17],[-.254,-.064],[.207,-.048],[.312,-.059],[.32,-.59],
     [.264,-.731],[.055,-.811],[0,-1.018]];
-  put(g,tube(lower.map(([x,y])=>[x,y,.023]),.06,64),paint(0xc27b71),'losses');
+  const colon=new T.CatmullRomCurve3(lower.map(([x,y])=>new T.Vector3(x,y,.023)));
+  put(g,grid(152,16,(u,v)=>{
+    const p=colon.getPointAt(u),d=colon.getTangentAt(u);
+    const a=v*tau,r=.061+.008*Math.cos(u*24*tau+.43*Math.sin(3*a))*(1-u**8);
+    return [p.x+r*d.y*Math.cos(a),p.y-r*d.x*Math.cos(a),p.z+r*Math.sin(a)];
+  }),paint(0xc27b71),'losses');
+  // Project onto the anterior cut face of each segment. The oesophageal
+  // stream moves from the stomach toward the mouth, the distal stream
+  // follows the ileocaecal junction, colon and rectum toward the outlet.
+  const upper=[[.205,.195,.555],...esophagus.slice().reverse().map(([x,y])=>[x,y,.448]),
+    [.297,1.282,.47],[.557,1.170,.48],[.716,.931,.492]];
+  const lowerPath=[...loops.slice(-4).map(([x,y])=>[x,y,.492]),
+    ...colon.getSpacedPoints(64).map(p=>[p.x,p.y,.497]),[.006,-1.174,.484],[.018,-1.38,.479]];
+  return [upper,lowerPath].map(path=>new T.CatmullRomCurve3(path.map(p=>new T.Vector3(...p))));
 }
 
-function losses(parent,paint) {
-  const tracks=[
-    [[.055,1.318,.52],[.345,1.29,.54],[.723,1.125,.55],[.948,.837,.55],[1.097,.50,.55]],
-    [[0,-.99,.52],[.026,-1.27,.55],[.172,-1.535,.54],[.466,-1.719,.55],[.713,-1.85,.55]],
-  ].map(points=>new T.CatmullRomCurve3(points.map(p=>new T.Vector3(...p))));
+function losses(parent,paint,tracks) {
   const group=new T.Group();
   parent.add(group);
-  const drops=instances(group,orb,10,paint(0x7dedff,'SHINE'),'losses');
-  const markers=tracks.map(()=>arrow(group,paint,0x92fcff));
+  const streams=tracks.map((path,i)=>{
+    const steps=i?170:84;
+    const geom=grid(steps,7,()=>[0,0,0]);
+    const mesh=put(group,geom,paint(0x78c8dc,'WATER SHINE',.93),'losses',6);
+    const points=path.getSpacedPoints(steps);
+    const normals=path.computeFrenetFrames(steps,false);
+    return (size,time)=>{
+      const a=geom.attributes.position;
+      for(let k=0;k<=steps;k++){
+        const f=k/steps,p=points[k],n=normals.normals[k],b=normals.binormals[k];
+        const q=fract((i?4:3)*f-time*(i?15:12)+.16*i);
+        const pulse=Math.max(0,Math.sin(Math.PI*Math.min(1,q/.79)))**.78;
+        const width=(.008+.026*pulse)*size*Math.min(1,f*13,(1-f)*14);
+        for(let j=0;j<=7;j++){
+          const dx=width*Math.cos(tau*j/7),dy=width*Math.sin(tau*j/7);
+          a.setXYZ(k*8+j,p.x+n.x*dx+b.x*dy,p.y+n.y*dx+b.y*dy,p.z+n.z*dx+b.z*dy);
+        }
+      }
+      a.needsUpdate=true;mesh.geometry.computeVertexNormals();geom.boundingSphere=null;
+    };
+  });
   return (view,state)=>{
     group.visible=state.depletion>0;
     if(!group.visible)return;
-    const size=Math.min(1,.18+state.depletion*2.82);
-    for(const [j,path] of tracks.entries()){
-      const m=markers[j],t=path.getTangentAt(.63);
-      m.position.copy(path.getPointAt(.63));m.position.z=.712;
-      m.rotation.z=Math.atan2(-t.x,t.y);
-      m.scale.setScalar(1.17*size);
-      for(let i=0;i<5;i++){
-        const f=fract(i/5+view.t*13+j*.1);
-        const p=path.getPointAt(f);
-        const w=(.039+.023*f)*size;
-        drops.set(p.x,p.y,p.z,w,w*1.32,w,Math.atan2(-t.x,t.y));
-      }
-    }
-    drops.finish();
+    for(const stream of streams)stream(Math.min(1,state.depletion*3),view.t);
   };
 }
 
@@ -143,8 +158,7 @@ export function balance(scene,paint) {
   scene.add(group);group.add(person);
   person.position.set(1.46,.018,0);
   outline(person,paint);
-  tract(person,paint);
-  const flow=losses(person,paint);
+  const flow=losses(person,paint,tract(person,paint));
   drop(group,paint);
   const tick=clock(group,paint);
   return (view,state,k)=>{

@@ -30,10 +30,10 @@ function fascicles(b) {
       const middle=i*1.43+((j%2)-.5)*.75+(random()-.5)*.32;
       const length=1.19+.38*random(),r=.112+.032*random();
       const color=[0xc5677f,0xb95d7a,0xdb879b,0xbc6079,0xc16e91][(i+j*3+3)%5];
-      const depth=.012+.05*cos(i+j)+.017*(j%2);
+      const depth=.005+.076*cos(2*i+j)+.022*(j%2);
       const local=t=>{
         const x=Math.max(-span/2,Math.min(span/2,middle+length*t));
-        const h=.192+j*.17+.024*sin(x*3.6+j*.95)+.09*t*(j%2-.5);
+        const h=.192+j*.17+.028*sin(x*3.6+j*.95)+.116*t*(j%2-.5)+.048*sin(i*23+j)*t;
         const y=axis(x)*(.95-.068*j)+sign*(radius(x)+h);
         const z=depth+.057*cos(x*3+j*.9);
         return [x,y,z];
@@ -66,11 +66,22 @@ function arteriole(b,glass) {
       const x=along(u);
       return [x,axis(x)+side*radius(x),.113];
     });
+    // The cut media is made up of circumferential smooth muscle profiles.
+    // Elongated endothelial nuclei follow the luminal border, never the
+    // centreline. Both layers use the moving radius of the same artery.
+    for(let i=0;i<88;i++) {
+      const x0=along((i+.5+.11*sin(3*i))/88);
+      b.grid(9,7,i%3?0xb56876:0xca8286,(u,v)=>{
+        const x=x0+.057*cos(PI*u),w=sin(PI*u);
+        return [x,axis(x)+side*(radius(x)+.07+.035*w*cos(tau*v)),
+          .146+.026*w*sin(tau*v),.90+.12*sin(11*i)];
+      });
+    }
     for(let i=0;i<26;i++) {
       b.grid(10,6,0x925471,(u,v)=>{
         const x=along((i+.48+.62*(u-.5))/26);
         const r=.019*sin(PI*u);
-        return [x,axis(x)+side*(radius(x)+.049)+r*cos(v*tau),.146+r*sin(v*tau)];
+        return [x,axis(x)+side*(radius(x)+.021)+r*cos(v*tau),.155+r*sin(v*tau)];
       });
     }
   }

@@ -46,11 +46,13 @@ export function palette() {
   const m={
     gland:tone(0xdf935d),lobule:tone(0xf1b176),duct:tone(0xffdd9d),gut:tone(0xa96265),
     wall:tone(0x963954),decidua:tone(0xd67379),sinus:tone(0x3c112a),liver:tone(0xb85452),
-    plate:tone(0x236475),stem:tone(0x357f7b),rim:tone(0x74d8bb),nucleus:tone(0x634784),
-    art:tone(0x7561cf),vein:tone(0x278db2),venule:tone(0x325984),arteriole:tone(0xe96c63),
+    plate:tone(0x986074),stem:tone(0x357f7b),rim:tone(0x74d8bb),nucleus:tone(0x683956),
+    basal:tone(0xf6c4a5),core:tone(0x835168),matrix:tone(0xb27777),micro:tone(0x944a60),
+    branch:tone(0xc48a7f),trophoblast:tone(0xe2a291),
+    art:tone(0x715893),vein:tone(0x278db2),venule:tone(0x325984),arteriole:tone(0xe96c63),
     brain:tone(0x667ea4),bone:tone(0xbcd9da),tissue:tone(0x173149),cortex:tone(0x94acbf),
     cell:tone(0xe75d5a),red:tone(0xde4c42),sugar:tone(0xffae24,false,.61),insulin:tone(0x89ffed,false,.79),
-    glass:tone(0x7fd5ee,true),villus:tone(0x66d9bc,true),vessel:tone(0x5e99da,true),
+    glass:tone(0x7fd5ee,true),villus:tone(0xdca49a,true),vessel:tone(0x689cba,true),
     pool:tone(0xdc7378,true),cord:tone(0xbca3eb,true),
     adjust({glass,mono}) {
       for(const apply of tones)apply(mono);
@@ -99,6 +101,7 @@ export function tube(group,mat,key,nodes,radius,steps=36,sides=12) {
       pos.setXYZ(k,p.x,p.y,p.z);
     }
   }
+  geo.computeVertexNormals();
   mesh(group,geo,mat,key);
   return path;
 }

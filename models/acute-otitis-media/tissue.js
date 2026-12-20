@@ -150,6 +150,7 @@ export function materials(){
     fold:make(0xe89d9d,11,.31,0xea5058),tubal:make(0x37667b,3,.04),
     dark:make(0x3d2530,0,.06), ivory:make(0xffdfaa,5,.37),joint:make(0xffbd87,5,.22),
     drum:make(0x6ccddc,6,.48,0xf55e54),rim:make(0xaff9ed,10,.47,0xffaba0),
+    radial:make(0x9acfd2,10,.19,0xf38272),deep:make(0xb2743e,0,.15),
     annulus:make(0xd7d8ac,5,.4),fluid:make(0xe7973a,7,.24),
     surface:make(0xffde86,0,.65), suspended:make(0xefbc61,0,.29), glass:make(0x83d5eb,8,.88),
     pulse:make(0x74ffdf,9,0),trace:make(0xd1b5ff,9,0),quiet:make(0x496372,9,0),glow:make(0xeaffff,9,0),

@@ -22,9 +22,9 @@ export function makeSpecimen(variant){
       lesion.update(view.flare,view.adhesion);
       // The pivot is shared and stationary relative to the peritoneum.
       // Never track the moving ovary with one camera alone.
-      group.rotation.y=-.24*view.approachSite-.14*view.closeup;
-      group.scale.setScalar(1+.19*view.cavity+view.approachSite*.70+view.closeup*.97);
-      pivot.set(-.29*view.cavity+.60*view.approachSite,.26*view.cavity+.57*view.approachSite-.268*view.closeup,0);
+      group.rotation.y=-.37*view.approachSite-.53*view.closeup;
+      group.scale.setScalar(1+.19*view.cavity+view.approachSite*.70+view.closeup*1.60);
+      pivot.set(-.29*view.cavity+.66*view.approachSite-.075*view.closeup,.26*view.cavity+.57*view.approachSite-.268*view.closeup,0);
       group.position.copy(pivot).multiplyScalar(-group.scale.x);
       group.updateMatrix();
       const key=!variant&&view.focus==='adhesion'?'ovary':view.focus;

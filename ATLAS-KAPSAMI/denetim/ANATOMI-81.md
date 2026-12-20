@@ -1,5 +1,7 @@
 # Hastalık atlası · 81 vakada anatomik inceleme
 
+> Bu tablo ilk inceleme sırasındaki modelleri anlatır. Şematik olarak işaretlenen 25 vakanın yenilenmiş sahneleri, kaynakları ve güncel sınırları [ayrı raporda](GERCEKLIK-25.md) yer alıyor.
+
 Altı çalışma grubunun raporları, atlasın organ ve hastalık kayıtlarıyla eşleştirildi. Önceki 84 sessiz kayıttan beşer kare incelendi. Etkileşimli sahnelerde yön, doku katmanları, komşuluk, damar ve kanal bağlantıları, hareket ve etiketler kontrol edildi. Bu bir yazılım ve görselleştirme incelemesidir. Hekim veya anatomist onayı, tanı doğruluğu ya da gerçek hasta anatomisiyle bire bir uyum anlamına gelmez.
 
 - **29 vaka sahnesi değişti.** 26 vakada standart görünüm değişti. İki ek varyantla birlikte 28 sessiz kayıt yeniden üretildi. Yağlı karaciğer ve diz osteoartritinde etiketler, gerilim tipi baş ağrısında isteğe bağlı doku katmanı değişti.

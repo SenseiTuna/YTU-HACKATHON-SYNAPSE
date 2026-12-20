@@ -7,8 +7,8 @@ export const bowelPath:Point[]=[
   [-.64,.28,-.014],[-.66,-.13,-.022],[-.61,-.45,-.016],[-.45,-.68,.01],
   [-.20,-.77,.045],[.035,-.69,.060],[.19,-.46,.043],[.22,-.15,.018],
   [.245,.19,-.002],[.37,.43,-.035],[.58,.58,-.046],[.83,.61,-.04],
-  [1.04,.48,-.01],[1.12,.24,.03],[1.08,-.07,.046],[1.04,-.33,.015],
-  [1.12,-.51,-.025],[1.31,-.59,-.032],[1.50,-.52,-.004],
+  [1.04,.48,-.01],[1.12,.24,.03],[1.067,-.017,.046],[1.04,-.24,.015],
+  [1.084,-.405,-.012],[1.205,-.526,-.028],[1.37,-.57,-.028],[1.50,-.52,-.004],
 ];
 const central=curve(bowelPath);
 let nearest=0, distance=Infinity;
@@ -46,6 +46,12 @@ export function frameAt(t:number,v:Variant):Frame {
 export const upstream = (t:number) => 1-ease((t-pinch+.092)/.092);
 export function radius(t:number,v:Variant,amount:number) {
   const nominal=.161*(1+.016*Math.sin(t*66)+.010*Math.cos(39*t));
+  // Atony distends the open lumen on BOTH sides of the usual transition site.
+  // Ease dilation through tight bends to retain a smooth, patent inner wall.
+  if(v==='ileus'){
+    const curvature=Math.exp(-(((t-.938)/.054)**2))+.52*Math.exp(-(((t-.37)/.063)**2));
+    return nominal+.074+.008*Math.cos(13*t-.7)-.032*curvature;
+  }
   if(v!=='mechanical')return nominal;
   const throat=1-Math.exp(-((t-pinch)**2)/(.020**2));
   const distal=ease((t-pinch+.005)/.047);
@@ -57,6 +63,6 @@ export function point(t:number,v:Variant,angle:number,r:number):Point {
 }
 export const outerRadius=(t:number,v:Variant,amount:number)=>radius(t,v,amount)+.034;
 export function travel(phase:number,v:Variant) {
-  if(v==='mechanical')return mix(.035,pinch-.027,ease(phase/.59));
+  if(v==='mechanical')return mix(.035,pinch-.029,ease(phase/.59));
   return mix(.035,1.072,ease(phase/.94));
 }

@@ -56,8 +56,8 @@ export function specimen(affected,dimensions) {
     patch.rotation.x=.093;
     patch.updateMatrix();
     const points={
-      villi:[0,tops.apex-.105,.087],enterocyte:[-.396,.37-.30*s.impaired,.10],
-      capillary:[.168,-.43,.12],lumen:[1.74,y-.132,.59],
+      villi:[0,tops.apex-.105,.087],enterocyte:tops.cell,
+      capillary:tops.vessel,lumen:[1.74,y-.132,.59],
     };
     for(const [key,p] of Object.entries(points))detail[key]=new T.Vector3(...p).applyMatrix4(patch.matrix);
   }};

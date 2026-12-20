@@ -84,7 +84,8 @@ export function Model({view,variant,phase,accumulation,labels}:BowelObstructionM
       <ParietalSurface/>
       <Mesentery variant={variant} amount={amount}/>
       <CutWall variant={variant} phase={time} accumulation={amount}/>
-      {variant==='mechanical' && <><Accumulation amount={amount}/><Adhesion/></>}
+      {variant!=='healthy' && <Accumulation amount={variant==='ileus'?1:amount} variant={variant}/>}
+    {variant==='mechanical' && <Adhesion/>}
       <IntraluminalContents variant={variant} phase={time}/>
     </group>}
     {labels && <StructureLabels root={root} view={view} variant={variant}/>}

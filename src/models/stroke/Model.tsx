@@ -1,4 +1,5 @@
 import { useLayoutEffect, useMemo, useRef } from 'react'
+import { useFrame } from '@react-three/fiber'
 import * as T from 'three'
 import { anchors, branches, inlet, open, seatFraction, shell, target, territory, vessel } from './geometry'
 export { anchors }
@@ -11,18 +12,18 @@ export interface StrokeModelProps {
   particles?: boolean
 }
 const wallMaterial=new T.ShaderMaterial({
-  transparent:true,depthWrite:false,side:T.FrontSide,
+  transparent:true,depthWrite:false,depthTest:false,side:T.FrontSide,
   vertexShader:'varying float rim; void main(){vec4 v=modelViewMatrix*vec4(position,1.);rim=pow(1.-abs(dot(normalize(normalMatrix*normal),normalize(-v.xyz))),1.4);gl_Position=projectionMatrix*v;}',
-  fragmentShader:'varying float rim;void main(){gl_FragColor=vec4(mix(vec3(.10,.45,.50),vec3(.58,1.,.90),rim),.18+.70*rim);}',
+  fragmentShader:'varying float rim;void main(){gl_FragColor=vec4(mix(vec3(.52,.12,.092),vec3(.97,.54,.38),rim),.61+.37*rim);}',
 })
 const vesselData=[
-  {name:'Arteria carotis interna – arteria cerebri media',path:inlet,a:.13,b:.091},
-  {name:'Ramus corticalis superior',path:target,a:.090,b:.036},
-  {name:'Ramus corticalis vicinus',path:open,a:.087,b:.035},
-  ...branches.map(({path},i)=>({name:'Ramulus corticalis '+(i+1),path,a:.033,b:.013})),
+  {name:'Arteria carotis interna – arteria cerebri media',path:inlet,a:.103,b:.069},
+  {name:'Ramus corticalis superior',path:target,a:.072,b:.021},
+  {name:'Ramus corticalis vicinus',path:open,a:.067,b:.025},
+  ...branches.map(({path,fine},i)=>({name:'Ramulus corticalis '+(i+1),path,a:fine?.017:.031,b:fine?.007:.013})),
 ].map(({name,path,a,b})=>({name,path,geometry:vessel(path,a,b)}))
 const bead=new T.SphereGeometry(1,12,9)
-const blood=new T.MeshBasicMaterial({color:'#aaffed',toneMapped:false})
+const blood=new T.MeshBasicMaterial({color:'#ffdfae',toneMapped:false,depthTest:false,transparent:true,depthWrite:false})
 const beadMatrices=new T.Object3D()
 const axis=new T.Vector3(0,1,0)
 function Traces({path,phase,count,size,stop=1,drain=0}:{path:T.CatmullRomCurve3;phase:number;count:number;size:number;stop?:number;drain?:number}){
@@ -49,11 +50,11 @@ for(let i=0;i<embolus.attributes.position.count;i++){
  embolus.attributes.position.setXYZ(i,p.x,p.y,p.z)
 }
 embolus.computeVertexNormals()
-const perfused=new T.Color('#afdec5'),reduced=new T.Color('#7f69a0')
+const perfused=new T.Color('#c69d8a'),reduced=new T.Color('#665879'),edge=new T.Color('#99889c')
 const baseColors=shell.attributes.color
 const weights=Array.from({length:baseColors.count},(_,i)=>{
  const p=shell.attributes.position
- return p.getZ(i)>.03?territory(p.getX(i),p.getY(i)):0
+ return p.getZ(i)>.03?territory(p.getX(i),p.getY(i),p.getZ(i)):0
 })
 function Cortex({loss}:{loss:number}){
  const g=useMemo(()=>shell.clone(),[])
@@ -62,14 +63,22 @@ function Cortex({loss}:{loss:number}){
  for(let i=0;i<c.count;i++){
    tmp.fromBufferAttribute(baseColors,i)
    const w=weights[i]
-   tmp.lerp(perfused,w*.32*(1-loss)).lerp(reduced,w*.90*loss)
+   tmp.lerp(perfused,w*.2*(1-loss)).lerp(edge,Math.sqrt(w)*.62*loss).lerp(reduced,w*.91*loss*loss)
    c.setXYZ(i,tmp.r,tmp.g,tmp.b)
  }
  c.needsUpdate=true
  },[g,loss])
- return <mesh name="Cortex cerebri sinister" geometry={g} renderOrder={0}><meshStandardMaterial vertexColors transparent opacity={.78} roughness={.84} depthWrite={false}/></mesh>
+ return <mesh name="Cortex cerebri sinister" geometry={g} renderOrder={0}><meshStandardMaterial vertexColors roughness={.87}/></mesh>
 }
 export default function StrokeModel({diseased,phase,particles=true}:StrokeModelProps){
+ // The lateral projection exposes M1 through the opercula. Restore depth
+ // testing when the specimen is turned towards the medial surface.
+ const clot=useRef<T.MeshStandardMaterial>(null)
+ useFrame(({camera})=>{
+   const occlude=camera.position.z<4
+   wallMaterial.depthTest=blood.depthTest=occlude
+   if(clot.current)clot.current.depthTest=occlude
+ })
  const time=T.MathUtils.clamp(phase,0,1),seated=diseased && time>=lodgingPhase
  const drain=seated?T.MathUtils.clamp((time-lodgingPhase)/.043,0,1):0
  const loss=diseased?T.MathUtils.smoothstep(time,.555,.74):0
@@ -81,14 +90,14 @@ export default function StrokeModel({diseased,phase,particles=true}:StrokeModelP
  return <group name="stroke">
   <Cortex loss={loss}/>
   {vesselData.map(({name,geometry})=><mesh key={name} name={name} geometry={geometry} material={wallMaterial} renderOrder={2}/>)}
-  {diseased && <mesh name="Embolus" geometry={embolus} position={clotPoint} quaternion={q} scale={[.076,.145,.076]} renderOrder={1}>
-    <meshStandardMaterial transparent opacity={1} color="#fa9062" emissive="#9b371f" emissiveIntensity={.65} roughness={.7} flatShading/>
+  {diseased && <mesh name="Embolus" geometry={embolus} position={clotPoint} quaternion={q} scale={[.065,.107,.065]} renderOrder={4}>
+    <meshStandardMaterial ref={clot} transparent depthTest={false} opacity={1} color="#742142" emissive="#531127" emissiveIntensity={.43} roughness={.7} flatShading/>
   </mesh>}
   {particles && <group name="Fluxus sanguinis">
-   <Traces path={inlet} phase={time} count={15} size={.032}/>
-   <Traces path={open} phase={time} count={11} size={.025}/>
-   <Traces path={target} phase={time} count={9} size={.024} stop={seated?seatFraction-.05:1} drain={drain}/>
-   {branches.map(({path,affected},i)=><Traces key={i} path={path} phase={time} count={5} size={.015} stop={affected&&seated?-.001:1} drain={drain}/>)}
+   <Traces path={inlet} phase={time} count={12} size={.023}/>
+   <Traces path={open} phase={time} count={11} size={.02}/>
+   <Traces path={target} phase={time} count={9} size={.019} stop={seated?seatFraction-.05:1} drain={drain}/>
+   {branches.map(({path,affected,fine},i)=><Traces key={i} path={path} phase={time} count={5} size={fine?.006:.01} stop={affected&&seated?-.001:1} drain={drain}/>)}
   </group>}
  </group>
 }

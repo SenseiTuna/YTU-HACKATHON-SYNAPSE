@@ -117,8 +117,13 @@ export function section(parent,m) {
   });
   const promontory=bead(parent,m.mucosa,'cavity',[1.104,-.135,-.59],[.494,.514,.418]);
   promontory.rotation.z=-.44;
-  bead(parent,m.dark,'stapes',[1.375,.446,-.103],[.101,.355,.166]);
+  // Vestibular window superior to the promontory. The oval footplate
+  // hinges within the annular ligament, clear of the lower round window.
+  bead(parent,m.dark,'stapes',[1.413,.43,-.184],[.081,.314,.173]);
+  const seat=series(48,u=>[1.379,.43+.267*Math.sin(2*Math.PI*u),-.155+.151*Math.cos(2*Math.PI*u)]);
+  thread(parent,m.annulus,'stapes',seat,.021,48);
   bead(parent,m.dark,'cavity',[1.212,-.483,-.348],[.152,.109,.114]);
+  bead(parent,m.mucosa,'cavity',[1.207,-.487,-.265],[.121,.074,.037]);
   for(const [x,y] of [superior,inferior])
     bead(parent,m.annulus,'drum',[x,y,.033],[.095,.081,.113]);
   // A submucosal vascular tree follows the medial wall.

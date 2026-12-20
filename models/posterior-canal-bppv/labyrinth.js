@@ -1,5 +1,5 @@
 import * as T from 'three';
-import {arc,radial,neck,width,grains,grainAt,ease} from './motion.js';
+import {arc,radial,neck,width,grains,grainAt,ease,normals,down} from './motion.js';
 
 export const V=(x=0,y=0,z=0)=>new T.Vector3(x,y,z);
 const {sin,cos,PI}=Math;
@@ -63,8 +63,10 @@ function duct(parent,at,radius,normal,material,key) {
   const n=162,m=32,verts=[],uv=[],tri=[];
   const wall=(s,phi,f=1)=>{
     const tangent=at(Math.min(1,s+.0001)).sub(at(Math.max(0,s-.0001))).normalize();
+    const cross=tangent.clone().cross(normal).normalize();
+    const binormal=cross.clone().cross(tangent);
     const r=radius(s)*f;
-    return at(s).addScaledVector(tangent.cross(normal),cos(phi)*r).addScaledVector(normal,sin(phi)*r);
+    return at(s).addScaledVector(cross,cos(phi)*r).addScaledVector(binormal,sin(phi)*r);
   };
   for(let i=0;i<=n;i++)for(let j=0;j<=m;j++){
     const k=i*(m+1)+j;
@@ -89,15 +91,30 @@ function duct(parent,at,radius,normal,material,key) {
   return shell;
 }
 
-export const junction=V(0,1.012,0);
-const anterior=path([[0,.17,.45],[0,.43,.924],[0,.69,1.435],[0,1.24,1.826],
-  [0,1.998,1.725],[0,2.49,1.197],[0,2.55,.492],[0,2.182,-.041],[0,1.48,-.145],junction]);
-const lateral=path([[.056,0,.536],[.324,0,1.154],[.542,0,1.655],[.966,0,1.868],
-  [1.437,0,1.648],[1.658,0,1.016],[1.483,0,.54],[1.061,0,.262],[.42,0,.145]]);
-const arch=new T.CubicBezierCurve3(arc(2.88),V(1.152,1.71,0),V(.112,1.741,0),junction);
+// The shared crus follows the intersection of the two vertical planes,
+// not a fourth blind limb. The lateral duct has its own two openings.
+export const junction=V(.046,1.13,0);
+const crusAxis=normals[0].clone().cross(normals[1]).normalize();
+export const crus=u=>junction.clone().addScaledVector(crusAxis,-.86*(1-u));
+const tiltA=new T.Quaternion().setFromUnitVectors(V(1,0,0),normals[1]);
+const tiltH=new T.Quaternion().setFromUnitVectors(V(0,1,0),normals[2]);
+const anterior=path([[0,.18,.4],[0,.43,.916],[0,.785,1.548],[0,1.344,2.044],
+  [0,2.081,2.023],[0,2.538,1.53],[0,2.612,.953],[0,2.286,.373],
+  [0,1.718,.253],[0,1.338,.168],[0,1.13,0]].map(([x,y,z])=>
+    V(x,y-junction.y,z).applyQuaternion(tiltA).add(junction)));
+const lateral=path([[.203,0,.41],[.473,0,1.013],[.629,0,1.57],[.994,0,1.80],
+  [1.427,0,1.588],[1.685,0,1.028],[1.485,0,.565],[1.048,0,.267],[.41,0,.16]]
+  .map(p=>V(...p).applyQuaternion(tiltH).add(V(0,.185,0))));
+const arch=new T.CubicBezierCurve3(arc(2.88),V(1.225,1.691,0),V(.733,1.412,0),junction);
 export function posterior(u){
   return u<=.77?arc(-1.165+u*4.045/.77):arch.getPoint((u-.77)/.23);
 }
+export const keys=[.119,.105,.112];
+export const radiusAt=[
+  u=>width(Math.min(2.88,-1.165+u*4.045/.77)),
+  u=>.149+.146*Math.exp(-(((u-keys[1])/.063)**2))+.023*ease(u,.92,1),
+  u=>.141+.134*Math.exp(-(((u-keys[2])/.076)**2))+.016*ease(u,.76,1)
+];
 export const centrelines=[posterior,u=>anterior.getPoint(u),u=>lateral.getPoint(u)];
 
 function crystalShape(){
@@ -122,7 +139,7 @@ function crystalShape(){
 export const mineral=crystalShape();
 export const calcite=tissue(0xffda76,{specular:0xfffbdd,shininess:16,emissive:0x9d5108});
 function utricle(root,opacity,affected) {
-  const shell=glass(0x6fe7d9,opacity);
+  const shell=glass(0x86c4b6,opacity);
   const body=oval(root,V(.025,.04,.13),[.705,.482,.806],shell,'utricle');
   body.rotation.y=-.39;
   body.renderOrder=4;
@@ -130,7 +147,8 @@ function utricle(root,opacity,affected) {
   const patch=new T.Group();
   root.add(patch);
   patch.position.set(.035,-.051,.225);
-  patch.rotation.set(.188,-.338,-.154);
+  patch.quaternion.setFromUnitVectors(V(0,1,0),down.clone().negate());
+  patch.rotateY(-.338);patch.rotateZ(-.107);
   oval(patch,V(0,-.144,0),[.488,.098,.457],tissue(0xae7951),'utricle');
   oval(patch,V(0,-.031,0),[.48,.059,.455],tissue(0xf1ca8b),'utricle');
   const cilia=new T.InstancedMesh(unit,tissue(0xf7c997),30);
@@ -166,23 +184,29 @@ function utricle(root,opacity,affected) {
 
 export function buildLabyrinth(root,affected,opacity){
   const patch=utricle(root,opacity,affected);
-  const mint=glass(0x4ef4db,opacity,1.19,.05);
-  const sky=glass(0x61baff,opacity,.92,.059);
-  const violet=glass(0xbb97ff,opacity,.93,.066);
-  const bulge=(u,k)=>.155+.119*Math.exp(-(((u-k)/.060)**2));
-  duct(root,posterior,u=>width(Math.min(2.88,-1.165+u*4.045/.77)),V(0,0,1),mint,'posterior');
-  duct(root,centrelines[1],u=>bulge(u,.112),V(1,0,0),sky);
-  duct(root,centrelines[2],u=>bulge(u,.103),V(0,1,0),violet);
-  duct(root,u=>V(0,.318+u*.705,0),u=>.201+.036*cos(u*PI*2),V(0,0,1),glass(0x73d2e3,opacity,.93,.25));
-  oval(root,junction,[.207,.268,.2],glass(0x74cce6,opacity,.87));
-  for(const [j,u] of [[1,.112],[2,.103]]){
-    const p=centrelines[j](u);
-    const ridge=oval(root,p,[.192,.036,.212],tissue(0x6bc5b6,{transparent:true,opacity:.6}));
-    const d=centrelines[j](u+.005).sub(p).normalize();
-    ridge.quaternion.setFromUnitVectors(V(0,1,0),d);
-    const crista=oval(root,p,[.145,.049,.088],tissue(0xf2b080));
-    crista.quaternion.copy(ridge.quaternion);
-    crista.position.add(V(0,0,-.169).applyQuaternion(ridge.quaternion));
+  const walls=[glass(0x72cdbd,opacity,1.08,.032),glass(0x83b2cf,opacity,.92,.038),
+    glass(0xb8a2c8,opacity,.94,.06)];
+  centrelines.forEach((curve,j)=>{
+    duct(root,curve,radiusAt[j],normals[j],walls[j],j===0?'posterior':undefined);
+  });
+  duct(root,crus,u=>.172+.052*(2*u-1)**2,V(0,0,1),glass(0x81bcbe,opacity,.99,.14));
+  const shoulder=oval(root,junction,[.21,.218,.218],glass(0x82bdbf,opacity,.38));
+  shoulder.quaternion.setFromUnitVectors(V(0,1,0),crusAxis);
+  // The ampullary ridges occupy the wall of each enlargement, with
+  // the cupula spanning the lumen transversely to the local tangent.
+  for(const j of [1,2]){
+    const u=keys[j], at=centrelines[j], p=at(u), r=radiusAt[j](u);
+    const d=at(u+.002).sub(at(u-.002)).normalize();
+    const roof=normals[j].clone().cross(d).normalize();
+    const q=new T.Quaternion().setFromRotationMatrix(new T.Matrix4().makeBasis(d,roof,normals[j]));
+    const dome=oval(root,p,[.047,r*.976,r*.98],tissue(0x97c9be,{transparent:true,opacity:.45}));
+    dome.quaternion.copy(q);
+    const ridge=oval(root,p.clone().addScaledVector(roof,-r*.76),
+      [.128,r*.253,r*.686],tissue(0xb87a5b));
+    ridge.quaternion.copy(q);
+    const crest=oval(root,p.clone().addScaledVector(roof,-r*.56),
+      [.089,r*.137,r*.58],tissue(0xe8ae80));
+    crest.quaternion.copy(q);
   }
   // A small bundle of vestibular afferents approaches the crista from
   // outside. It never enters the fluid path.

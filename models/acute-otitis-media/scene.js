@@ -7,8 +7,8 @@ import {eardrum,effusion,ossicles,signal,mechanics,membrane,umbo} from './mechan
 function landmarks(s){
   const drum=membrane(.61,s);
   return {
-    canal:[-2.43,.146,.03],drum,malleus:[-.128,1.338,.26],incus:[.413,1.301,.228],
-    stapes:[1.066,.569,.106],tube:lumen(.624,s)[0],pharynx:[3.494,-1.764,0],
+    canal:[-2.43,.146,.03],drum,malleus:[-.107-.19*s.vibration+.019*s.pressure,1.338,.127],incus:[.394,1.301,.048],
+    stapes:[1.085+.285*s.vibration-.012*s.pressure,.574,-.041],tube:lumen(.624,s)[0],pharynx:[3.494,-1.764,0],
     cavity:[.737,-.261,-.19],fluid:[.534,(s.level-.951)*.5,.068],
     bulge:membrane(.526,s),motion:umbo(s),
   };

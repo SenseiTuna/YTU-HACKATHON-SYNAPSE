@@ -2,13 +2,13 @@ import * as T from 'three';
 import {center, cumulusAngle, ease, oocyteAt, stigma, tau} from './cycle.js';
 import {surface,tint,blend} from './tissue.js';
 
-const fluid=tint(0x227691), deep=tint(0x103451), glint=tint(0x57b6c1);
+const fluid=tint(0x356680), deep=tint(0x103451), glint=tint(0x68a0ad);
 const wall=tint(0xffddad), theca=tint(0xbd6c78), basal=tint(0x803859);
 const clot=tint(0x642637), lutein=tint(0xffae35), pale=tint(0xffe88a);
 const tauOffset=(u,gap)=>stigma+tau*u+gap*(1-2*u)**9;
 const shades=[fluid,fluid,glint,fluid,deep,wall,wall,theca,wall,theca,basal];
 const profile=[
-  [.001,-.39],[.35,-.34],[.60,-.242],[.69,-.19],[.735,-.118],
+  [.001,-.59],[.35,-.49],[.60,-.32],[.69,-.22],[.735,-.118],
   [.777,-.013],[.801,.070],[.863,.087],[.905,.065],[.951,.04],[1.012,-.003],
 ];
 
@@ -29,6 +29,23 @@ function smallShape(palette) {
     mound.userData.pick='follicles';
     group.add(mound);
   }
+  // Mural granulosa, eccentric cumulus and corona share the antral wall.
+  const layer=new T.InstancedMesh(new T.SphereGeometry(1,8,5),palette.material(0xf1c396),59);
+  const node=new T.Object3D();
+  for(let k=0;k<layer.count;k++){
+    const a=k*2.4, rim=k<42;
+    const width=rim?.045+.009*Math.sin(k):.037;
+    const angle=rim?k*tau/42:a;
+    const r=rim?.794+.016*Math.cos(k*2.5):.137+.022*Math.sin(k);
+    node.position.set((rim?0:.49)+r*Math.cos(angle),r*Math.sin(angle),
+      rim?.043+.015*Math.cos(k*1.7):.052+.034*Math.cos(a*3));
+    node.scale.set(width,width*1.29,width*.74);
+    node.rotation.z=angle;
+    node.updateMatrix();
+    layer.setMatrixAt(k,node.matrix);
+  }
+  layer.userData.pick='follicles';
+  group.add(layer);
   return group;
 }
 
@@ -42,7 +59,8 @@ export function cohort(group,palette,count) {
   });
   return positions=>positions.forEach(([x,y,r],i)=>{
     follicles[i].position.set(x,y,0);
-    follicles[i].scale.setScalar(r);
+    // Different depths of interception by the same plane.
+    follicles[i].scale.set(r,r*(.965+.034*Math.cos(i*2.4)),r*(.78+.25*Math.cos(i)));
   });
 }
 
@@ -65,8 +83,45 @@ const layers=[
   [1.007,-.004,basal,1.007,-.004,basal],
 ];
 const steps=192;
+// Perfusion of the folding luteal wall appears only after rupture.
+// Each inward branch follows actual vertices of a fold, never a straight
+// chord through the remnant antrum.
+function lutealVessels(group,palette,body){
+  const paths=Array.from({length:13},()=>surface(group,palette.material(0xa44439),15,6,'luteum'));
+  const sample=body.mesh.geometry.attributes.position;
+  const p=new T.Vector3(),q=new T.Vector3();
+  return phase=>{
+    paths.forEach((path,k)=>{
+      path.mesh.visible=phase>.12;
+      if(!path.mesh.visible)return;
+      const foot=Math.floor(k*steps/paths.length);
+      for(let j=0;j<=15;j++){
+        const t=j/15;
+        const u=foot+Math.round((3+Math.cos(k)*2)*Math.sin(4*t+k)*t);
+        const v=11-(3.7+.83*Math.cos(7*k))*t*phase;
+        const row=((u+steps)%steps)*layers.length+Math.floor(v);
+        p.fromBufferAttribute(sample,row).lerp(q.fromBufferAttribute(sample,row+1),v%1);
+        const r=(.008-.005*t)*phase;
+        for(let m=0;m<6;m++){
+          const a=tau*m/5;
+          path.set(j,m,p.x-r*Math.cos(a)*Math.sin(u*tau/steps),
+            p.y+r*Math.cos(a)*Math.cos(u*tau/steps),p.z+r*Math.sin(a)+.003);
+        }
+      }
+      path.finish();
+    });
+  };
+}
+
 export function selectedFollicle(group,palette) {
   const body=surface(group,palette.material(0,{vertexColors:true,fluid:true}),steps,layers.length,'dominant');
+  // Cell profiles along the mural layer follow the actual cut and part
+  // at the stigma. After rupture, they fold with the luteinising wall.
+  const cells=new T.InstancedMesh(new T.SphereGeometry(1,8,5),palette.material(0xffcca0),steps);
+  cells.frustumCulled=false;
+  group.add(cells);
+  const node=new T.Object3D();
+  const vascularize=lutealVessels(group,palette,body);
   const coc=complex(group,palette);
   const root=mound(group,palette);
   const spray=droplets(group,palette);
@@ -76,8 +131,8 @@ export function selectedFollicle(group,palette) {
     body.mesh.userData.pick=luteal>.03?'luteum':'dominant';
     for(let i=0;i<=steps;i++){
       const a=tauOffset(i/steps,gap);
-      const wave=a+.028*Math.sin(7*a)+.065*Math.cos(3*a);
-      const lobe=.52*Math.sin(10*wave)+.26*Math.cos(14*wave)+.22*Math.sin(6*a);
+      const wave=a+.041*Math.sin(7*a)+.069*Math.cos(3*a)+.033*Math.sin(5*a);
+      const lobe=.41*Math.sin(9*wave)+.20*Math.cos(14*wave)+.17*Math.sin(6*a)+.22*Math.cos(4*wave+1);
       const wrinkle=Math.tanh(lobe*2.05);
       const irregular=.014*Math.cos(5*a)+.016*Math.sin(3*a);
       layers.forEach(([r,z,c,lr,lz,lc],j)=>{
@@ -92,12 +147,22 @@ export function selectedFollicle(group,palette) {
         const t=tauOffset(i/steps,gap*ease(.742,.898,r))+(1-lr)*weight*.087*Math.cos(4*a);
         const gain=1+weight*(.155*wrinkle+.048*Math.cos(47*a));
         const offset=luteal*radius*(1-lr*lr);
-        const px=center[0]+dist*Math.cos(t)-.105*offset;
-        const py=center[1]+dist*Math.sin(t)*(1-.105*luteal)+.079*offset;
+        const px=center[0]+dist*Math.cos(t)-.157*offset;
+        const py=center[1]+dist*Math.sin(t)*(1-.105*luteal)+.129*offset;
         body.set(i,j,px,py,radius*dz,blend(c,lc,luteal,gain));
+        if(j===7 && i<steps){
+          const s=radius*(.011+.004*Math.sin(i*13))*(1+.22*luteal);
+          node.position.set(px,py,radius*dz+.004);
+          node.scale.set(s*1.58,s,s);
+          node.rotation.z=t;
+          node.updateMatrix();
+          cells.setMatrixAt(i,node.matrix);
+        }
       });
     }
     body.finish();
+    cells.instanceMatrix.needsUpdate=true;
+    vascularize(luteal);
     const cell=oocyteAt(lead);
     root(lead,cell);
     coc(lead,cell);

@@ -18,8 +18,8 @@ export function epilepsyFraming(phase: number, view: ModelView) {
     height: 3.3 - 1.40 * smooth,
     minWidth: 3.85 - 1.48 * smooth,
     target: [0, -.08 + .12 * smooth, .8 * smooth] as [number, number, number],
-    yaw: -.25 + .13 * smooth,
-    pitch: .79 - .68 * smooth,
+    yaw: -.25 + .235 * smooth,
+    pitch: .64 - .623 * smooth,
   };
 }
 

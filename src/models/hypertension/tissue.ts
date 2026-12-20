@@ -109,56 +109,111 @@ export function tissueTexture() {
 }
 
 const cx = .19, cy = -.015;
+const septalStart = 1.13, septalEnd = 4.08;
+const septum = (a: number) => Math.sin(Math.PI * clamp((a - septalStart) / (septalEnd - septalStart)));
 export function ringPoint(theta: number, layer: 'outer' | 'inner', d = 0, s = 0): Point {
+  const a = (theta % tau + tau) % tau;
+  const shared = septum(a);
   const outer = layer === 'outer';
-  const organic = 1 + .032 * Math.cos(theta * 3 - .6) + .017 * Math.sin(2 * theta + .3);
-  const trabecula = .014 * Math.sin(11 * theta + .4) + .012 * Math.sin(7 * theta);
-  const r = outer ? .846 + .035 * d - .014 * s : .632 - .182 * d - .136 * s + trabecula;
-  return [cx + Math.cos(theta) * r * organic, cy + Math.sin(theta) * r * organic * 1.065, .115];
+  // The RV-facing surface flattens toward the septum, both insertions are
+  // mobile. Short-axis shortening and rotation share a clock with ejection.
+  const organic = 1 + .032 * Math.cos(3*a - .6) + .019 * Math.sin(2*a + .3) - .046 * shared ** 4;
+  const relief = .013 * Math.sin(11*a + .4) + .010 * Math.sin(7*a) + .007 * Math.cos(23*a - 1);
+  const radius = outer ? .853 + .03*d - (.021+.01*shared)*s
+    : .63 - (.169 + .014*shared)*d - (.136 + .009*Math.cos(a))*s + relief;
+  const r = radius * organic, angle = a + s * (outer ? .029 : .051);
+  return [cx + Math.cos(angle)*r, cy + Math.sin(angle)*r*1.065, .115];
 }
 function ringMix(u: number, v: number, d: number, s: number): Point {
-  const a = ringPoint(u * tau, 'outer', d, s), b = ringPoint(u * tau, 'inner', d, s);
-  return [mix(a[0], b[0], v), mix(a[1], b[1], v),
-  .115 + .018 * Math.sin(Math.PI * v) + .003 * Math.sin(18 * u * tau + 7 * v) * Math.sin(Math.PI * v)];
+  const a = ringPoint(u*tau, 'outer', d, s), b = ringPoint(u*tau, 'inner', d, s);
+  const grain = Math.sin(36*u*tau + 5*v) + Math.sin(41*v + 2*Math.sin(7*u*tau));
+  return [mix(a[0],b[0],v),mix(a[1],b[1],v),
+    .115 + (.012 + .0025*grain) * Math.sin(Math.PI*v)];
 }
 const shade = (hex: string) => new Color(hex);
-const cutTint: Tint = (u, v) => shade('#9b83b6').lerp(shade('#ccb1c4'),
-  .19 + .23 * Math.sin(v * 9 + Math.sin(u * tau * 3) * 1.7) ** 2 + .11 * Math.cos(u * tau * 7 + v * 4) ** 2);
+function cutTint(u: number, v: number, freeWall: boolean) {
+  // Vary the fascicle direction through the wall rather than drawing
+  // concentric boundaries inside continuous myocardium.
+  const a = u*tau;
+  const fiber = Math.sin(46*v + 2*Math.sin(4*a)+.75*Math.sin(15*a+v*6));
+  const cross = Math.sin(33*a + 6*v - 12*v*v);
+  const muscle = shade('#ab5251').lerp(shade('#df9b80'),
+    .21 + .08*fiber + .062*cross + .12*Math.sin(9*v+Math.sin(3*a))**2);
+  const fat = .064 + .023*Math.sin(a*13) + .021*Math.sin(a*22+.9);
+  if (v < .12 && freeWall) muscle.lerp(shade('#f4cd92'),clamp((fat-v)*32) * (.88+.10*cross));
+  if (v < .046 && !freeWall) muscle.lerp(shade('#e8bbb0'),.68*(1-v/.046));
+  return muscle.lerp(shade('#f5c2a6'), .86 * clamp((v-.945)/.055));
+}
 const rvExtent = (u: number) => Math.pow(Math.max(0, Math.sin(Math.PI * u)), .72);
 
 export function rvPoint(u: number, v: number, d = 0, s = 0): Point {
-  const theta = mix(1.13, 4.08, u);
+  const theta = mix(septalStart, septalEnd, u);
   const p = ringPoint(theta, 'outer', d, s), span = rvExtent(u);
   const dx = (-.57 + .15 * s) * span, dy = (.18 - .035 * s) * span;
   return [p[0] + dx * v, p[1] + dy * v, p[2]];
 }
+
+function endocardium(a: number, v: number, d: number, s: number): Point {
+  const p = ringPoint(a + v*(.14 + .082*s), 'inner', d, s);
+  const folds = (.5+.5*Math.cos(19*a + 2*Math.sin(a*4) + 5*v)) ** 4;
+  const taper = Math.cos(v*Math.PI/2) * (1 - .070*Math.sin(Math.PI*v)*folds);
+  return [cx + (p[0]-cx)*taper + .078*v, cy + (p[1]-cy)*taper, .115-(.79-.085*s)*v];
+}
+
+// Short-axis section viewed towards the apex. Both muscles arise from the
+// free wall. Two adjoining heads share the posteromedial muscle's base.
+function papillaryMuscle(angle: number, split: number) {
+  return surface(36,24,(u,v,d,s) => {
+    const depth = .68 - .646*v;
+    const a = angle + split*.119*v*v + .055*Math.sin(Math.PI*v);
+    const p = endocardium(a,depth,d,s);
+    const offset = -.041 + (.207-.052*d-.037*s)*Math.sin(v*1.74);
+    const f = u*tau, taper = Math.sin(Math.PI*v)**.34;
+    const r = (split ? .069 : .101)*taper * (1+.105*s+.05*d+.083*Math.sin(5*f+2*v));
+    const radial = .81*r*Math.cos(f) - offset;
+    const lateral = r*Math.sin(f);
+    return [p[0]+radial*Math.cos(a)-lateral*Math.sin(a),
+      p[1]+radial*Math.sin(a)+lateral*Math.cos(a),p[2]];
+  }, (u,v)=>shade('#793a41').lerp(shade('#f0afa0'),.08+.66*v+.067*Math.sin(9*u*tau+v)));
+}
+
+// Ridges bridge adjacent points of the moving endocardium. Their ends
+// disappear into the same surface in both diastole and systole.
+function trabecula(index: number) {
+  const anchor = tau*(index+.23*Math.sin(index*17))/17;
+  return surface(12,22,(u,v,d,s)=>{
+    const depth = .026 + .076*(1+Math.sin(index*5)) + .57*v;
+    const a = anchor + (.16+.16*Math.sin(index*3))*v+.06*Math.sin(index+5*v);
+    const p = endocardium(a,depth,d,s);
+    const turn = u*tau;
+    const envelope = Math.sin(Math.PI*v);
+    const r = (.019+.007*Math.sin(index*7)) * envelope**.43;
+    const radial = .009 - .034*envelope + r*Math.cos(turn);
+    return [p[0]+radial*Math.cos(a)-r*Math.sin(turn)*Math.sin(a),
+      p[1]+radial*Math.sin(a)+r*Math.sin(turn)*Math.cos(a), p[2]];
+  },(_u,v)=>shade('#c68377').lerp(shade('#3b2233'),.24+v*.67));
+}
+
 export function makeSection() {
-  const face = surface(144, 16, ringMix, cutTint);
+  const face = surface(216, 40, ringMix, (u,v)=>cutTint(u,v,septum(u*tau)<.005));
   const outer = surface(128, 18, (u, v, d, s) => {
     const p = ringPoint(u * tau, 'outer', d, s), taper = 1 - .28 * v ** 1.5;
     return [cx + (p[0] - cx) * taper + .09 * v, cy + (p[1] - cy) * taper, .115 - v * .76];
-  }, (_u, v) => shade('#746595').lerp(shade('#2b3555'), v));
-  const cavity = surface(144, 35, (u, v, d, s) => {
-    const theta = u * tau, p = ringPoint(theta, 'inner', d, s);
-    const ridges = .045 * Math.sin(Math.PI * v) * (.5 + .5 * Math.cos(theta * 19 + 3 * Math.sin(theta * 4) + v * 4)) ** 4;
-    const taper = Math.max(.009, Math.cos(v * Math.PI / 2)) - ridges;
-    return [cx + (p[0] - cx) * taper + .09 * v, cy + (p[1] - cy) * taper, .115 - .79 * v];
-  }, (u, v) => shade('#83637f').lerp(shade('#13182e'), Math.min(.99, .12 + v * 1.28 + .04 * Math.sin(u * tau * 17 + v * 6))));
-  const rvFace = surface(95, 9, (u, v, d, s) => rvPoint(u, mix(.76, 1, v), d, s), () => shade('#8797ad'));
+  }, (_u, v) => shade('#ac6353').lerp(shade('#4a2a3d'), v));
+  const cavity = surface(216,42,(u,v,d,s) => endocardium(u*tau,v,d,s),
+    (u,v) => shade('#bc736b').lerp(shade('#22162a'),clamp(.16+v*1.27+.05*Math.sin(u*tau*17+v*6))));
+  const rvFace = surface(112, 16, (u, v, d, s) => rvPoint(u, mix(.76, 1, v), d, s), (u,v) => cutTint(u,1-v,true));
   const rvCavity = surface(95, 21, (u, v, d, s) => {
     const p = rvPoint(u, v * .76, d, s);
-    return [p[0], p[1], .11 - .5 * Math.sin(Math.PI * v) ** .64 * rvExtent(u)];
+    return [p[0], p[1], .115 - .5 * Math.sin(Math.PI * v) ** .64 * rvExtent(u)];
   }, (_u, v) => shade('#597080').lerp(shade('#18273e'), Math.sin(Math.PI * v) ** .6));
   const rvOuter = surface(95, 15, (u, v, d, s) => {
     const p = rvPoint(u, 1, d, s);
     return [mix(p[0], cx, v * .15), mix(p[1], cy, v * .18), .115 - v * .61];
   }, (_u, v) => shade('#667c96').lerp(shade('#29334d'), v));
-  const papillary = [-1.93, .96].map(theta => surface(48, 18, (u, v, d, s) => {
-    const wall = ringPoint(theta, 'inner', d, s);
-    const t = mix(.96, .72, v), a = u * tau, r = .112 * Math.sin(Math.PI * (.15 + .85 * v)) ** .72;
-    return [cx + (wall[0] - cx) * t + r * Math.cos(a) * .87, cy + (wall[1] - cy) * t + r * Math.sin(a) * 1.08, -.47 + .55 * v];
-  }, (u, v) => shade('#624762').lerp(shade('#b794ab'), .12 + .49 * v + .07 * Math.sin(u * tau * 7) ** 2)));
-  return { face, outer, cavity, rvFace, rvCavity, rvOuter, papillary };
+  const papillary = [papillaryMuscle(.53,0),papillaryMuscle(-1.81,1),papillaryMuscle(-1.81,-1)];
+  const trabeculae = Array.from({length:17},(_,i)=>trabecula(i));
+  return { face, outer, cavity, rvFace, rvCavity, rvOuter, papillary, trabeculae };
 }
 
 export const curve = (points: Point[]) => new CatmullRomCurve3(points.map(p => new Vector3(...p)), false, 'centripetal');
@@ -196,10 +251,10 @@ export function makeOverview() {
     p.y += (-.16 - p.y) * gain * (d * .09 + s * .17);
     return p;
   }
-  const face = surface(128, 12, (u, v, d, s) => {
+  const face = surface(160, 32, (u, v, d, s) => {
     const p = outer.getPointAt(u).lerp(edge(u, d, s), v);
     return [p.x, p.y, p.z + .098 + .014 * Math.sin(Math.PI * v)];
-  }, cutTint);
+  }, (u,v)=>cutTint(u,v,u>.41));
   // Close the posterior wall continuously across the LV outflow tract. The basal
   // arc is shared with the open aortic root, including its depth behind the valve.
   const cavity = surface(160, 28, (u, v, d, s) => {
@@ -210,11 +265,11 @@ export function makeOverview() {
     if (u <= wallEnd) boundary.z = .108;
     const taper = Math.cos(v * Math.PI / 2);
     return [mix(.06, boundary.x, taper), mix(-.17, boundary.y, taper), mix(boundary.z, -.45, v)];
-  }, (_u, v) => shade('#876a86').lerp(shade('#162139'), Math.min(1, .13 + v * 1.05)));
+  }, (_u, v) => shade('#bc736b').lerp(shade('#162139'), Math.min(1, .13 + v * 1.05)));
   const outside = surface(128, 14, (u, v) => {
     const p = outer.getPointAt(u);
     return [p.x * (1 - .16 * v), p.y * (1 - .14 * v), .108 - .42 * v];
-  }, (_u, v) => shade('#746788').lerp(shade('#374055'), v), false);
+  }, (_u, v) => shade('#ac6353').lerp(shade('#374055'), v), false);
   const rvOuter = curve([
     [-.49, .51, -.10], [-.81, .33, -.09], [-.93, .06, -.06],
     [-.82, -.34, -.04], [-.43, -.71, -.03], [.03, -.96, -.07],
@@ -223,7 +278,7 @@ export function makeOverview() {
     [-.50, .40, -.09], [-.75, .26, -.07], [-.81, .05, -.06],
     [-.73, -.32, -.04], [-.38, -.66, -.03], [.03, -.91, -.06],
   ]);
-  const rv = surface(72, 8, (u, v) => rvOuter.getPointAt(u).lerp(rvInner.getPointAt(u), v).toArray(), () => shade('#8797ad'), false);
+  const rv = surface(72, 8, (u, v) => rvOuter.getPointAt(u).lerp(rvInner.getPointAt(u), v).toArray(), (u,v) => cutTint(u,v,true), false);
   const rvBed = surface(72, 11, (u, v) => {
     const p = rvInner.getPointAt(u), q = outer.getPointAt(u * .41);
     return [mix(p.x, q.x, v), mix(p.y, q.y, v), p.z - .16 * Math.sin(v * Math.PI)];

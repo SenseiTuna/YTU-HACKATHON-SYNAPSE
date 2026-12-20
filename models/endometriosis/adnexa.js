@@ -60,7 +60,17 @@ export function makeAdnexa({group,kit,targets}){
     const nodes=[[1.21+.06*x,1.236,-.378+.065*z],[1.211+.128*x,1.156,-.378+.118*z],
       [1.189+.168*x,1.086+.042*sin(4*a),-.345+.174*z],
       [1.137+.214*x,.99+.087*sin(3*a),-.357+.211*z]];
-    const f=put('Fimbriae',strand(spline(nodes),u=>.031*(1-.78*u**3)*(1+.138*sin(21*u)),19,7),0xcf8285,{parent:ovary});
+    // Flattened, frilled fimbrial leaves share the mobile infundibulum.
+    const line=spline(nodes);
+    const leaf=patch(23,9,(u,v)=>{
+      const p=line.getPoint(u), w=(2*v-1)*(.038+.019*sin(PI*u))*(1-.94*u**5);
+      const lift=.016*sin(PI*v)+.008*sin(18*u+3*v+i);
+      p.x+=w*z+lift*x;
+      p.z+=-w*x+lift*z;
+      p.y+=.013*sin(tau*v+i)*u*u;
+      return p;
+    });
+    const f=put('Fimbriae',leaf,0xd68187,{parent:ovary,silk:.26,shine:.66});
     f.position.set(-.962,-.869,.43);
   }
   const delta=new V();

@@ -1,76 +1,81 @@
 import * as T from 'three'
+import { dissect, lateral, depthOf, tone } from '../epilepsy/atlas'
+import left from '../epilepsy/left.json'
 
-export type Point = [number, number, number]
-type Pair = [number, number]
-const v = (p: Point) => new T.Vector3(...p)
-const lerp = T.MathUtils.lerp
-
-// Traced sulcal courses on the lateral aspect. Their depressions displace
-// the same shell that receives the perfusion field, including in oblique view.
-const sulci: Pair[][] = [
-  [[-1.75,-.46],[-1.32,-.44],[-.89,-.32],[-.58,-.17],[-.1,-.13],[.4,-.02],[.9,.15],[1.34,.32]],
-  [[-.28,1.26],[-.32,1.01],[-.22,.83],[-.37,.67],[-.29,.48],[-.52,.29],[-.49,.08]],
-  [[.06,1.26],[.15,1.03],[.04,.85],[.18,.69],[.04,.47],[-.04,.32]],
-  [[-.78,1.18],[-.7,.93],[-.85,.78],[-.79,.55],[-.95,.36],[-.86,.16]],
-  [[-1.89,.13],[-1.6,.18],[-1.44,.33],[-1.19,.30],[-1.01,.41]],
-  [[-1.62,.66],[-1.35,.6],[-1.14,.72],[-.99,.69]],
-  [[-1.58,-.10],[-1.35,-.03],[-1.18,-.11],[-.94,.01],[-.69,.04]],
-  [[.38,1.08],[.50,.91],[.45,.76],[.65,.61],[.57,.43],[.74,.32]],
-  [[.77,.88],[1.03,.81],[1.14,.60],[1.42,.58],[1.54,.38]],
-  [[1.60,.34],[1.65,.14],[1.81,.05],[1.88,-.13]],
-  [[-1.33,-.69],[-1.04,-.59],[-.8,-.64],[-.51,-.48],[-.21,-.53],[.10,-.38],[.51,-.35],[.84,-.16],[1.16,-.21],[1.43,.00]],
-  [[-1.11,-.90],[-.76,-.82],[-.41,-.88],[-.03,-.71],[.28,-.78],[.62,-.63],[.93,-.69],[1.12,-.48],[1.49,-.37]],
-  [[-.64,-1.08],[-.35,-1.05],[-.04,-1.11],[.36,-.95],[.61,-1.01]],
-]
-const segments = sulci.flatMap(line => {
-  const pts = new T.CatmullRomCurve3(line.map(([x,y])=>new T.Vector3(x,y,0))).getPoints(line.length*4)
-  return pts.slice(1).map((b,i)=>({a:pts[i],dx:b.x-pts[i].x,dy:b.y-pts[i].y}))
-})
-function fold(x:number,y:number){
-  let d=1
-  for(const {a,dx,dy} of segments){
-    const t=T.MathUtils.clamp(((x-a.x)*dx+(y-a.y)*dy)/(dx*dx+dy*dy),0,1)
-    d=Math.min(d,(x-a.x-dx*t)**2+(y-a.y-dy*t)**2)
-  }
-  return Math.exp(-d/.0037)
+export type Point=[number,number,number]
+type Pair=[number,number]
+const lerp=T.MathUtils.lerp
+const select=dissect(left,lateral(.023))
+export const shell=tone(select(()=>true), id=>
+  id===118?'#a29994':id===129||id>=181&&id<=188?'#967f85':'#c5b1a5',
+  (p,id)=>.56+.38*T.MathUtils.smoothstep(p.z,.12,1.13)+.044*Math.sin(id*13))
+const depth=depthOf(shell)
+const surface=(x:number,y:number,lift=.04):Point=>[x,y,depth(x,y)+lift]
+const route=(pts:Point[])=>new T.CatmullRomCurve3(pts.map(p=>new T.Vector3(...p)))
+// Follow the pia using multiple samples per control interval. Branch origins
+// are kept exactly at their parent point, including in the Sylvian fissure.
+function onBanks(origin:T.Vector3,via:Pair[],lift=.038){
+  const flat=route([origin.toArray(),...via.map(([x,y]):Point=>[x,y,0])])
+  const pts=flat.getPoints(6*via.length).map(({x,y},i)=>{
+    const point=surface(x,y,lift)
+    point[2]=lerp(origin.z,point[2],T.MathUtils.smoothstep(i,0,6))
+    return point
+  })
+  return route(pts)
 }
-function outline(x:number){return .11*Math.cos(x*1.7)+.058*x}
-function height(x:number,y:number){
-  return .91*Math.sqrt(Math.max(0,1-(x/2.12)**2-((y-outline(x))/1.27)**2))
+// Carotid siphon, supraclinoid ICA, lateral M1 and insular bifurcation.
+// Only the MCA continuation of the terminal carotid is shown in this view.
+export const inlet=route([[-.65,-1.96,-.15],[-.64,-1.51,-.16],[-.6,-1.12,-.17],
+  [-.42,-.91,-.20],[-.37,-.74,-.23],[-.61,-.63,-.23],[-.69,-.47,-.21],
+  [-.55,-.355,-.19],[-.496,-.308,.015],[-.47,-.263,.295],[-.43,-.226,.55]])
+const fork=inlet.getPoint(1)
+export const target=route([fork.toArray(),[-.395,-.155,.643],[-.341,-.088,.735],
+  surface(-.319,.018),surface(-.375,.129),surface(-.342,.238),
+  surface(-.296,.366),surface(-.32,.53),surface(-.29,.64),surface(-.214,.736),
+  surface(-.27,.866),surface(-.215,.986)])
+export const seatFraction=target.getLengths(660)[150]/target.getLength()
+export const open=onBanks(fork,[[-.293,-.222],[-.191,-.148],[-.074,-.11],[.09,-.082],
+  [.2,-.04],[.345,-.012],[.506,.069],[.696,.10],[.77,.194],[.946,.243],[1.05,.383],[1.206,.402]])
+function twig(parent:T.CatmullRomCurve3,fraction:number,via:Pair[],affected:boolean,fine=false){
+  return {path:onBanks(parent.getPoint(fraction),via,fine?.018:.029),affected,fine}
 }
-function onCortex(x:number,y:number,offset=.12):Point {return [x,y,height(x,y)+offset]}
-export function territory(x:number,y:number){
-  // Soft, irregular field surrounding only the affected cortical arbor.
-  return Math.exp(-(((x-.62)/.55)**2+((y-.74-.08*Math.sin(x*8))/.34)**2)*1.05)
-}
-function cortex(){
-  const g=new T.SphereGeometry(1,196,128), p=g.attributes.position, colors=[]
-  const dark=new T.Color('#435466'), light=new T.Color('#b9bcd0')
-  for(let i=0;i<p.count;i++){
-    const x=2.12*p.getX(i),y=1.27*p.getY(i)+outline(x), z=p.getZ(i)
-    const depth=z>0?fold(x,y)*Math.min(1,z*3):0
-    p.setXYZ(i,x,y,z*(z>0?.91:.38)-depth*.13)
-    const col=dark.clone().lerp(light,.53+.30*z-.50*depth+.035*Math.sin(x*9+y*11))
-    colors.push(col.r,col.g,col.b)
-  }
-  g.setAttribute('color',new T.Float32BufferAttribute(colors,3));g.computeVertexNormals()
-  return g
-}
-export const shell=cortex()
-const route = (pts:Point[])=>new T.CatmullRomCurve3(pts.map(v))
-export const inlet=route([[-.87,-1.94,-.02],[-.88,-1.53,.08],[-.76,-1.13,.23],[-.75,-.83,.35],[-.9,-.73,.38],[-.94,-.55,.45],[-.84,-.40,.52],[-.67,-.38,.65],onCortex(-.47,-.30),onCortex(-.18,-.14),onCortex(.20,.03)])
-const make=(pts:Pair[])=>route(pts.map(([x,y])=>onCortex(x,y)))
-export const target=make([[.2,.03],[.32,.15],[.41,.31],[.39,.47],[.49,.64],[.65,.82],[.70,1.03]])
-export const open=make([[.2,.03],[.44,.015],[.65,-.07],[.93,-.11],[1.18,-.22],[1.48,-.19],[1.74,-.31]])
-export const seatFraction=target.getLengths(600)[200]/target.getLength()
+// The precentral and central branches arise past the embolus. The temporal
+// and angular branches remain in communication with the patent division.
+const frontal=twig(target,4/11,[[-.526,.161],[-.656,.258],[-.725,.393],[-.85,.434],[-.965,.611],[-1.12,.719]],true)
+const central=twig(target,5/11,[[-.183,.231],[-.076,.342],[-.112,.453],[-.074,.58],[.036,.677],[.018,.811],[.101,.951],[.092,1.101]],true)
+const parietal=twig(target,5/11,[[-.139,.149],[.043,.19],[.157,.257],[.174,.412],[.33,.548],[.356,.714],[.43,.84]],true)
+const temporal=twig(open,4/12,[[.169,-.206],[.285,-.318],[.483,-.349],[.627,-.5],[.754,-.551],[.873,-.681]],false)
+const angular=twig(open,8/12,[[.73,.034],[.867,-.084],[1.036,-.095],[1.148,-.191],[1.299,-.217],[1.421,-.16]],false)
 export const branches=[
-  {path:make([[.39,.47],[.25,.60],[.18,.77],[.10,.91]]),affected:true},
-  {path:make([[.49,.64],[.71,.68],[.89,.81],[1.01,.80]]),affected:true},
-  {path:make([[.65,.82],[.81,.94],[.91,1.02]]),affected:true},
-  {path:make([[.93,-.11],[1.16,.04],[1.38,.09],[1.54,.20]]),affected:false},
-  {path:make([[1.18,-.22],[1.20,-.40],[1.42,-.53],[1.48,-.62]]),affected:false},
+  frontal,central,parietal,temporal,angular,
+  twig(open,2/12,[[-.169,-.266],[-.287,-.364],[-.31,-.479],[-.462,-.56],[-.563,-.756]],false),
+  twig(open,6/12,[[.408,-.119],[.617,-.211],[.836,-.21],[.95,-.314],[1.111,-.37]],false),
+  twig(open,9/12,[[.712,.334],[.752,.46],[.664,.60],[.735,.773]],false),
+  twig(frontal.path,.5,[[-.886,.326],[-1.078,.28],[-1.17,.151],[-1.3,.145]],true,true),
+  twig(frontal.path,2/6,[[-.62,.39],[-.54,.493],[-.618,.63],[-.611,.77]],true,true),
+  twig(central.path,5/8,[[.119,.723],[.181,.819],[.243,.915]],true,true),
+  twig(parietal.path,4/7,[[.296,.4],[.447,.46],[.51,.605]],true,true),
+  twig(target,8/11,[[-.415,.677],[-.478,.796],[-.526,.886]],true,true),
+  twig(temporal.path,.5,[[.404,-.481],[.442,-.57],[.396,-.709]],false,true),
+  twig(angular.path,4/6,[[1.24,-.318],[1.306,-.473],[1.415,-.54]],false,true),
 ]
-export const anchors:Record<'carotid'|'mca'|'cortex',Point>={carotid:[-.87,-1.52,.08],mca:onCortex(-.13,-.13),cortex:onCortex(.64,.75)}
+export const anchors:Record<'carotid'|'mca'|'cortex',Point>={
+  carotid:inlet.getPoint(.11).toArray(),mca:inlet.getPoint(.87).toArray(),cortex:surface(.04,.57,0)
+}
+
+// A local perfusion gradient follows the downstream arterial tree rather
+// than a fixed ellipse. Adjacent patent branches limit its outer boundary.
+const seeds=branches.flatMap(b=>b.path.getPoints(10).slice(2).map(p=>({p,affected:b.affected})))
+export function territory(x:number,y:number,z:number){
+  if(y<-.1||z<.20||x>1||x< -1.55)return 0
+  let lost=2,patent=2
+  for(const {p,affected} of seeds){
+    const d=(x-p.x)**2+(y-p.y)**2+.44*(z-p.z)**2
+    if(affected)lost=Math.min(lost,d)
+    else patent=Math.min(patent,d)
+  }
+  return Math.exp(-lost/.107)*T.MathUtils.smoothstep(patent-lost,-.04,.14)
+}
 export function vessel(path:T.CatmullRomCurve3,a:number,b:number){
  const n=72,m=18,frames=path.computeFrenetFrames(n,false),pos=[],idx=[]
  for(let i=0;i<=n;i++){

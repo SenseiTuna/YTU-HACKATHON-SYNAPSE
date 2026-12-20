@@ -8,9 +8,9 @@ Node.js 24 ile proje kökünde `npm ci` çalıştır. Testlerde Chrome veya Play
 
 | Komut | Hedef | Boyut | İçerik |
 |---|---|---:|---|
-| `npm run build:site` | `dist/` | 173,52 MB | Türkçe ve İngilizce arayüzler aynı geometri, görsel, video ve yazı tipi dosyalarını paylaşır. |
-| `npm run build:portable` | `dist-app/` | 26,64 MB | Her iki vücudun genel görünümü, bölge çalışmaları, sınamalar ve etkileşimli vaka modelleri yereldir. Ayrıntılı sistemler ve sessiz kayıtlar gerektiğinde indirilir. |
-| `npm run build:portable:offline` | `dist-app/` | 145,43 MB | Tüm 3B katmanlar ve sessiz kayıtlar pakettedir. |
+| `npm run build:site` | `dist/` | 176,72 MB | Türkçe ve İngilizce arayüzler aynı geometri, görsel, video ve yazı tipi dosyalarını paylaşır. |
+| `npm run build:portable` | `dist-app/` | 31,70 MB | Her iki vücudun genel görünümü, bölge çalışmaları, sınamalar ve etkileşimli vaka modelleri yereldir. Ayrıntılı sistemler ve sessiz kayıtlar gerektiğinde indirilir. |
+| `npm run build:portable:offline` | `dist-app/` | 151,19 MB | Tüm 3B katmanlar ve sessiz kayıtlar pakettedir. |
 
 Taşınabilir derlemeler aynı klasöre yazılır. Son çalıştırılan komut hangi sürümün orada kalacağını belirler. Her derlemeden sonra `npm run test:portable` çalıştır. Tam çevrimdışı pakette boyut sınırı yoktur. Derleyici kayıtların SHA-256 özetlerini `portable.json` içine yazar. Test paket boyutunu bildirir, her kaydın değişmeden kopyalandığını sınar ve eksik ya da fazladan kayıt bulursa durur. Hafif sürümde 32 MB kontrolü ve videoların gerektiğinde yüklenmesi korunur.
 
@@ -26,7 +26,13 @@ Taşınabilir derlemeler aynı klasöre yazılır. Son çalıştırılan komut h
 
 [M25 modelinde](M25.md) etkileşimli iki örnek ortak hücre geometrisini kullanır. O tarihteki 1.338.773 baytlık kayıt hafif pakete dahil edilmedi. O sürümün çevrimdışı paketi 109.672.959 bayttı.
 
-### 81 vakada anatomik inceleme
+### 25 modelde anatomik ayrıntılar
+
+[Yeni sahneler ve sınırları](GERCEKLIK-25.md) her vakanın bağlantısını ve kaynaklarını içerir. 25 kayıt 29.869.507 bayttan 30.573.859 bayta çıktı. Toplam 84 kaydın boyutu 93.731.291 bayt. Web paketinde iki dilin aynı içerik ve bağımlılıklara sahip kod ve stil dosyaları ortak kullanılıyor. Bu sürümde 127 dosyada 6.551.710 bayt tasarruf edildi. Görseller ve video kareleri bu işlemden etkilenmiyor.
+
+Web paketi 176.724.175 bayt, hafif paket 31.704.190 bayt ve çevrimdışı paket 151.193.536 bayt. Referans beyin ve femur geometrileri etkileşimli modellerle birlikte gelir. Atlasın sessiz kayıtları hafif pakette hâlâ istek üzerine indirilir. Telefon ve tablet kontrolleri Chrome emülasyonunda yapıldı. Fiziksel cihaz, Safari ve uygulama mağazası paket boyutu ayrıca doğrulanmalı.
+
+### Önceki sürümde 81 vakada anatomik inceleme
 
 [İnceleme tablosu](ANATOMI-81.md) her vakada kontrol edilen yapıyı ve ilgili kaynağı gösterir. 26 vakada 28 yeni video var. Üç vakada yalnız etiket veya isteğe bağlı katman değişti. Eski ve yeni kayıtlar arasında 7.486.684 bayt fark var. 84 kayıt toplam 93.026.939 bayt tutuyor. Bu videolar 26.642.137 baytlık hafif pakete dahil edilmez. Web derlemesi 173.516.217 bayt. Daha önce indirilen sürümler için yeni paketle birlikte güncel kayıt dizinini kullan.
 

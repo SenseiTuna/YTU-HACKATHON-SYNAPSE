@@ -82,6 +82,9 @@ const vertexShader=`
   varying vec3 p,N;
   varying vec2 st;
   uniform float time;
+  #ifdef VILLUS_FORM
+    uniform float injury, lengthScale;
+  #endif
   void main(){
     vec4 a=vec4(position,1.);
     vec3 n=normal;
@@ -89,6 +92,18 @@ const vertexShader=`
       a=instanceMatrix*a;
       mat3 m=mat3(instanceMatrix);
       n=m*(n/vec3(dot(m[0],m[0]),dot(m[1],m[1]),dot(m[2],m[2])));
+    #endif
+    #ifdef VILLUS_FORM
+      // Common strain map for epithelium, lamina propria, lacteal and blood.
+      // Keep the crypt mouths and vessels at the base in register.
+      float zeta=clamp(a.y/(.76*lengthScale),0.,1.);
+      float loss=injury*smoothstep(0.,1.,zeta);
+      float slope=injury*6.*zeta*(1.-zeta)/(.76*lengthScale);
+      float sx=1.+.67*loss;
+      float sy=1.-loss-a.y*slope;
+      n.x/=sx;
+      n.y=(n.y-.67*a.x*slope*n.x)/sy;
+      a.xy*=vec2(sx,1.-loss);
     #endif
     #ifdef BOWEL
       // One gentle travelling contraction during the segment view only.

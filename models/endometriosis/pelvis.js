@@ -135,12 +135,12 @@ function reflection({put}){
   };
   const film={target:'peritoneum',alpha:.58,order:2,shine:.53};
   put('Peritoneum pelvis',patch(96,20,(u,v)=>serosa(.238+.586*u,-(.249+.29*u)*v)),
-    0x68d7cc,film);
-  put('Excavatio rectouterina',patch(90,24,pocket),0x52a5a6,{...film,target:'pouch'});
+    0xe6bda5,film);
+  put('Excavatio rectouterina',patch(90,24,pocket),0xbd8f91,{...film,target:'pouch'});
   const rim=(name,fn,col,target)=>put(name,strand(spline(Array.from({length:45},(_,i)=>fn(i/44).toArray())),.016,88),
     col,{target,shine:.62});
-  rim('Posterior peritoneal margin',u=>serosa(.238+.586*u,0),0x83ebd6,'peritoneum');
-  rim('Rectouterine reflection',u=>pocket(u,0),0x82cfc6,'pouch');
+  rim('Posterior peritoneal margin',u=>serosa(.238+.586*u,0),0xf1c9ae,'peritoneum');
+  rim('Rectouterine reflection',u=>pocket(u,0),0xd4a998,'pouch');
   return pocket;
 }
 

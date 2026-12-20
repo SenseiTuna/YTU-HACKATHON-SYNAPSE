@@ -23,7 +23,7 @@ function bed(group,m) {
   band(m.wall,x=>roof(x)+.229,roof,.016,.52);
   band(m.decidua,x=>roof(x)+.095,roof,.087,.55);
   band(m.plate,x=>floor(x)+.064,x=>floor(x)-.113,.086,.66);
-  band(m.rim,x=>floor(x)-.114,x=>floor(x)-.151,.094,.58);
+  band(m.trophoblast,x=>floor(x)-.114,x=>floor(x)-.151,.094,.58);
   band(m.pool,roof,floor,-.283,.02);
   const lobes=[],pores=[];
   for(let i=0;i<67;i++) {
@@ -46,54 +46,120 @@ function bed(group,m) {
   }
 }
 
-function tree(group,m,x,h,side) {
-  const root=-.27+.062*x*x, z=-.125;
-  const base=[x,root,z], trunk=[x+side*.055,root+h*.42,z];
-  const key='villus',dots=[];
-  tube(group,m.stem,key,[base,trunk,[x-.038,root+h*.788,z]],u=>.136-.052*u,27);
-  for(let k=0;k<5;k++) {
-    const sign=k%2===0?-1:1, yy=root+h*(.32+.131*k);
-    const tip=[x+sign*(k===4?.098:.233+.039*sin(x*7+k)),yy+h*.174,z+.08*cos(k)];
-    const branch=[[x,yy-.136,z],[x+.125*sign,yy-.018,z+.045],tip];
-    const path=tube(group,m.rim,key,branch,u=>.072+.017*sin(9*u),21);
-    oval(group,m.rim,key,tip,[.077,.113,.083],-sign*.44);
-    const edge=branch.map(([a,b,c])=>[a,b,c+.079]);
-    tube(group,m.art,key,edge,.017,20,7);
-    for(let i=0;i<5;i++){
-      const p=path.getPointAt((i+.5)/5);
-      dots.push([[p.x+sign*.057,p.y-.02,p.z+.049],[.016,.026,.013],.43*sign]);
+// Chorionic plate → stem → intermediate branch → terminal villi.
+// The arterial and venous limbs are embedded in the same stroma. Every
+// terminal loop starts and ends on the paired stem vessels.
+function tree(group,m,x,h,side,loops) {
+  const root=-.27+.062*x*x, z=-.127-.038*cos(11*x);
+  const key='villus', nuclei=[],buds=[];
+  const axis=t=>[x+.055*side*sin(5*t)+.015*sin(13*t),root+h*t,z+.025*cos(7*t)];
+  const trunk=tube(group,m.branch,key,[0,.17,.35,.56,.78].map(axis),t=>.108-.051*t,30);
+  const rail=(t,s)=>{
+    const [a,b,c]=axis(t);
+    return [a+s*(.033-.015*t),b,c+.055-.034*t];
+  };
+  const trunks=[1,-1].map(s=>{
+    const p=[s===1?atPlate[x>0?0:1]:hilum,
+      [x*.52,-.31+.019*x*x+.035*s,.148+s*.024],
+      [x+s*.037,root-.021,.135],[x+s*.046,root+.047,.103],rail(.091,s),
+      ...[.18,.32,.47,.62,.78].map(t=>rail(t,s))];
+    return tube(group,s>0?m.art:m.vein,'capillary',p,t=>.031-.021*t,62,8);
+  });
+  const attached=(curve,height)=>{
+    // Use the actual ascending part of the curved vessel rather than a
+    // nearby straight line so no free branch end appears on rotation.
+    let lo=.39,hi=1;
+    for(let i=0;i<15;i++){
+      const t=(lo+hi)*.5;
+      if(curve.getPoint(t).y<height)lo=t;else hi=t;
+    }
+    return curve.getPoint((lo+hi)*.5).toArray();
+  };
+  for(let k=0;k<6;k++){
+    const s=k%2?-1:1,t=.157+.122*k+.009*sin(9*x+4*k);
+    const [a,b,c]=axis(t);
+    const length=.193+.043*sin(7*x+2*k);
+    const mid=[a+s*length*.61,b+.077*h,c+.025*cos(11*k)];
+    const end=[a+s*length,b+.132*h,c+.038*sin(5*k)];
+    const limb=tube(group,m.branch,key,[[a,b,c],mid,end],u=>.071-.018*u+.004*sin(13*u),19,9);
+    const roots=trunks.map(line=>attached(line,b));
+    for(let j=0;j<2;j++){
+      const tip=limb.getPointAt(1-.41*j);
+      const dx=(j===0?.061:-.033)*s+.018*sin(k*2+x*5),dy=.112+.03*cos(13*x+2*k+j);
+      const bud=[tip.x+dx,tip.y+dy,tip.z+.034*sin(k+j)];
+      // The terminal villus has a narrow neck and an expanded exchange tip.
+      tube(group,m.villus,key,[tip.toArray(),[tip.x+dx*.51,tip.y+.53*dy,bud[2]],bud],
+        u=>.043+.023*sin(Math.PI*u)**2,16,9);
+      buds.push([bud,[.055,.069,.053],-dx*5]);
+      const fork=limb.getPointAt(.38-.12*j);
+      const left=x=>[x.x-.013,x.y+.011,x.z+.019];
+      const right=x=>[x.x+.013,x.y-.011,x.z+.019];
+      const path=[roots[0],right(fork),right(tip),[bud[0]+.019,bud[1]-.014,bud[2]+.009],
+        [bud[0],bud[1]+.025,bud[2]+.009],[bud[0]-.020,bud[1],bud[2]+.009],
+        left(tip),left(fork),roots[1]];
+      const loop=tube(group,m.micro,'capillary',path,u=>.009+.005*sin(Math.PI*u)**6,38,7);
+      loops.push(loop);
+      for(let n=0;n<5;n++){
+        const w=1.18*n+2*k;
+        nuclei.push([[bud[0]+.046*cos(w),bud[1]+.062*sin(w),bud[2]+.025],
+          [.011+.004*cos(w),.008,.008],w+1.57]);
+      }
     }
   }
-  batch(group,m.nucleus,key,dots);
-  for(const sign of [-1,1]){
-    tube(group,sign>0?m.art:m.vein,key,[[x,root+.52,.012],[x+sign*.064,root+.197,.015],
-      [x,root-.038,.13],[x*.49,-.299+.07*x*x,.153+sign*.035],
-      sign===1?atPlate[x>0?0:1]:hilum],u=>.024+.018*u,35,10);
-  }
+  const tip=trunk.getPointAt(1);
+  buds.push([tip.toArray(),[.062,.067,.064],.4]);
+  const apex=tube(group,m.micro,'capillary',[trunks[0].getPoint(1).toArray(),
+    [tip.x,tip.y+.032,tip.z+.019],trunks[1].getPoint(1).toArray()],.011,11,7);
+  loops.push(apex);
+  batch(group,m.villus,key,buds);
+  batch(group,m.nucleus,key,nuclei);
 }
 
 export function placentalSection(group,m) {
   bed(group,m);
-  for(const [x,h,s] of [[-1.87,.801,-1],[-1.128,1.011,1],[1.113,1.061,-1],[1.587,.89,1],[1.977,.75,-1]])tree(group,m,x,h,s);
+  const loops=[];
+  for(const [x,h,s] of [[-1.87,.801,-1],[-1.215,1.011,1],[1.107,1.061,-1],[1.587,.89,1],[1.977,.75,-1]])tree(group,m,x,h,s,loops);
   // A longitudinal window through the central terminal villus exposes its
   // returning capillary loop. The outer trophoblast remains continuous.
-  const outline=[[-.24,-.236],[-.238,.023],[-.263,.228],[-.233,.425],[-.245,.598],
-    [-.168,.756],[-.026,.813],[.137,.777],[.231,.641],[.213,.448],[.247,.212],
+  const outline=[[-.24,-.236],[-.209,-.062],[-.231,.067],[-.263,.228],[-.242,.355],[-.238,.464],[-.263,.598],
+    [-.171,.733],[-.074,.798],[.028,.792],[.122,.762],[.204,.654],[.216,.547],[.231,.441],[.255,.271],[.229,.142],
     [.208,-.079],[.227,-.246]];
-  section(group,m.plate,'villus',outline,-.047,.165);
+  section(group,m.matrix,'villus',outline,-.047,.165);
   section(group,m.villus,'villus',outline,.249,.279);
   const border=curve(outline.map(([x,y])=>[x,y,.188]));
-  tube(group,m.rim,'villus',border,u=>.033+.007*cos(u*41),95);
-  const nuclei=[],brush=[];
-  for(let i=0;i<90;i++){
-    const u=(i+.5)/90,p=border.getPointAt(u),t=border.getTangentAt(u);
-    const normal=v([-t.y,t.x,0]),a=Math.atan2(t.y,t.x);
-    if(!(i%3))nuclei.push([[p.x,p.y,p.z+.029],[.031,.017,.014],a]);
-    const q=p.addScaledVector(normal,.038);
-    brush.push([q.toArray(),[.011,.025+.009*sin(i*3),.012],a]);
+  tube(group,m.trophoblast,'villus',border,u=>.029+.004*cos(u*41)+.002*sin(159*u),95);
+  const nuclei=[],brush=[],stroma=[],base=[],endothelium=[];
+  // The thinner exchange region is flanked by clusters of nuclei.
+  // Microvilli face the maternal blood, the basal lamina faces the core.
+  for(let i=0;i<=154;i++){
+    const u=i/154,p=border.getPointAt(u),t=border.getTangentAt(u);
+    const n=v([-t.y,t.x,0]),a=Math.atan2(t.y,t.x);
+    const clear=p.x<0&&Math.abs(p.y-.35)<.068;
+    const basal=p.clone().addScaledVector(n,-.027);
+    basal.z=.199;
+    base.push(basal.toArray());
+    if(!clear && (i%7===0 || i%16===1 || i%23===2)){
+      const q=p.clone().addScaledVector(n,.006*cos(7*i));
+      nuclei.push([[q.x,q.y,.213],[.023+.005*sin(13*i),.014,.012],a+.26*cos(i)]);
+    }
+    if(i<4||i>150)continue;
+    const q=p.clone().addScaledVector(n,.031+.002*cos(15*i));
+    brush.push([q.toArray(),[.006,.015+.004*sin(i*3),.007],a+.11*sin(7*i)]);
   }
+  tube(group,m.basal,'villus',base,.005,159,7);
   batch(group,m.nucleus,'villus',nuclei);
-  batch(group,m.rim,'villus',brush);
+  batch(group,m.trophoblast,'villus',brush);
+  // Fibroblast profiles in the narrow stromal septum between limbs.
+  for(let i=0;i<20;i++){
+    const y=-.18+.039*i;
+    stroma.push([[(.018+.008*cos(i))*sin(12*i),y,.029],
+      [.009+.003*sin(i),.021+.011*cos(i),.007],.28*sin(i*5)]);
+  }
+  batch(group,m.core,'villus',stroma);
+  for(let j=-1;j<=1;j++){
+    const septum=Array.from({length:20},(_,i)=>[j*.026+.009*sin(i+j),-.179+i*.039,.018]);
+    tube(group,m.basal,'villus',septum,.003,28,6);
+  }
   const cap=tube(group,m.vessel,'capillary',[atPlate[0],[.113,-.086,.115],
     [.138,.201,.114],[.117,.524,.114],[.089,.638,.114],[-.021,.688,.114],
     [-.124,.605,.114],[-.132,.395,.117],[-.122,.071,.124],hilum],.073,76,18);
@@ -103,15 +169,27 @@ export function placentalSection(group,m) {
       const u=i/62,p=cap.getPointAt(u),d=cap.getTangentAt(u);
       wall.push([p.x-side*.071*d.y,p.y+side*.071*d.x,p.z]);
     }
-    tube(group,m.vein,'capillary',wall,.009,74,7);
+    tube(group,m.micro,'capillary',wall,.008,74,7);
+    for(let i=2;i<62;i+=6){
+      const [x,y,z]=wall[i];
+      const d=cap.getTangentAt(i/62);
+      if(x<-.16&&Math.abs(y-.35)<.075)continue;
+      endothelium.push([[x,y,z+.008],[.027,.012,.012],Math.atan2(d.y,d.x)]);
+    }
   }
+  batch(group,m.nucleus,'capillary',endothelium);
+  // A recessed communicating loop remains inside the stem. No fetal
+  // erythrocyte is seeded outside the lumen, including during direct seeks.
+  const bridge=tube(group,m.micro,'capillary',[cap.getPointAt(.184).toArray(),
+    [.059,.12,.018],[.035,.237,.013],[-.035,.248,.015],
+    [-.068,.167,.027],cap.getPointAt(.781).toArray()],.023,29,9);
   const maternal=[
     [[-.46,1.028,.131],[-.443,.733,.119],[-.43,.38,.128],[-.445,.118,.126],[-.513,-.018,.131],
       [-.665,.131,.116],[-.702,.482,.129],[-.663,.753,.126],[-.69,1.004,.106]],
     [[.418,1.013,.125],[.452,.711,.109],[.42,.262,.109],[.433,.057,.142],
-      [.527,.227,.144],[.533,.612,.164],[.57,.881,.11],[.639,.996,.102]],
+      [.585,.214,.144],[.627,.612,.164],[.633,.881,.11],[.639,.996,.102]],
   ].map(curve);
-  return {cap,maternal};
+  return {cap,maternal,loops,bridge};
 }
 
 export function umbilicus(group,m) {

@@ -65,6 +65,12 @@ test('scene links respect the requested site in both languages', () => {
   assert.equal(findCaseScene('uti', 'sistit')?.href, '#atlas/organ/bladder/uti?sahne=uti-bladder');
   assert.equal(findCaseScene('vesicoureteral-reflux', 'üst sistem')?.route, '#atlas/organ/kidneys/vesicoureteral-reflux');
   assert.equal(findCaseScene('ibs', 'duyarlılık')?.params?.view, 'sensation');
+  for (const term of ['İBS viseral duyarlılık', 'IBS visceral hypersensitivity']) {
+    assert.equal(findCaseScene(findNamedCase(term)!.id, term)?.id, 'ibs-sensation');
+  }
+  for (const term of ['paralitik ileus', 'paralytic ileus']) {
+    assert.equal(findCaseScene(findNamedCase(term)!.id, term)?.params?.variant, 'ileus');
+  }
   assert.equal(findCaseScene('radiculopathy', 'servikal')?.params?.region, 'cervical');
   for (const term of ['servikal radikülopati', 'cervical radiculopathy']) {
     assert.equal(findNamedCase(term)?.id, 'radiculopathy');

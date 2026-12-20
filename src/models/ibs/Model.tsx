@@ -2,7 +2,7 @@ import { useFrame, useThree } from '@react-three/fiber';
 import { useEffect, useMemo, useRef, type RefObject } from 'react';
 import { Group, Vector3 } from 'three';
 import { ColonOverview } from './ColonOverview';
-import { Segment } from './ColonSection';
+import { Segment, sensoryOrigin, sensoryScale } from './ColonSection';
 import { SensoryRoute } from './SensoryRoute';
 import { clamp } from './geometry';
 
@@ -23,6 +23,7 @@ export const ibsAnchors:Record<IbsView, Label[]> = {
   sensation: [
     {id:'plexus',latin:'Enterik sinir ağı',tr:'',bottom:true},
     {id:'afferent',latin:'Duyusal iletim yolu',tr:'',right:true},
+    {id:'drg',latin:'Ganglion spinale',tr:'',right:true,bottom:true},
   ],
 };
 const xmlns='http://www.w3.org/2000/svg';
@@ -81,7 +82,7 @@ function StructureLabels({root,view}: {root:RefObject<Group|null>;view:IbsView})
 function Specimen({view,phase,affected}: {view:'motion'|'sensation';phase:number;affected:boolean}) {
   const sensory=view==='sensation';
   return <group name={affected?'ibs:affected':'ibs:healthy'}>
-    <group position={sensory?[-.37,-.26,0]:[0,0,0]} scale={sensory?.73:1}>
+    <group position={sensory?sensoryOrigin:[0,0,0]} scale={sensory?sensoryScale:1}>
       <Segment phase={phase} affected={affected} sensory={sensory}/>
     </group>
     {sensory && <SensoryRoute phase={phase} affected={affected}/>}

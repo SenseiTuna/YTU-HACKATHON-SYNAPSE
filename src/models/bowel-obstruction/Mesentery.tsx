@@ -23,9 +23,27 @@ export function Mesentery({variant,amount}:{variant:Variant;amount:number}) {
     });
     return {g,branches};
   },[variant,amount]);
+  // Arterial arcades run within the fold, short straight branches approach the attached margin.
+  const arcades=useMemo(()=>{
+    const routes:Point[][]=[];
+    for(let k=0;k<6;k++){
+      const s=.11+.115*k;
+      const along=(u:number)=>mix(s,s+.115,u);
+      const path=(leaf:number,v:number)=>{
+        const p=fanPoint(mix(.46,leaf,v),v,variant,amount);
+        p[2]+=.012;
+        return p;
+      };
+      const depth=(u:number)=>.69+.11*Math.sin(Math.PI*u);
+      routes.push(Array.from({length:13},(_,i)=>path(along(i/12),depth(i/12))));
+      for(const u of [.22,.50,.78])routes.push(Array.from({length:7},(_,i)=>path(along(u),mix(depth(u),1,i/6))));
+    }
+    return routes;
+  },[variant,amount]);
   return <group name="mesenterium">
-    <Tissue geometry={data.g} opacity={.21}/>
-    {data.branches.map((p,i)=><Tube key={i} path={p} radius={.007} color="#68959b" opacity={.5} segments={14}/>)}
+    <Tissue geometry={data.g} opacity={.36}/>
+    {arcades.map((p,i)=><Tube key={'arc'+i} path={p} radius={i%4===0?.0055:.0038} color="#b98090" segments={12}/>)}
+    {data.branches.map((p,i)=><Tube key={i} path={p} radius={.009} color="#ac7487" opacity={.88} segments={14}/>)}
     <group name="anchor:mesentery" position={fanPoint(.35,.55,variant,amount)}/>
   </group>;
 }

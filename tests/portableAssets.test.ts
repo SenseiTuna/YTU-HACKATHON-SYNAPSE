@@ -5,6 +5,24 @@ import {readFile} from 'node:fs/promises';
 import {publicLinks} from '../scripts/package-assets.mjs';
 import {portableAssets,portablePosters,smallerStill} from '../scripts/portable-assets.mjs';
 
+test('web builds share reference geometry without changing public image URLs', async () => {
+  const link=portableAssets({convertStills:false});
+  const chunk=()=>({
+    type:'chunk', code:'export const mesh="'+ 'A'.repeat(1000) +'";',
+    imports:[], exports:['mesh'], dynamicImports:[],
+  });
+  const graph=()=>({
+    'assets/cortex.js':chunk(),
+    'assets/view.png':{type:'asset',source:Buffer.from('unchanged')},
+  });
+  const tr=graph(), en=graph();
+  await link(tr,false);
+  await link(en,true);
+  assert.equal(en['assets/cortex.js'].code, 'export * from "../../assets/cortex.js";\n');
+  assert.notEqual(tr['assets/cortex.js'].code,en['assets/cortex.js'].code);
+  assert.equal(en['assets/view.png'].source.toString(),'unchanged');
+});
+
 test('shared code must have a complete identical import graph, including the React singleton',async()=>{
   const link=portableAssets();
   const js=(code:string,imports:string[]=[])=>({type:'chunk',code,imports,exports:['a'],dynamicImports:[]});

@@ -9,7 +9,7 @@ Norovirüs örneği. Giriş `models/viral-gastroenteritis/index.html`, katalog k
 | Geçiş | 8,172 sn | 10,026 sn | `lumen`, `transit` |
 | Sıvı kaybı | 14,040 sn | 14,652 sn | `losses`, ardından `dehydration` |
 
-Dördüncü düğme `t=0.814` anında kayıplar sahnesini açar. Oynat düğmesi buradan 18. saniyeye ilerler. Dehidrasyon seçimi son kareyi doğrudan açar. Alt kıvrımdan büyütülen kesitte dolu damlalar emilimi, halkalar lümene sekresyonu gösterir. Başlangıçtaki tek hafif kasılmanın ardından saat simgesi, sulu dışkı ve kusma kayıplarının saatler içindeki toplam etkisini belirtir. Gövdenin yanındaki damla vücut sıvı durumunun nitel göstergesidir. Hareket, hız ve seviye klinik ölçüm içermez.
+Dördüncü düğme `t=0.814` anında kayıplar sahnesini açar. Oynat düğmesi buradan 18. saniyeye ilerler. Dehidrasyon seçimi son kareyi doğrudan açar. Büyütülmüş kesitte villus ucundaki fırçamsı kenar üzerinden kapillere ve kript epitelinden lümene ilerleyen kısa akış izleri net sıvı hareketini gösterir. İzler, ayrı bir anatomik kanal tanımlamaz. Villus kısalırken kapiller, epitel ve doku işaretleri aynı yüzey dönüşümünü izler. Başlangıçtaki tek hafif kasılmanın ardından saat simgesi, sulu dışkı ve kusma kayıplarının saatler içindeki toplam etkisini belirtir. Gövdenin yanındaki damla vücut sıvı durumunun nitel göstergesidir. Hareket, hız ve seviye klinik ölçüm içermez.
 
 **Kayıt.** `?blind=1` ile kesit, villuslar, gövde, saat ve damla aynı `#plate` tuvalindedir. Örnek çağrı `window.dispatchEvent(new CustomEvent('vitruvian-frame',{detail:{t:.573}}))`. `?inline=1`, `?lang=en`, `?mode=case`, `?mode=ref`, `?mono=1` ve `?structure=dehydration` desteklenir.
 

@@ -202,6 +202,9 @@ const recordingParts: Partial<Record<string, RecordingPart>> = {
   // scripts/gallstones-capture.mjs has a 4s overview and three 6s sites.
   'gallstones-common': { start: 16 },
   'gallstones-free': { start: 0, stop: 10 - 1 / 15 },
+  // First frames of the sensory and paralytic studies at 16 fps.
+  'ibs-sensation': { start: 126 / 16 },
+  'bowel-obstruction-ileus': { start: 351 / 16 },
 };
 
 function Recording({ clip, title, guided, part, onError }: {

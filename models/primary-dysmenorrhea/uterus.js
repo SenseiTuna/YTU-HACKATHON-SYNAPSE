@@ -36,7 +36,7 @@ function displacement(x,y,z,u) {
 
 export function makeUterus(variant) {
   const group=new T.Group(),layers=surface(),lining=surface(),serosa=surface();
-  const rng=randomStream(381);
+  const rng=randomStream(381), detail=randomStream(713);
   // Fibres and vascular arches are embedded in the same co-deforming cut.
   for(const side of [-1,1]){
     const at=(u,d,z,brightness=1)=>{
@@ -63,16 +63,33 @@ export function makeUterus(variant) {
     // Arcuate branches in the muscle and finer radial branches on the cut.
     for(const [j,tint] of [0x8a2e4c,0x655379].entries()){
       const base=u=>.64+.115*sin(13*u+side)+.077*cos(34*u)+.061*j;
-      layers.strand(102,f=>.011*(1-.63*f),tint,f=>{
+      layers.strand(102,f=>.014*(1-.56*f),tint,f=>{
         const u=.241+.698*f;
         return at(u,base(u),.042+.006*sin(34*u));
       });
       for(let i=0;i<7;i++){
         const a=.33+.089*i+.021*j;
-        layers.strand(21,f=>.008-.005*f,tint,f=>{
+        const start=.042+.006*sin(34*a);
+        const level=a+.041+.007*sin(10);
+        layers.strand(24,f=>.011-.005*f,tint,f=>{
           const u=a+.041*f+.007*sin(10*f);
-          return at(u,mix(base(a),.204,f),.045-.009*f);
+          return at(u,mix(base(a),.207,f),mix(start,.047,f));
         });
+        if(j)continue;
+        // Both daughters start at the radial artery tip. Straight arterioles
+        // end in basalis, the winding branch reaches the functional layer.
+        const handed=i%2?1:-1, turns=2.1+.85*detail();
+        const spiral=f=>{
+          const theta=tau*turns*f;
+          const radius=.0105*smooth(f,0,.33);
+          return [level+handed*(.012*f+radius*sin(theta)),.207-.173*f,.047+radius*cos(theta)];
+        };
+        lining.strand(15,t=>.007-.004*t,0x9f3546,t=>
+          at(level-.026*t*handed,.207-.044*t,.047-.003*t));
+        lining.strand(64,t=>.008-.003*t,0xa12539,t=>at(...spiral(t)),7);
+        const [u,d,z]=spiral(1);
+        for(const sign of [-1,1])lining.strand(12,t=>.005*(1-.72*t),0xae3641,t=>
+          at(u+sign*.024*t,d-.012*sin(PI*t)+.009*t,z-.015*t));
       }
     }
     // A retained basal band borders the irregular, shedding functional layer.
@@ -82,9 +99,31 @@ export function makeUterus(variant) {
       return at(u,.22*v,.011+.031*sin(PI*v)+.008*f,
         .82+f-.28*basal-.24*(1-smooth(v,0,.23)));
     });
-    for(let i=0;i<44;i++){
-      const a=.309+.67*(i+.5)/44;
-      lining.strand(10,.006,0xffdaae,t=>at(a+.004*cos(8*t+i),.044+.125*t,.041,.86),5);
+    // Glands open into the cavity. Their short, blind bases remain on
+    // the basal side of the shedding plane and do not enter myometrium.
+    lining.grid(150,6,0xaf5f62,(u,v)=>at(.305+.695*u,.166+.048*v,
+      .034+.009*sin(PI*v),.77+.13*sin(99*u+v*4)+.18*detail()));
+    for(let i=0;i<30;i++){
+      const a=.32+.645*(i+.3+.4*detail())/30;
+      const phase=detail()*tau,span=.166+.027*detail(),curl=8+detail()*8;
+      const duct=t=>at(a+.005*sin(curl*t+phase),.005+span*t,.034+.012*sin(t*PI));
+      lining.strand(20,t=>.006+.007*t+.003*cos(t*16+phase),0xffc49e,duct);
+      lining.strand(20,t=>.004*(1-t*t*t),0x9a514a,t=>{
+        const p=duct(t);
+        p[2]+=.006+.007*t+.003*cos(t*16+phase);
+        return p;
+      },5);
+    }
+    // Arcs of smooth muscle in transverse section where bundles turn
+    // out of the plane. They follow the same shortening wave as the wall.
+    for(let i=0;i<23;i++){
+      const a=.34+.60*detail(),d=.31+.53*detail();
+      for(let j=0;j<5;j++){
+        const x=a+.011*cos(tau*j/5),y=d+.031*sin(tau*j/5);
+        layers.grid(7,7,j%2?0xc6747a:0xdc8887,(u,v)=>
+          at(x+.005*cos(PI*u),y+.017*sin(PI*u)*cos(tau*v),
+            .037+.012*sin(PI*u)*sin(tau*v),.72+.23*sin(PI*u)));
+      }
     }
     layers.grid(150,7,0xf9b8a1,(u,v)=>at(u,.976+.024*v,.012*sin(PI*v),.75+.22*sin(PI*v)));
   }

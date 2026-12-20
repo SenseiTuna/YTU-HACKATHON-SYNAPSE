@@ -88,10 +88,31 @@ const palateOutline=[
   [-.45,1.815],[-.24,1.812],[-.06,1.775],[.087,1.68],[.168,1.56],
   [.165,1.47],[.122,1.448],[.082,1.51],[-.008,1.61],[-.16,1.68],[-.39,1.71],
 ];
-// Relative motion falls to zero at each anterior attachment. The tongue base
-// sits against the posterior wall over a finite patch at peak obstruction.
-const tongueShift=(x,y)=>.388*ease(x,-.56,.085)*(1-.03*ease(y,1.35,1.58));
-const palateShift=(x,y)=>.370*ease(x,-.34,.122)*(1-.025*ease(y,1.62,1.78));
+// The hard palate, mandible and cervical spine do not translate with the soft tissue.
+// Retropalatal narrowing can precede contact at the tongue base.
+function tongueShift(x,y,z) {
+  const rear=ease(x,-.48,.085)*ease(y,.835,1.063),root=ease(y,.864,1.19)*(1-ease(y,1.36,1.68));
+  return [rear*(.084+.210*root),-.082*rear*ease(y,1.19,1.59),.032*rear*root*(z-.16)];
+}
+function palateShift(x,y,z) {
+  const free=ease(x,-.257,.142);
+  return [.279*free,-.047*free+.019*ease(x,-.35,.01),.025*free*(z-.12)];
+}
+function wallShift(x,y) {
+  const soft=ease(y,.855,1.22)*(1-ease(y,1.59,1.898))*ease(x,.34,.455);
+  return [-.065*soft*(1-ease(x,.53,.666)),.009*soft,0];
+}
+// Rounded cross sections around a curved long axis, closed at the free tip.
+function tissue(parent,outer,inner,middle,depth,material){
+  const a=curve2(outer,false),b=curve2(inner,false);
+  return object(parent,surface(60,36,(u,v)=>{
+    const p=a.getPointAt(u),q=b.getPointAt(u);
+    const theta=tau*v;
+    const h=depth*Math.pow(Math.max(0,Math.sin(Math.PI*u)),.24);
+    const t=.5-.5*Math.cos(theta);
+    return [mix(p.x,q.x,t),mix(p.y,q.y,t),middle+h*Math.sin(theta)];
+  }),material);
+}
 
 function makeHead(parent,materials,unit,anchors) {
   const head=group(parent,'mid-sagittal head and neck');
@@ -111,8 +132,19 @@ function makeHead(parent,materials,unit,anchors) {
     [[.04,2.38],[.27,2.40],[.43,2.32],[.56,2.40]],
   ];
   sulci.forEach(p=>line(head,p,.053,.012,materials.brainGroove));
-  solid(head,airContour,.048,.004,materials.canal,.004);
-  line(head,posteriorWall,.080,.024,materials.margin);
+  const mobile={wall:[],tongue:[],palate:[]};
+  const bind=(key,mesh)=>mobile[key].push(morph(mesh,{tongue:tongueShift,palate:palateShift,wall:wallShift}[key]));
+  bind('wall',solid(head,airContour,.048,.004,materials.canal,.004));
+  const lining=curve2(posteriorWall.slice(0,10),false);
+  bind('wall',object(head,surface(58,14,(u,v)=>{
+    const {x,y}=lining.getPointAt(u);
+    return [x+.139*v,y+.014*Math.sin(Math.PI*v),.077+.052*Math.sin(Math.PI*v)];
+  }),materials.constrictor));
+  bind('wall',line(head,posteriorWall,.093,.022,materials.margin));
+  for(let j=0;j<14;j++){
+    const {x,y}=lining.getPointAt(.12+.056*j);
+    bind('wall',line(head,[[x+.026,y],[x+.067,y+.019],[x+.119,y+.023]],.131,.006,materials.fascia));
+  }
   line(head,[[-1.46,1.81],[-1.35,1.80],[-1.19,1.81],[-.89,1.84],[-.58,1.845],[-.38,1.836]],.092,.023,materials.skull);
   line(head,[[-1.23,2.02],[-1.01,2.15],[-.76,2.21],[-.45,2.235],[-.11,2.19],[.18,2.13],[.37,2.04]],.084,.021,materials.mucosa);
   // Lateral wall of the far nasal half remains visible through the median cut.
@@ -124,22 +156,35 @@ function makeHead(parent,materials,unit,anchors) {
   const jaw=[[-1.18,1.43],[-1.04,1.37],[-.90,1.23],[-.62,1.06],[-.37,.99],[-.24,1.05],
     [-.18,1.01],[-.25,.88],[-.54,.85],[-.87,.94],[-1.05,1.04],[-1.14,1.20]];
   solid(head,jaw,.052,.083,materials.skull,.012);
-  const tongue=solid(head,tongueOutline,.145,.093,materials.muscle,.020);
-  const palate=solid(head,palateOutline,.11,.12,materials.palate,.018);
-  const mobile=[
-    morph(tongue,(x,y)=>[tongueShift(x,y),0,0]),
-    morph(palate,(x,y)=>[palateShift(x,y),0,0]),
-  ];
-  for (let i=0;i<5;i++){
-    const d=i*.087;
-    const f=line(head,[[-.76+d*.10,1.23+d*.30],[-.58+d*.55,1.24+d*.52],
-      [-.34+d*.68,1.25+d*.60],[-.15+d*.50,1.20+d*.76],[-.06+d*.29,1.13+d*.90]],.251,.009,materials.muscleFiber);
-    mobile.push(morph(f,(x,y)=>[tongueShift(x,y),0,0]));
+  const dorsum=tongueOutline.slice(0,8);
+  const floor=[tongueOutline[0],...tongueOutline.slice(7).reverse()];
+  bind('tongue',tissue(head,dorsum,floor,.122,.145,materials.muscle));
+  // Intrinsic fibres under the dorsal mucosa and the genioglossus fan
+  // converge on the mandibular attachment instead of sliding as one block.
+  const fan=[[-.60,1.568],[-.478,1.607],[-.346,1.61],[-.225,1.588],[-.115,1.545],
+    [-.031,1.47],[.025,1.381],[.056,1.271],[.049,1.16],[.011,1.069],[-.091,.983]];
+  for(const [j,[x,y]] of fan.entries()){
+    const f=j/(fan.length-1);
+    bind('tongue',tube(head,[[-.922+.056*f,1.226-.031*f,.182],[-.787+.06*f,1.282-.013*f,.233],
+      [-.62+.09*f,1.365-.105*f,.263],[mix(-.58,x,.59),mix(1.312,y,.55)+.055,.269],
+      [x,y,.225+.02*Math.sin(Math.PI*f)]],.008,materials.muscleFiber));
   }
-  const epithelial=line(head,[[-.44,1.816],[-.24,1.820],[-.057,1.785],[.084,1.69],[.16,1.575],[.156,1.49]],.242,.012,materials.palateMargin);
-  mobile.push(morph(epithelial,(x,y)=>[palateShift(x,y),0,0]));
+  line(head,[[-.941,1.195],[-.881,1.212],[-.794,1.255]],.196,.018,materials.tendon);
+  const back=[...dorsum,...tongueOutline.slice(8,12)];
+  bind('tongue',line(head,back,.143,.017,materials.tongueMargin));
+  bind('tongue',line(head,[[-.847,1.49],[-.577,1.576],[-.339,1.605],[-.137,1.55],[.004,1.44],[.067,1.29],[.051,1.147]],.221,.011,materials.fascia));
+  const upper=palateOutline.slice(0,7);
+  const oral=[upper[0],...palateOutline.slice(6).reverse()];
+  bind('palate',tissue(head,upper,oral,.149,.108,materials.palate));
+  bind('palate',line(head,upper,.156,.014,materials.palateMargin));
+  bind('palate',line(head,[[-.345,1.767],[-.138,1.737],[.034,1.654],[.109,1.539]],.247,.010,materials.fascia));
+  // Uvular tip in continuity with the free palatal edge.
+  bind('palate',tissue(head,[[.10,1.523],[.147,1.462],[.150,1.415],[.130,1.399]],
+    [[.10,1.523],[.096,1.468],[.104,1.422],[.130,1.399]],.145,.031,materials.palate));
   // Epiglottis, hyoid and anterior tracheal cartilage orient the lower passage.
-  solid(head,[[-.08,.84],[-.046,.99],[-.016,1.03],[.015,.994],[.018,.90],[-.017,.77],[-.025,.69],[-.080,.70]],.052,.073,materials.cartilage,.009);
+  bind('tongue',solid(head,[[-.08,.84],[-.046,.99],[-.016,1.03],[.015,.994],[.018,.90],[-.017,.77],[-.025,.69],[-.080,.70]],.052,.073,materials.cartilage,.009));
+  line(head,[[-.149,.822],[-.085,.804],[-.050,.807]],.114,.012,materials.tendon);
+  solid(head,[[-.119,.737],[-.049,.719],[-.026,.645],[-.037,.498],[-.081,.48],[-.135,.635]],.032,.082,materials.cartilage,.011);
   line(head,[[-.37,.83],[-.24,.80],[-.13,.826]],.115,.028,materials.skull);
   for(let i=0;i<7;i++){
     const y=.40-i*.126,x=-.042+.018*Math.sin(i*.68);
@@ -147,9 +192,9 @@ function makeHead(parent,materials,unit,anchors) {
   }
   const backEye=solid(head,[[-1.106,2.31],[-1.043,2.345],[-.954,2.33],[-.902,2.305],[-1.005,2.292]],.015,.006,materials.brainGroove,.006);
   anchors.set('nose',{node:head,p:[-.84,1.976,.12]});
-  anchors.set('pharynx',{node:head,p:[.488,1.39,.12]});
-  anchors.set('palate',{node:head,p:[.153,1.525,.254],dx:palateShift(.153,1.525)});
-  anchors.set('tongue',{node:head,p:[.096,1.245,.265],dx:tongueShift(.096,1.245)});
+  anchors.set('pharynx',{node:head,p:[.488,1.39,.12],motion:'wall',offset:wallShift});
+  anchors.set('palate',{node:head,p:[.153,1.525,.225],motion:'palate',offset:palateShift});
+  anchors.set('tongue',{node:head,p:[.096,1.245,.188],motion:'tongue',offset:tongueShift});
   return {head,shell,edge,mobile};
 }
 
@@ -160,6 +205,7 @@ function makeChest(parent,m,unit,anchors) {
     [.44,-2.47],[.91,-2.39],[1.12,-2.09],[1.16,-1.40],[1.14,-.62],[1.03,.02],
     [.86,.43],[.75,.69],[.60,.66],[.32,.53],[.06,.46]];
   const shell=solid(chest,outline,.30,-.48,m.skin,.029);
+  morph(shell,(x,y)=>[-.169*(1-ease(x,-1.16,-.24))*ease(-y,.12,.7)*(1-ease(-y,1.52,2.42)),0,0]);
   const spine=group(chest,'cervical and thoracic vertebrae');
   for(let i=0;i<16;i++){
     const y=1.43-i*.245,x=.687+.132*Math.sin(.33*i-.67);
@@ -187,7 +233,7 @@ function makeChest(parent,m,unit,anchors) {
     const front=1-ease(x,-1.13,.83);
     return [-.192*front,.123*front,.047*front*ease(z,0,.42)];
   };
-  const cage=[];
+  const cage=[shell];
   for(let i=0;i<10;i++){
     const y=.053-i*.201;
     const posterior=.78+.05*Math.sin(i*.36);
@@ -286,7 +332,9 @@ export function createScene(canvas) {
   materials.canal=mat(palette.canal,{roughness:.98,metalness:0});
   materials.fissure=mat('#485c6b');materials.bronchus=mat('#638789');
   materials.intervertebral=mat('#596e79');
-  materials.brainGroove=mat('#526771');materials.muscleFiber=mat('#746f86');
+  materials.brainGroove=mat('#526771');materials.muscleFiber=mat('#866679');
+  materials.muscle=mat('#b7838b');materials.tongueMargin=mat('#dab5ac');
+  materials.palate=mat('#be939b');materials.constrictor=mat('#956f79');materials.fascia=mat('#d4ada0');
   materials.palateMargin=mat('#d1c3c6');materials.diaphragmFiber=mat('#adcbb8');
   materials.air=mat(palette.air,{emissive:'#a9e5c9',emissiveIntensity:.62});
   const unit=new THREE.SphereGeometry(1,18,12),anchorsMap=new Map();
@@ -294,7 +342,8 @@ export function createScene(canvas) {
   const air=makeAir(root,materials);
   const originals=new Map(Object.values(materials).map(m=>[m,[m.color.clone(),m.emissive.clone()]]));
   const up=new THREE.Vector3(0,1,0);
-  let width=1,height=1,mono=null,collapse=0,effort=0;
+  let width=1,height=1,mono=null,effort=0;
+  const excursion={palate:0,tongue:0,wall:0};
   let state={t:0,healthy:false,mono:false,opacity:.55,zoom:1,pan:0,yaw:0,focus:'auto'};
   function changePalette(on) {
     if(mono===on)return;
@@ -310,22 +359,38 @@ export function createScene(canvas) {
     state={...state,...next};
     const t=clamp(Number(state.t)||0,0,1);
     effort=effortAt(t);
-    collapse=state.healthy?0:ease(t,.25,.391)*(1-ease(t,.612,.708));
+    const narrowing=(a,b,c,d)=>state.healthy?0:ease(t,a,b)*(1-ease(t,c,d));
+    const velum=narrowing(.242,.373,.616,.702);
+    const rootLoad=narrowing(.277,.393,.61,.685);
+    const load=narrowing(.263,.378,.614,.696);
+    excursion.palate=velum*(.985+.015*effort);
+    excursion.tongue=rootLoad*(.943+.057*effort);
+    excursion.wall=load*(.86+.14*effort);
+    const collapse=Math.max(excursion.palate,excursion.tongue);
     const transparent=clamp(state.opacity,0,1);
     materials.skin.opacity=.115+.60*transparent;materials.lung.opacity=.32+.45*transparent;
     changePalette(Boolean(state.mono));
-    head.mobile.forEach(o=>o.morphTargetInfluences[0]=collapse);
-    chest.cage.forEach(o=>o.morphTargetInfluences[0]=effort);
-    chest.movingDome.forEach(o=>o.morphTargetInfluences[0]=effort);
-    chest.ventilation.forEach(o=>o.morphTargetInfluences[0]=mix(effort,.13,collapse));
+    for(const [part,meshes] of Object.entries(head.mobile)){
+      for(const mesh of meshes)mesh.morphTargetInfluences[0]=excursion[part];
+    }
+    // Inspiratory work persists against closure. Chest deformation does not
+    // imply increased tidal volume while the upper airway is occluded.
+    const sealed=ease(collapse,.65,.93);
+    const diaphragmEffort=effort*(1+.104*sealed);
+    chest.cage.forEach(o=>o.morphTargetInfluences[0]=effort*(1-.43*sealed));
+    chest.movingDome.forEach(o=>o.morphTargetInfluences[0]=diaphragmEffort);
+    chest.ventilation.forEach(o=>o.morphTargetInfluences[0]=mix(effort,.13,sealed));
     const forward=effortAt(Math.min(1,t+.0001))>=effortAt(Math.max(0,t-.0001));
-    const visibility=1-ease(collapse,.47,.93);
+    const visibility=1-ease(collapse,.47,.88);
     air.paths.forEach((arrow,i)=>{
       const f=(i/air.paths.length+.86*effort+.024)%1;
       const p=air.curve.getPointAt(f),direction=air.curve.getTangentAt(f);
       arrow.visible=visibility>.02;
       if(!arrow.visible)return;
-      if(p.y<1.82 && p.y>.95 && p.x>.20)p.x+=collapse*.112;
+      if(p.y<1.86 && p.y>.92 && p.x>.20){
+        const local=mix(excursion.tongue,excursion.palate,ease(p.y,1.30,1.50));
+        p.x+=.095*local*ease(p.y,.92,1.19)*(1-ease(p.y,1.62,1.86));
+      }
       arrow.position.copy(p);
       arrow.quaternion.setFromUnitVectors(up,forward?direction:direction.negate());
       arrow.scale.setScalar(visibility);
@@ -351,7 +416,10 @@ export function createScene(canvas) {
   function project(id){
     const a=anchorsMap.get(id);if(!a)return null;
     const p=vec(a.p);
-    p.x+=(a.dx||0)*collapse+(a.effortX||0)*effort;p.y+=(a.effortY||0)*effort;
+    if(a.motion)p.addScaledVector(vec(a.offset(...a.p)),excursion[a.motion]);
+    const sealed=ease(Math.max(excursion.palate,excursion.tongue),.65,.93);
+    const excursionScale=id==='diaphragm'?1+.104*sealed:1-.43*sealed;
+    p.x+=(a.effortX||0)*effort*excursionScale;p.y+=(a.effortY||0)*effort*excursionScale;
     a.node.localToWorld(p).project(camera);
     if(Math.abs(p.x)>1||Math.abs(p.y)>1)return null;
     return {id,x:(p.x+1)*.5,y:(1-p.y)*.5};

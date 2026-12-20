@@ -13,6 +13,8 @@ type Specimen = 'healthy' | 'diseased';
 type Anchor = keyof typeof anchors;
 interface Command {
   view?: View; state?: Specimen; clean?: boolean; particles?: boolean; phase?: number; playing?: boolean;
+  /** Fraction of the camera move when seeking a still between two guided views. */
+  cameraProgress?: number;
 }
 const views = { body: 'Baş', branch: 'Dal ayrımı', surface: 'Korteks' } as const;
 const names = {
@@ -32,17 +34,35 @@ const frames = {
 const bodyScale = 6.5;
 const anatomy = buildBody();
 
-function CameraRig({ view, reset, label, labelElement, body, reduced, onReady }: {
-  view: View; reset: number; label: Anchor | null; labelElement: RefObject<HTMLDivElement | null>;
+function CameraRig({ view, phase, cameraProgress, reset, label, labelElement, body, reduced, onReady }: {
+  view: View; phase: number; cameraProgress: number; reset: number; label: Anchor | null; labelElement: RefObject<HTMLDivElement | null>;
   body: RefObject<Group | null>; reduced: boolean; onReady: (ready: boolean) => void;
 }) {
   const { camera, gl, size } = useThree();
   const ortho = camera as OrthographicCamera;
   const controls = useRef<OrbitControls | null>(null);
   const desired = useRef({ center: new Vector3(), zoom: 1, moving: true });
+  const manual = useRef(false);
   const initialized = useRef(false);
   const previousReset = useRef(reset);
   const projected = useMemo(() => new Vector3(), []);
+  // Keep the superior edge fixed as the embolus enters at y = -1.96.
+  // Ease the inferior edge upward only as the clot moves into the carotid siphon.
+  const lead = view === 'branch' ? 1 - MathUtils.smoothstep(phase, 0, .18) : 0;
+  const framing = useMemo(() => {
+    const frame = frames[view];
+    const center = frame.center.clone();
+    center.y -= .36 * lead;
+    const span = Math.max(frame.height + .72 * lead, frame.width * size.height / size.width);
+    let zoom = size.height / span;
+    if (cameraProgress < 1 && view !== 'body') {
+      const previous = view === 'branch' ? frames.body : frames.branch;
+      const initialZoom = Math.min(size.height / previous.height, size.width / previous.width);
+      center.lerp(previous.center, 1 - cameraProgress);
+      zoom = MathUtils.lerp(initialZoom, zoom, cameraProgress);
+    }
+    return { center, zoom };
+  }, [view, lead, cameraProgress, size.height, size.width]);
 
   useLayoutEffect(() => {
     const orbit = new OrbitControls(ortho, gl.domElement);
@@ -51,34 +71,40 @@ function CameraRig({ view, reset, label, labelElement, body, reduced, onReady }:
     orbit.minPolarAngle = .28;
     orbit.maxPolarAngle = Math.PI - .28;
     orbit.zoomSpeed = .85;
-    const cancelTravel = () => { desired.current.moving = false; onReady(true); };
+    const cancelTravel = () => { manual.current = true; desired.current.moving = false; onReady(true); };
     orbit.addEventListener('start', cancelTravel);
     return () => { orbit.dispose(); controls.current = null; };
   }, [ortho, gl, onReady]);
 
   useLayoutEffect(() => {
+    manual.current = false;
+  }, [view, reset, size.width, size.height]);
+
+  useLayoutEffect(() => {
+    if (manual.current) return;
     const orbit = controls.current!;
-    const frame = frames[view];
-    const span = Math.max(frame.height, frame.width * size.height / size.width);
-    const zoom = size.height / span;
-    desired.current = { center: frame.center, zoom, moving: true };
+    const { center, zoom } = framing;
+    desired.current = { center, zoom, moving: true };
     orbit.minZoom = zoom * .5;
     orbit.maxZoom = zoom * 4;
     onReady(false);
     const restoreDirection = !initialized.current || reset !== previousReset.current;
-    if (restoreDirection || reduced) {
+    // Seeking backward moves the clot immediately. Lower the camera in the
+    // same frame so the earlier clot position never waits below the viewport.
+    const rewinding = view === 'branch' && center.y < orbit.target.y;
+    if (restoreDirection || reduced || rewinding) {
       const offset = restoreDirection
         ? new Vector3(0,0,7).normalize().multiplyScalar(38)
         : ortho.position.clone().sub(orbit.target);
-      orbit.target.copy(frame.center);
-      ortho.position.copy(frame.center).add(offset);
+      orbit.target.copy(center);
+      ortho.position.copy(center).add(offset);
       ortho.zoom = zoom;
       ortho.updateProjectionMatrix();
       orbit.update();
     }
     previousReset.current = reset;
     initialized.current = true;
-  }, [view, reset, size.width, size.height, ortho, reduced, onReady]);
+  }, [framing, reset, ortho, reduced, onReady]);
 
   useFrame((_, dt) => {
     const orbit = controls.current!;
@@ -112,6 +138,7 @@ function CameraRig({ view, reset, label, labelElement, body, reduced, onReady }:
 export default function Preview() {
   const [reduced, setReduced] = useState(motion.matches);
   const [view, setView] = useState<View>(openingView);
+  const [cameraProgress, setCameraProgress] = useState(1);
   const [state, setState] = useState<Specimen>(query.get('state') === 'healthy' ? 'healthy' : 'diseased');
   const [playing, setPlaying] = useState(query.get('play') === '1' || (!query.has('phase') && !reduced));
   const [phase, setPhase] = useState(query.has('phase') ? MathUtils.clamp(Number(query.get('phase')) || 0,0,1) : reduced && !query.has('inline') ? .86 : 0);
@@ -147,6 +174,7 @@ export default function Preview() {
     const apply = (e: Event) => {
       const command = (e as CustomEvent<Command>).detail;
       setIntro(false);
+      setCameraProgress(Number.isFinite(command.cameraProgress) ? MathUtils.clamp(command.cameraProgress!,0,1) : 1);
       if (command.view && Object.hasOwn(views,command.view)) setView(command.view);
       if (command.state === 'healthy' || command.state === 'diseased') setState(command.state);
       if (command.clean !== undefined) setClean(command.clean);
@@ -205,7 +233,7 @@ export default function Preview() {
               <lineSegments geometry={anatomy.wire}><lineBasicMaterial vertexColors transparent opacity={.19} depthWrite={false}/></lineSegments>
             </group>
             <StrokeModel diseased={state==='diseased'} particles={particles} phase={phase}/>
-            <CameraRig view={view} reset={reset} label={activeLabel} labelElement={labelElement} body={body} reduced={reduced} onReady={setReady}/>
+            <CameraRig view={view} phase={phase} cameraProgress={clean && !playing ? cameraProgress : 1} reset={reset} label={activeLabel} labelElement={labelElement} body={body} reduced={reduced} onReady={setReady}/>
           </Canvas>
           {activeLabel && <div className="callout" ref={labelElement}><i/><span>{names[activeLabel]}</span></div>}
           {!clean && <><div className="view-title"><Box size={17}/>{views[view]}</div><button className="reset" title="Başlangıç açısına dön" aria-label="Başlangıç açısına dön" onClick={() => setReset(n => n+1)}><RotateCcw size={17}/></button></>}

@@ -40,8 +40,8 @@ const pathwayPreset = inline && params.get('scene') === 'pathway';
 const motionPreference = window.matchMedia('(prefers-reduced-motion: reduce)');
 const clamp = (value: number, low = 0, high = 1) => Math.max(low, Math.min(value, high));
 const lightColor = (name: string) => getComputedStyle(document.documentElement).getPropertyValue('--' + name).trim();
-const source = [-.52, -1.05, .49] as const;
-const distances = { overview: 7.8, pathway: 5.8, terminal: 2.5 };
+const source = [-.50, -.85, .08] as const;
+const distances = { overview: 10.85, pathway: 4.85, terminal: 2.25 };
 
 function storyFrame(time: number): Pick<Frame, 'view' | 'loss' | 'phase'> {
   if (time < 1300) return { view: 'overview', loss: 0, phase: 0 };
@@ -62,6 +62,27 @@ function cameraShot(view: Frame['view'], story: boolean, time: number): Shot {
   return { focus: focus.toArray(), distance: standard.distance - approach * .9 - follow * .95 };
 }
 
+type ScreenPoint = { x: number; y: number };
+
+// A numbered disk has a 9 px radius. Keep a 4 px gap between disks and
+// leave every anatomical anchor visible, even at the edge of the viewport.
+function placePin(origin: ScreenPoint, dx: number, dy: number, width: number, height: number,
+  anchors: ScreenPoint[], occupied: ScreenPoint[]) {
+  const directions = [[dx, dy], [dx, -dy], [-dx, dy], [-dx, -dy],
+    [dx * 1.3, 0], [0, dy * 1.5], [-dx * 1.3, 0], [0, -dy * 1.5]];
+  for (const scale of [1, 1.6, 2.4, 3.2]) {
+    for (const [ax, ay] of directions) {
+      const x = clamp(origin.x + ax * scale, 11, width - 11);
+      const y = clamp(origin.y + ay * scale, 11, height - 11);
+      if (x < 112 && y < 48) continue; // Specimen title.
+      if (occupied.some(p => Math.hypot(x - p.x, y - p.y) < 22)) continue;
+      if (anchors.some(p => Math.hypot(x - p.x, y - p.y) < 13)) continue;
+      return { x, y };
+    }
+  }
+  return null;
+}
+
 function SceneCamera({ pose, shot, visibleAnchors, pins }: {
   pose: Pose; shot: Shot; visibleAnchors: Anchor[]; pins: RefObject<(SVGGElement | null)[]>;
 }) {
@@ -78,18 +99,26 @@ function SceneCamera({ pose, shot, visibleAnchors, pins }: {
     camera.updateProjectionMatrix();
     camera.updateMatrixWorld();
 
+    const projected = visibleAnchors.map(({ point }) => {
+      const p = new Vector3(...point).project(camera);
+      return { x: (p.x + 1) * size.width / 2, y: (1 - p.y) * size.height / 2,
+        visible: Math.abs(p.x) <= 1 && Math.abs(p.y) <= 1 && Math.abs(p.z) <= 1 };
+    });
+    const onScreen = projected.filter(p => p.visible);
+    const occupied: ScreenPoint[] = [];
     visibleAnchors.forEach(({ point }, index) => {
       const pin = pins.current[index];
       if (!pin) return;
-      const projected = new Vector3(...point).project(camera);
-      const x = (projected.x + 1) * size.width / 2;
-      const y = (1 - projected.y) * size.height / 2;
+      const origin = projected[index];
       const dx = point[0] <= 0 ? -23 : 23;
       const dy = index % 2 === 0 ? -20 : 20;
-      pin.setAttribute('transform', `translate(${x} ${y})`);
-      pin.setAttribute('visibility', Math.abs(projected.x) > 1 || Math.abs(projected.y) > 1 ? 'hidden' : 'visible');
-      const offsetX = clamp(x + dx, 10, size.width - 10) - x;
-      const offsetY = clamp(y + dy, 12, size.height - 12) - y;
+      const center = origin.visible && placePin(origin, dx, dy, size.width, size.height, onScreen, occupied);
+      pin.setAttribute('visibility', center ? 'visible' : 'hidden');
+      if (!center) return;
+      occupied.push(center);
+      pin.setAttribute('transform', `translate(${origin.x} ${origin.y})`);
+      const offsetX = center.x - origin.x;
+      const offsetY = center.y - origin.y;
       pin.querySelector('line')?.setAttribute('x2', String(offsetX));
       pin.querySelector('line')?.setAttribute('y2', String(offsetY));
       pin.lastElementChild?.setAttribute('transform', `translate(${offsetX} ${offsetY})`);

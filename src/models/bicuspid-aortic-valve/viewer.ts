@@ -12,14 +12,14 @@ const words = {
     labels:'Etiketler', mono:'Tek renk', structurelabel:'Yapı', stagelabel:'Evre', restart:'Başa al', viewreset:'Görünümü sıfırla',
     zoomin:'Yakınlaştır', zoomout:'Uzaklaştır', timeline:'Zaman çizgisi', gestures:'Yatay sürükle ve döndür. Düşey sürükle ve kaydır.',
     play:'Oynat', pause:'Duraklat', resume:'Sürdür', stages:['Diyastol başlangıcı','Açılma','Sistolde tam açık','Kapanma','Diyastolde kapalı'],
-    structures:['Valva aortae (aort kapağı)','Cuspis (yaprakçık)','Commissura (komissür)','Aorta ascendens (çıkan aort)','Raphe (birleşme izi)'],
+    structures:['Valva aortae (aort kapağı)','Cuspis (yaprakçık)','Commissura (komissür)','Aorta ascendens (çıkan aort)','Raphe (birleşme izi)','Koroner ostium 1','Koroner ostium 2','Koroner olmayan sinüs'],
   },
   en: {
     title:'Bicuspid aortic valve', question:'How do the two valves open in the same systole?', healthy:'Healthy reference', diseased:'Bicuspid valve',
     labels:'Labels', mono:'Monochrome', structurelabel:'Structure', stagelabel:'Stage', restart:'Restart', viewreset:'Reset view',
     zoomin:'Zoom in', zoomout:'Zoom out', timeline:'Timeline', gestures:'Drag sideways to rotate. Drag vertically to pan.',
     play:'Play', pause:'Pause', resume:'Resume', stages:['Initial diastole','Opening','Fully open in systole','Closing','Closed in diastole'],
-    structures:['Valva aortae (aortic valve)','Cuspis (leaflet)','Commissura (commissure)','Aorta ascendens (ascending aorta)','Raphe (fusion ridge)'],
+    structures:['Valva aortae (aortic valve)','Cuspis (leaflet)','Commissura (commissure)','Aorta ascendens (ascending aorta)','Raphe (fusion ridge)','Coronary ostium 1','Coronary ostium 2','Non-coronary sinus'],
   },
 };
 const boundaries = [0,.12,.35,.50,.78];

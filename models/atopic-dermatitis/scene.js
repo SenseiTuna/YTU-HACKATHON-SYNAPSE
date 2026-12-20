@@ -1,6 +1,6 @@
 import * as T from 'three';
 import { createElbow } from './elbow.js';
-import { createTissue } from './tissue.js';
+import { createTissue, waterLanes, barrierX } from './tissue.js';
 
 // Shared clock and camera for the flexural site, the cut surface and water transport.
 export function createScene(canvas){
@@ -19,17 +19,22 @@ export function createScene(canvas){
   const leaderMat=new T.LineBasicMaterial({color:0x88b0ab,transparent:true,opacity:.65});
   const connector=new T.Line(new T.BufferGeometry().setFromPoints([new T.Vector3(),new T.Vector3()]),leaderMat);
   connector.frustumCulled=false;root.add(connector);
-  const central=new T.MeshStandardMaterial({color:0x8ddbe6,emissive:0x326b7b,emissiveIntensity:.65,roughness:.24});
+  const central=new T.MeshStandardMaterial({color:0x8ddbe6,emissive:0x326b7b,emissiveIntensity:.16,roughness:.24});
   const satellites=new T.MeshBasicMaterial({color:0xe2fff7});
   const sphere=new T.SphereGeometry(1,12,10), molecules=[];
   const tailMat=new T.LineBasicMaterial({color:0xb4e3dc,transparent:true,opacity:.72});
-  const streams=[-1.28,-.61,.06,.76,1.43];
+  const streams=waterLanes;
   function waterPath(lane,u,escapes){
     const startX=streams[lane], seed=lane*1.71;
     const y=escapes?.14+1.39*u:.14+.19*Math.sin(Math.PI*u);
-    const x=startX+.065*Math.sin(19*u+seed)+.038*Math.sin(36*u+seed)+Math.max(0,y-.65)*.13;
+    const layer=Math.max(0,Math.min(7,(y-.343)/.038));
+    const row=Math.floor(layer), alpha=layer-row;
+    const route=T.MathUtils.lerp(barrierX(lane,row),barrierX(lane,row+1),alpha);
+    const drift=startX+.065*Math.sin(19*u+seed)+.038*Math.sin(36*u+seed)+Math.max(0,y-.65)*.13;
+    const pressure=T.MathUtils.smoothstep(y,.27,.345)*(1-T.MathUtils.smoothstep(y,.59,.72));
+    const x=T.MathUtils.lerp(drift,route,pressure);
     // Track an illustrated intercellular route on the exposed cut, then into the air.
-    return new T.Vector3(x,y,.979+.021*Math.sin(12*u+seed)-Math.max(0,y-.65)*.33);
+    return new T.Vector3(x,y,1.014+.012*Math.sin(12*u+seed)-Math.max(0,y-.65)*.33);
   }
   for(let lane=0;lane<streams.length;lane++)for(let k=0;k<3;k++){
     const g=new T.Group();sample.add(g);
@@ -74,7 +79,7 @@ export function createScene(canvas){
       m.g.visible=m.trail.visible=visible;if(!visible)continue;
       const v=waterPath(m.lane,u,escapes);
       m.g.position.copy(v);m.g.rotation.z=.34*Math.sin(m.lane+u*4);
-      m.g.scale.setScalar(.85+.15*smooth(.30,.65,u));
+      m.g.scale.setScalar(.63+.35*smooth(.33,.65,u));
       for(let j=0;j<7;j++){const p=waterPath(m.lane,Math.max(0,u-.13*(1-j/6)),escapes);m.coords.setXYZ(j,p.x,p.y,p.z);}
       m.coords.needsUpdate=true;
       if(escapes){

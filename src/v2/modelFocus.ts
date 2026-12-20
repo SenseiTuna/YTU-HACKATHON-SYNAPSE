@@ -89,7 +89,7 @@ export const focusedVariants = [
   { id: 'gastritis-ulcer-mucosa', model: 'gastritis-ulcer', label: 'Mide mukozasında iltihap', terms: /gastrit|gastritis|mukoza/, params: { scene: 'gastritis' } },
   { id: 'gallstones-common', model: 'gallstones', label: 'Ana safra kanalında taş ve tıkanıklık', terms: /koledok|ana safra kanal|common bile duct|choledocholithiasis/, params: { site: 'common' } },
   { id: 'gallstones-free', model: 'gallstones', label: 'Safra kesesi içindeki serbest taş', terms: /serbest taş|kese içinde|free stone/, params: { site: 'free' } },
-  { id: 'ibs-sensation', model: 'ibs', label: 'Bağırsak duvarında duyusal uyarı', terms: /duyum|hassasiyet|duyarlılık|visceral/, params: { view: 'sensation' } },
+  { id: 'ibs-sensation', model: 'ibs', label: 'Bağırsak duvarında duyusal uyarı', terms: /duyum|hassasiyet|duyarlılık|duyarlilik|visceral|hypersensitivity/, params: { view: 'sensation' } },
   { id: 'bowel-obstruction-ileus', model: 'bowel-obstruction', label: 'Paralitik ileusta bağırsak hareketinin azalması', terms: /paralitik|ileus/, params: { view: 'section', variant: 'ileus' } },
   { id: 'vesicoureteral-reflux-upper', model: 'vesicoureteral-reflux', organ: 'kidneys', label: 'Böbrek havuzcuğuna kadar yükselen geri akım', terms: /b[öo]brek|havuzcuk|[üu]st sistem|renal|kidney|upper (?:urinary )?tract/, params: { scene: 'upper' } },
   { id: 'multiple-sclerosis-block', model: 'multiple-sclerosis', label: 'Miyelini hasarlı aksonda iletim bloğu', terms: /iletim bloğ|iletim blok|conduction block/, params: { mode: 'block' } },
