@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Seasonal influenza</title>
+  <meta name="description" content="Hava yollarında mukus taşınmasını ve influenzada görülebilen genel belirtileri karşılaştırın.">
+  <link rel="icon" href="data:,">
+  <script type="module" crossorigin src="../../assets/seasonal-influenza-CgIkGj0f.js"></script>
+  <link rel="modulepreload" crossorigin href="../../assets/modulepreload-polyfill-B5Qt9EMX.js">
+  <link rel="modulepreload" crossorigin href="../../assets/three.module-3_l5xhz3.js">
+  <link rel="modulepreload" crossorigin href="../../assets/scene-BMSACPZS.js">
+  <link rel="stylesheet" crossorigin href="../../assets/wght-B7OFAXJm.css">
+  <link rel="stylesheet" crossorigin href="../../assets/wght-CTX-GZ5C.css">
+  <link rel="stylesheet" crossorigin href="../../assets/seasonal-influenza-nKTwogqt.css">
+</head>
+<body>
+<main>
+  <header><h1 data-i="title">Seasonal influenza</h1><button id="lang" lang="en" aria-label="English">EN</button></header>
+  <div class="viewer" aria-busy="true">
+    <canvas id="plate" tabindex="0" aria-label="Üst hava yolları, silli epitel ve genel belirtiler"></canvas>
+    <div id="margin"></div>
+    <div id="status" role="status" hidden></div>
+    <noscript>Karşılaştırmalı hava yolu kesitini görüntülemek için JavaScript gerekir.</noscript>
+  </div>
+  <div class="deck">
+    <div id="phases" role="group" aria-label="Phases">
+      <button data-i="start">Hava yolları</button><button data-i="clearance">Mukus akışı</button>
+      <button data-i="local">Yerel yanıt</button><button data-i="systemic">Genel belirtiler</button>
+    </div>
+    <div class="transport">
+      <button id="play">Play</button>
+      <button id="restart" aria-label="Restart"><svg viewBox="0 0 24 24"><path d="M4 5v6h6M4 11a8 8 0 1 1 2 7"/></svg></button>
+      <input id="timeline" type="range" min="0" max="1000" value="0" aria-label="Time">
+      <output id="time" aria-live="off">0:00 / 0:18</output>
+      <div id="tools">
+        <button id="in" aria-label="Zoom in"><svg viewBox="0 0 24 24"><path d="M4 12h16M12 4v16"/></svg></button>
+        <button id="out" aria-label="Zoom out"><svg viewBox="0 0 24 24"><path d="M4 12h16"/></svg></button>
+        <button id="reset" aria-label="Reset view"><svg viewBox="0 0 24 24"><path d="M9 3H3v6m12-6h6v6M3 15v6h6m12-6v6h-6"/><circle cx="12" cy="12" r="3"/></svg></button>
+      </div>
+    </div>
+    <div class="explain" aria-live="polite" aria-atomic="true">
+      <strong id="anatomy"></strong>
+      <span id="description"></span>
+    </div>
+    <div class="selectors">
+      <label><span data-i="part">Structure</span>
+        <select id="structure">
+          <option value="auto" data-i="auto">Home</option>
+          <option value="nasopharynx" data-i="pharyngeal">Nazofarinks</option>
+          <option value="trachea" data-i="windpipe">Soluk borusu</option>
+          <option value="mucosa" data-i="nasal">Burun mukozası</option>
+          <option value="cilia" data-i="ciliated">Silli epitel</option>
+          <option value="mucus" data-i="layer">Mukus</option>
+          <option value="surface" data-i="patch">Silya işlevi</option>
+          <option value="lamina" data-i="support">Lamina propria</option>
+          <option value="response" data-i="host">Konak yanıtı</option>
+          <option value="fever" data-i="temperature">Ateş</option>
+          <option value="myalgia" data-i="ache">Kas ağrısı</option>
+          <option value="fatigue" data-i="weakness">Halsizlik</option>
+        </select>
+      </label>
+      <label><span data-i="view">View</span><select id="view">
+        <option value="pair" data-i="pair">Compare</option><option value="ref" data-i="ref">Reference</option><option value="case" data-i="case">Case</option>
+      </select></label>
+      <label><span data-i="glass">Saydamlık</span><input type="range" id="glass" min="0" max="100" value="66"></label>
+      <label><input type="checkbox" id="labels" checked><span data-i="labels">Labels</span></label>
+      <label><input type="checkbox" id="color" checked><span data-i="color">Colour</span></label>
+    </div>
+    <details>
+      <summary data-i="more">Yerel etki ve genel belirtiler nasıl ayrılır?</summary>
+      <div class="contexts" role="group" aria-label="Solunum yolu savunması">
+        <button data-i="layer">Mukus</button><button data-i="host">Konak yanıtı</button><button data-i="symptoms">Belirtiler</button>
+      </div>
+      <p id="context" aria-live="polite"></p>
+      <p data-i="limit"></p>
+      <div class="references">
+        <a id="brain" href="https://www.ncbi.nlm.nih.gov/books/NBK541061/" target="_blank" rel="noopener noreferrer" data-i="histology"></a>
+        <a href="https://www.who.int/news-room/fact-sheets/detail/influenza-(seasonal)" target="_blank" rel="noopener noreferrer" data-i="who"></a>
+        <a href="https://www.cdc.gov/flu/hcp/clinical-signs/index.html" target="_blank" rel="noopener noreferrer" data-i="cdc"></a>
+        <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC2504709/" target="_blank" rel="noopener noreferrer" data-i="pathology"></a>
+      </div>
+    </details>
+    <p id="hint" data-i="hint"></p>
+  </div>
+</main>
+</body>
+</html>

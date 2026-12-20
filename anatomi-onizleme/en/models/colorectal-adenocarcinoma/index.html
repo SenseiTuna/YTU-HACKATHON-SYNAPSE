@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Kolorektal adenokarsinom</title>
+  <meta name="description" content="Sigmoid kolon duvarında adenom ve submukozal invazyon karşılaştırması.">
+  <link rel="icon" href="data:,">
+  <script type="module" crossorigin src="../../assets/colorectal-adenocarcinoma-CEQRxaTp.js"></script>
+  <link rel="modulepreload" crossorigin href="../../assets/modulepreload-polyfill-B5Qt9EMX.js">
+  <link rel="modulepreload" crossorigin href="../../assets/three.module-3_l5xhz3.js">
+  <link rel="modulepreload" crossorigin href="../../assets/scene-BMSACPZS.js">
+  <link rel="stylesheet" crossorigin href="../../assets/wght-B7OFAXJm.css">
+  <link rel="stylesheet" crossorigin href="../../assets/wght-CTX-GZ5C.css">
+  <link rel="stylesheet" crossorigin href="../../assets/colorectal-adenocarcinoma-CZtiS5W9.css">
+</head>
+<body>
+<main id="root">
+  <header><h1 data-i="title">Kolorektal adenokarsinom</h1><button id="lang" lang="en" aria-label="English">EN</button></header>
+  <div class="viewer" aria-busy="true">
+    <canvas id="plate" tabindex="0" aria-label="Sigmoid kolon ve duvar kesiti"></canvas>
+    <div id="margin"></div>
+    <div id="status" role="status" hidden></div>
+    <noscript>İnvaziv bezler ince mukoza kasını aşarak submukozaya girer. 3B karşılaştırma için JavaScript gerekir.</noscript>
+  </div>
+  <div class="deck">
+    <div id="phases" role="group" aria-label="Phase">
+      <button data-i="start">Sigmoid</button><button data-i="section">Cross-section</button>
+      <button data-i="growth">Adenom</button><button data-i="spread">İnvazyon</button>
+    </div>
+    <div class="transport">
+      <button id="play">Play</button>
+      <button id="restart" aria-label="Restart"><svg viewBox="0 0 24 24"><path d="M4 5v6h6M4 11a8 8 0 1 1 2 7"/></svg></button>
+      <input type="range" id="timeline" min="0" max="1000" value="0" aria-label="Time">
+      <output id="time" aria-live="off">0:00 / 0:18</output>
+      <div id="tools">
+        <button id="in" aria-label="Zoom in"><svg viewBox="0 0 24 24"><path d="M4 12h16M12 4v16"/></svg></button>
+        <button id="out" aria-label="Zoom out"><svg viewBox="0 0 24 24"><path d="M4 12h16"/></svg></button>
+        <button id="reset" aria-label="Reset view"><svg viewBox="0 0 24 24"><path d="M9 3H3v6m12-6h6v6M3 15v6h6m12-6v6h-6"/><circle cx="12" cy="12" r="3"/></svg></button>
+      </div>
+    </div>
+    <div class="explain" aria-live="polite" aria-atomic="true">
+      <strong id="anatomy"></strong>
+      <span id="description"></span>
+    </div>
+    <div class="selectors">
+      <label><span data-i="part">Yapı veya süreç</span>
+        <select id="structure">
+          <option value="auto" data-i="auto">Home</option>
+          <option value="sigmoid">Colon sigmoideum (sigmoid kolon)</option>
+          <option value="polyp">Adenomatöz polip</option>
+          <option value="crypt">Glandula intestinalis (bağırsak kripti)</option>
+          <option value="mucosa">Tunica mucosa (mukoza)</option>
+          <option value="adenoma">Mukoza ile sınırlı adenom</option>
+          <option value="muscularis">Lamina muscularis mucosae (muscle layer of the mucosa)</option>
+          <option value="propria">Muscularis propria (derin kas tabakası)</option>
+          <option value="submucosa">Tela submucosa (submukoza)</option>
+          <option value="invasion">Submukozal invazyon</option>
+        </select>
+      </label>
+      <label><span data-i="view">View</span>
+        <select id="view"><option value="pair" data-i="pair">Compare</option><option value="ref" data-i="ref">Reference</option><option value="case" data-i="case">Case</option></select>
+      </label>
+      <label><span data-i="glass">Saydamlık</span><input id="glass" type="range" min="0" max="100" value="38"></label>
+      <label><input id="labels" type="checkbox" checked><span data-i="labels">Labels</span></label>
+      <label><input id="color" type="checkbox" checked><span data-i="color">Colour</span></label>
+    </div>
+    <details>
+      <summary data-i="more">Adenom ile invazyon nasıl ayrılır?</summary>
+      <div class="contexts" role="group" aria-label="Karşılaştırmanın sınırları">
+        <button data-i="layers">Katmanlar</button><button data-i="course">progress</button><button data-i="diagnosis">Patoloji</button>
+      </div>
+      <p id="context" aria-live="polite"></p>
+      <p data-i="limit"></p>
+      <div class="references">
+        <a id="brain" href="https://pmc.ncbi.nlm.nih.gov/articles/PMC7271214/" target="_blank" rel="noopener noreferrer" data-i="histology">Kolon histolojisi</a>
+        <a href="https://www.who.int/news-room/fact-sheets/detail/colorectal-cancer" target="_blank" rel="noopener noreferrer" data-i="who">DSÖ</a>
+        <a href="https://www.cancer.gov/types/colorectal/hp/colon-treatment-pdq" target="_blank" rel="noopener noreferrer" data-i="nci">NCI</a>
+        <a href="https://www.gov.uk/government/publications/bowel-cancer-screening-reporting-lesions/bowel-cancer-screening-guidance-on-reporting-lesions" target="_blank" rel="noopener noreferrer" data-i="guide">Patoloji kılavuzu</a>
+      </div>
+    </details>
+    <p id="hint" data-i="hint"></p>
+  </div>
+</main>
+</body>
+</html>
