@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Endometriozis</title>
+  <meta name="description" content="Rahim iç tabakası ve periton yüzeyindeki endometriozis odağının karşılaştırması.">
+  <link rel="icon" href="data:,">
+  <script type="module" crossorigin src="../../assets/endometriosis-BlUP7tUe.js"></script>
+  <link rel="modulepreload" crossorigin href="../../assets/modulepreload-polyfill-B5Qt9EMX.js">
+  <link rel="modulepreload" crossorigin href="../../assets/three.module-C5Qs0Ch2.js">
+  <link rel="modulepreload" crossorigin href="../../assets/player-CFNYFExa.js">
+  <link rel="stylesheet" crossorigin href="../../assets/wght-DaLyhfX-.css">
+  <link rel="stylesheet" crossorigin href="../../assets/wght-CQnemqFF.css">
+  <link rel="stylesheet" crossorigin href="../../assets/endometriosis-BnJQHgdG.css">
+</head>
+<body>
+<main id="root">
+  <header><h1 data-i="title">Endometriozis</h1><button id="lang" lang="en" aria-label="English">EN</button></header>
+  <div class="viewer" aria-busy="true">
+    <canvas id="plate" tabindex="0" aria-label="Sagittal pelvis kesiti"></canvas>
+    <div id="margin"></div>
+    <div id="status" role="status" hidden></div>
+    <noscript>Periton yüzeyindeki odak rahim boşluğunun dışındadır. 3B karşılaştırma için JavaScript gerekir.</noscript>
+  </div>
+  <div class="deck">
+    <div id="phases" role="group" aria-label="Evre">
+      <button data-i="cavity">Kesit</button><button data-i="site">Odak</button>
+      <button data-i="cycle">Döngü</button><button data-i="later">Uzun vade</button>
+    </div>
+    <div class="transport">
+      <button id="play">Oynat</button>
+      <button id="restart" aria-label="Başa al"><svg viewBox="0 0 24 24"><path d="M4 5v6h6M4 11a8 8 0 1 1 2 7"/></svg></button>
+      <input type="range" id="timeline" min="0" max="1000" value="0" aria-label="Zaman">
+      <output id="time" aria-live="off">0:00 / 0:18</output>
+      <div id="tools">
+        <button id="in" aria-label="Yakınlaştır"><svg viewBox="0 0 24 24"><path d="M4 12h16M12 4v16"/></svg></button>
+        <button id="out" aria-label="Uzaklaştır"><svg viewBox="0 0 24 24"><path d="M4 12h16"/></svg></button>
+        <button id="reset" aria-label="Görünümü sıfırla"><svg viewBox="0 0 24 24"><path d="M9 3H3v6m12-6h6v6M3 15v6h6m12-6v6h-6"/><circle cx="12" cy="12" r="3"/></svg></button>
+      </div>
+    </div>
+    <div class="explain" aria-live="polite" aria-atomic="true">
+      <strong id="anatomy"></strong>
+      <span id="description"></span>
+    </div>
+    <div class="selectors">
+      <label><span data-i="depot">Yapı</span>
+        <select id="structure">
+          <option value="auto" data-i="auto">Başlangıç</option>
+          <option value="uterus">Uterus (rahim)</option>
+          <option value="endometrium">Endometrium (rahim iç tabakası)</option>
+          <option value="rectum">Rectum (rektum)</option>
+          <option value="peritoneum">Peritoneum pelvis (pelvis peritonu)</option>
+          <option value="pouch">Excavatio rectouterina (rektouterin çukur)</option>
+          <option value="lesion">Yüzeyel peritoneal odak</option>
+          <option value="flare">Döngü sırasında yerel değişim</option>
+          <option value="ovary">Ovarium (yumurtalık)</option>
+          <option value="adhesion">Yapışıklık ve sınırlı hareket</option>
+        </select>
+      </label>
+      <label><span data-i="view">Görünüm</span>
+        <select id="view"><option value="pair" data-i="pair">Karşılaştır</option><option value="ref" data-i="ref">Referans</option><option value="case" data-i="case">Vaka</option></select>
+      </label>
+      <label><input id="adhesions" type="checkbox" checked><span data-i="tether">Yapışıklık</span></label>
+      <label><span data-i="glass">Saydamlık</span><input id="glass" type="range" min="0" max="100" value="38"></label>
+      <label><input id="labels" type="checkbox" checked><span data-i="labels">Etiket</span></label>
+      <label><input id="color" type="checkbox" checked><span data-i="color">Renk</span></label>
+    </div>
+    <details>
+      <summary data-i="energy">Bu karşılaştırma neyi gösteriyor?</summary>
+      <div class="contexts" role="group" aria-label="Klinik bağlam">
+        <button data-i="location">Konum</button><button data-i="reaction">İnflamasyon</button><button data-i="motion">Hareket</button>
+      </div>
+      <p id="context" aria-live="polite"></p>
+      <p data-i="limit"></p>
+      <div class="references">
+        <a id="brain" href="https://www.who.int/news-room/fact-sheets/detail/endometriosis" target="_blank" rel="noopener noreferrer" data-i="brain">DSÖ</a>
+        <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC10252330/" target="_blank" rel="noopener noreferrer" data-i="r1">Yüzeyel odaklar</a>
+        <a href="https://pubmed.ncbi.nlm.nih.gov/24738122/" target="_blank" rel="noopener noreferrer" data-i="r2">Over hareketi</a>
+        <a href="https://www.msdmanuals.com/professional/gynecology-and-obstetrics/endometriosis/endometriosis" target="_blank" rel="noopener noreferrer" data-i="r3">MSD Manual</a>
+      </div>
+    </details>
+    <p id="hint" data-i="hint"></p>
+  </div>
+</main>
+</body>
+</html>

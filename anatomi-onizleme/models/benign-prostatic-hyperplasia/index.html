@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Benign prostat hiperplazisi</title>
+  <meta name="description" content="Prostatın geçiş zonu, üretra ve mesane çıkışını aynı kesitte karşılaştırın.">
+  <link rel="icon" href="data:,">
+  <script type="module" crossorigin src="../../assets/benign-prostatic-hyperplasia-7EDlkLKf.js"></script>
+  <link rel="modulepreload" crossorigin href="../../assets/modulepreload-polyfill-B5Qt9EMX.js">
+  <link rel="modulepreload" crossorigin href="../../assets/three.module-C5Qs0Ch2.js">
+  <link rel="modulepreload" crossorigin href="../../assets/player-CFNYFExa.js">
+  <link rel="stylesheet" crossorigin href="../../assets/wght-DaLyhfX-.css">
+  <link rel="stylesheet" crossorigin href="../../assets/wght-CQnemqFF.css">
+  <link rel="stylesheet" crossorigin href="../../assets/benign-prostatic-hyperplasia-Bv5oUK5B.css">
+</head>
+<body>
+<main id="root">
+  <header><h1 data-i="title">Benign prostat hiperplazisi</h1><button id="lang" lang="en" aria-label="English">EN</button></header>
+  <div class="viewer" aria-busy="true">
+    <canvas id="plate" tabindex="0" aria-label="Mesane, prostat ve üretra kesiti"></canvas>
+    <div id="margin"></div>
+    <div id="status" role="status" hidden></div>
+    <noscript>Prostatın içinden geçen üretrayı ve iki yandaki geçiş zonunu üç boyutlu incelemek için JavaScript gerekir.</noscript>
+  </div>
+  <div class="deck">
+    <div id="phases" role="group" aria-label="Evre">
+      <button data-i="start">Çıkış yolu</button><button data-i="growth">Büyüme</button>
+      <button data-i="flow">İşeme</button><button data-i="end">Sonuç</button>
+    </div>
+    <div class="transport">
+      <div id="tools">
+        <button id="in" aria-label="Yakınlaştır"><svg viewBox="0 0 24 24"><path d="M4 12h16M12 4v16"/></svg></button>
+        <button id="out" aria-label="Uzaklaştır"><svg viewBox="0 0 24 24"><path d="M4 12h16"/></svg></button>
+        <button id="reset" aria-label="Görünümü sıfırla"><svg viewBox="0 0 24 24"><path d="M9 3H3v6m12-6h6v6M3 15v6h6m12-6v6h-6"/><circle cx="12" cy="12" r="3"/></svg></button>
+      </div>
+      <button id="play">Oynat</button>
+      <button id="restart" aria-label="Başa al"><svg viewBox="0 0 24 24"><path d="M4 5v6h6M4 11a8 8 0 1 1 2 7"/></svg></button>
+      <input type="range" id="timeline" min="0" max="1000" value="0" aria-label="Zaman">
+      <output id="time" aria-live="off">0:00 / 0:18</output>
+    </div>
+    <div class="explain" aria-live="polite" aria-atomic="true">
+      <strong id="anatomy"></strong>
+      <span id="description"></span>
+    </div>
+    <div class="selectors">
+      <label><span data-i="target">Yapı</span>
+        <select id="structure">
+          <option value="auto" data-i="auto">Başlangıç</option>
+          <option value="bladder" data-i="bladderLabel">Mesane</option>
+          <option value="neck" data-i="neckLabel">Mesane boynu</option>
+          <option value="prostate" data-i="prostateLabel">Prostat</option>
+          <option value="transition" data-i="zoneLabel">Geçiş zonu</option>
+          <option value="nodules" data-i="noduleLabel">Nodüller</option>
+          <option value="urethra" data-i="urethraLabel">Prostatik üretra</option>
+          <option value="outcome" data-i="outcomeLabel">İşeme sonrası</option>
+        </select>
+      </label>
+      <label><span data-i="view">Görünüm</span>
+        <select id="view"><option value="pair" data-i="pair">Karşılaştır</option><option value="ref" data-i="ref">Referans</option><option value="case" data-i="case">Vaka</option></select>
+      </label>
+      <label><span data-i="glass">Saydamlık</span><input id="glass" type="range" min="0" max="100" value="38"></label>
+      <label><input id="labels" type="checkbox" checked><span data-i="labels">Etiket</span></label>
+      <label><input id="color" type="checkbox" checked><span data-i="color">Renk</span></label>
+      <label><input id="residual" type="checkbox" checked><span data-i="residual">Artık idrar</span></label>
+    </div>
+    <details>
+      <summary data-i="about">Geçiş zonu idrar çıkışını nasıl etkiler?</summary>
+      <div class="contexts" role="group" aria-label="Mekanizma">
+        <button data-i="location">Yerleşim</button>
+        <button data-i="obstruction">Direnç</button>
+        <button data-i="emptying">Boşalma</button>
+      </div>
+      <p id="context" aria-live="polite"></p>
+      <p data-i="limit"></p>
+      <div class="references">
+        <a id="brain" href="../../#anatomi?study=pelvis-male" target="_blank" rel="noopener noreferrer" data-i="atlas"></a>
+        <a href="https://www.niddk.nih.gov/health-information/urologic-diseases/prostate-problems/enlarged-prostate-benign-prostatic-hyperplasia" target="_blank" rel="noopener noreferrer" data-i="r1"></a>
+        <a href="https://pubmed.ncbi.nlm.nih.gov/75197/" target="_blank" rel="noopener noreferrer" data-i="r2"></a>
+        <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC4160650/" target="_blank" rel="noopener noreferrer" data-i="r3"></a>
+        <a href="https://uroweb.org/guidelines/management-of-non-neurogenic-male-luts/chapter/diagnostic-evaluation" target="_blank" rel="noopener noreferrer" data-i="r4"></a>
+      </div>
+    </details>
+    <p id="hint" data-i="hint"></p>
+  </div>
+</main>
+</body>
+</html>

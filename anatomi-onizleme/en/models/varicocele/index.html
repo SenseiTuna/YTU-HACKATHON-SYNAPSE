@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Varikosel ve sol testisin venöz drenajı</title>
+  <meta name="description" content="Sol testisin üstündeki venöz ağı yatarken ve ayakta karşılaştırın.">
+  <link rel="icon" href="data:,">
+  <script type="module" crossorigin src="../../assets/varicocele-9MBxK6I3.js"></script>
+  <link rel="modulepreload" crossorigin href="../../assets/modulepreload-polyfill-B5Qt9EMX.js">
+  <link rel="modulepreload" crossorigin href="../../assets/three.module-C5Qs0Ch2.js">
+  <link rel="modulepreload" crossorigin href="../../assets/player-BmFOsbnQ.js">
+  <link rel="stylesheet" crossorigin href="../../assets/wght-B7OFAXJm.css">
+  <link rel="stylesheet" crossorigin href="../../assets/wght-CTX-GZ5C.css">
+  <link rel="stylesheet" crossorigin href="../../assets/varicocele-Bh47_c7G.css">
+</head>
+<body>
+<main id="root">
+  <header><h1 data-i="title">Varikosel ve sol testisin venöz drenajı</h1><button id="lang" lang="en" aria-label="English">EN</button></header>
+  <div class="viewer" aria-busy="true">
+    <canvas id="plate" tabindex="0" aria-label="Sol renal ven, sol spermatik kordon ve testis"></canvas>
+    <div id="margin"></div>
+    <div id="status" role="status" hidden></div>
+    <noscript>Sol testisin venlerini 3B görmek için JavaScript gerekir.</noscript>
+  </div>
+  <div class="deck">
+    <div id="phases" role="group" aria-label="Phase">
+      <button data-i="drain">Drenaj</button><button data-i="lying">Yatış</button>
+      <button data-i="rise">Ayağa kalkış</button><button data-i="full">Ayakta</button>
+    </div>
+    <div class="transport">
+      <div id="tools">
+        <button id="in" aria-label="Zoom in"><svg viewBox="0 0 24 24"><path d="M4 12h16M12 4v16"/></svg></button>
+        <button id="out" aria-label="Zoom out"><svg viewBox="0 0 24 24"><path d="M4 12h16"/></svg></button>
+        <button id="reset" aria-label="Reset view"><svg viewBox="0 0 24 24"><path d="M9 3H3v6m12-6h6v6M3 15v6h6m12-6v6h-6"/><circle cx="12" cy="12" r="3"/></svg></button>
+      </div>
+      <button id="play">Play</button>
+      <button id="restart" aria-label="Restart"><svg viewBox="0 0 24 24"><path d="M4 5v6h6M4 11a8 8 0 1 1 2 7"/></svg></button>
+      <input type="range" id="timeline" min="0" max="1000" value="0" aria-label="Time">
+      <output id="time" aria-live="off">0:00 / 0:18</output>
+    </div>
+    <div class="explain" aria-live="polite" aria-atomic="true">
+      <strong id="anatomy"></strong>
+      <span id="description"></span>
+    </div>
+    <div class="selectors">
+      <label><span data-i="depot">Structure</span>
+        <select id="structure">
+          <option value="auto" data-i="auto">Home</option>
+          <option value="renal" data-i="renalName">Sol renal ven</option>
+          <option value="vein" data-i="veinName">Sol testiküler ven</option>
+          <option value="cord" data-i="cordName">Spermatik kordon</option>
+          <option value="testis" data-i="testisName">Sol testis</option>
+          <option value="artery" data-i="arteryName">Testiküler arter</option>
+          <option value="plexus" data-i="plexusName">Pampiniform ağ</option>
+        </select>
+      </label>
+      <label><span data-i="view">View</span>
+        <select id="view"><option value="pair" data-i="pair">Compare</option><option value="ref" data-i="ref">Reference</option><option value="case" data-i="case">Case</option></select>
+      </label>
+      <label><span data-i="glass">Saydamlık</span><input id="glass" type="range" min="0" max="100" value="23"></label>
+      <label><input id="labels" type="checkbox" checked><span data-i="labels">Labels</span></label>
+      <label><input id="color" type="checkbox" checked><span data-i="color">Colour</span></label>
+    </div>
+    <details id="energy">
+      <summary data-i="energy">Venler ayakta neden daha belirgin olabilir?</summary>
+      <div class="contexts" role="group" aria-label="Mekanizma">
+        <button data-i="anatomyTopic">Drenaj</button>
+        <button data-i="pressure">Basınç</button>
+        <button data-i="reading">Okuma</button>
+      </div>
+      <p id="context" aria-live="polite"></p>
+      <p data-i="limit"></p>
+      <div class="references">
+        <a id="brain" href="../../#anatomi?model=male&amp;part=FJ3138&amp;solo=1" target="_blank" rel="noopener noreferrer" data-i="brain"></a>
+        <a href="https://www.hopkinsmedicine.org/health/conditions-and-diseases/varicocele" target="_blank" rel="noopener noreferrer" data-i="r1"></a>
+        <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC5005088/" target="_blank" rel="noopener noreferrer" data-i="r2"></a>
+        <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC3312188/" target="_blank" rel="noopener noreferrer" data-i="r3"></a>
+      </div>
+    </details>
+    <p id="hint" data-i="hint"></p>
+  </div>
+</main>
+</body>
+</html>
