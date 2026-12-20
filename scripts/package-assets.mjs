@@ -127,6 +127,7 @@ export async function packageAssets({outDir,mode}){
     const source=join(item.parentPath,item.name);
     const path=relative('public',source).replaceAll('\\','/');
     if(!keepPublic(path,hybrid,images))continue;
+    if(mode==='offline'&&video.test(path))originals.set(path,sha(await readFile(source)));
     const poster=posters?.get(path);
     const dest=join(outDir,poster?.path??path);
     await mkdir(dirname(dest),{recursive:true});
@@ -143,7 +144,11 @@ export async function packageAssets({outDir,mode}){
     if(!path.includes('/'))await copyFile(source,join(outDir,'en',path));
   }
 
-  if(mode!=='web')await writeFile(join(outDir,'portable.json'),JSON.stringify({offline:!hybrid,remoteBase:remote}));
+  if(mode!=='web'){
+    // Offline recordings must match the original media, regardless of total size.
+    const recordings=hybrid?undefined:Object.fromEntries([...originals].filter(([path])=>video.test(path)));
+    await writeFile(join(outDir,'portable.json'),JSON.stringify({offline:!hybrid,remoteBase:remote,recordings}));
+  }
   let bytes=0;
   for (const file of await readdir(outDir,{recursive:true,withFileTypes:true})){
     if(!file.isFile())continue;

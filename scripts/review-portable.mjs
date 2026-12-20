@@ -4,7 +4,8 @@ import { chromium } from '@playwright/test';
 import { preview } from 'vite';
 import { existsSync, mkdirSync, readFileSync, readdirSync, statSync } from 'node:fs';
 import assert from 'node:assert/strict';
-import { join } from 'node:path';
+import { createHash } from 'node:crypto';
+import { join, relative } from 'node:path';
 import { gunzipSync } from 'node:zlib';
 
 const outDir=process.argv[2]||'dist-app';
@@ -21,15 +22,28 @@ for(const lang of ['','en']){
   const html=readFileSync(join(outDir,lang,'index.html'),'utf8');
   assert.ok(html.includes('/catalog.bin') && !html.includes('/index.json'),'Wrong catalog preload');
 }
-const {offline,remoteBase}=JSON.parse(readFileSync(join(outDir,'portable.json'),'utf8'));
+const {offline,remoteBase,recordings}=JSON.parse(readFileSync(join(outDir,'portable.json'),'utf8'));
 const notices=readFileSync(join(outDir,'model-notices.txt'),'utf8');
 for(const name of ['@react-three/fiber','models/type-2-diabetes','CC BY 4.0'])assert.ok(notices.includes(name),name);
 for(const file of ['anatomy/credits.txt','bagimlilik-lisanslari.txt','JetBrains-Mono-LICENSE.txt','Space-Grotesk-LICENSE.txt'])
   assert.ok(statSync(join(outDir,file)).size>100,file);
 const files=readdirSync(outDir,{recursive:true,withFileTypes:true}).filter(f=>f.isFile());
 const size=files.reduce((sum,f)=>sum+statSync(join(f.parentPath,f.name)).size,0);
-assert.ok(size<=(offline?110:32)*1e6,'Review portable bundle growth: '+size+' bytes');
-if(!offline)assert.ok(files.every(f=>!/[.](webm|mp4)$/i.test(f.name)),'Unexpected local recording');
+const videos=files.filter(f=>/\.(webm|mp4)$/i.test(f.name));
+console.log(offline?'Offline':'Hybrid',size,'bytes,',videos.length,'recordings');
+if(offline){
+  assert.ok(videos.length>0 && recordings,'Missing recording inventory. Rebuild the offline bundle.');
+  assert.equal(videos.length,Object.keys(recordings).length,'Incomplete or duplicate recordings');
+  for(const file of videos){
+    const path=join(file.parentPath,file.name);
+    const key=relative(outDir,path).replaceAll('\\','/');
+    assert.equal(createHash('sha256').update(readFileSync(path)).digest('hex'),recordings[key],
+      'Unexpected or modified recording: '+key);
+  }
+}else{
+  assert.ok(size<=32e6,'Review hybrid bundle growth: '+size+' bytes');
+  assert.equal(videos.length,0,'Unexpected local recording');
+}
 const layer='anatomy/female/cardiac.bin';
 assert.equal(existsSync(join(outDir,layer)),offline);
 const dir='.qa/portable';
@@ -220,7 +234,9 @@ try {
     // language. Check its actual controls and navigation with the network off.
     for(const lang of ['tr','en']) {
       for(const id of ['age-related-cataract','acute-otitis-media','posterior-canal-bppv',
-        'gestational-diabetes','neonatal-jaundice','depressive-episode']) {
+        'gestational-diabetes','neonatal-jaundice','depressive-episode',
+        'panic-disorder','invasive-breast-carcinoma','colorectal-adenocarcinoma',
+        'seasonal-influenza','viral-gastroenteritis']) {
         await page.goto('./'+(lang==='en'?'en/':'')+'models/'+id+'/index.html?inline=1');
         await page.locator('.viewer[data-t]').waitFor();
         assert.equal(await page.locator('html').getAttribute('lang'),lang);

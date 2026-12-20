@@ -2,17 +2,17 @@
 // Only the QA directory is written. Review the result before adding it to a model.
 import {chromium} from '@playwright/test';
 import {createServer} from 'vite';
-import {spawn} from 'node:child_process';
+import {spawn,spawnSync} from 'node:child_process';
 import {once} from 'node:events';
-import {existsSync,mkdirSync,statSync,writeFileSync} from 'node:fs';
+import {existsSync,mkdirSync,readFileSync,statSync,writeFileSync} from 'node:fs';
 import {join} from 'node:path';
 import assert from 'node:assert/strict';
 
-const [id,quality='36']=process.argv.slice(2);
+const [id]=process.argv.slice(2);
 assert.ok(/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(id||'') && existsSync('models/'+id+'/index.html'),
-  'Usage: node scripts/record-comparison.mjs <model-id> [VP9 CRF]');
-assert.match(quality,/^[1-5][0-9]$/);
-const fps=18, width=1080, height=432;
+  'Usage: node scripts/record-comparison.mjs <model-id>');
+assert.ok(process.argv.length===3,'Recordings use lossless RGB only');
+const fps=24, width=1080, height=432;
 const output=join('.qa','captures',id);
 const clip=join(output,'silent.webm');
 mkdirSync(output,{recursive:true});
@@ -20,7 +20,7 @@ const server=await createServer({
   configFile:false,root:process.cwd(),cacheDir:join(output,'cache'),
   define:{__VITRUVIAN_ENGLISH__:false},
   server:{watch:null,host:'127.0.0.1',port:0},logLevel:'error',
-  optimizeDeps:{entries:['models/'+id+'/index.html'],include:['three']},
+  optimizeDeps:{entries:['models/'+id+'/index.html'],include:['three','three/addons/utils/BufferGeometryUtils.js']},
 });
 let browser;
 try {
@@ -34,7 +34,10 @@ try {
   page.on('pageerror',e=>errors.push(e.message));
   page.on('console',msg=>{if(msg.type()==='error')errors.push(msg.text())});
   await page.goto(server.resolvedUrls.local[0]+'models/'+id+'/index.html?blind=1');
-  await page.locator('.viewer[data-t]').waitFor({timeout:15000});
+  await page.locator('.viewer[data-t]').waitFor({timeout:25000}).catch(e=>{
+    if(errors.length)throw Error(errors.join('\n'));
+    throw e;
+  });
   await page.evaluate(()=>document.fonts.ready.then(()=>true));
   assert.equal((await page.locator('body').innerText()).trim(),'','Visible labels in blind capture');
   const duration=await page.locator('#time').innerText();
@@ -42,10 +45,15 @@ try {
   assert.ok(match,'Expected a comparison under one minute');
   const last=Number(match[1])*fps;
   assert.ok(last>0);
-  const encoder=spawn(process.env.FFMPEG_PATH||'ffmpeg',[
+  const ffmpeg=process.env.FFMPEG_PATH||'ffmpeg';
+  const original=join(output,'rendered.framehash'), decoded=join(output,'decoded.framehash');
+  const frameHashes=file=>['-map','0:v:0','-pix_fmt','rgb24','-c:v','rawvideo','-threads','1','-f','framehash',file];
+  const encoder=spawn(ffmpeg,[
     '-hide_banner','-loglevel','error','-y','-f','image2pipe','-c:v','png','-framerate',String(fps),'-i','pipe:0',
-    '-an','-map_metadata','-1','-c:v','libvpx-vp9','-b:v','0','-crf',quality,'-threads','3',
-    '-g',String(fps*6),'-row-mt','1','-speed','2','-pix_fmt','yuv420p','-color_range','tv',clip,
+    '-map','0:v:0','-an','-map_metadata','-1','-c:v','libvpx-vp9','-b:v','0','-threads','3',
+    '-g',String(fps*6),'-row-mt','1',
+    '-speed','2','-lossless','1','-pix_fmt','gbrp','-colorspace','rgb','-color_range','pc',
+    clip,...frameHashes(original),
   ],{windowsHide:true,stdio:['pipe','ignore','inherit']});
   await once(encoder,'spawn');
   const finished=once(encoder,'close');
@@ -89,6 +97,20 @@ try {
   assert.ifError(failure);
   assert.deepEqual(errors,[]);
   assert.ok(!first.equals(final),'The final state did not change');
+  {
+    // Compare every RGB frame in order after WebM decoding, including the end hold.
+    const result=spawnSync(ffmpeg,['-hide_banner','-loglevel','error','-y','-i',clip,...frameHashes(decoded)],
+      {windowsHide:true,encoding:'utf8'});
+    if(result.error)throw result.error;
+    assert.equal(result.status,0,result.stderr);
+    const hashes=file=>readFileSync(file,'utf8').split(/\r?\n/).filter(s=>/^\d+,/.test(s))
+      .map(s=>s.split(',').at(-1).trim());
+    const reference=hashes(original), playback=hashes(decoded);
+    assert.equal(reference.length,last+fps);
+    assert.equal(playback.length,reference.length);
+    reference.forEach((h,i)=>assert.equal(playback[i],h,'RGB mismatch at frame '+i));
+    console.log('Lossless RGB verified:',playback.length,'frames');
+  }
   console.log(clip,statSync(clip).size,'bytes',last/fps+1,'seconds');
 } finally {
   await browser?.close();
