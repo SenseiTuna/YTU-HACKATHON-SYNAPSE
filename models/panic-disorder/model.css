@@ -1,0 +1,36 @@
+/* Hallmark · component: thorax and daily life · shape: app screen · theme: Vitruvian · states: 8 · v2.0.0 */
+/* Keep the timeline in view when the room is enlarged. */
+@import "../comparison/model.css";
+:root{--report:#d4c3ff}
+.viewer:not(.single){height:clamp(300px,42vw,444px)}
+.viewer.single{height:clamp(370px,56vw,564px)}
+#margin .pane .scale{display:block;inset:5px 8px auto auto;max-width:none}
+.pane .title,.pane .scale{font-variant-numeric:tabular-nums}
+.explain{min-height:5em}
+.explain[data-tone=report] strong{color:var(--report)}
+#source{color:var(--dim);font-size:13px}
+#source::before{content:" · "}
+.transport #tools{position:static;order:1}
+.transport svg{pointer-events:none}
+.deck button{touch-action:manipulation}
+.selectors select{min-width:0}
+.selectors label:has(input){min-height:40px}
+.references a{padding-block:8px}
+@media(max-width:600px){
+  .viewer:not(.single){height:clamp(448px,129vw,640px)}
+  .viewer.single{height:clamp(350px,110vw,500px)}
+  .viewer:not(.single),.viewer.single{margin-bottom:0}
+  #margin .pane .scale{right:0;top:0;font-size:11px}
+  .transport{flex-wrap:wrap}
+  .transport #tools{flex-basis:100%;justify-content:center}
+  .transport #tools button{min-width:64px}
+  .selectors label:has(select){flex:1 1 132px}
+  .selectors{font-size:12px}
+  .selectors select{padding-inline:8px}
+  .explain{min-height:7.4em}
+}
+.blind .viewer:not(.single),.blind .viewer.single{height:100dvh}
+
+
+#phases button{line-height:1.2}
+@media(max-width:440px){#phases button{font-size:12px}}

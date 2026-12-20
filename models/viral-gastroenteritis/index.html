@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Akut viral gastroenterit</title>
+  <meta name="description" content="Norovirüs örneğinde bağırsakta sıvı emilimini ve vücuttan sıvı kaybını karşılaştırın.">
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="./model.css">
+</head>
+<body>
+<main>
+  <header><h1 data-i="title">Akut viral gastroenterit</h1><button id="lang" lang="en" aria-label="English">EN</button></header>
+  <div class="viewer" aria-busy="true">
+    <canvas id="plate" tabindex="0" aria-label="İnce bağırsak kesiti, villuslarda sıvı hareketi ve bedensel sıvı dengesi"></canvas>
+    <div id="margin"></div>
+    <div id="status" role="status" hidden></div>
+    <noscript>Bağırsak kesitlerini görüntülemek için JavaScript gerekir.</noscript>
+  </div>
+  <div class="deck">
+    <div id="phases" role="group" aria-label="Evreler">
+      <button data-i="start">Kesit</button><button data-i="exchange">Emilim</button>
+      <button data-i="flow">Geçiş</button><button data-i="outcome">Sıvı kaybı</button>
+    </div>
+    <div class="transport">
+      <button id="play">Oynat</button>
+      <button id="restart" aria-label="Başa al"><svg viewBox="0 0 24 24"><path d="M4 5v6h6M4 11a8 8 0 1 1 2 7"/></svg></button>
+      <input id="timeline" type="range" min="0" max="1000" value="0" aria-label="Zaman">
+      <output id="time" aria-live="off">0:00 / 0:18</output>
+      <div id="tools">
+        <button id="in" aria-label="Yakınlaştır"><svg viewBox="0 0 24 24"><path d="M4 12h16M12 4v16"/></svg></button>
+        <button id="out" aria-label="Uzaklaştır"><svg viewBox="0 0 24 24"><path d="M4 12h16"/></svg></button>
+        <button id="reset" aria-label="Görünümü sıfırla"><svg viewBox="0 0 24 24"><path d="M9 3H3v6m12-6h6v6M3 15v6h6m12-6v6h-6"/><circle cx="12" cy="12" r="3"/></svg></button>
+      </div>
+    </div>
+    <div class="explain" aria-live="polite" aria-atomic="true">
+      <strong id="anatomy"></strong>
+      <span id="description"></span>
+    </div>
+    <div class="selectors">
+      <label><span data-i="part">Yapı</span>
+        <select id="structure">
+          <option value="auto" data-i="auto">Başlangıç</option>
+          <option value="bowel" data-i="gut">İnce bağırsak</option>
+          <option value="villi" data-i="folds">Villuslar</option>
+          <option value="enterocyte" data-i="cell">Enterosit</option>
+          <option value="capillary" data-i="vessel">Kapiller</option>
+          <option value="lumen" data-i="space">Lümen</option>
+          <option value="transit" data-i="passage">Sıvı geçişi</option>
+          <option value="losses" data-i="outputs">Dışkı ve kusma</option>
+          <option value="dehydration" data-i="balance">Dehidrasyon</option>
+        </select>
+      </label>
+      <label><span data-i="view">Görünüm</span><select id="view">
+        <option value="pair" data-i="pair">Karşılaştır</option><option value="ref" data-i="ref">Referans</option><option value="case" data-i="case">Vaka</option>
+      </select></label>
+      <label><span data-i="glass">Saydamlık</span><input type="range" id="glass" min="0" max="100" value="66"></label>
+      <label><input type="checkbox" id="labels" checked><span data-i="labels">Etiket</span></label>
+      <label><input type="checkbox" id="color" checked><span data-i="color">Renk</span></label>
+    </div>
+    <details id="energy">
+      <summary data-i="more">Bağırsaktaki sıvı dengesi bütün bedeni nasıl etkiler?</summary>
+      <div class="contexts" role="group" aria-label="Mekanizma">
+        <button data-i="exchange">Emilim</button><button data-i="flow">Geçiş</button><button data-i="outcome">Sıvı kaybı</button>
+      </div>
+      <p id="context" aria-live="polite"></p>
+      <p data-i="limit"></p>
+      <div class="references">
+        <a id="brain" href="../../#anatomi?model=female&amp;part=HRAF0512&amp;solo=1" target="_blank" rel="noopener noreferrer" data-i="atlas"></a>
+        <a href="https://www.cdc.gov/norovirus/about/" target="_blank" rel="noopener noreferrer" data-i="cdc"></a>
+        <a href="https://www.niddk.nih.gov/health-information/digestive-diseases/viral-gastroenteritis/symptoms-causes" target="_blank" rel="noopener noreferrer" data-i="niddk"></a>
+        <a href="https://pubmed.ncbi.nlm.nih.gov/19036950/" target="_blank" rel="noopener noreferrer" data-i="study"></a>
+      </div>
+    </details>
+    <p id="hint" data-i="hint"></p>
+  </div>
+</main>
+<script type="module" src="./player.js"></script>
+</body>
+</html>

@@ -1,0 +1,30 @@
+/* Hallmark · shape: app screen · component: intestinal fluid balance · theme: Vitruvian · states: 8 · v2.0.0 */
+/* Critique: keep the mucosal transfer symbols distinct from the systemic fluid balance indicator. */
+@import "../comparison/model.css";
+.transport #tools {position:static}
+.pane .scale {max-width:96%}
+.pane .marker {width:16px;height:16px}
+.pane .marker::after {left:6px;height:9px}
+.viewer:not(.single) {height:clamp(305px,43vw,476px)}
+.viewer.single {height:clamp(340px,66vw,590px)}
+.blind .viewer {height:100dvh}
+.selectors select {min-width:0}
+@media(max-width:600px) {
+  .viewer:not(.single) {height:clamp(450px,142vw,670px)}
+  .viewer.single {height:clamp(340px,103vw,550px)}
+  .viewer:not(.single),.viewer.single {margin-bottom:0}
+  .viewer:not(.single) .pane .scale,.viewer.single .scale {display:block;max-width:96%;font-size:11px;bottom:1px}
+  .viewer:not(.single) .pane:first-child .scale {display:block}
+  .viewer:not(.single) .pane:last-child .scale {bottom:1px;max-width:96%}
+  .blind .viewer:not(.single),.blind .viewer.single {height:100dvh}
+  .transport {flex-wrap:wrap}
+  .transport #tools {flex-basis:100%;justify-content:center}
+  .transport #tools button {min-width:62px}
+  .selectors label:first-child {flex:1 1 53%}
+  .selectors label:nth-child(2) {flex:1 1 37%}
+  .selectors select {padding-inline:4px;width:100%}
+  .selectors label:has(input) {min-height:44px}
+  .explain {min-height:7em}
+  .pane .marker {width:12px;height:12px}
+  .pane .marker::after {left:4px;height:6px}
+}

@@ -7,6 +7,11 @@ const cases = [
   ['gestational-diabetes', 'placenta'],
   ['neonatal-jaundice', 'liver'],
   ['depressive-episode', 'brain'],
+  ['panic-disorder', 'brain'],
+  ['invasive-breast-carcinoma', 'breast'],
+  ['colorectal-adenocarcinoma', 'intestines'],
+  ['seasonal-influenza', 'airways'],
+  ['viral-gastroenteritis', 'intestines'],
 ] as const;
 
 async function checkWidth(page: Page) {
@@ -139,3 +144,30 @@ for (const [id, organ] of cases) {
     expect(await time()).toBeCloseTo(19, 1);
   });
 }
+
+test('the mammary duct comparison keeps tissue visible when paused between slides', async ({ page, isMobile }) => {
+  await page.setViewportSize(isMobile ? { width: 390, height: 844 } : { width: 1080, height: 432 });
+  await page.goto('./models/invasive-breast-carcinoma/index.html?blind=1');
+  await page.locator('.viewer[data-t]').waitFor();
+  const leastCoverage = await page.evaluate(stacked => {
+    const plate = document.querySelector<HTMLCanvasElement>('#plate')!;
+    const probe = document.createElement('canvas');
+    probe.width = 100;
+    probe.height = 80;
+    const ctx = probe.getContext('2d', { willReadFrequently: true })!;
+    const w = plate.width / (stacked ? 1 : 2), h = plate.height / (stacked ? 2 : 1);
+    let min = 1;
+    for (let i = 0; i <= 20; i++) {
+      window.dispatchEvent(new CustomEvent('vitruvian-frame', { detail: { t: .655 + i * .0025 } }));
+      ctx.drawImage(plate, plate.width - w, plate.height - h, w, h, 0, 0, 100, 80);
+      const data = ctx.getImageData(0, 0, 100, 80).data;
+      let tissue = 0;
+      for (let p = 0; p < data.length; p += 4) {
+        if (data[p + 3] > 0 && data[p] + data[p + 1] + data[p + 2] > 160) tissue++;
+      }
+      min = Math.min(min, tissue / 8000);
+    }
+    return min;
+  }, isMobile);
+  expect(leastCoverage).toBeGreaterThan(.01);
+});

@@ -219,7 +219,7 @@ export const clinicalExpansionB: Record<string, ClinicalProfile> = {
     causes: 'Kolorektal adenokarsinom, kalın bağırsak bez epitelinden gelişir. Yaş, aile öyküsü, Lynch sendromu ve uzun süreli kolonik inflamatuvar bağırsak hastalığı gibi etmenler riski artırır. Olası öncüllerden biri adenomatöz poliptir.',
     mechanism: 'Adenom örneğinde displastik bezler yıllar içinde daha ileri değişiklikler biriktirebilir. Kanser hücrelerinin muskularis mukozayı geçip submukozaya ulaşması invaziv yayılımı gösterir. Bu anatomik sınırın aşılması, lümenin ne kadar daraldığından bağımsızdır.',
     presentation: 'Dışkıda kan, bağırsak alışkanlığında yeni değişiklik, açıklanamayan demir eksikliği anemisi veya kilo kaybı görülebilir. Erken kanser belirti vermeyebilir ve taramada saptanabilir.',
-    diagnosis: 'Kolonoskopi lezyonun yerini belirler ve patoloji için doku alınmasını sağlar. Biyopsi adenokarsinomu doğrular. Çıkarılan doku, invazyon derinliğini ve uygun örnekte lenf düğümlerinin durumunu değerlendirmeye yardım eder. Görüntüleme evrelemeyi tamamlar.',
+    diagnosis: 'Kolonoskopi lezyonun yerini gösterir ve biyopsi alınmasını sağlar. Patolog, doku örneğinde adenokarsinomu saptayabilir. Yüzeysel bir örnek invaziv odağı içermeyebilir. Çıkarılan dokuda invazyon derinliği ve varsa bölgesel lenf düğümleri değerlendirilir. Görüntüleme evrelemeyi tamamlar.',
     complications: 'Süren kanama anemiye, ileri yerel büyüme bağırsak tıkanmasına veya nadiren delinmeye neden olabilir. Tümör bölgesel lenf düğümlerine ve uzak organlara, özellikle karaciğere yayılabilir.',
     sources: [
       ['DSÖ · Kolorektal kanser riskleri ve belirtileri', 'https://www.who.int/news-room/fact-sheets/detail/colorectal-cancer'],
@@ -239,7 +239,7 @@ export const clinicalExpansionB: Record<string, ClinicalProfile> = {
   },
   'viral-gastroenteritis': {
     causes: 'Norovirüs, ani başlangıçlı viral gastroenteritin sık etkenlerinden biridir. Benzer kusma ve ishal örüntüsünü başka virüsler ve bazı bakteriyel hastalıklar da oluşturabilir.',
-    mechanism: 'Akut hastalık sırasında bağırsakta sıvı emilimi ve lümende kalışı arasındaki denge bozulur. Sulu dışkı ve kusma kaybı, sıvı alımıyla karşılanamadığında dolaşımdaki hacim azalabilir.',
+    mechanism: 'Norovirüs enfeksiyonunda ince bağırsak epitelinin bariyer işlevi bozulabilir. Emilim azalırken bağırsak boşluğuna (lümene) iyon ve su salgılanması artabilir. Sulu dışkı ve kusmayla kaybedilen sıvı yerine konmazsa dolaşımdaki sıvı hacmi azalabilir.',
     presentation: 'Bulantı, kusma, sulu ve genellikle kansız ishal ile karın krampları öne çıkar. Hafif ateş eşlik edebilir. Çoğu olgu bir ila üç günde düzelir.',
     diagnosis: 'Tipik hafif vakada öykü ve muayene genellikle yeterlidir. Ağız kuruluğu, az idrar ve baş dönmesi sıvı kaybı açısından değerlendirilir. Etken doğrulaması gerektiğinde dışkıda moleküler inceleme kullanılabilir.',
     complications: 'Başlıca komplikasyon dehidrasyondur. Küçük çocuklar, ileri yaştakiler ve bağışıklığı baskılanmış kişiler sıvı kaybına daha duyarlı olabilir. Ağır kayıpta elektrolit bozuklukları ve böbrek perfüzyonunda azalma gelişebilir.',

@@ -68,6 +68,11 @@ import bppvClip from '../../models/posterior-canal-bppv/media/silent.webm?url';
 import gestationalDiabetesClip from '../../models/gestational-diabetes/media/silent.webm?url';
 import jaundiceClip from '../../models/neonatal-jaundice/media/silent.webm?url';
 import depressiveEpisodeClip from '../../models/depressive-episode/media/silent.webm?url';
+import panicDisorderClip from '../../models/panic-disorder/media/silent.webm?url';
+import breastCarcinomaClip from '../../models/invasive-breast-carcinoma/media/silent.webm?url';
+import colorectalCarcinomaClip from '../../models/colorectal-adenocarcinoma/media/silent.webm?url';
+import influenzaClip from '../../models/seasonal-influenza/media/silent.webm?url';
+import gastroenteritisClip from '../../models/viral-gastroenteritis/media/silent.webm?url';
 import wristClip from '../../models/carpal-tunnel-syndrome/media/silent.mp4?url';
 
 declare const __MODEL_PAGES__: Partial<Record<string, string>>;
@@ -108,6 +113,11 @@ const recordings: Partial<Record<string, string>> = {
   'gestational-diabetes': gestationalDiabetesClip,
   'neonatal-jaundice': jaundiceClip,
   'depressive-episode': depressiveEpisodeClip,
+  'panic-disorder': panicDisorderClip,
+  'invasive-breast-carcinoma': breastCarcinomaClip,
+  'colorectal-adenocarcinoma': colorectalCarcinomaClip,
+  'seasonal-influenza': influenzaClip,
+  'viral-gastroenteritis': gastroenteritisClip,
   'type-2-diabetes': diabetesClip, 'knee-osteoarthritis': kneeClip, 'dental-caries': cariesClip,
   'iron-deficiency-anemia': ironClip, 'axial-myopia': myopiaClip, 'primary-hypercholesterolemia': ldlClip,
   mitral: mitralClip, aortic: aorticClip, coronary: coronaryClip, infarction: infarctionClip,

@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { Vector3 } from 'three';
+import { Group, Vector3 } from 'three';
 
 const cases = [
   ['age-related-cataract', 'vision'],
@@ -9,6 +9,11 @@ const cases = [
   ['gestational-diabetes', 'fetal'],
   ['neonatal-jaundice', 'canal'],
   ['depressive-episode', 'calendar'],
+  ['panic-disorder', 'trip'],
+  ['invasive-breast-carcinoma', 'invasion'],
+  ['colorectal-adenocarcinoma', 'invasion'],
+  ['seasonal-influenza', 'fatigue'],
+  ['viral-gastroenteritis', 'dehydration'],
 ] as const;
 
 const load = (name: string, file = 'narrative') =>
@@ -107,4 +112,69 @@ test('diary and submission records span 21 days and are not interchangeable', as
       assert.ok(entries.some(e => e.lowMood !== e.lowInterest));
     }
   }
+});
+
+test('new chapter buttons enter the right phase and leave time to play the last event', async () => {
+  for (const [name, last] of cases.slice(-5)) {
+    const { frameAt, chapters } = await load(name);
+    assert.deepEqual(chapters.map((t: number) => frameAt(t).chapter), [0, 1, 2, 3], name);
+    assert.notEqual(frameAt(chapters.at(-1)).focus, last, name);
+  }
+});
+
+test('transient arousal resolves before the illustrated six weeks of follow-up', async () => {
+  const { frameAt, events } = await load('panic-disorder');
+  assert.ok(frameAt(.25).effort > frameAt(0).effort);
+  assert.equal(frameAt(.5).effort, 0);
+  assert.equal(events[0].length, 1);
+  assert.ok(events[1].length > 1 && events[1].at(-1) < frameAt(1).days);
+  assert.equal(frameAt(1).week, 6);
+  assert.ok(frameAt(1).days - events[1][0] >= 31);
+});
+
+test('an intact mammary duct contains the in situ cells, with a stromal extension only in the invasive specimen', async () => {
+  const { cellsFor, cx, basement, breach, halfGap } = await load('invasive-breast-carcinoma', 'histology');
+  type Cell = { x: number, y: number, r: number };
+  const radius = (c: Cell) => Math.hypot(c.x - cx, c.y);
+  const contained: Cell[] = cellsFor(false);
+  const invasive: Cell[] = cellsFor(true);
+  assert.ok(contained.length && contained.every(c => radius(c) + c.r < basement));
+  assert.ok(invasive.some(c => radius(c) - c.r > basement));
+  const crossing = invasive.filter(c => Math.abs(radius(c) - basement) < c.r);
+  assert.ok(crossing.length && crossing.every(c => Math.abs(Math.atan2(c.y, c.x - cx) - breach) < halfGap));
+});
+
+test('colorectal glands extend through the muscularis mucosae while sparing the muscularis propria', async () => {
+  const { membrane, muscle, thickness } = await load('colorectal-adenocarcinoma', 'wall');
+  const { toolkit } = await load('colorectal-adenocarcinoma', 'surface');
+  const { invasiveFront } = await load('colorectal-adenocarcinoma', 'glands');
+  const advance = invasiveFront(new Group(), toolkit());
+  for (const {x, tip} of advance(.5).slice(0, 2)) assert.ok(tip > membrane(x));
+  for (const {x, tip} of advance(1)) {
+    assert.ok(tip < membrane(x) - thickness);
+    assert.ok(tip > muscle(x));
+  }
+});
+
+test('influenza reduces local ciliary motion before the systemic symptom overlay', async () => {
+  const { frameAt } = await load('seasonal-influenza');
+  const { state, tip } = await load('seasonal-influenza', 'epithelium');
+  const excursion = (x: number, affected: boolean) => {
+    const xs = Array.from({ length: 100 }, (_, i) => tip(x, 1, state(frameAt(.6 + i / 1000), affected))[0]);
+    return Math.max(...xs) - Math.min(...xs);
+  };
+  assert.ok(excursion(0, true) < excursion(0, false));
+  assert.equal(excursion(2.3, true), excursion(2.3, false));
+  assert.ok(frameAt(.65).patch > 0 && frameAt(.65).signs.every((n: number) => n === 0));
+  assert.ok(frameAt(1).signs.every((n: number) => n > 0));
+});
+
+test('fluid retention precedes cumulative fluid loss in the selected gastroenteritis example', async () => {
+  const { stateAt, frameAt } = await load('viral-gastroenteritis');
+  const early = stateAt(frameAt(.68), true);
+  assert.ok(early.retention > 0 && early.depletion === 0);
+  const ref = stateAt(frameAt(1), false);
+  const late = stateAt(frameAt(1), true);
+  assert.ok(ref.depletion === 0 && late.depletion > 0);
+  assert.ok(late.inward < ref.inward && late.outward > ref.outward);
 });

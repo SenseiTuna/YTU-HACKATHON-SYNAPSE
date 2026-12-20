@@ -276,7 +276,7 @@ export const expansionCases: OrganCase[] = [
   {
     id: "seasonal-influenza", name: "Mevsimsel influenza", system: "Enfeksiyonlar",
     organs: ["airways", "lungs"],
-    structures: ["Trakeobronşiyal epitel", "Solunum yolundaki silli hücreler"],
+    structures: ["Nazofarinks (geniz)", "Trakeobronşiyal epitel", "Solunum yolundaki silli hücreler", "Lamina propria (epitel altındaki bağ dokusu)"],
     aliases: ["Seasonal influenza", "mevsimsel grip", "grip", "flu", "influenza"],
   },
   {

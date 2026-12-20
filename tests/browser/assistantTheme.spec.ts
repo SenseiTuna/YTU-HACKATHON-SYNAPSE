@@ -72,7 +72,7 @@ test('asistan beklerken soruyu ve düşünüyor durumunu gösterir, yanıtla bir
   await expect(page.frameLocator('.scanner iframe').locator('canvas').first()).toBeVisible();
 });
 
-for (const [prompt, scene] of [
+for (const [prompt, scene, englishPrompt] of [
   ['anfizemi açıkla', '#atlas/organ/lungs/emphysema?sahne=emphysema'],
   ['multiple scleroz nedir', '#atlas/organ/brain/multiple-sclerosis?sahne=multiple-sclerosis'],
   ['Obeziteyi açıkla', '#atlas/organ/adipose/obesity?sahne=obesity'],
@@ -92,8 +92,16 @@ for (const [prompt, scene] of [
   ['Gebelik şekeri nedir?', '#atlas/organ/placenta/gestational-diabetes?sahne=gestational-diabetes'],
   ['Yenidoğan sarılığı neden olur?', '#atlas/organ/liver/neonatal-jaundice?sahne=neonatal-jaundice'],
   ['Depresyon günlük yaşamı nasıl etkiler?', '#atlas/organ/brain/depressive-episode?sahne=depressive-episode'],
+  ['Panik bozukluğu nedir?', '#atlas/organ/brain/panic-disorder?sahne=panic-disorder', 'What is panic disorder?'],
+  ['Meme kanseri nedir?', '#atlas/organ/breast/invasive-breast-carcinoma?sahne=invasive-breast-carcinoma', 'What is invasive breast carcinoma?'],
+  ['Kolon kanseri nasıl gelişir?', '#atlas/organ/intestines/colorectal-adenocarcinoma?sahne=colorectal-adenocarcinoma', 'What is colorectal cancer?'],
+  ['Mevsimsel grip nedir?', '#atlas/organ/airways/seasonal-influenza?sahne=seasonal-influenza', 'What is seasonal influenza?'],
+  ['Norovirüs nedir?', '#atlas/organ/intestines/viral-gastroenteritis?sahne=viral-gastroenteritis', 'What is viral gastroenteritis?'],
 ]) {
-  test(`"${prompt}" yazıldığında yerel model yanıt ekranda göründükten sonra açılır`, async ({ page }) => {
+  test(`"${prompt}" yazıldığında yerel model yanıt ekranda göründükten sonra açılır`, async ({ page, isMobile }) => {
+    const english = isMobile && Boolean(englishPrompt);
+    const assistant = english ? 'Health Assistant' : 'Sağlık Asistanı';
+    const answerText = english ? 'Test answer for this case.' : 'Vaka için test yanıtı.';
     let release!: () => void;
     const pending = new Promise<void>(resolve => { release = resolve; });
     await page.route('**/api/assistant', async route => {
@@ -103,27 +111,27 @@ for (const [prompt, scene] of [
       }
       await pending;
       await route.fulfill({ status: 200, headers: { 'Access-Control-Allow-Origin': '*' },
-        json: { text: 'Vaka için test yanıtı.', sources: [] } });
+        json: { text: answerText, sources: [] } });
     });
     try {
-      await page.goto('./#atlas/aortic');
-      await page.evaluate(() => {
+      await page.goto(english ? './en/#atlas/aortic' : './#atlas/aortic');
+      await page.evaluate(expected => {
         window.addEventListener('hashchange', () => {
           const answer = document.querySelector('.assistant-log')?.textContent;
-          document.documentElement.dataset.answerVisibleWhenOpened = String(answer?.includes('Vaka için test yanıtı.'));
+          document.documentElement.dataset.answerVisibleWhenOpened = String(answer?.includes(expected));
         });
-      });
-      const terminal = page.getByRole('region', { name: 'Sağlık Asistanı' });
-      await terminal.getByRole('button', { name: 'Sağlık Asistanı' }).click();
-      const question = terminal.getByLabel('Sorunu yaz');
+      }, answerText);
+      const terminal = page.getByRole('region', { name: assistant });
+      await terminal.getByRole('button', { name: assistant }).click();
+      const question = terminal.getByLabel(english ? 'Type your question' : 'Sorunu yaz');
       test.skip(!await question.count(), 'Asistan uç noktası üretim derlemesinde yapılandırılmalı.');
-      await question.fill(prompt);
-      await terminal.getByRole('button', { name: 'Gönder', exact: true }).click();
-      await expect(terminal.getByRole('status')).toHaveText('Düşünüyor…');
+      await question.fill(english ? englishPrompt : prompt);
+      await terminal.getByRole('button', { name: english ? 'Send' : 'Gönder', exact: true }).click();
+      await expect(terminal.getByRole('status')).toHaveText(english ? 'Thinking…' : 'Düşünüyor…');
       await expect(page).toHaveURL(/#atlas\/aortic$/);
       release();
-      await expect(terminal.getByRole('log')).toContainText('Vaka için test yanıtı.');
-      await expect(page).toHaveURL(url => url.hash === scene);
+      await expect(terminal.getByRole('log')).toContainText(answerText);
+      await expect(page).toHaveURL(url => url.hash === (english ? scene.replace('?sahne=', '?scene=') : scene));
       await expect(page.locator('html')).toHaveAttribute('data-answer-visible-when-opened', 'true');
       await expect(page.frameLocator('.scanner iframe').locator('canvas').first()).toBeVisible();
     } finally { release(); }

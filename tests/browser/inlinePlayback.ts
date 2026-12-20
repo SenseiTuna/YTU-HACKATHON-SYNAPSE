@@ -11,6 +11,10 @@ export function checkInlinePlayback(id:string, organ:string, reference:boolean) 
   test(id + ' plays the full timeline, reopens in reduced motion and has a recording', async ({page, isMobile}) => {
     test.setTimeout(100_000);
     const errors:string[]=[];
+    const downloads:string[]=[];
+    page.on('request',request=>{
+      if(/\.(?:webm|mp4)$/i.test(new URL(request.url()).pathname))downloads.push(request.url());
+    });
     page.on('pageerror',e=>errors.push(e.message));
     await page.emulateMedia({reducedMotion:'no-preference'});
     await page.goto((isMobile?'./en/':'./')+'#atlas/organ/'+organ+'/'+id);
@@ -35,6 +39,7 @@ export function checkInlinePlayback(id:string, organ:string, reference:boolean) 
     await play.click();
     await expect.poll(()=>position(frame),{timeout:55_000,intervals:[500,1000]}).toBe(1);
     await expect(play).toHaveText(isMobile?'Play':'Oynat');
+    expect(downloads, 'Interactive scenes must not preload fallback recordings').toEqual([]);
     await page.locator('.case-tools button').last().click();
     await expect(host).toHaveCount(0);
     const clip=page.locator('video.case-model-video');
