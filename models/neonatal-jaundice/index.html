@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Yenidoğan sarılığı</title>
+  <meta name="description" content="Zamanında doğmuş bir bebekte bilirubin neden geçici olarak birikir?">
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="./model.css">
+</head>
+<body>
+<main id="root">
+  <header><h1 data-i="title">Yenidoğan sarılığı</h1><button id="lang" lang="en" aria-label="English">EN</button></header>
+  <div class="viewer" aria-busy="true">
+    <canvas id="plate" tabindex="0" aria-label="Karaciğer ve hepatosit kesiti"></canvas>
+    <div id="margin"></div>
+    <div id="status" role="status" hidden></div>
+    <noscript>Albümin bilirubini taşır. Hepatosit konjugasyon sonrasında bilirubini safraya aktarır. 3B karşılaştırma için JavaScript gerekir.</noscript>
+  </div>
+  <div class="deck">
+    <div id="phases" role="group" aria-label="Evre">
+      <button data-i="source">Üretim</button><button data-i="carrier">Taşıma</button>
+      <button data-i="process">Konjugasyon</button><button data-i="outflow">Atılım</button>
+    </div>
+    <div class="transport">
+      <button id="play">Oynat</button>
+      <button id="restart" aria-label="Başa al"><svg viewBox="0 0 24 24"><path d="M4 5v6h6M4 11a8 8 0 1 1 2 7"/></svg></button>
+      <input type="range" id="timeline" min="0" max="1000" value="0" aria-label="Zaman">
+      <output id="time" aria-live="off">0:00 / 0:18</output>
+      <div id="tools">
+        <button id="in" aria-label="Yakınlaştır"><svg viewBox="0 0 24 24"><path d="M4 12h16M12 4v16"/></svg></button>
+        <button id="out" aria-label="Uzaklaştır"><svg viewBox="0 0 24 24"><path d="M4 12h16"/></svg></button>
+        <button id="reset" aria-label="Görünümü sıfırla"><svg viewBox="0 0 24 24"><path d="M9 3H3v6m12-6h6v6M3 15v6h6m12-6v6h-6"/><circle cx="12" cy="12" r="3"/></svg></button>
+      </div>
+    </div>
+    <div class="explain" aria-live="polite" aria-atomic="true">
+      <strong id="anatomy"></strong>
+      <span id="description"></span>
+    </div>
+    <div class="selectors">
+      <label><span data-i="part">Yapı veya süreç</span>
+        <select id="structure">
+          <option value="auto" data-i="auto">Başlangıç</option>
+          <option value="liver">Hepar (karaciğer)</option>
+          <option value="erythrocyte">Eritrosit (alyuvar)</option>
+          <option value="heme">Hem yıkımı</option>
+          <option value="sinusoid">Karaciğer sinüzoidi</option>
+          <option value="albumin">Albüminle taşınma</option>
+          <option value="bilirubin">Konjuge olmayan bilirubin</option>
+          <option value="hepatocyte">Hepatosit (karaciğer hücresi)</option>
+          <option value="enzyme">Glukuronidasyon (UGT1A1)</option>
+          <option value="canal">Canaliculus bilifer (safra kanalikülü)</option>
+        </select>
+      </label>
+      <label><span data-i="view">Görünüm</span>
+        <select id="view"><option value="pair" data-i="pair">Karşılaştır</option><option value="ref" data-i="ref">Referans</option><option value="case" data-i="case">Fizyolojik örnek</option></select>
+      </label>
+      <label><span data-i="glass">Saydamlık</span><input id="glass" type="range" min="0" max="100" value="38"></label>
+      <label><input id="labels" type="checkbox" checked><span data-i="labels">Etiket</span></label>
+      <label><input id="color" type="checkbox" checked><span data-i="color">Renk</span></label>
+    </div>
+    <p class="risk" data-i="risk">İlk 24 saatte sarılık acil değerlendirme gerektirir. Cilt rengi bilirubin düzeyini veya tedavi eşiğini göstermez.</p>
+    <details>
+      <summary data-i="more">Günler ve simgeler nasıl okunur?</summary>
+      <div class="contexts" role="group" aria-label="Örneğin kapsamı">
+        <button data-i="days">Günler</button><button data-i="symbols">Simgeler</button><button data-i="safety">Değerlendirme</button>
+      </div>
+      <p id="context" aria-live="polite"></p>
+      <p data-i="limit"></p>
+      <div class="references">
+        <a id="brain" href="https://www.ouh.nhs.uk/media/so3hkpus/97137care.pdf#page=5" target="_blank" rel="noopener noreferrer" data-i="nhs">NHS</a>
+        <a href="https://www.nice.org.uk/guidance/CG98/chapter/recommendations" target="_blank" rel="noopener noreferrer" data-i="nice">NICE CG98</a>
+        <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC4821713/" target="_blank" rel="noopener noreferrer" data-i="pathway">Bilirubin metabolizması</a>
+        <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC6448667/" target="_blank" rel="noopener noreferrer" data-i="anatomy">Karaciğer mikroyapısı</a>
+      </div>
+    </details>
+    <p id="hint" data-i="hint"></p>
+  </div>
+</main>
+<script type="module" src="./player.js"></script>
+</body>
+</html>

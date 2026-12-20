@@ -1,0 +1,33 @@
+/* Hallmark · shape: app screen · component: middle ear cutaway · theme: Vitruvian · states: 8 · v2.0.0 */
+/* Critique: preserve a shared section plane and keep controls outside both specimens. */
+@import "../comparison/model.css";
+:root {--lavender:#cfbaff; --target:#f5fffb}
+.explain[data-tone=pressure] strong {color:var(--lavender)}
+.transport #tools {position:static}
+.pane .scale {max-width:94%;font-weight:500}
+.pane .marker {width:14px;height:14px;border-color:var(--target)}
+.pane .marker::after {left:5px;height:8px}
+.viewer:not(.single) {height:clamp(280px,37vw,424px)}
+.blind .viewer {height:100dvh}
+.selectors select {min-width:0}
+@media(max-width:600px) {
+  .viewer:not(.single) {height:clamp(388px,124vw,660px)}
+  .viewer.single {height:clamp(245px,68vw,410px)}
+  .viewer:not(.single),.viewer.single {margin-bottom:0}
+  .viewer:not(.single) .pane .scale,.viewer.single .scale {display:block;max-width:86%;font-size:11px;bottom:1px}
+  .viewer:not(.single) .pane:first-child .scale {display:block}
+  .viewer:not(.single) .pane:last-child .scale {bottom:1px;max-width:86%}
+  .blind .viewer:not(.single) {height:100dvh}
+  .transport {flex-wrap:wrap}
+  .transport #tools {flex-basis:100%;justify-content:center}
+  .transport #tools button {min-width:62px}
+  .selectors label:first-child {flex:1 1 59%}
+  .selectors label:nth-child(2) {flex:1 1 36%}
+  .selectors select {padding-inline:8px}
+  .explain {min-height:7em}
+  .pane .marker {width:11px;height:11px}
+  .pane .marker::after {left:4px;height:6px}
+}
+@media(max-width:359px) {
+  .selectors label:first-child,.selectors label:nth-child(2) {flex-basis:100%}
+}

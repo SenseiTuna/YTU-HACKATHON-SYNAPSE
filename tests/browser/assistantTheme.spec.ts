@@ -86,6 +86,12 @@ for (const [prompt, scene] of [
   ['PKOS nedir?', '#atlas/organ/ovaries/polycystic-ovary-syndrome?sahne=polycystic-ovary-syndrome'],
   ['İyi huylu prostat büyümesi nedir?', '#atlas/organ/prostate/benign-prostatic-hyperplasia?sahne=benign-prostatic-hyperplasia'],
   ['Varikosel nasıl oluşur?', '#atlas/organ/testes/varicocele?sahne=varicocele'],
+  ['Katarakt görmeyi nasıl etkiler?', '#atlas/organ/eyes/age-related-cataract?sahne=age-related-cataract'],
+  ['Orta kulak iltihabı nasıl gelişir?', '#atlas/organ/ears/acute-otitis-media?sahne=acute-otitis-media'],
+  ['BPPV nedir?', '#atlas/organ/ears/posterior-canal-bppv?sahne=posterior-canal-bppv'],
+  ['Gebelik şekeri nedir?', '#atlas/organ/placenta/gestational-diabetes?sahne=gestational-diabetes'],
+  ['Yenidoğan sarılığı neden olur?', '#atlas/organ/liver/neonatal-jaundice?sahne=neonatal-jaundice'],
+  ['Depresyon günlük yaşamı nasıl etkiler?', '#atlas/organ/brain/depressive-episode?sahne=depressive-episode'],
 ]) {
   test(`"${prompt}" yazıldığında yerel model yanıt ekranda göründükten sonra açılır`, async ({ page }) => {
     let release!: () => void;

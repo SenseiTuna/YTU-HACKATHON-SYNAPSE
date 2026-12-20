@@ -62,6 +62,12 @@ import endometriosisClip from '../../models/endometriosis/media/silent.webm?url'
 import pcosClip from '../../models/polycystic-ovary-syndrome/media/silent.webm?url';
 import bphClip from '../../models/benign-prostatic-hyperplasia/media/silent.webm?url';
 import varicoceleClip from '../../models/varicocele/media/silent.webm?url';
+import cataractClip from '../../models/age-related-cataract/media/silent.webm?url';
+import otitisClip from '../../models/acute-otitis-media/media/silent.webm?url';
+import bppvClip from '../../models/posterior-canal-bppv/media/silent.webm?url';
+import gestationalDiabetesClip from '../../models/gestational-diabetes/media/silent.webm?url';
+import jaundiceClip from '../../models/neonatal-jaundice/media/silent.webm?url';
+import depressiveEpisodeClip from '../../models/depressive-episode/media/silent.webm?url';
 import wristClip from '../../models/carpal-tunnel-syndrome/media/silent.mp4?url';
 
 declare const __MODEL_PAGES__: Partial<Record<string, string>>;
@@ -96,6 +102,12 @@ const recordings: Partial<Record<string, string>> = {
   'polycystic-ovary-syndrome': pcosClip,
   'benign-prostatic-hyperplasia': bphClip,
   varicocele: varicoceleClip,
+  'age-related-cataract': cataractClip,
+  'acute-otitis-media': otitisClip,
+  'posterior-canal-bppv': bppvClip,
+  'gestational-diabetes': gestationalDiabetesClip,
+  'neonatal-jaundice': jaundiceClip,
+  'depressive-episode': depressiveEpisodeClip,
   'type-2-diabetes': diabetesClip, 'knee-osteoarthritis': kneeClip, 'dental-caries': cariesClip,
   'iron-deficiency-anemia': ironClip, 'axial-myopia': myopiaClip, 'primary-hypercholesterolemia': ldlClip,
   mitral: mitralClip, aortic: aorticClip, coronary: coronaryClip, infarction: infarctionClip,
