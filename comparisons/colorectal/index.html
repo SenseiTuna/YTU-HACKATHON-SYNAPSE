@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#070e15">
+  <title>Kolorektal adenokarsinom · Kayıt karşılaştırması · Vitruvian</title>
+  <link rel="stylesheet" href="compare.css">
+</head>
+<body>
+<main>
+  <header>
+    <div class="brand"><svg width="32" height="32" viewBox="0 0 36 36" fill="none" stroke="currentColor" aria-hidden="true"><circle cx="18" cy="18" r="16"/><g stroke-linecap="round" stroke-width="1.6"><circle cx="18" cy="9" r="2.1"/><path d="M6 15H30M8 10L16 15L15 22L11 30M28 10L20 15L21 22L25 30M15 22H21M18 22V31"/></g></svg>VITRUVIAN</div>
+    <a href="https://senseituna.github.io/YTU-HACKATHON-SYNAPSE/anatomi-onizleme/?v=113e1d1#atlas/organ/intestines/colorectal-adenocarcinoma">3B modeli aç <span aria-hidden="true">↗</span></a>
+  </header>
+  <div class="intro">
+    <div><p class="eyebrow">Kayıt karşılaştırması</p><h1>Kolorektal adenokarsinom</h1></div>
+    <div class="spec">1080 × 432 <i></i> 24 FPS <i></i> 19 sn</div>
+  </div>
+  <section id="bench" aria-label="Eş zamanlı video karşılaştırması">
+    <div class="pair">
+      <article>
+        <div class="label"><div><h2>Kayıplı</h2><small>VP9 · CRF 36</small></div><strong title="1.767.776 bayt">1,77 <span>MB</span></strong></div>
+        <div class="view"><canvas width="1080" height="432" aria-label="Kayıplı görüntü"></canvas></div>
+        <video preload="auto" muted playsinline src="./vp9-crf36.webm" hidden></video>
+      </article>
+      <article>
+        <div class="label"><div><h2>Kayıpsız</h2><small>VP9 · RGB</small></div><strong title="79.209.049 bayt">79,21 <span>MB</span></strong></div>
+        <div class="view"><canvas width="1080" height="432" aria-label="Kayıpsız görüntü"></canvas></div>
+        <video preload="auto" muted playsinline src="../../models/colorectal-adenocarcinoma/media/silent.webm" hidden></video>
+      </article>
+    </div>
+    <div class="timeline">
+      <input type="range" min="0" max="455" step="1" value="0" id="timeline" aria-label="İki kaydın ortak zaman çizelgesi" disabled>
+    </div>
+    <div class="control">
+      <div class="playback">
+        <button id="toggle" aria-label="Oynat" title="Oynat (boşluk)" disabled>
+          <svg class="go" viewBox="0 0 24 24"><path fill="currentColor" d="M6 3l15 9L6 21z"/></svg>
+          <svg class="pause" viewBox="0 0 24 24"><path stroke-width="5" stroke="currentColor" d="M7 4v16M17 4v16"/></svg>
+        </button>
+        <button id="back" aria-label="Önceki kare" title="Önceki kare (←)" disabled><svg viewBox="0 0 24 24"><path d="M5 4v16m14-15L9 12l10 7Z"/></svg></button>
+        <button id="forward" aria-label="Sonraki kare" title="Sonraki kare (→)" disabled><svg viewBox="0 0 24 24"><path d="M19 4v16M5 5l10 7-10 7Z"/></svg></button>
+        <div class="readout"><output id="time">0,00</output> / 19 sn <span id="frame"></span></div>
+      </div>
+      <div class="tools">
+        <div class="zoom" role="group" aria-label="Ortak büyütme">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="10" r="6.5"/><path d="m15 15 6 6M7 10h6M10 7v6"/></svg>
+          <button aria-pressed="true" data-zoom="1">1×</button><button aria-pressed="false" data-zoom="2">2×</button><button aria-pressed="false" data-zoom="4">4×</button>
+        </div>
+        <button id="full" aria-label="Tam ekran" title="Tam ekran"><svg viewBox="0 0 24 24"><path d="M4 9V4h5m6 0h5v5M4 15v5h5m6 0h5v-5"/></svg></button>
+      </div>
+    </div>
+    <div class="status"><span id="message" role="status">Kayıtlar yükleniyor…</span><button id="retry" hidden>Yeniden dene</button></div>
+  </section>
+  <footer><div><b>77,44 MB</b> fark <i></i> Kayıplı dosya <b>%97,77</b> daha küçük.</div>
+    <button id="detail">Doku ayrıntısını karşılaştır <span>15,00 sn</span> <span aria-hidden="true">↗</span></button>
+  </footer>
+  <noscript>Bu karşılaştırma için tarayıcında JavaScript’i aç.</noscript>
+</main>
+<script src="compare.js"></script>
+</body></html>
