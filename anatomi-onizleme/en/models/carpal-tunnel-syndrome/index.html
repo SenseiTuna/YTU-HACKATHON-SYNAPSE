@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#0c171a">
+  <meta name="description" content="Follow the median nerve in a cross section of the wrist and along its branches in the palm.">
+  <title>Carpal tunnel syndrome | Vitruvian</title>
+  <script type="module" crossorigin src="../../assets/carpal-tunnel-syndrome-FPaq8_N4.js"></script>
+  <link rel="modulepreload" crossorigin href="../../assets/modulepreload-polyfill-B5Qt9EMX.js">
+  <link rel="modulepreload" crossorigin href="../../assets/three.module-Bgo62q67.js">
+  <link rel="modulepreload" crossorigin href="../../assets/viewer-BKfnUxQQ.js">
+  <link rel="stylesheet" crossorigin href="../../assets/viewer-B6UJMlcu.css">
+  <link rel="stylesheet" crossorigin href="../../assets/wght-B7OFAXJm.css">
+</head>
+<body>
+  <main id="root">
+    <header class="heading"><h1 id="title">Carpal tunnel syndrome</h1><p id="question">Which fingers are affected by compression at the wrist?</p></header>
+    <section class="instrument">
+      <div class="tools">
+        <label class="selectfield"><span id="structurelabel">Structure</span><select id="structure"></select></label>
+        <div class="options"><button id="labels" aria-pressed="true">Labels</button><button id="mono" aria-pressed="false">Monochrome</button><button id="lang" aria-label="English">EN</button></div>
+      </div>
+      <div class="pair" data-pair>
+        <section class="specimen" data-specimen="healthy" tabindex="0"><span class="caption" id="healthy">Healthy reference</span><span class="pin"></span></section>
+        <section class="specimen" data-specimen="case" tabindex="0"><span class="caption" id="diseased">Median nerve compression</span><span class="pin"></span></section>
+      </div>
+      <div class="transport">
+        <button id="play">Play</button>
+        <label class="selectfield"><span id="stagelabel">Phase</span><select id="phase"></select></label>
+        <input id="timeline" type="range" min="0" max="1" step=".001" value="0" aria-label="Timeline">
+        <button id="restart">Restart</button>
+      </div>
+      <div class="viewtools"><label class="glass"><span id="glasslabel">Glass opacity</span><input id="glass" type="range" min=".12" max=".95" step=".01" value=".67"></label><span id="gestures">Drag to rotate and pan</span><button id="zoomout" aria-label="Zoom out">−</button><button id="zoomin" aria-label="Zoom in">+</button><button id="viewreset">Reset view</button></div><p class="legend" id="legend"></p>
+    </section>
+    <noscript>Enable JavaScript to view the paired sections.</noscript>
+  </main>
+</body>
+</html>

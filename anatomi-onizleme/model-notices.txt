@@ -38,6 +38,8 @@ Type 2 diabetes model · models/type-2-diabetes
 Orthostatic hypotension model · models/orthostatic-hypotension
 Obstructive sleep apnea model · models/obstructive-sleep-apnea
 Acute bronchitis model · models/acute-bronchitis
+Stress urinary incontinence model · models/stress-urinary-incontinence
+Migraine with aura model · models/migraine-with-aura
 The MIT License
 
 Copyright (c) 2026 Vitruvian model contributors
