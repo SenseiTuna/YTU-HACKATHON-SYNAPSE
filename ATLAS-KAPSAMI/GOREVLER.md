@@ -4,7 +4,7 @@
 
 ## Şu anda
 
-**46 yeni vakadan 27’si teknik kabulü geçti.** [İlk altı modeli](denetim/ILK-ALTI.md), [ikinci grubu](denetim/IKINCI-GRUP.md), [üçüncü grubu](denetim/UCUNCU-GRUP.md) ve [dördüncü grubu](denetim/DORDUNCU-GRUP.md) önizlemede açabilirsin. Beşinci grupta [M25 obezite](denetim/M25.md), [M26 Hashimoto](denetim/M26.md) ve [M27 B12 eksikliği](denetim/M27.md) hazır. Sırada M28 alerjik rinit var. M28–M46 için üretim dosyaları hazır. 46 vakanın klinik metinleri katalogda yer alıyor. Klinik değerlendirme ile ticari yayın için ayrı görevler var.
+**46 yeni vakadan 35’i teknik kabulü geçti.** [İlk altı modeli](denetim/ILK-ALTI.md), [ikinci grubu](denetim/IKINCI-GRUP.md), [üçüncü grubu](denetim/UCUNCU-GRUP.md) ve [dördüncü grubu](denetim/DORDUNCU-GRUP.md) önizlemede açabilirsin. Beşinci grupta [M25 obezite](denetim/M25.md), [M26 Hashimoto](denetim/M26.md) ve [M27 B12 eksikliği](denetim/M27.md) hazır. [M28–M35](denetim/M28-M35.md) ile sekiz model daha eklendi. Sırada M36 yaşa bağlı katarakt var. M36–M46 için üretim dosyaları hazır. 46 vakanın klinik metinleri katalogda yer alıyor. Klinik değerlendirme ile ticari yayın için ayrı görevler var.
 
 ### Nasıl güncellenir?
 İşe başlarken `Sırada` durumunu `Çalışılıyor` yap. İncelemeye gönderdiğinde `Kontrolde` yaz. Sonuç olumsuzsa `Düzeltilecek` durumuna al ve sorunu aynı satıra ekle. Kabul şartları sağlandığında kutuyu `[x]` olarak işaretle, durumu `Bitti` yap ve kanıt bağlantısını ekle. Yeni sohbette ilk olarak açık kalan görevi oku.
@@ -43,6 +43,7 @@ A, B ve C sonraki gruplar için planlanan iş dağılımını da gösterir. Gör
 - [ ] **P10 · Çalışılıyor** · A, B, C · M25–M46 için önce [ortak anatomiyi](ANATOMI-URETIMI.md) kontrol et. Eksik parçaları ayrı oluştur, vaka değişikliklerini ayrı katmanda uygula.
 - [x] **P11 · Bitti** · Entegrasyon · M19–M24 ile birlikte katalog, görüntü ve kayıt boyutlarını kontrol et. Yeni paketi açarak özgün geometri, kayıt kalitesi ve dokunmatik oynatmayı tekrar denetle. · Kayıt — [Paket ölçümleri](denetim/DORDUNCU-GRUP.md)
 - [x] **P12 · Bitti** · Entegrasyon · M26 öncesinde [çevrimdışı paketi](denetim/MOBIL.md) küçült. Özgün kayıtların görsel kalitesini, iki dilde yüklemeyi ve 110 MB sınırını koru. · Kayıt — [Kayıpsız paketleme](denetim/MOBIL.md)
+- [x] **P13 · Bitti** · Entegrasyon · Geometri paketinde üçgen sırasını ve yüzeyleri kayıpsız koru. Yeni sekiz modeli [taşınabilir sürümlerde](denetim/MOBIL.md) sına. · Kayıt — [Kayıpsız geometri ve paket ölçümleri](denetim/MOBIL.md)
 
 ## Vaka kabulü
 
@@ -93,17 +94,17 @@ A, B ve C sonraki gruplar için planlanan iş dağılımını da gösterir. Gör
 - [x] **M25 · Bitti** · A · [Obezite · yağ dokusu ve enerji dengesi](promptlar/endokrin/obesity.md) · [Geometri ve test raporu](denetim/M25.md) · Kayıt — [Canlı model](https://senseituna.github.io/YTU-HACKATHON-SYNAPSE/anatomi-onizleme/?v=fe7376a#atlas/organ/adipose/obesity)
 - [x] **M26 · Bitti** · A · [Primer hipotiroidi · Hashimoto örneği](promptlar/endokrin/hashimoto-hypothyroidism.md) · [Geometri ve test raporu](denetim/M26.md) · Kayıt — [Canlı model](https://senseituna.github.io/YTU-HACKATHON-SYNAPSE/anatomi-onizleme/?v=1d983d5#atlas/organ/thyroid/hashimoto-hypothyroidism)
 - [x] **M27 · Bitti** · C · [B12 eksikliğine bağlı megaloblastik anemi](promptlar/kan/b12-deficiency-anemia.md) · Terra (sindirim), Sol (kan hücreleri), Luna (asistan ve testler), entegrasyon (ilik, kayıt ve yayın) · [Denetim](denetim/M27.md) · Kayıt — [Canlı model](https://senseituna.github.io/YTU-HACKATHON-SYNAPSE/anatomi-onizleme/?v=c159a1a#atlas/organ/bone-marrow/b12-deficiency-anemia)
-- [ ] **M28 · Sırada** · A · [Alerjik rinit](promptlar/lenf-bagisiklik/allergic-rhinitis.md) · Üretim dosyası hazır, sahne oluşturulacak.
-- [ ] **M29 · Sırada** · C · [Sekonder üst ekstremite lenfödemi](promptlar/lenf-bagisiklik/secondary-lymphedema.md) · Üretim dosyası hazır, sahne oluşturulacak.
-- [ ] **M30 · Sırada** · B · [Periodontitis](promptlar/agiz-dis/periodontitis.md) · Üretim dosyası hazır, sahne oluşturulacak.
+- [x] **M28 · Bitti** · A · [Alerjik rinit](promptlar/lenf-bagisiklik/allergic-rhinitis.md) · Terra, Sol ve ana sohbet · [Denetim](denetim/M28-M35.md) · Kayıt — [Önizleme](https://senseituna.github.io/YTU-HACKATHON-SYNAPSE/anatomi-onizleme/?v=93f8ad6#atlas/organ/nose/allergic-rhinitis)
+- [x] **M29 · Bitti** · C · [Sekonder üst ekstremite lenfödemi](promptlar/lenf-bagisiklik/secondary-lymphedema.md) · Luna ve ana sohbet · [Denetim](denetim/M28-M35.md) · Kayıt — [Önizleme](https://senseituna.github.io/YTU-HACKATHON-SYNAPSE/anatomi-onizleme/?v=93f8ad6#atlas/organ/lymphatics/secondary-lymphedema)
+- [x] **M30 · Bitti** · B · [Periodontitis](promptlar/agiz-dis/periodontitis.md) · Vitruvian 02 · [Denetim](denetim/M28-M35.md) · Kayıt — [Önizleme](https://senseituna.github.io/YTU-HACKATHON-SYNAPSE/anatomi-onizleme/?v=93f8ad6#atlas/organ/teeth/periodontitis)
 
 ### 6. grup · Üreme ve görme
 
-- [ ] **M31 · Sırada** · C · [Primer dismenore](promptlar/kadin-ureme/primary-dysmenorrhea.md) · Üretim dosyası hazır, sahne oluşturulacak.
-- [ ] **M32 · Sırada** · C · [Endometriozis](promptlar/kadin-ureme/endometriosis.md) · Üretim dosyası hazır, sahne oluşturulacak.
-- [ ] **M33 · Sırada** · C · [Polikistik over sendromu](promptlar/kadin-ureme/polycystic-ovary-syndrome.md) · Üretim dosyası hazır, sahne oluşturulacak.
-- [ ] **M34 · Sırada** · C · [Benign prostat hiperplazisi](promptlar/erkek-ureme/benign-prostatic-hyperplasia.md) · Üretim dosyası hazır, sahne oluşturulacak.
-- [ ] **M35 · Sırada** · C · [Varikosel](promptlar/erkek-ureme/varicocele.md) · Üretim dosyası hazır, sahne oluşturulacak.
+- [x] **M31 · Bitti** · C · [Primer dismenore](promptlar/kadin-ureme/primary-dysmenorrhea.md) · Vitruvian 06 · [Denetim](denetim/M28-M35.md) · Kayıt — [Önizleme](https://senseituna.github.io/YTU-HACKATHON-SYNAPSE/anatomi-onizleme/?v=93f8ad6#atlas/organ/uterus/primary-dysmenorrhea)
+- [x] **M32 · Bitti** · C · [Endometriozis](promptlar/kadin-ureme/endometriosis.md) · Vitruvian 04 · [Denetim](denetim/M28-M35.md) · Kayıt — [Önizleme](https://senseituna.github.io/YTU-HACKATHON-SYNAPSE/anatomi-onizleme/?v=93f8ad6#atlas/organ/uterus/endometriosis)
+- [x] **M33 · Bitti** · C · [Polikistik over sendromu](promptlar/kadin-ureme/polycystic-ovary-syndrome.md) · Vitruvian 03 · [Denetim](denetim/M28-M35.md) · Kayıt — [Önizleme](https://senseituna.github.io/YTU-HACKATHON-SYNAPSE/anatomi-onizleme/?v=93f8ad6#atlas/organ/ovaries/polycystic-ovary-syndrome)
+- [x] **M34 · Bitti** · C · [Benign prostat hiperplazisi](promptlar/erkek-ureme/benign-prostatic-hyperplasia.md) · Vitruvian 05 · [Denetim](denetim/M28-M35.md) · Kayıt — [Önizleme](https://senseituna.github.io/YTU-HACKATHON-SYNAPSE/anatomi-onizleme/?v=93f8ad6#atlas/organ/prostate/benign-prostatic-hyperplasia)
+- [x] **M35 · Bitti** · C · [Varikosel](promptlar/erkek-ureme/varicocele.md) · Vitruvian 01 · [Denetim](denetim/M28-M35.md) · Kayıt — [Önizleme](https://senseituna.github.io/YTU-HACKATHON-SYNAPSE/anatomi-onizleme/?v=93f8ad6#atlas/organ/testes/varicocele)
 - [ ] **M36 · Sırada** · A · [Yaşa bağlı katarakt](promptlar/goz/age-related-cataract.md) · Üretim dosyası hazır, sahne oluşturulacak.
 
 ### 7. grup · Denge, yenidoğan ve ruh sağlığı

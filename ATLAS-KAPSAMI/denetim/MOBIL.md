@@ -8,9 +8,9 @@ Node.js 24 ile proje kökünde `npm ci` çalıştır. Testlerde Chrome veya Play
 
 | Komut | Hedef | Boyut | İçerik |
 |---|---|---:|---|
-| `npm run build:site` | `dist/` | 123,9 MB | Türkçe ve İngilizce arayüzler aynı geometri, görsel, video ve yazı tipi dosyalarını paylaşır. |
-| `npm run build:portable` | `dist-app/` | 27,8 MB | Her iki vücudun genel görünümü, bölge çalışmaları, sınamalar ve etkileşimli vaka modelleri yereldir. Ayrıntılı sistemler ve sessiz kayıtlar gerektiğinde indirilir. |
-| `npm run build:portable:offline` | `dist-app/` | 108,0 MB | Tüm 3B katmanlar ve sessiz kayıtlar pakettedir. |
+| `npm run build:site` | `dist/` | 130,9 MB | Türkçe ve İngilizce arayüzler aynı geometri, görsel, video ve yazı tipi dosyalarını paylaşır. |
+| `npm run build:portable` | `dist-app/` | 27,1 MB | Her iki vücudun genel görünümü, bölge çalışmaları, sınamalar ve etkileşimli vaka modelleri yereldir. Ayrıntılı sistemler ve sessiz kayıtlar gerektiğinde indirilir. |
+| `npm run build:portable:offline` | `dist-app/` | 109,45 MB | Tüm 3B katmanlar ve sessiz kayıtlar pakettedir. |
 
 Taşınabilir derlemeler aynı klasöre yazılır. Son çalıştırılan komut hangi sürümün orada kalacağını belirler. Her derlemeden sonra `npm run test:portable` çalıştır. Kontrol, hafif pakette 32 MB, tam pakette 110 MB sınırı aşılırsa veya hafif pakete bir video kopyalanırsa durur. Yeni içerik eklerken boyut artışını incele.
 
@@ -25,6 +25,16 @@ Taşınabilir derlemeler aynı klasöre yazılır. Son çalıştırılan komut h
 [Dördüncü grupta](DORDUNCU-GRUP.md) altı sahne eklendi. İki taşınabilir sürümde de vücut katalogları `catalog.bin` içinde gzip ile saklanıyor. Web, `index.json` kullanmaya devam ediyor. İki katalog toplam 1.119.274 bayt küçüldü. `npm run test:portable` açılan veriyi kaynakla karşılaştırıyor ve ön yükleme yolunu denetliyor.
 
 [M25 modelinde](M25.md) etkileşimli iki örnek ortak hücre geometrisini kullanır. 1.338.773 baytlık kayıt hafif pakete dahil edilmez. O sürümün çevrimdışı paketi 109.672.959 bayttı.
+
+### Sekiz yeni sahneyle paket boyutu
+
+[M28–M35](M28-M35.md) kayıtları birlikte 6.400.010 bayt. Web dizini 130.893.405 bayt, hafif paket 27.077.722 bayt, tam paket 109.449.646 bayt. Tam paketin 110.000.000 bayt sınırına 550.354 bayt kaldı. Bir sonraki grubu eklemeden önce özellikle video boyutunu yeniden ölç.
+
+[Geometri paketleyici](../../scripts/mesh-streams.mjs) üçgen indislerini meshoptimizer ile kodlayıp her üçgen için iki bit ayırarak ilk köşenin konumunu saklıyor. Bu düzen daha küçük olduğunda seçiliyor. 87 yerel geometri dosyasının 83’ünde kullanıldı. Kodlama değişikliği aynı varlıklarda tam pakette 5.531.348, hafif pakette 1.291.017 bayt kazandırdı. Her iki çözücüde de açılan baytlar kaynakla karşılaştırıldı. Paket dağıtımında meshoptimizer MIT bildirimi bulunur.
+
+Maliyet, en büyük kas katmanında daha uzun çözme süresi. Yerel ölçümde açma süresi önceki 70 ms’den WebAssembly ile 117 ms’ye, JavaScript yedeğinde 272 ms’ye çıktı. Bu süreler dosya açma ve geometri çözmeyi kapsıyor. Telefonun ilk ekran açılışını ölçmek için ayrıca fiziksel cihaz deneyi gerekiyor.
+
+Her iki paketin dokunma, dil ve veri yükleme kontrolleri geçti. Tam pakette dış bağlantılar engellendiğinde 390 × 844 görünümünde sekiz yeni vaka ve yedi eski örnek iki dilde açıldı. Yeni modellerin son evre seçimi de sınandı.
 
 ### M27 ile paket boyutu
 

@@ -1,14 +1,14 @@
 # Vitruvian · Çalışmaya dönüş notu
 
-Güncel çalışma sırası ve açık işler [görev panosunda](GOREVLER.md). `npm run gorev` durumları listeler. [İlk altı vaka](denetim/ILK-ALTI.md), [M07–M12](denetim/IKINCI-GRUP.md), [M13–M18](denetim/UCUNCU-GRUP.md) ve [M19–M24](denetim/DORDUNCU-GRUP.md) önizlemeye eklendi. [M25 obezite](denetim/M25.md) ile beşinci grup başladı. [P12 paketleme](denetim/MOBIL.md) ve [M26 Hashimoto](denetim/M26.md) tamamlandı. [M27 B12 eksikliği](denetim/M27.md) tamamlandı. Sırada M28 alerjik rinit var. Çevrimdışı paketin 110 MB sınırına ulaşmasına yaklaşık 2 MB kaldı. Aşağıdaki kayıt ilk planlama dönemini anlatır.
+Güncel çalışma sırası ve açık işler [görev panosunda](GOREVLER.md). `npm run gorev` durumları listeler. [İlk altı vaka](denetim/ILK-ALTI.md), [M07–M12](denetim/IKINCI-GRUP.md), [M13–M18](denetim/UCUNCU-GRUP.md) ve [M19–M24](denetim/DORDUNCU-GRUP.md) önizlemeye eklendi. [M25 obezite](denetim/M25.md) ile beşinci grup başladı. [P12 paketleme](denetim/MOBIL.md) ve [M26 Hashimoto](denetim/M26.md) tamamlandı. [M27 B12 eksikliği](denetim/M27.md) tamamlandı. [M28–M35](denetim/M28-M35.md) ile önizlemede 70 model var. Sırada M36 yaşa bağlı katarakt ve toplam 11 sahne kaldı. Tam çevrimdışı paket için [boyut ölçümlerini](denetim/MOBIL.md) incele. 110 MB sınırına 550.354 bayt kaldı. Aşağıdaki kayıt ilk planlama dönemini anlatır.
 
 **9 Aralık 2026.** Atlas genişletme planı ve üretim promptları hazır. Önceki oturumda kaydedilen 43 taslak kontrol edildi. Yaygınlık ve anatomik kapsam gözden geçirilirken primer hiperkolesterolemi, soğuk algınlığı ve primer dismenore eklendi. Toplam 46 vakanın her biri için yeni bir model sohbetine verilebilecek ayrı dosya var.
 
 ## Nereden devam edilir?
 
-1. [Üretim listesinden](URETIM-SIRASI.txt) bir sonraki adı kopyala. İlk vaka [tip 2 diabetes mellitus](promptlar/endokrin/type-2-diabetes.md).
-2. Projeye erişen ayrı bir sohbette [ortak promptun](README.md#ortak-prompt) ilk satırına bu adı koy. Model dosyasında tanımlanan karşılaştırmayı, mobil oynatmayı, son olayı ve sessiz kaydı kontrol et.
-3. 46 vakanın Türkçe ve İngilizce klinik bilgileri, sistemleri ve organ hedefleri `codex/atlas-kapsami` dalında kayıtlı. Teslim edilen paketin girişini aynı kimlikle birleştirip derle. Organ bağlantısından paketi açarak odağı ve animasyonu kontrol et, ardından [model envanterini](MEVCUT-ATLAS.md) güncelle.
+1. `codex/anatomi-kutuphanesi` dalındaki [görev panosundan](GOREVLER.md) devam et. İlk açık model [yaşa bağlı katarakt](promptlar/goz/age-related-cataract.md).
+2. **Vitruvian 01–06** adlı mevcut altı Codex sohbetini birlikte kullan. Her birine ayrı bir vaka, kendi model klasörü, [ortak prompt](README.md#ortak-prompt) ve güncel ortak oynatıcıyı ver. Her sohbette iki dil, anatomik bağlantılar, mobil yerleşim, son kare ve geri sarma kontrolü yapılır. Sorunları aynı sohbete geri ilet.
+3. Yalnızca ilgili vaka klasörlerini birleştir. Teslim notlarını ve görselleri incele, sessiz kaydı son koddan üret. Atlası ve asistanı merkezden bağla. İki dilde web ve taşınabilir sürümleri sınayıp [model envanterini](MEVCUT-ATLAS.md) güncelle. Önizlemeyi `anatomi-onizleme/` altında tut.
 
 ## Kaydedilen kapsam
 
