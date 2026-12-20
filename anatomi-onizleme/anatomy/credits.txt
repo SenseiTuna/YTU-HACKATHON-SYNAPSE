@@ -4,9 +4,9 @@ https://github.com/slorksmo/Human-Atlas/tree/5bb5713aab18d7fe9380c3339eb09f17349
 Changes by Vitruvian: regrouped selected structures by system, repacked and quantized geometry, added lighting, materials, Turkish labels and atlas navigation.
 Coordinates are for reference visualization. The two source bodies differ in coverage and are not patient scans.
 Vitruvian mirrors the female brain layer on X so its labelled hemispheres follow the body convention. The study bundles reuse selected meshes with illustrative tissue shading.
-Vitruvian adds five optional turquoise direction guides and one short reconstructed left optic nerve segment marked by a turquoise band. These overlays are separate from the original geometry and are hidden during quizzes. Simplified previews are temporary.
+Vitruvian adds five optional turquoise direction guides and one short reconstructed left optic nerve segment marked by a turquoise band. These overlays are separate from the original geometry and are hidden during quizzes. Study previews are temporary.
 The paired heart scenes reuse the BodyParts3D male heart. Leaflet motion, narrowing, incomplete closure and colour changes around an example coronary blockage are illustrations by Vitruvian. These scenes do not measure haemodynamics or tissue injury. The transparent cornea and iris pattern are illustrative rendering choices.
-For the initial overview only, preview.bin uses a temporary lower-detail subset simplified with meshoptimizer. It is replaced by the full layer data.
+The two general views combine preview.bin and overview meshes reduced with meshoptimizer. Individual systems and the full-detail control load the original packed layers. Loading stills are renders of the same reference models.
 Supplementary bones and leg muscles in the female view are separate layers from other reference bodies.
 Original credits and adaptation notes follow. The upstream Arabic interface is not included here.
 
