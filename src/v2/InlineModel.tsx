@@ -191,6 +191,34 @@ function ModelFrame({ src, title, organModel, frameRef }: { src: string; title: 
     }} />;
 }
 
+function Recording({ clip, title, guided, onError }: {
+  clip: string; title: string; guided: boolean; onError: () => void;
+}) {
+  const autoplay = guided && !matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const [waiting, setWaiting] = useState(autoplay);
+  const [coverage, setCoverage] = useState(0);
+  function updateCoverage(video: HTMLVideoElement) {
+    if (!Number.isFinite(video.duration) || !video.duration) return;
+    // A seek can leave gaps. Show the buffered share of the timeline, not bytes.
+    let seconds = 0;
+    const ranges = video.buffered;
+    for (let i = 0; i < ranges.length; i++) seconds += ranges.end(i) - ranges.start(i);
+    setCoverage(Math.min(100, Math.floor(100 * seconds / video.duration)));
+  }
+  return <div className="case-recording">
+    <video className="case-model-video" aria-label={title + (english ? ' recording' : ' sessiz kaydı')}
+      controls playsInline muted preload={autoplay ? 'auto' : 'metadata'} autoPlay={autoplay} src={clip}
+      onWaiting={e => { if (!e.currentTarget.paused) setWaiting(true); }}
+      onProgress={e => updateCoverage(e.currentTarget)}
+      onPlaying={() => setWaiting(false)} onPause={() => setWaiting(false)}
+      onEnded={() => setWaiting(false)} onError={onError} />
+    {waiting && <div className="case-buffer">
+      <span role="status">{english ? 'Buffering video…' : 'Video yükleniyor…'}</span>
+      {coverage > 0 && <span>{english ? coverage + '% ready' : '%' + coverage + ' hazır'}</span>}
+    </div>}
+  </div>;
+}
+
 export function InlineModel({ id, page, title, embolismView = false, organModel = false, guidance, frameRef }: {
   id: string; page: string; title: string; embolismView?: boolean; organModel?: boolean; guidance?: SceneLink; frameRef?: Ref<HTMLIFrameElement>;
 }) {
@@ -232,7 +260,7 @@ export function InlineModel({ id, page, title, embolismView = false, organModel 
       <HeartComparison kind={id} inline/>
     </Suspense> : anatomy && reference ? <Suspense fallback={<p role="status">{english?'Loading region…':'Bölge yükleniyor…'}</p>}>
       <CaseReferenceView reference={reference}/>
-    </Suspense> : video && recording
+    </Suspense> : video && clip
       ? <>{variant && <div className="phase-switch" role="group" aria-label="Kayıt seçimi">
           <button aria-pressed={!alternate} onClick={() => setAlternate(false)}>{variant[0]}</button>
           <button aria-pressed={alternate} onClick={() => setAlternate(true)}>{variant[1]}</button>
@@ -241,9 +269,8 @@ export function InlineModel({ id, page, title, embolismView = false, organModel 
           <p>{english?'The recording could not be loaded. Check your connection and try again.':'Kayıt yüklenemedi. İnternet bağlantını kontrol edip yeniden dene.'}</p>
           <button className="motion-button" onClick={()=>{setFailedClip('');setRetry(v=>v+1);}}>
             {english?'Try again':'Yeniden dene'}</button>
-        </div> : <video key={retry} className="case-model-video" aria-label={title + ' sessiz kaydı'} controls playsInline muted preload="metadata"
-          autoPlay={Boolean(guidance) && !matchMedia('(prefers-reduced-motion: reduce)').matches}
-          src={clip} onError={()=>setFailedClip(clip ?? '')} />}</>
+        </div> : <Recording key={clip + ':' + retry} clip={clip} title={title}
+          guided={Boolean(guidance)} onError={()=>setFailedClip(clip)} />}</>
       : <ModelFrame src={page + '?' + params} title={title} organModel={organModel} frameRef={frameRef} />}
   </>;
 }

@@ -171,3 +171,29 @@ test('the mammary duct comparison keeps tissue visible when paused between slide
   }, isMobile);
   expect(leastCoverage).toBeGreaterThan(.01);
 });
+
+test('panic-disorder shows buffering only while a guided recording is waiting', async ({ page, isMobile }) => {
+  await page.addInitScript(() => Object.defineProperty(window, 'WebGL2RenderingContext', { value: undefined }));
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
+  let release!: () => void;
+  const held = new Promise<void>(resolve => { release = resolve; });
+  await page.route('**/*.webm', async route => {
+    await held;
+    await route.continue();
+  });
+  const status = page.locator('.case-buffer');
+  try {
+    await page.goto((isMobile ? './en/' : './') + '#atlas/organ/brain/panic-disorder?scene=panic-disorder',
+      { waitUntil: 'domcontentloaded' });
+    await expect(status).toContainText(isMobile ? 'Buffering video' : 'Video yükleniyor');
+    await expect(status).toBeVisible();
+  } finally {
+    release();
+  }
+  const video = page.locator('video.case-model-video');
+  await expect.poll(() => video.evaluate((node: HTMLVideoElement) => node.currentTime),
+    { timeout: 20_000 }).toBeGreaterThan(0);
+  await expect(status).toHaveCount(0);
+  await video.evaluate((node: HTMLVideoElement) => node.pause());
+  await expect(status).toHaveCount(0);
+});

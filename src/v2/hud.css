@@ -389,6 +389,22 @@ h1 { font-size: clamp(1.8rem, 3.1vw, 2.72rem); font-weight: 600; letter-spacing:
 .organ-reading .motion-button { margin-bottom: 10px; }
 .case-model-frame { display: block; width: 100%; height: 520px; border: 0; background: var(--background); }
 .case-picker { display: none; }
+.case-recording { position: relative; }
+.case-buffer {
+  position: absolute;
+  inset: 8px 8px auto;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 4px 10px;
+  padding: 6px 10px;
+  font-size: .82rem;
+  font-variant-numeric: tabular-nums;
+  color: var(--text);
+  background: var(--background);
+  border: 1px solid var(--line);
+  pointer-events: none;
+}
 .case-model-video { display: block; width: 100%; max-height: 70svh; background: var(--background); }
 .organ-controls { display: grid; grid-template-columns: minmax(0, .8fr) minmax(0, 1.2fr); gap: 12px; padding: 10px 12px; border-bottom: 1px solid var(--line); }
 .organ-controls label, .circulation-picker { display: grid; gap: 5px; font-size: .75rem; color: var(--muted); }
