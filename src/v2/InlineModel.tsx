@@ -34,10 +34,22 @@ import cariesClip from '../../models/dental-caries/media/silent.mp4?url';
 import ironClip from '../../deliverables/iron-deficiency-anemia/sessiz.webm?url';
 import myopiaClip from '../../artifacts/axial-myopia/preview.webm?url';
 import ldlClip from '../../deliverables/primary-hypercholesterolemia/sessiz.webm?url';
+import orthostaticClip from '../../artifacts/orthostatic-hypotension/blind-comparison.webm?url';
+import bicuspidClip from '../../models/bicuspid-aortic-valve/media/silent.mp4?url';
+import coldClip from '../../teslim/common-cold/sessiz.webm?url';
+import apneaClip from '../../deliverables/obstructive-sleep-apnea/silent.webm?url';
+import bronchitisClip from '../../deliverables/acute-bronchitis/silent.webm?url';
+import transitClip from '../../teslim/slow-transit-constipation/sessiz.webm?url';
 
 declare const __MODEL_PAGES__: Partial<Record<string, string>>;
 
 const recordings: Partial<Record<string, string>> = {
+  'orthostatic-hypotension': orthostaticClip,
+  'bicuspid-aortic-valve': bicuspidClip,
+  'common-cold': coldClip,
+  'obstructive-sleep-apnea': apneaClip,
+  'acute-bronchitis': bronchitisClip,
+  'slow-transit-constipation': transitClip,
   'type-2-diabetes': diabetesClip, 'knee-osteoarthritis': kneeClip, 'dental-caries': cariesClip,
   'iron-deficiency-anemia': ironClip, 'axial-myopia': myopiaClip, 'primary-hypercholesterolemia': ldlClip,
   mitral: mitralClip, aortic: aorticClip, coronary: coronaryClip, infarction: infarctionClip,
@@ -80,6 +92,7 @@ function hasWebGL2() {
 const openingViews: Partial<Record<string, string>> = {
   arrhythmia: '&view=both', hypertension: '&view=section', congenital: '&view=septum',
   infarction: '&frame=0.603',
+  'orthostatic-hypotension': '&mode=pair',
 };
 
 function ModelFrame({ src, title, organModel, frameRef }: { src: string; title: string; organModel: boolean; frameRef?: Ref<HTMLIFrameElement> }) {

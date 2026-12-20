@@ -132,9 +132,11 @@ function draw() {
   const visibleFrom = [0, .20, .20, .30, .34, .90];
   marker.hidden = !labels || focus === 0 && phase >= .25 || phase < visibleFrom[focus] || !anchor || !Number.isFinite(anchor.x) || !Number.isFinite(anchor.y) || anchor.x < .03 || anchor.x > .97 || anchor.y < .08 || anchor.y > .98;
   if (!marker.hidden) {
-    marker.classList.toggle('reverse', anchor.x > .5);
-    marker.style.left = anchor.x * 100 + '%';
-    marker.style.top = anchor.y * 100 + '%';
+    const below = phase < .9 && anchor.y < .85;
+    marker.classList.toggle('below', below);
+    marker.classList.toggle('reverse', !below || anchor.x > .5);
+    marker.style.setProperty('--x', anchor.x * 100 + '%');
+    marker.style.setProperty('--y', anchor.y * 100 + '%');
     marker.firstElementChild.textContent = ([3, 4].includes(focus) ? t.symbol + ' · ' : '') + t.structures[focus];
   }
   $('key').textContent = t.key;

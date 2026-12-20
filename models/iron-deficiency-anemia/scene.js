@@ -157,7 +157,8 @@ export function createScene(canvas) {
     renderer.render(scene,camera);
     const p=anchors[THREE.MathUtils.clamp(Math.round(structure),0,4)].clone();
     if(structure===0 && approach<.5) p.set(.97*(1+approach*1.4)-.97*approach*1.4,2.16*(1+approach*1.4)-2.16*approach*1.4,.65);
-    if(structure===4 && phase<.8) p.set(1.7,1.54,.5);
+    if(structure===3 && hbCount) p.copy(hbDots[0].position);
+    if(structure===4) p.copy((healthy ? groups[1].representativeNormal : groups[1].representativeLow).position);
     p.applyMatrix4(root.matrixWorld);
     p.project(camera);
     return {x:THREE.MathUtils.clamp((p.x+1)/2,0,1),y:THREE.MathUtils.clamp((1-p.y)/2,0,1)};

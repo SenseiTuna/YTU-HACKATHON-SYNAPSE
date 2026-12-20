@@ -364,10 +364,15 @@ export function createScene(canvas) {
     scene.updateMatrixWorld(true);
     renderer.render(scene, camera);
     let anchor;
-    if (structure === 0 && phase < .25) anchor = macro.localToWorld(new THREE.Vector3(-.85, .08, .93));else if (structure === 5 && phase >= .90) anchor = inset.localToWorld(new THREE.Vector3(.3, -.39, .2));else if (phase >= .22) {
-      const p = panels[1].group;
-      const pts = [[0, -.75, .2], [0, 1.45, 0], [.4, -.9, .3], [.98, .43, .4], [-1.62, -.05, .4]];
-      anchor = p.localToWorld(new THREE.Vector3(...pts[THREE.MathUtils.clamp(structure, 0, 4)]));
+    if (structure === 0 && macro.visible) {
+      anchor = macro.localToWorld(new THREE.Vector3(-.85, .08, .93));
+    } else if (structure === 5 && inset.visible) {
+      anchor = inset.localToWorld(new THREE.Vector3(1.28, -.41, .1));
+    } else if (micro.visible && structure >= 1 && structure <= 4) {
+      const panel = panels[1];
+      if (structure === 3) anchor = panel.particles[5].getWorldPosition(new THREE.Vector3());
+      else if (structure === 4) anchor = panel.receptors[0].localToWorld(new THREE.Vector3(0, .05, 0));
+      else anchor = panel.group.localToWorld(structure === 1 ? new THREE.Vector3(0, 1.2, 0) : new THREE.Vector3(.4, -.9, .3));
     } else return null;
     anchor.project(camera);
     if (anchor.x < -1 || anchor.x > 1 || anchor.y < -1 || anchor.y > 1) return null;

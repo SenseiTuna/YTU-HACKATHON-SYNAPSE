@@ -1,4 +1,10 @@
 export const modelFocus: Readonly<Record<string, { label: string; params?: Readonly<Record<string, string>> }>> = {
+  'orthostatic-hypotension': { label: 'Ayağa kalkarken kalbe venöz dönüş ve beyin kan akımı' },
+  'bicuspid-aortic-valve': { label: 'Aort kapağında iki ve üç yaprakçığın hareketi' },
+  'common-cold': { label: 'Burun boşluğu ve nazofarenks mukozası' },
+  'obstructive-sleep-apnea': { label: 'Yutak açıklığı ve diyaframın solunum çabası' },
+  'acute-bronchitis': { label: 'Segment bronşunda mukoza ve mukosiliyer taşınma' },
+  'slow-transit-constipation': { label: 'Kolonda içeriğin ilerleyişi' },
   'type-2-diabetes': { label: 'Pankreas adacıkları ve kas lifinde glikoz alımı' },
   'knee-osteoarthritis': { label: 'Dizin iç bölmesinde eklem aralığı' },
   'dental-caries': { label: 'Azı dişinde mineral kaybı ve kavite oluşumu' },

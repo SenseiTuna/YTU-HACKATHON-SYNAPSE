@@ -1,4 +1,5 @@
 import type { Part } from './catalog.ts';
+import { expandLayer } from './layerSlices.ts';
 
 export const previewLayers = ['skeletal','borrowed','cardiac','respiratory'];
 
@@ -74,7 +75,11 @@ export async function decodeBundle(response:Response, signal:AbortSignal, receiv
 }
 
 export async function loadLayer(url: string, parts: Part[], signal: AbortSignal) {
-  return unpack(parts, await fetchBundle(url,signal));
+  const bytes=await fetchBundle(url,signal);
+  const size=parts.reduce((n,part)=>n+layerSize(part),0);
+  if(bytes.byteLength===size)return unpack(parts,bytes);
+  return unpack(parts,await expandLayer(bytes,size,id=>
+    fetchBundle(new URL('../study/'+id+'.bin',url).href,signal)));
 }
 
 // Pack the metadata and the original, ordered system slices in one compressed file.

@@ -1,10 +1,10 @@
 # Vitruvian
 
-[Görevler ve sorumlular](ATLAS-KAPSAMI/GOREVLER.md) · [Model kaynakları ve ticari kullanım](ATLAS-KAPSAMI/LISANSLAR.md) · [İlk altı modelin kabul raporu](ATLAS-KAPSAMI/denetim/ILK-ALTI.md)
+[Görevler ve sorumlular](ATLAS-KAPSAMI/GOREVLER.md) · [Model kaynakları ve ticari kullanım](ATLAS-KAPSAMI/LISANSLAR.md) · [İlk altı modelin kabul raporu](ATLAS-KAPSAMI/denetim/ILK-ALTI.md) · [İkinci grubun altı modeli](ATLAS-KAPSAMI/denetim/IKINCI-GRUP.md)
 
 [Vitruvian’ı aç](https://senseituna.github.io/YTU-HACKATHON-SYNAPSE/v2/) · [Canlı atlas](https://senseituna.github.io/YTU-HACKATHON-SYNAPSE/v2/#atlas) · [Telemetri](https://senseituna.github.io/YTU-HACKATHON-SYNAPSE/v2/#telemetri) · [English](README.en.md)
 
-Vitruvian, Synapse ekibinin YTU Startup House & Meta Student Hackathon için geliştirdiği etkileşimli anatomi ve hastalık atlasıdır. Bu geliştirme dalında 16 anatomik sistem ve dört klinik alan üzerinden 40 organ, doku veya bölge ve 81 klinik vaka incelenebilir. 41 vakanın animasyonlu modeli vardır. Diğer 40 vakanın klinik açıklamaları ilgili organla birlikte açılır. Atlas, ölçüm görselleştirmesi ve Meta Llama destekli sağlık asistanı Türkçe ve İngilizce kullanılabilir. [Yeni modellerin üretim sırası](ATLAS-KAPSAMI/URETIM-SIRASI.txt)
+Vitruvian, Synapse ekibinin YTU Startup House & Meta Student Hackathon için geliştirdiği etkileşimli anatomi ve hastalık atlasıdır. Bu geliştirme dalında 16 anatomik sistem ve dört klinik alan üzerinden 40 organ, doku veya bölge ve 81 klinik vaka incelenebilir. 47 vakanın animasyonlu modeli vardır. Diğer 34 vakanın klinik açıklamaları ilgili organla birlikte açılır. Atlas, ölçüm görselleştirmesi ve Meta Llama destekli sağlık asistanı Türkçe ve İngilizce kullanılabilir. [Yeni modellerin üretim sırası](ATLAS-KAPSAMI/URETIM-SIRASI.txt)
 
 ## Hastalık Atlası’nda anatomiyi karşılaştır
 
@@ -12,7 +12,7 @@ Vitruvian, Synapse ekibinin YTU Startup House & Meta Student Hackathon için gel
 
 **Aort darlığı** örneğinde en geniş sistolik açıklığı karşılaştır. **Odağı bul** ile daralmış kapaktaki bir kalsiyum birikimine dokun. **Akım** ve **Atımı oynat** ile sol karıncıktan çıkan kanın yolunu izle. 3B model ile sağdaki şema aynı evreyi izler. İkisinden de duraklatabilir veya evreyi değiştirebilirsin.
 
-[44 vakayı](src/systems/caseReferences.ts) ilgili normal anatomiye bağladık. [Pnömonide](https://senseituna.github.io/YTU-HACKATHON-SYNAPSE/anatomi-onizleme/#atlas/organ/lungs/pneumonia) sağ alt lobu, [böbrek taşında](https://senseituna.github.io/YTU-HACKATHON-SYNAPSE/anatomi-onizleme/#atlas/organ/kidneys/kidney-stone) böbrek havuzcuğunu incele. **Normal anatomi** görünümünde üstteki dokuları kaldırabilir ve kesit alabilirsin. Animasyonlu bir vakada **Hastalık modeli** ile canlandırmaya dönebilirsin.
+[47 vakayı](src/systems/caseReferences.ts) ilgili normal anatomiye bağladık. [Pnömonide](https://senseituna.github.io/YTU-HACKATHON-SYNAPSE/anatomi-onizleme/#atlas/organ/lungs/pneumonia) sağ alt lobu, [böbrek taşında](https://senseituna.github.io/YTU-HACKATHON-SYNAPSE/anatomi-onizleme/#atlas/organ/kidneys/kidney-stone) böbrek havuzcuğunu incele. **Normal anatomi** görünümünde üstteki dokuları kaldırabilir ve kesit alabilirsin. Animasyonlu bir vakada **Hastalık modeli** ile canlandırmaya dönebilirsin.
 
 **3B karşılaştır** ile [aort darlığını](https://senseituna.github.io/YTU-HACKATHON-SYNAPSE/anatomi-onizleme/#anatomi?compare=aortic), [mitral yetersizliğini](https://senseituna.github.io/YTU-HACKATHON-SYNAPSE/anatomi-onizleme/#anatomi?compare=mitral) veya [kalp krizini](https://senseituna.github.io/YTU-HACKATHON-SYNAPSE/anatomi-onizleme/#anatomi?compare=infarction) aynı kalbin iki görünümünde incele. İki taraf birlikte döner. Hareketi duraklatıp iki görünümde aynı evreye bakabilirsin.
 
@@ -36,7 +36,7 @@ Geometriler [kaynakları ve atıfları](public/anatomy/credits.txt) ile depoda b
 
 Genel görünüm iki küçük model dosyasıyla açılır. Tek sistem seçildiğinde o sistemin özgün geometrisi yüklenir. **Tam ayrıntı** düğmesi açık katmanların boyutunu gösterir. Anatomi pratiği tam çözünürlükte başlar.
 
-`npm run build:portable` gelecekteki iOS ve Android uygulamaları için `dist-app/` dizininde iki dilli, 31,5 MB’lık bir web paketi hazırlar. Ayrıntılı vücut katmanları ve sessiz kayıtlar istek üzerine indirilir. `npm run build:portable:offline` tüm modelleri ve kayıtları aynı dizinde paketler (109,3 MB). İstediğin sürümü derledikten sonra `npm run test:portable` ile sınayabilirsin. [Boyutlar, önbellek, ağ gereksinimleri ve cihaz testleri](ATLAS-KAPSAMI/denetim/MOBIL.md).
+`npm run build:portable` gelecekteki iOS ve Android uygulamaları için `dist-app/` dizininde iki dilli, 31,1 MB’lık bir web paketi hazırlar. Ayrıntılı vücut katmanları ve sessiz kayıtlar istek üzerine indirilir. `npm run build:portable:offline` tüm modelleri ve kayıtları aynı dizinde paketler (108,1 MB). İstediğin sürümü derledikten sonra `npm run test:portable` ile sınayabilirsin. [Boyutlar, önbellek, ağ gereksinimleri ve cihaz testleri](ATLAS-KAPSAMI/denetim/MOBIL.md).
 
 ### Anatomi pratiği
 

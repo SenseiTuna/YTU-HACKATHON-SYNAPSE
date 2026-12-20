@@ -50,7 +50,7 @@ export async function packageAssets({outDir,mode}){
   if(!['web','offline','hybrid'].includes(mode))throw Error('Unknown package mode');
   const hybrid=mode==='hybrid';
   const remote=hybrid?mediaBase(process.env.VITRUVIAN_MEDIA_BASE):'';
-  const images=new Set(), originals=new Map();
+  const images=new Set(), originals=new Map(), libraries=new Map();
   const previous=process.env.VITRUVIAN_REMOTE_ANATOMY;
   if(remote)process.env.VITRUVIAN_REMOTE_ANATOMY=new URL('anatomy/',remote).href;
   else delete process.env.VITRUVIAN_REMOTE_ANATOMY;
@@ -86,6 +86,14 @@ export async function packageAssets({outDir,mode}){
             order:'post',
             handler(_,bundle){
               for(const [file,item] of Object.entries(bundle)){
+                // Installed bundles serve these tiny re-exports locally. Share only
+                // identical, self-contained libraries, never translated entry pages.
+                if(mode!=='web' && item.type==='chunk' && !item.isEntry && !item.imports.length &&
+                  !item.dynamicImports.length && !item.exports.includes('default') &&
+                  /^assets\/(three\.module|fflate\.module)-[\w-]+\.js$/.test(file)){
+                  if(!english)libraries.set(file,sha(item.code));
+                  else if(libraries.get(file)===sha(item.code))item.code='export * from "../../'+file+'";\n';
+                }
                 if(item.type!=='asset'||!shared.test(file))continue;
                 const digest=sha(item.source);
                 if(english){
@@ -106,6 +114,7 @@ export async function packageAssets({outDir,mode}){
     else process.env.VITRUVIAN_REMOTE_ANATOMY=previous;
   }
 
+  const compact=mode==='offline'?await (await import('./offline-layers.mjs')).offlineLayers():new Map();
   for(const item of await readdir('public',{recursive:true,withFileTypes:true})){
     if(!item.isFile())continue;
     const source=join(item.parentPath,item.name);
@@ -113,7 +122,8 @@ export async function packageAssets({outDir,mode}){
     if(!keepPublic(path,hybrid,images))continue;
     const dest=join(outDir,path);
     await mkdir(dirname(dest),{recursive:true});
-    await copyFile(source,dest);
+    if(compact.has(path))await writeFile(dest,compact.get(path));
+    else await copyFile(source,dest);
     // Root-level icon, licences and downloadable examples are small and use
     // the active page's base URL. No language-specific copies of data trees.
     if(!path.includes('/'))await copyFile(source,join(outDir,'en',path));

@@ -8,15 +8,17 @@ Node.js 24 ile proje kökünde `npm ci` çalıştır. Testlerde Chrome veya Play
 
 | Komut | Hedef | Boyut | İçerik |
 |---|---|---:|---|
-| `npm run build:site` | `dist/` | 109,3 MB | Türkçe ve İngilizce arayüzler aynı geometri, görsel, video ve yazı tipi dosyalarını paylaşır. |
-| `npm run build:portable` | `dist-app/` | 31,5 MB | Her iki vücudun genel görünümü, bölge çalışmaları, sınamalar ve etkileşimli vaka modelleri yereldir. Ayrıntılı sistemler ve sessiz kayıtlar gerektiğinde indirilir. |
-| `npm run build:portable:offline` | `dist-app/` | 109,3 MB | Tüm 3B katmanlar ve sessiz kayıtlar pakettedir. |
+| `npm run build:site` | `dist/` | 116,9 MB | Türkçe ve İngilizce arayüzler aynı geometri, görsel, video ve yazı tipi dosyalarını paylaşır. |
+| `npm run build:portable` | `dist-app/` | 31,1 MB | Her iki vücudun genel görünümü, bölge çalışmaları, sınamalar ve etkileşimli vaka modelleri yereldir. Ayrıntılı sistemler ve sessiz kayıtlar gerektiğinde indirilir. |
+| `npm run build:portable:offline` | `dist-app/` | 108,1 MB | Tüm 3B katmanlar ve sessiz kayıtlar pakettedir. |
 
 Taşınabilir derlemeler aynı klasöre yazılır. Son çalıştırılan komut hangi sürümün orada kalacağını belirler. Her derlemeden sonra `npm run test:portable` çalıştır. Kontrol, hafif pakette 32 MB, tam pakette 110 MB sınırı aşılırsa veya hafif pakete bir video kopyalanırsa durur. Yeni içerik eklerken boyut artışını incele.
 
 Önceki iki dilli web derlemesi 293,1 MB, tam yerel paket 180,8 MB idi. Önceki Pages önizlemesinde eski derleme dosyalarıyla birlikte 311,0 MB vardı. Boyutlar dizindeki dosyaların bayt toplamıdır (1 MB = 1.000.000 bayt). Web sayfası açıldığında yalnızca istenen içerik aktarılır. Telefonda uygulamanın kaplayacağı alanı ve çalışan uygulamanın bellek kullanımını ayrıca ölçmek gerekir.
 
-[Yeni altı vaka](ILK-ALTI.md) eklenince hafif paket 31,2 MB’tan 31,5 MB’a, tam çevrimdışı paket 105,2 MB’tan 109,3 MB’a çıktı. Altı sessiz kaydın toplamı 3,75 MB. Aşağıdaki süre ölçümleri 16c4518 sürümüne aittir.
+[İlk altı vaka](ILK-ALTI.md) eklenince hafif paket 31,2 MB’tan 31,5 MB’a, tam çevrimdışı paket 105,2 MB’tan 109,3 MB’a çıktı. Altı sessiz kaydın toplamı 3,75 MB. Aşağıdaki süre ölçümleri 16c4518 sürümüne aittir.
+
+[İkinci grupta](IKINCI-GRUP.md) altı kayıt 7,29 MB yer kaplıyor. Hafif pakette iki dilde aynı içeriğe sahip, bağımsız kitaplık dosyaları ortak kullanılıyor. Tam çevrimdışı pakette ayrıca 25 katman, yerel bölge dosyalarında bulunan yüzeyleri tekrar kullanıyor. Üretim betiği bu katmanların açılmış verisini kaynakla bayt bayt karşılaştırıyor. Kazanç 8.083.480 bayt. Tam paketi taşırken `dist-app/` dizinini bir bütün olarak kopyala. Bölge dosyalarının silinmesi bunlara bağlı gövde katmanlarının açılmasını engeller.
 
 ## Ayrıntı ve depolama
 

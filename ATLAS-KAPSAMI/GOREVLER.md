@@ -4,7 +4,7 @@
 
 ## Şu anda
 
-**İlk altı vaka teknik kabulü geçti.** [Kabul raporunu ve modelleri aç](denetim/ILK-ALTI.md). Sıradaki iş P08 ile paket boyutunu planlamak, ardından M07 ortostatik hipotansiyon modelini birleştirmek. M07–M24 için ayrı model dalları, M25–M46 için üretim dosyaları var. 46 vakanın klinik metinleri katalogda yer alıyor. Klinik değerlendirme ile ticari yayın için ayrı görevler var.
+**46 yeni vakadan 12’si teknik kabulü geçti.** [İlk altı modeli](denetim/ILK-ALTI.md) ve [ikinci grubu](denetim/IKINCI-GRUP.md) önizlemede açabilirsin. Sırada M13 akut apandisit var. M13–M24 için ayrı model dalları, M25–M46 için üretim dosyaları var. 46 vakanın klinik metinleri katalogda yer alıyor. Klinik değerlendirme ile ticari yayın için ayrı görevler var.
 
 ### Nasıl güncellenir?
 İşe başlarken `Sırada` durumunu `Çalışılıyor` yap. İncelemeye gönderdiğinde `Kontrolde` yaz. Sonuç olumsuzsa `Düzeltilecek` durumuna al ve sorunu aynı satıra ekle. Kabul şartları sağlandığında kutuyu `[x]` olarak işaretle, durumu `Bitti` yap ve kanıt bağlantısını ekle. Yeni sohbette ilk olarak açık kalan görevi oku.
@@ -13,10 +13,10 @@ Markdown satırını düzenleyebilir veya proje kökünden aşağıdaki komutlar
 
 ```sh
 npm run gorev
-npm run gorev -- M07 Çalışılıyor
-npm run gorev -- M07 Kontrolde
-npm run gorev -- M07 Düzeltilecek "Telefon ekranında son evrenin etiketi görünmüyor"
-npm run gorev -- M07 Bitti "Kabul raporunun bağlantısı"
+npm run gorev -- M13 Çalışılıyor
+npm run gorev -- M13 Kontrolde
+npm run gorev -- M13 Düzeltilecek "Telefon ekranında son evrenin etiketi görünmüyor"
+npm run gorev -- M13 Bitti "Kabul raporunun bağlantısı"
 ```
 
 | Atama | Sorumluluk |
@@ -38,8 +38,8 @@ A, B ve C sonraki gruplar için planlanan iş dağılımını da gösterir. Gör
 - [x] **P05 · Bitti** · Entegrasyon · İlk altı vaka için özgün sahne, sessiz kayıt, asistan odağı ve uygun normal anatomi bağlantısını ekle. · Kayıt — [Model ve kayıt bağlantıları](../src/v2/InlineModel.tsx)
 - [x] **P06 · Bitti** · Entegrasyon · İlk altı vakayı iki dilde telefonda ve masaüstünde test et. Önizlemede tekrar aç. · Kayıt — [Kabul raporu](denetim/ILK-ALTI.md)
 - [x] **P07 · Bitti** · Entegrasyon · Paketlerdeki kaynak ve izin metinlerini doğrula, [lisans incelemesini](LISANSLAR.md) tamamla. · Kayıt — [Dağıtılan metinler](../public/model-notices.txt)
-- [ ] **P08 · Sırada** · Entegrasyon · İkinci gruptan önce tam çevrimdışı paketin boyutunu kontrol et. 110 MB sınırına yaklaşınca eski model kayıtlarını ve tekrar eden kodu ölç. Gerekiyorsa indirilebilir sistem paketlerine ayır.
-- [ ] **P09 · Sırada** · Entegrasyon · M07–M24 model dallarının her birini aşağıdaki sırayla incele. Mevcut sahneleri ve lisansları doğrula, atlasla birleştir.
+- [x] **P08 · Bitti** · Entegrasyon · İkinci grubu eklerken tekrar eden geometri ve kodu azalt. Kayıt kalitesini ve 110 MB sınırını denetle. · Kayıt — [Paket ölçümleri](denetim/IKINCI-GRUP.md)
+- [ ] **P09 · Çalışılıyor** · Entegrasyon · M07–M24 model dallarındaki sahneleri ve lisansları doğrula, atlasla birleştir. M07–M12 tamamlandı. M13–M24 sırada.
 - [ ] **P10 · Sırada** · A, B, C · M25–M46 için önce [ortak anatomiyi](ANATOMI-URETIMI.md) kontrol et. Eksik parçaları ayrı oluştur, vaka değişikliklerini ayrı katmanda uygula.
 
 ## Vaka kabulü
@@ -59,14 +59,14 @@ A, B ve C sonraki gruplar için planlanan iş dağılımını da gösterir. Gör
 - [x] **M05 · Bitti** · A · [Miyopi · aksiyel örnek](promptlar/goz/axial-myopia.md) · Model dalı `codex/model-axial-myopia` · `33b52d3` · Kayıt — [Canlı model](https://senseituna.github.io/YTU-HACKATHON-SYNAPSE/anatomi-onizleme/?v=600a99c#atlas/organ/eyes/axial-myopia)
 - [x] **M06 · Bitti** · C · [Primer hiperkolesterolemi · LDL temizlenmesi](promptlar/dolasim/primary-hypercholesterolemia.md) · Model dalı `codex/model-primary-hypercholesterolemia` · `6f638ad` · Kayıt — [Canlı model](https://senseituna.github.io/YTU-HACKATHON-SYNAPSE/anatomi-onizleme/?v=600a99c#atlas/organ/liver/primary-hypercholesterolemia)
 
-### 2. grup · Dolaşım ve solunum
+### 2. grup · Dolaşım, solunum ve sindirim
 
-- [ ] **M07 · Sırada** · C · [Ortostatik hipotansiyon](promptlar/dolasim/orthostatic-hypotension.md) · Model dalı `codex/model-orthostatic-hypotension` · `650c8d0`
-- [ ] **M08 · Sırada** · C · [Biküspit aort kapağı](promptlar/dolasim/bicuspid-aortic-valve.md) · Model dalı `codex/model-bicuspid-aortic-valve` · `698ff99`
-- [ ] **M09 · Sırada** · A · [Soğuk algınlığı · akut nazofarenjit](promptlar/solunum/common-cold.md) · Model dalı `codex/model-common-cold` · `cad64c8`
-- [ ] **M10 · Sırada** · A · [Obstrüktif uyku apnesi](promptlar/solunum/obstructive-sleep-apnea.md) · Model dalı `codex/model-obstructive-sleep-apnea` · `5f31d44`
-- [ ] **M11 · Sırada** · A · [Akut bronşit](promptlar/solunum/acute-bronchitis.md) · Model dalı `codex/model-acute-bronchitis` · `c6bc4a2`
-- [ ] **M12 · Sırada** · A · [Kronik kabızlık · yavaş geçiş örneği](promptlar/sindirim/slow-transit-constipation.md) · Model dalı `codex/model-slow-transit` · `d006662`
+- [x] **M07 · Bitti** · C · [Ortostatik hipotansiyon](promptlar/dolasim/orthostatic-hypotension.md) · Model dalı `codex/model-orthostatic-hypotension` · `650c8d0` · Kayıt — [Canlı model](https://senseituna.github.io/YTU-HACKATHON-SYNAPSE/anatomi-onizleme/?v=43007f0#atlas/organ/vessels/orthostatic-hypotension)
+- [x] **M08 · Bitti** · C · [Biküspit aort kapağı](promptlar/dolasim/bicuspid-aortic-valve.md) · Model dalı `codex/model-bicuspid-aortic-valve` · `698ff99` · Kayıt — [Canlı model](https://senseituna.github.io/YTU-HACKATHON-SYNAPSE/anatomi-onizleme/?v=43007f0#atlas/organ/heart/bicuspid-aortic-valve)
+- [x] **M09 · Bitti** · A · [Soğuk algınlığı · akut nazofarenjit](promptlar/solunum/common-cold.md) · Model dalı `codex/model-common-cold` · `cad64c8` · Kayıt — [Canlı model](https://senseituna.github.io/YTU-HACKATHON-SYNAPSE/anatomi-onizleme/?v=43007f0#atlas/organ/nose/common-cold)
+- [x] **M10 · Bitti** · A · [Obstrüktif uyku apnesi](promptlar/solunum/obstructive-sleep-apnea.md) · Model dalı `codex/model-obstructive-sleep-apnea` · `5f31d44` · Kayıt — [Canlı model](https://senseituna.github.io/YTU-HACKATHON-SYNAPSE/anatomi-onizleme/?v=43007f0#atlas/organ/pharynx/obstructive-sleep-apnea)
+- [x] **M11 · Bitti** · A · [Akut bronşit](promptlar/solunum/acute-bronchitis.md) · Model dalı `codex/model-acute-bronchitis` · `c6bc4a2` · Kayıt — [Canlı model](https://senseituna.github.io/YTU-HACKATHON-SYNAPSE/anatomi-onizleme/?v=43007f0#atlas/organ/airways/acute-bronchitis)
+- [x] **M12 · Bitti** · A · [Kronik kabızlık · yavaş geçiş örneği](promptlar/sindirim/slow-transit-constipation.md) · Model dalı `codex/model-slow-transit` · `d006662` · Kayıt — [Canlı model](https://senseituna.github.io/YTU-HACKATHON-SYNAPSE/anatomi-onizleme/?v=43007f0#atlas/organ/intestines/slow-transit-constipation)
 
 ### 3. grup · Sindirim, idrar yolları ve sinirler
 

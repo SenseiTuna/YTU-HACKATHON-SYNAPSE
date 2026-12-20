@@ -22,7 +22,7 @@
 
 - Anatomi ekranında iki farklı referans var. Erkek katmanları [BodyParts3D](https://dbarchive.biosciencedbc.jp/en/bodyparts3d/lic.html), kadın katmanları [Human Reference Atlas](https://humanatlas.io/3d-reference-library) verilerine dayanıyor. [Human-Atlas](https://github.com/slorksmo/Human-Atlas/tree/5bb5713aab18d7fe9380c3339eb09f173491ea06) kaynak sürümü sabit. Kadın referansının bazı kas ve kemik katmanları başka referanslardan uyarlanmış. Bunların kökeni görüntüleyicide ayrı belirtiliyor. İki bedenin kapsamı farklı.
 - Hastalık Atlası tek genel mankenle açılır. Üremeye özgü anatomiyi [kadın](https://senseituna.github.io/YTU-HACKATHON-SYNAPSE/anatomi-onizleme/#atlas?sistem=female-reproductive) ve [erkek](https://senseituna.github.io/YTU-HACKATHON-SYNAPSE/anatomi-onizleme/#atlas?sistem=male-reproductive) üreme sistemlerinden ayrı ayrı inceleyebilirsin.
-- [21 organ veya bölge ve 44 vaka](../../src/systems/caseReferences.ts) normal anatomiyi yerinde açabilir. Bu sayı yeni hastalık animasyonlarının sayısını göstermez. Normal anatomi, yapının konumunu gösterir. Hastalığa özgü değişiklikler ayrıca gösterildiğinde ilgili görünüm açıkça adlandırılır.
+- [21 organ veya bölge ve 47 vaka](../../src/systems/caseReferences.ts) normal anatomiyi yerinde açabilir. Bu sayı yeni hastalık animasyonlarının sayısını göstermez. Normal anatomi, yapının konumunu gösterir. Hastalığa özgü değişiklikler ayrıca gösterildiğinde ilgili görünüm açıkça adlandırılır.
 
 ## Aynı kalpte üç karşılaştırma
 

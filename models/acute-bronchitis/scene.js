@@ -1,0 +1,399 @@
+import * as THREE from 'three';
+
+const TAU=Math.PI*2;
+const clamp=THREE.MathUtils.clamp, mix=THREE.MathUtils.lerp;
+const ease=(x,a,b)=>THREE.MathUtils.smoothstep(x,a,b);
+const fract=x=>x-Math.floor(x);
+const V=p=>new THREE.Vector3(...p);
+const palette={
+  adventitia:'#637d88',cartilage:'#91b0aa',cut:'#7f91a0',submucosa:'#81788e',
+  stroma:'#786f85',mucosa:'#bc9eaf',epithelium:'#a7aaa6',nucleus:'#616780',
+  cilia:'#bdd5c6',mucus:'#8ddbc0',meniscus:'#c5e8d6',air:'#c4dfea',
+  distal:'#728990',sac:'#859fa5',sacLip:'#bdcfc4',sacInterior:'#405861',
+  vessel:'#9f889e',guide:'#839e9d',
+};
+function mat(color,extras={}){
+  return new THREE.MeshStandardMaterial({color,roughness:.69,metalness:.025,side:THREE.DoubleSide,...extras});
+}
+function mesh(parent,geo,m){
+  const o=new THREE.Mesh(geo,m);parent.add(o);return o;
+}
+function group(parent,name){
+  const g=new THREE.Group();g.name=name;parent.add(g);return g;
+}
+function tube(parent,path,radius,m,segments=26){
+  const c=new THREE.CatmullRomCurve3(path.map(V),false,'centripetal');
+  return mesh(parent,new THREE.TubeGeometry(c,segments,radius,7,false),m);
+}
+function ball(parent,geometry,m,p,scale){
+  const o=mesh(parent,geometry,m);o.position.set(...p);o.scale.set(...scale);return o;
+}
+function surface(cols,rows,point){
+  const positions=[],indices=[];
+  for(let j=0;j<=rows;j++)for(let i=0;i<=cols;i++){
+    positions.push(...point(i/cols,j/rows));
+    if(i<cols&&j<rows){
+      const a=j*(cols+1)+i,b=a+cols+1;
+      indices.push(a,a+1,b,a+1,b+1,b);
+    }
+  }
+  const g=new THREE.BufferGeometry();
+  g.setAttribute('position',new THREE.Float32BufferAttribute(positions,3));
+  g.setIndex(indices);g.computeVertexNormals();return g;
+}
+function morph(o,change){
+  const g=o.geometry,p=g.getAttribute('position'),d=[];
+  for(let i=0;i<p.count;i++)d.push(...change(p.getX(i),p.getY(i),p.getZ(i)));
+  g.morphTargetsRelative=true;
+  g.morphAttributes.position=[new THREE.Float32BufferAttribute(d,3)];
+  o.updateMorphTargets();return o;
+}
+const left=-3.0,right=.92;
+const ax=x=>(x-left)/(right-left);
+const axisY=x=>.68-.22*ax(x)+.115*Math.sin(ax(x)*Math.PI);
+const outerR=x=>mix(.68,.425,ax(x))+.017*Math.sin(ax(x)*Math.PI*3);
+const inflammationAt=x=>.79+.19*Math.cos(1.47*(x+.65))+.047*Math.cos(5*x+.7);
+const innerR=(x,swelling)=>outerR(x)-.142-.153*inflammationAt(x)*swelling;
+const floorAt=(x,s)=>axisY(x)-.991*innerR(x,s);
+const ceilingAt=(x,s)=>axisY(x)+.991*innerR(x,s);
+const backStart=Math.PI-.105,backEnd=TAU+.105;
+function radial(x,a,r){return [x,axisY(x)+r*Math.cos(a),r*Math.sin(a)];}
+function radialShift(x,y,z){
+  const a=Math.atan2(z,y-axisY(x)),dr=-.153*inflammationAt(x);
+  return [0,dr*Math.cos(a),dr*Math.sin(a)];
+}
+
+function makeBronchus(root,m,bead,anchors) {
+  const g=group(root,'Segmental bronchus · longitudinal cut');
+  const edematous=[];
+  const shell=mesh(g,surface(80,36,(u,v)=>{
+    const x=mix(left,right,u);return radial(x,mix(backStart,backEnd,v),outerR(x));
+  }),m.adventitia);
+  const lining=mesh(g,surface(80,40,(u,v)=>{
+    const x=mix(left,right,u),a=mix(backStart,backEnd,v);
+    return radial(x,a,innerR(x,0)+.010*Math.cos(11*a+.23*x));
+  }),m.mucosa);
+  edematous.push(morph(lining,radialShift));
+  // The fixed cartilage islands and outer wall frame the swollen soft layer.
+  for(const a of [backStart,backEnd]){
+    const edge=mesh(g,surface(88,12,(u,v)=>{
+      const x=mix(left,right,u);return radial(x,a,mix(outerR(x),innerR(x,0),v));
+    }),m.submucosa);
+    edematous.push(morph(edge,(x,y,z)=>{
+      const r=Math.hypot(y-axisY(x),z),f=clamp((outerR(x)-r)/.142,0,1);
+      return radialShift(x,y,z).map(d=>d*f);
+    }));
+    const path=Array.from({length:39},(_,i)=>{const x=mix(left,right,i/38);return radial(x,a,innerR(x,0));});
+    edematous.push(morph(tube(g,path,.014,m.epithelium,38),radialShift));
+    for(let i=0;i<10;i++){
+      const x=mix(left+.19,right-.18,i/9);
+      const pos=radial(x,a,outerR(x)-.036);
+      ball(g,bead,m.cartilage,pos,[.127-.032*ax(x),.033,.040]);
+    }
+  }
+  for(const x of [left,right]){
+    const collar=mesh(g,surface(48,10,(u,v)=>radial(x,mix(backStart,backEnd,u),mix(innerR(x,0),outerR(x),v))),m.cut);
+    edematous.push(morph(collar,(px,y,z)=>{
+      const fraction=clamp((outerR(x)-Math.hypot(y-axisY(x),z))/.142,0,1);
+      return radialShift(px,y,z).map(d=>d*fraction);
+    }));
+  }
+  // Lamina propria and its small vessels are exposed on the cut face.
+  for(let i=0;i<4;i++){
+    const x=-2.80+i*.94;
+    tube(g,Array.from({length:18},(_,k)=>{
+      const xx=x+.58*k/17;
+      return [xx,axisY(xx)-outerR(xx)+.070+.011*Math.sin(7*k/17),.089];
+    }),.008,m.vessel,18);
+  }
+  anchors.set('bronchus',{g,p:[-1.75,axisY(-1.75)+outerR(-1.75),.085]});
+  anchors.set('mucosa',{g,p:[-.91,floorAt(-.91,0)-.057,.10],dy:.095});
+  return {g,shell,edematous};
+}
+
+// The small airway tree is compressed along its length to keep the terminal
+// air spaces and the upstream bronchial lesion in one field.
+function makeAcinus(parent,m,bead,anchors){
+  const g=group(parent,'Patent distal bronchioles and alveolar air spaces');
+  const branch=(points,r0,r1)=>{
+    const path=new THREE.CatmullRomCurve3(points.map(V));
+    const frames=path.computeFrenetFrames(30,false);
+    const frame=i=>Math.min(30,Math.round(i*30));
+    mesh(g,surface(30,23,(u,v)=>{
+      const center=path.getPointAt(u),a=TAU*v,r=mix(r0,r1,u),k=frame(u);
+      center.addScaledVector(frames.normals[k],r*Math.cos(a));
+      center.addScaledVector(frames.binormals[k],r*Math.sin(a));return center.toArray();
+    }),m.distal);
+  };
+  branch([[.90,.465,-.005],[1.11,.45,-.08],[1.22,.46,-.10],[1.43,.48,-.12]],.385,.158);
+  branch([[1.26,.465,-.12],[1.55,.64,-.12],[1.78,.81,-.13],[2.02,.87,-.15]],.154,.080);
+  branch([[1.41,.46,-.12],[1.65,.40,-.10],[1.87,.24,-.10],[2.10,.22,-.13]],.148,.074);
+  branch([[1.78,.79,-.13],[1.95,.74,-.12],[2.12,.64,-.10]],.084,.057);
+  const sacs=[
+    [2.03,1.005,-.15,.27],[2.365,1.06,-.18,.29],[2.67,.90,-.17,.245],
+    [2.06,.65,.014,.266],[2.405,.725,.05,.265],[2.74,.56,-.07,.238],
+    [2.05,.325,-.06,.237],[2.37,.37,.016,.255],[2.63,.23,-.16,.223],
+    [2.22,.083,-.125,.212],
+  ];
+  sacs.forEach(([cx,cy,cz,r],i)=>{
+    const shell=group(g,'alveolus');shell.position.set(cx,cy,cz);
+    shell.rotation.set(.09*Math.sin(2*i),.14*Math.cos(i*2.41),.45*i);
+    function point(u,v,rad){
+      const a=TAU*u,b=mix(.97,Math.PI-.002,v);
+      const d=rad*(1+.047*Math.cos(3*a+.6*i)*Math.sin(b)**2);
+      return [d*Math.sin(b)*Math.cos(a),d*.96*Math.sin(b)*Math.sin(a),d*.90*Math.cos(b)];
+    }
+    mesh(shell,surface(38,16,(u,v)=>point(u,v,r)),m.sac);
+    mesh(shell,surface(38,16,(u,v)=>point(u,v,r-.025)),m.sacInterior);
+    const rim=Array.from({length:39},(_,k)=>point(k/38,0,r-.010));
+    tube(shell,rim,.014,m.sacLip,38);
+  });
+  anchors.set('alveoli',{g,p:[2.40,.72,.13]});
+  return g;
+}
+
+const lensLeft=-2.57,lensRight=2.14;
+const sourceLeft=-2.4,sourceRight=.73;
+const lensToSource=x=>mix(sourceLeft,sourceRight,(x-lensLeft)/(lensRight-lensLeft));
+const sourceToLens=x=>mix(lensLeft,lensRight,(x-sourceLeft)/(sourceRight-sourceLeft));
+const lensTop=(x,s)=>-1.08+.044*Math.sin(1.4*x)+.216*inflammationAt(lensToSource(x))*s;
+function makeEpithelium(root,m,bead,anchors){
+  const g=group(root,'Magnified ciliated bronchial epithelium');
+  const moving=[];
+  const base=(x,v)=>mix(-1.78+.020*Math.sin(x*1.01),lensTop(x,0),v);
+  const ply=(v0,v1,z,material)=>{
+    const surfaceMesh=mesh(g,surface(78,7,(u,v)=>{
+      const x=mix(lensLeft,lensRight,u),f=mix(v0,v1,v);
+      return [x,base(x,f),z-.034*Math.cos(Math.PI*v)];
+    }),material);
+    moving.push(morph(surfaceMesh,(x,y)=>{
+      const low=base(x,0),f=clamp((y-low)/(lensTop(x,0)-low),0,1);
+      return [0,.216*inflammationAt(lensToSource(x))*f,0];
+    }));
+  };
+  ply(0,.44,.085,m.stroma);ply(.44,1,.13,m.epithelium);
+  const cap=mesh(g,surface(75,6,(u,v)=>{
+    const x=mix(lensLeft,lensRight,u);return [x,lensTop(x,0),mix(-.26,.17,v)];
+  }),m.epithelium);
+  moving.push(morph(cap,x=>[0,.216*inflammationAt(lensToSource(x)),0]));
+  const nuclei=[],seams=[];
+  for(let i=0;i<34;i++){
+    const x=mix(lensLeft+.065,lensRight-.065,i/33);
+    const f=.59+.14*fract(Math.sin(i*514.76)*374.83);
+    const n=ball(g,bead,m.nucleus,[x,base(x,f),.151],[.028+.008*Math.sin(i)**2,.071,.020]);
+    n.rotation.z=.17*Math.sin(i*2.19);nuclei.push({n,x,f,y:n.position.y});
+    if(i%4===1){
+      const s=ball(g,bead,m.nucleus,[x+.05,base(x,.505),.149],[.031,.040,.018]);
+      nuclei.push({n:s,x,f:.505,y:s.position.y});
+    }
+    if(i<33){
+      const xx=x+.069;
+      const l=tube(g,[[xx+.014,base(xx,.47),.147],[xx-.011,base(xx,.75),.154],[xx,.985*lensTop(xx,0)-.017,.164]],.006,m.cellSeam,7);
+      moving.push(morph(l,(a,y)=>{
+        const f=clamp((y-base(a,0))/(lensTop(a,0)-base(a,0)),0,1);
+        return [0,.216*inflammationAt(lensToSource(a))*f,0];
+      }));
+    }
+  }
+  for(let i=0;i<17;i++){
+    const x=mix(lensLeft+.10,lensRight-.10,i/16);
+    const y=base(x,.20+.07*Math.sin(i*2.6));
+    ball(g,bead,m.subnucleus,[x,y,.099],[.048,.018,.012]);
+  }
+  const basement=tube(g,Array.from({length:48},(_,i)=>{
+    const x=mix(lensLeft,lensRight,i/47);return [x,base(x,.441),.158];
+  }),.011,m.basement,47);
+  moving.push(morph(basement,x=>[0,.216*.441*inflammationAt(lensToSource(x)),0]));
+  anchors.set('epithelium',{g,p:[-.91,lensTop(-.91,0)-.059,.19],dy:.19});
+  return {g,moving,nuclei};
+}
+function makeCilia(parent,m,lens) {
+  const count=lens?89:58,rows=lens?2:1,rings=4,sides=4;
+  const xmin=lens?lensLeft:left+.018,xmax=lens?lensRight:right-.018;
+  const length=lens?.157:.068,radius=lens?.0088:.0064;
+  const seeds=[],indices=[];
+  for(let j=0;j<rows;j++)for(let i=0;i<count;i++){
+    const x=mix(xmin+.012,xmax-.012,(i+.39*j)/(count-.52));
+    const z=lens?.150-j*.10:.09;
+    const offset=seeds.length*rings*sides;
+    seeds.push({x,z,offset,phase:.039*i+.16*j,len:length*(.89+.14*fract(Math.sin(i*9.8+j*32)*111))});
+    for(let k=0;k<rings-1;k++)for(let h=0;h<sides;h++){
+      const a=offset+k*sides+h,b=offset+k*sides+(h+1)%sides;
+      indices.push(a,b,a+sides,b,b+sides,a+sides);
+    }
+  }
+  const g=new THREE.BufferGeometry(),p=new THREE.Float32BufferAttribute(seeds.length*rings*sides*3,3);
+  g.setAttribute('position',p.setUsage(THREE.DynamicDrawUsage));g.setIndex(indices);
+  const c=mesh(parent,g,m.cilia);c.frustumCulled=false;
+  return function set(t,swelling){
+    for(const f of seeds){
+      const angle=fract(5.6*t+f.phase),power=angle<.48;
+      const phase=power?angle/.48:(angle-.48)/.52;
+      // A long proximal power stroke is followed by a low, bent recovery.
+      const tilt=power?mix(.39,-.91,ease(phase,0,1)):mix(-.91,.39,ease(phase,0,1));
+      const bend=power?0:Math.sin(Math.PI*phase);
+      const rootY=lens?lensTop(f.x,swelling):floorAt(f.x,swelling);
+      for(let k=0;k<rings;k++){
+        const h=k/(rings-1),dx=f.len*(tilt*h*h-.30*bend*Math.sin(h*Math.PI)),
+          dy=f.len*h*(1-.39*bend*h-.14*Math.abs(tilt)*h);
+        for(let j=0;j<sides;j++){
+          const a=j*TAU/sides,r=radius*(1-.65*h);
+          p.setXYZ(f.offset+k*sides+j,f.x+dx+r*Math.cos(a),rootY+dy,f.z+r*Math.sin(a));
+        }
+      }
+    }
+    p.needsUpdate=true;
+    if(!g.getAttribute('normal'))g.computeVertexNormals();
+  };
+}
+
+function deposit(x,swelling,cough) {
+  const origin=.025-1.70*cough,disp=x-origin;
+  const large=.25*Math.exp(-(((disp+.15+.033*cough)/.285)**2));
+  const small=.126*Math.exp(-(((disp-.26+.02*cough)/.144)**2));
+  const skirt=.052*Math.exp(-(((disp-.10)/.66)**2));
+  return .015+swelling*(.022+.006*Math.sin(4*x)+large+small+skirt);
+}
+function makeFilm(parent,m,lens) {
+  const cols=132,rows=12,xmin=lens?lensLeft:left+.008,xmax=lens?lensRight:right-.008;
+  const geometry=surface(cols,rows,(u,v)=>[mix(xmin,xmax,u),v,0]);
+  const film=mesh(parent,geometry,m.mucus);film.frustumCulled=false;
+  const pos=geometry.getAttribute('position').setUsage(THREE.DynamicDrawUsage);
+  const gleamGeometry=new THREE.BufferGeometry();
+  const gleamPos=new THREE.Float32BufferAttribute((cols+1)*3,3).setUsage(THREE.DynamicDrawUsage);
+  gleamGeometry.setAttribute('position',gleamPos);
+  const gleam=new THREE.Line(gleamGeometry,m.gleam);parent.add(gleam);gleam.frustumCulled=false;
+  return function set(swelling,cough) {
+    for(let i=0;i<=cols;i++){
+      const x=mix(xmin,xmax,i/cols),source=lens?lensToSource(x):x;
+      const floor=lens?lensTop(x,swelling):floorAt(x,swelling);
+      const base=floor+(lens?.120:.051);
+      for(let j=0;j<=rows;j++){
+        // Closed meniscus in section. The sheet remains attached to the
+        // periciliary layer on both sides of the raised secretion.
+        const a=j/rows*TAU, width=lens?.275:.199;
+        const s=Math.sin(a),z=.027+width*Math.cos(a);
+        const thick=deposit(source+.051*Math.cos(a),swelling,cough)*(lens?1.40:1);
+        const y=base+thick*(.51+.49*s)+.009*Math.cos(a);
+        pos.setXYZ(j*(cols+1)+i,x,y,z);
+      }
+      const z=lens?.152:.125,y=base+deposit(source+.026,swelling,cough)*(lens?1.40:1)*.92+.008;
+      gleamPos.setXYZ(i,x,y,z);
+    }
+    pos.needsUpdate=true;gleamPos.needsUpdate=true;geometry.computeVertexNormals();
+  };
+}
+function selectionGuide(parent,m) {
+  const g=group(parent,'Bronchial wall sampling limits');
+  // The measured region is an uninterrupted segment of the lower wall.
+  [[sourceLeft,lensLeft],[sourceRight,lensRight]].forEach(([x,target])=>{
+    tube(g,[[x,axisY(x)-outerR(x)-.035,.092],[x,-.25,.088],[target,-.55,.086]],.009,m.guide);
+    tube(g,[[x-.047,axisY(x)-outerR(x)-.025,.09],[x+.047,axisY(x)-outerR(x)-.025,.09]],.013,m.guide,3);
+  });
+  return g;
+}
+function makeCough(parent,m) {
+  const particles=[];
+  for(let i=0;i<7;i++){
+    const arrow=group(parent,'expiratory air tracer');
+    const tip=mesh(arrow,new THREE.ConeGeometry(.035,.082,10),m.air);tip.rotation.z=Math.PI/2;tip.position.x=-.055;
+    const shaft=mesh(arrow,new THREE.CylinderGeometry(.010,.014,.10,8),m.air);shaft.rotation.z=Math.PI/2;
+    particles.push(arrow);
+  }
+  return particles;
+}
+
+export function createScene(canvas){
+  const renderer=new THREE.WebGLRenderer({canvas,alpha:true,antialias:true,powerPreference:'low-power'});
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,1.60));
+  renderer.setClearColor(0x08151d,0);
+  renderer.outputColorSpace=THREE.SRGBColorSpace;
+  renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.03;
+  const scene=new THREE.Scene(),root=group(scene,'Longitudinal segmental bronchus and terminal air spaces');
+  const camera=new THREE.OrthographicCamera(-3,3,2,-2,.1,40);camera.position.z=10;
+  const sky=new THREE.HemisphereLight('#daebef','#62596d',1.63);scene.add(sky);
+  const light=new THREE.DirectionalLight('#f4f4ff',2.05);light.position.set(-3,4,6);scene.add(light);
+  const back=new THREE.DirectionalLight('#a0c6ba',.95);back.position.set(3,2,-3);scene.add(back);
+  const m=Object.fromEntries(Object.entries(palette).map(([name,color])=>[name,mat(color)]));
+  m.adventitia.transparent=true;m.adventitia.depthWrite=false;
+  m.mucus=mat(palette.mucus,{transparent:true,opacity:.80,depthWrite:false,roughness:.19,metalness:.065});
+  m.gleam=new THREE.LineBasicMaterial({color:palette.meniscus,transparent:true,opacity:.85});
+  m.subnucleus=mat('#635d71');m.cellSeam=mat('#7d898d');m.basement=mat('#ac9eac');
+  m.air.emissive.set('#9dcfd1');m.air.emissiveIntensity=.42;
+  m.guide.transparent=true;m.guide.opacity=.50;m.guide.depthWrite=false;
+  const bead=new THREE.SphereGeometry(1,15,10),anchorsMap=new Map();
+  const macro=makeBronchus(root,m,bead,anchorsMap);makeAcinus(root,m,bead,anchorsMap);
+  const detail=makeEpithelium(root,m,bead,anchorsMap),guide=selectionGuide(root,m);
+  const filmMacro=makeFilm(macro.g,m,false),filmMicro=makeFilm(detail.g,m,true);
+  const ciliaMacro=makeCilia(macro.g,m,false),ciliaMicro=makeCilia(detail.g,m,true);
+  const arrows=makeCough(root,m);
+  const colors=new Map(Object.values(m).map(mat=>[mat,[mat.color.clone(),mat.emissive?.clone()]]));
+  let width=1,height=1,swelling=0,mono=null,oldFilm='',oldTime='';
+  let state={t:0,healthy:false,mono:false,opacity:.55,zoom:1,pan:0,yaw:0,focus:'auto'};
+  function changePalette(on) {
+    if(mono===on)return;
+    const gray=c=>.2126*c.r+.7152*c.g+.0722*c.b;
+    colors.forEach(([c,e],mat)=>{
+      if(on)mat.color.setScalar(gray(c));else mat.color.copy(c);
+      if(e){if(on)mat.emissive.setScalar(gray(e));else mat.emissive.copy(e);}
+    });
+    sky.color.set(on?'#efefef':'#daebef');sky.groundColor.set(on?'#686868':'#62596d');
+    light.color.set(on?'#fafafa':'#f4f4ff');back.color.set(on?'#bbbbbb':'#a0c6ba');mono=on;
+  }
+  function update(next={}){
+    state={...state,...next};
+    const t=clamp(Number(state.t)||0,0,1),healthy=Boolean(state.healthy);
+    changePalette(Boolean(state.mono));
+    swelling=healthy?0:ease(t,.201,.383)*(1-.88*ease(t,.806,.991));
+    const cough=ease(t,.644,.737);
+    const focus=state.focus,forcedDetail=focus==='epithelium';
+    const reveal=forcedDetail?1:ease(t,.35,.434);
+    detail.g.visible=reveal>.005;guide.visible=reveal>.04;
+    const q=mix(.07,1,reveal);
+    detail.g.scale.set(q,q,q);
+    detail.g.position.set(mix(-.89,0,reveal),mix(-.026,0,reveal),.01);
+    macro.shell.material.opacity=.15+.75*clamp(state.opacity,0,1);
+    macro.edematous.forEach(o=>o.morphTargetInfluences[0]=swelling);
+    detail.moving.forEach(o=>o.morphTargetInfluences[0]=swelling);
+    detail.nuclei.forEach(({n,x,f,y})=>{n.position.y=y+.216*inflammationAt(lensToSource(x))*swelling*f;});
+    const filmKey=swelling.toFixed(5)+'/'+cough.toFixed(5);
+    if(oldFilm!==filmKey){filmMacro(swelling,cough);filmMicro(swelling,cough);oldFilm=filmKey;}
+    const tick=t.toFixed(5)+'/'+swelling.toFixed(5);
+    if(oldTime!==tick){ciliaMacro(t,swelling);ciliaMicro(t,swelling);oldTime=tick;}
+    const burst=ease(t,.621,.65)*(1-ease(t,.738,.773));
+    arrows.forEach((a,i)=>{
+      const f=fract(i/arrows.length+1.38*cough),x=mix(.84,-2.97,f);
+      a.visible=burst>.025;
+      a.position.set(x,axisY(x)+.065+.040*Math.sin(i*.75),.24);
+      a.scale.setScalar(burst);
+    });
+    const approach=ease(t,.02,.13),close=ease(t,.354,.434)*(1-ease(t,.605,.651));
+    let cx=-.04,cy=mix(.52,-.23,reveal),w=mix(7.05,6.62,approach),h=mix(3.65,3.91,reveal);
+    w-=.38*close;cy-=.032*close;
+    if(forcedDetail){cx=-.18;cy=-.975;w=5.15;h=2.13;}
+    if(focus==='alveoli'){cx=2.09;cy=.61;w=2.30;h=1.82;}
+    const aspect=width/height,half=Math.max(h*.5,w*.5/aspect)/clamp(state.zoom||1,.40,5);
+    camera.left=-half*aspect;camera.right=half*aspect;camera.top=half;camera.bottom=-half;
+    camera.position.set(cx,cy+(Number(state.pan)||0),10);camera.updateProjectionMatrix();camera.updateMatrixWorld();
+    root.rotation.y=.108+(Number(state.yaw)||0);
+    scene.updateMatrixWorld(true);renderer.render(scene,camera);
+  }
+  function project(id){
+    const a=anchorsMap.get(id);if(!a||!a.g.visible)return null;
+    const p=V(a.p);p.y+=(a.dy||0)*swelling;
+    a.g.localToWorld(p).project(camera);
+    if(Math.abs(p.x)>1||Math.abs(p.y)>1)return null;
+    return {id,x:(p.x+1)*.5,y:(1-p.y)*.5};
+  }
+  function resize(){
+    const r=canvas.getBoundingClientRect();width=Math.max(1,Math.round(r.width));height=Math.max(1,Math.round(r.height));
+    renderer.setSize(width,height,false);update();
+  }
+  function dispose(){
+    const materials=new Set(),geometries=new Set();
+    scene.traverse(o=>{if(o.material)materials.add(o.material);if(o.geometry)geometries.add(o.geometry);});
+    materials.forEach(mat=>mat.dispose());geometries.forEach(g=>g.dispose());renderer.dispose();
+  }
+  resize();
+  return {update,resize,project,anchors:()=>['bronchus','mucosa','epithelium','alveoli'].map(project).filter(Boolean),dispose};
+}

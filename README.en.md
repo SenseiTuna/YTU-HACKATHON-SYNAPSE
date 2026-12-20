@@ -1,10 +1,10 @@
 # Vitruvian
 
-[Task board](ATLAS-KAPSAMI/GOREVLER.md) · [Model licensing](ATLAS-KAPSAMI/LISANSLAR.md) · [First six model checks](ATLAS-KAPSAMI/denetim/ILK-ALTI.md)
+[Task board](ATLAS-KAPSAMI/GOREVLER.md) · [Model licensing](ATLAS-KAPSAMI/LISANSLAR.md) · [First six model checks](ATLAS-KAPSAMI/denetim/ILK-ALTI.md) · [Six more models and checks](ATLAS-KAPSAMI/denetim/IKINCI-GRUP.md)
 
 [Open Vitruvian](https://senseituna.github.io/YTU-HACKATHON-SYNAPSE/v2/en/) · [Live atlas](https://senseituna.github.io/YTU-HACKATHON-SYNAPSE/v2/en/#atlas) · [Telemetry](https://senseituna.github.io/YTU-HACKATHON-SYNAPSE/v2/en/#telemetri) · [Türkçe](README.md)
 
-Vitruvian is an interactive anatomy and disease atlas built by Synapse for the YTU Startup House & Meta Student Hackathon. This development branch covers 40 organs, tissues and regions and 81 clinical cases across 16 anatomical systems and four clinical fields. There are 41 animated disease models. The other 40 cases open with the corresponding anatomy and clinical reading. The atlas, measurement viewer and Meta Llama–powered health assistant are available in Turkish and English. [Production order for the new models](ATLAS-KAPSAMI/URETIM-SIRASI.txt)
+Vitruvian is an interactive anatomy and disease atlas built by Synapse for the YTU Startup House & Meta Student Hackathon. This development branch covers 40 organs, tissues and regions and 81 clinical cases across 16 anatomical systems and four clinical fields. There are 47 animated disease models. The other 34 cases open with the corresponding anatomy and clinical reading. The atlas, measurement viewer and Meta Llama–powered health assistant are available in Turkish and English. [Production order for the new models](ATLAS-KAPSAMI/URETIM-SIRASI.txt)
 
 ## Compare anatomy in the Disease Atlas
 
@@ -12,7 +12,7 @@ Vitruvian is an interactive anatomy and disease atlas built by Synapse for the Y
 
 Compare the openings at peak systole. Choose **Find the deposit** and tap a calcific nodule on the stenotic valve. Choose **Flow** and **Play the heartbeat** to follow blood leaving the left ventricle. The schematic and 3D animation share a phase. You can pause or change the phase from either view.
 
-[44 cases](src/systems/caseReferences.ts) link to normal reference anatomy. Explore the right lower lobe in [pneumonia](https://senseituna.github.io/YTU-HACKATHON-SYNAPSE/anatomi-onizleme/en/#atlas/organ/lungs/pneumonia) or the renal pelvis in [kidney stones](https://senseituna.github.io/YTU-HACKATHON-SYNAPSE/anatomi-onizleme/en/#atlas/organ/kidneys/kidney-stone). Remove layers or adjust a cut plane. In animated cases, choose **Disease model** to reopen the animation.
+[47 cases](src/systems/caseReferences.ts) link to normal reference anatomy. Explore the right lower lobe in [pneumonia](https://senseituna.github.io/YTU-HACKATHON-SYNAPSE/anatomi-onizleme/en/#atlas/organ/lungs/pneumonia) or the renal pelvis in [kidney stones](https://senseituna.github.io/YTU-HACKATHON-SYNAPSE/anatomi-onizleme/en/#atlas/organ/kidneys/kidney-stone). Remove layers or adjust a cut plane. In animated cases, choose **Disease model** to reopen the animation.
 
 Choose **Compare in 3D** for [aortic stenosis](https://senseituna.github.io/YTU-HACKATHON-SYNAPSE/anatomi-onizleme/en/#anatomi?compare=aortic), [mitral regurgitation](https://senseituna.github.io/YTU-HACKATHON-SYNAPSE/anatomi-onizleme/en/#anatomi?compare=mitral) or [myocardial infarction](https://senseituna.github.io/YTU-HACKATHON-SYNAPSE/anatomi-onizleme/en/#anatomi?compare=infarction). Both views use the same heart. Rotate them together and pause at any phase to compare the two sides.
 
@@ -34,7 +34,7 @@ Geometry and [credits](public/anatomy/credits.txt) are bundled locally. To rebui
 
 The overview opens with two lightweight geometry files. Select a system to load its original geometry. **Full detail** shows the size of the remaining visible layers. Quizzes wait for full resolution.
 
-`npm run build:portable` prepares a 31.5 MB bilingual web bundle in `dist-app/` for future iOS and Android apps. Full-body detail layers and silent recordings load on demand. Use `npm run build:portable:offline` to include all models and recordings in the same directory (109.3 MB). Run `npm run test:portable` after either build. Native packaging and physical device validation are separate steps. [Size, caching, connectivity and testing notes in Turkish](ATLAS-KAPSAMI/denetim/MOBIL.md).
+`npm run build:portable` prepares a 31.1 MB bilingual web bundle in `dist-app/` for future iOS and Android apps. Full-body detail layers and silent recordings load on demand. Use `npm run build:portable:offline` to include all models and recordings in the same directory (108.1 MB). Run `npm run test:portable` after either build. Native packaging and physical device validation are separate steps. [Size, caching, connectivity and testing notes in Turkish](ATLAS-KAPSAMI/denetim/MOBIL.md).
 
 ### Anatomy practice
 

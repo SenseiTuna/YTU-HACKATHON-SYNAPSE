@@ -1,6 +1,6 @@
 # Vitruvian · Çalışmaya dönüş notu
 
-Güncel çalışma sırası ve açık işler [görev panosunda](GOREVLER.md). `npm run gorev` durumları listeler. Aşağıdaki kayıt ilk planlama dönemini anlatır.
+Güncel çalışma sırası ve açık işler [görev panosunda](GOREVLER.md). `npm run gorev` durumları listeler. [İlk altı vaka](denetim/ILK-ALTI.md) ile [M07–M12](denetim/IKINCI-GRUP.md) önizlemeye eklendi. Sırada M13 akut apandisit var. Aşağıdaki kayıt ilk planlama dönemini anlatır.
 
 **9 Aralık 2026.** Atlas genişletme planı ve üretim promptları hazır. Önceki oturumda kaydedilen 43 taslak kontrol edildi. Yaygınlık ve anatomik kapsam gözden geçirilirken primer hiperkolesterolemi, soğuk algınlığı ve primer dismenore eklendi. Toplam 46 vakanın her biri için yeni bir model sohbetine verilebilecek ayrı dosya var.
 
