@@ -4,6 +4,8 @@ import type { OrganId } from '../v2/organCatalog.ts';
 // Use an existing source mesh for a structure, or the whole region where the
 // disease is diffuse. Do not substitute a different site (e.g. thoracic for AAA).
 export type CaseReference = { region:string; mesh?:string };
+// Both upper-tract models follow the patient's left ureter into this pelvis.
+export const leftRenalPelvis:CaseReference = {region:'urinary',mesh:'HRAF0607'};
 const heart = (mesh:string):CaseReference => ({region:'heart',mesh});
 const kidney = (mesh?:string):CaseReference => ({region:'kidney',mesh});
 const abdomen = (mesh:string):CaseReference => ({region:'abdomen',mesh});
@@ -27,14 +29,14 @@ export const caseReferences:Partial<Record<string, CaseReference>> = {
   aortic:heart('HRAF0625'), mitral:heart('HRAF0627'),
   coronary:{region:'coronary-male',mesh:'FJ2631'}, infarction:{region:'coronary-male',mesh:'FJ2631'},
   failure:heart('HRAF0617'), arrhythmia:heart('HRAF0616'), congenital:heart('HRAF0615'),
-  hypertension:{region:'aorta'}, atherosclerosis:{region:'aorta'},
+  hypertension:{region:'aorta'},
   pneumonia:{region:'lungs',mesh:'HRAF0753'},
   asthma:{region:'lungs'}, emphysema:{region:'lungs'}, pneumothorax:{region:'lungs'},
   'pulmonary-embolism':{region:'aorta',mesh:'FJ3019'},
   gerd:abdomen('FJ2564'), 'gastritis-ulcer':abdomen('FJ2564'),
-  gallstones:abdomen('FJ2817'), 'fatty-liver':abdomen('FJ1858'),
+  gallstones:{region:'liver-female',mesh:'HRAF0527'}, 'fatty-liver':abdomen('FJ1858'),
   'kidney-stone':kidney('HRAF0591'), 'chronic-kidney-disease':kidney('HRAF0556'),
-  'polycystic-kidney':kidney(), 'vesicoureteral-reflux':kidney('HRAF0591'),
+  'polycystic-kidney':kidney(), 'vesicoureteral-reflux':{region:'urinary',mesh:'HRAF0613'},
   uti:{region:'urinary'}, ibs:{region:'bowel-female'}, 'bowel-obstruction':{region:'bowel-female'},
   'multiple-sclerosis':{region:'brain-female'}, parkinson:{region:'deep-nuclei'},
   'knee-osteoarthritis':{region:'knee',mesh:'HRAF0914'},

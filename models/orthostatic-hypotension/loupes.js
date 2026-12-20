@@ -89,6 +89,12 @@ export function createVascularLoupes(T, renderer) {
     cell.scale.setScalar(i===0?.08:.057);
     return {active,cell};
   });
+  // Match each daughter to the arc-length position of the shared branch point.
+  const feeder = [null,null,[1,2],null,[3,1],null,[5,1]].map(link=>{
+    if(!link)return null;
+    const [parent,knot]=link, lengths=paths[parent].active.path.getLengths(300);
+    return {parent,at:lengths[knot*100]/lengths[300]};
+  });
   const clamp=(v,a=0,b=1)=>Math.max(a,Math.min(b,v));
   const smooth=(a,b,t)=>{const u=clamp((t-a)/(b-a));return u*u*(3-2*u)};
   function place(lens, anchor, x, y, radius, height) {
@@ -113,19 +119,23 @@ export function createVascularLoupes(T, renderer) {
     const half=.24+.42*pooling;
     bed.scale.x=half;
     cells.forEach(({item,lane,row})=>{
-      const xn=(lane-2)*.216;
-      item.visible=Math.abs(xn)<half-.055;
+      const xn=(lane-2)*Math.min(.216,half-.136);
+      item.visible=Math.abs(lane-2)*.216<half-.075;
       const phase=(distance*2.5+row/4+(lane%2)*.09)%1;
       item.position.set(xn+.015*Math.sin(phase*6+lane),-.65+1.30*phase,.04);
       item.rotation.set(.61+.22*Math.sin(phase*6+row),0,(lane-2)*.22);
     });
+    const filled=[];
     paths.forEach(({active,cell},i)=>{
-      // All physical vessel walls remain in view; occupancy marks regional perfusion.
-      const extent= i===0?1:clamp((flow-.13)*1.45-(i%3)*.065,.12,1);
+      // No isolated perfused segment beyond the visible front of its feeder.
+      const link=feeder[i];
+      const demand=i===0?1:clamp((flow-.13)*1.45-(i%3)*.065,.12,1);
+      const extent=link?clamp((filled[link.parent]-link.at)/(1-link.at)):demand;
       const total=active.mesh.geometry.index.count, n=Math.floor(total*extent/36)*36;
+      filled[i]=n/total;
       active.mesh.geometry.setDrawRange(0,n);
       const u=(distance*(i===0?3.1:2.2)+i*.21)%1;
-      cell.visible=u<extent;
+      cell.visible=u<filled[i];
       cell.position.copy(active.path.getPointAt(u));cell.position.z=.16;
       cell.rotation.set(.67,0,u*1.8);
     });

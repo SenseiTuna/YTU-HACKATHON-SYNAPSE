@@ -167,7 +167,7 @@ export const caseGuides: Partial<Record<string, CaseGuide>> = {
   },
   aneurysm: {
     title: "Abdominal aort anevrizması",
-    healthy: "Karın aortu böbrek atardamarlarından aşağıya, iki ana dala ayrıldığı noktaya kadar uzanır.",
+    healthy: "Karın aortu diyaframdaki aort açıklığında başlar. Bu görünümde böbrek atardamarlarının altından sağ ve sol ortak iliyak arterlere ayrıldığı noktaya kadar olan bölümü izlenir.",
     altered: "Bu örnekte böbrek atardamarlarının altında kalan bir bölüm genişlemiştir. Genişleme kalp gevşediğinde de görülebilir.",
     description: "Bu örnekte aortun böbrek atardamarlarının altında kalan bölümü genişlemiştir. Damarın dış çapı bir kesim boyunca artar, ardından yeniden olağan çapa yaklaşır. Karşılıklı iki duvar arasındaki bu genişleme, damarın bütün olarak izlendiği kesitte görülür.",
     question: "Genişleyen segmenti aynı ölçekte nasıl bulurum?",

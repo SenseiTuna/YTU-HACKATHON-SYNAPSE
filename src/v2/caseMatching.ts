@@ -25,19 +25,19 @@ const aliases: Partial<Record<string, string[]>> = {
   'pulmonary-embolism': ['akciğer embolisi', 'akciğere pıhtı atması', 'pulmonary embolism'],
   gerd: ['mide reflüsü', 'reflü', 'gerd', 'gastroesophageal reflux'],
   'gastritis-ulcer': ['gastrit', 'mide ülseri', 'peptik ülser', 'peptic ulcer', 'gastritis', 'gastric ulcer'],
-  gallstones: ['safra kesesi taşı', 'kolelitiazis', 'cholelithiasis'],
+  gallstones: ['safra kesesi taşı', 'kolelitiazis', 'cholelithiasis', 'koledok taşı', 'ana safra kanalı taşı', 'common bile duct stone', 'choledocholithiasis'],
   'fatty-liver': ['karaciğer yağlanması', 'hepatik steatoz', 'fatty liver disease', 'masld'],
   ibs: ['huzursuz bağırsak sendromu', 'irritable bowel syndrome', 'ibs'],
   'bowel-obstruction': ['bağırsak tıkanması', 'ileus', 'intestinal obstruction', 'bowel obstruction'],
   'kidney-stone': ['böbrek taşı', 'nefrolitiazis', 'nephrolithiasis', 'kidney stone', 'renal calculus'],
-  uti: ['idrar yolu iltihabı', 'sistit', 'piyelonefrit', 'urinary tract infection', 'uti', 'cystitis', 'pyelonephritis'],
+  uti: ['idrar yolu iltihabı', 'sistit', 'piyelonefrit', 'pyelonefrit', 'böbrek enfeksiyonu', 'kidney infection', 'urinary tract infection', 'uti', 'cystitis', 'pyelonephritis'],
   'chronic-kidney-disease': ['kronik böbrek yetmezliği', 'chronic kidney disease', 'ckd'],
   'polycystic-kidney': ['polikistik böbrek', 'polycystic kidney disease', 'adpkd'],
   'vesicoureteral-reflux': ['idrar reflüsü', 'vezikoüreteral reflü', 'vesicoureteral reflux'],
   epilepsy: ['sara hastalığı', 'sara', 'fokal nöbet', 'epilepsy'],
   parkinson: ['parkinson disease', 'parkinson s disease'],
   'multiple-sclerosis': ['multipl skleroz', 'multiple sclerosis', 'ms'],
-  radiculopathy: ['radikülopati', 'bel fıtığı', 'boyun fıtığı', 'radiculopathy'],
+  radiculopathy: ['radikülopati', 'bel fıtığı', 'boyun fıtığı', 'servikal radikülopati', 'lomber radikülopati', 'radiculopathy', 'cervical radiculopathy', 'lumbar radiculopathy'],
 };
 
 const anatomyTerms: Partial<Record<string, string[]>> = {

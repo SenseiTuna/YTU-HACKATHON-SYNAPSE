@@ -175,7 +175,11 @@ function Alveolus({s,burden,phase,perfusion}: {s:Sac;burden:number;phase:number;
 function AirBolus({s,phase,burden}:{s:Sac;phase:number;burden:number}) {
   const sign=Math.sign(s.x);
   const channel=useMemo(()=>airwayTo(s,sign),[s,sign]);
-  const route=useMemo(()=>curveThrough([...mainStem.path.slice(0,3),...channel.path]),[channel]);
+  // Lateral air must turn at the same bifurcation as the visible duct.
+  const route=useMemo(()=>{
+    const fork:Point[] = s.dominant ? [] : [[0,.68,-.13],[sign*.23,.66,-.08]];
+    return curveThrough([...mainStem.path.slice(0,3),...fork,...channel.path]);
+  },[channel,s.dominant,sign]);
   const volume=breathVolume(phase), inhaling=phase<=.5;
   const extent=mix(.72,.94,burden), floor=mix(-.68,Math.max(.32,wetLevel(burden)+.24),burden);
   const entries = s.dominant?8:3;

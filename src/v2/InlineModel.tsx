@@ -2,7 +2,7 @@ import { lazy, Suspense, useEffect, useRef, useState, type Ref } from 'react';
 import { Box, Columns2, Film, ScanLine } from 'lucide-react';
 import { isComparison } from '../systems/heartCycle';
 import { english } from './locale';
-import { caseReferences } from '../systems/caseReferences';
+import { caseReferences, leftRenalPelvis } from '../systems/caseReferences';
 import embeddedStyles from './embeddedModel.css?inline';
 import type { SceneLink } from './scenePresets';
 import mitralClip from '../../teslim/mitral/sessiz-onizleme.webm?url';
@@ -19,7 +19,7 @@ import emphysemaClip from '../../models/emphysema/media/silent.mp4?url';
 import pneumothoraxClip from '../../artifacts/pneumothorax/sessiz.webm?url';
 import gastritisClip from '../../artifacts/gastritis-ulcer/gastritis/sessiz.webm?url';
 import ulcerClip from '../../artifacts/gastritis-ulcer/ulcer/sessiz.webm?url';
-import gallstonesClip from '../../models/gallstones/media/silent.mp4?url';
+import gallstonesClip from '../../models/gallstones/media/silent.webm?url';
 import fattyLiverClip from '../../teslim/fatty-liver/sessiz.webm?url';
 import kidneyStoneClip from '../../teslim/kidney-stone/sessiz.webm?url';
 import utiClip from '../../models/uti/media/silent.mp4?url';
@@ -191,12 +191,38 @@ function ModelFrame({ src, title, organModel, frameRef }: { src: string; title: 
     }} />;
 }
 
-function Recording({ clip, title, guided, onError }: {
-  clip: string; title: string; guided: boolean; onError: () => void;
+// scripts/uti-capture.mjs records two 8s studies with a 2s still after each.
+// End within the first still so a delayed media event can't flash the next study.
+type RecordingPart = { start: number; stop?: number };
+const recordingParts: Partial<Record<string, RecordingPart>> = {
+  'uti-bladder': { start: 0, stop: 9.7 },
+  'uti-kidney': { start: 10 },
+  // First cervical frame is number 199 at 16 fps (WebM timestamp in ms).
+  'radiculopathy-cervical': { start: 12.438 },
+  // scripts/gallstones-capture.mjs has a 4s overview and three 6s sites.
+  'gallstones-common': { start: 16 },
+  'gallstones-free': { start: 0, stop: 10 - 1 / 15 },
+};
+
+function Recording({ clip, title, guided, part, onError }: {
+  clip: string; title: string; guided: boolean; part?: RecordingPart; onError: () => void;
 }) {
   const autoplay = guided && !matchMedia('(prefers-reduced-motion: reduce)').matches;
   const [waiting, setWaiting] = useState(autoplay);
   const [coverage, setCoverage] = useState(0);
+  const source = part ? clip + '#t=' + part.start + (part.stop === undefined ? '' : ',' + part.stop) : clip;
+  // Native controls may seek outside the media fragment, including on replay.
+  function limitPlayback(video: HTMLVideoElement, replay = false) {
+    if (!part) return;
+    if (video.currentTime < part.start) video.currentTime = part.start;
+    if (part.stop !== undefined && video.currentTime >= part.stop) {
+      if (replay) video.currentTime = part.start;
+      else {
+        video.pause();
+        if (video.currentTime > part.stop) video.currentTime = part.stop;
+      }
+    }
+  }
   function updateCoverage(video: HTMLVideoElement) {
     if (!Number.isFinite(video.duration) || !video.duration) return;
     // A seek can leave gaps. Show the buffered share of the timeline, not bytes.
@@ -207,7 +233,11 @@ function Recording({ clip, title, guided, onError }: {
   }
   return <div className="case-recording">
     <video className="case-model-video" aria-label={title + (english ? ' recording' : ' sessiz kaydı')}
-      controls playsInline muted preload={autoplay ? 'auto' : 'metadata'} autoPlay={autoplay} src={clip}
+      controls playsInline muted preload={autoplay ? 'auto' : 'metadata'} autoPlay={autoplay} src={source}
+      onLoadedMetadata={e => limitPlayback(e.currentTarget)}
+      onPlay={e => limitPlayback(e.currentTarget, true)}
+      onSeeking={e => limitPlayback(e.currentTarget)}
+      onTimeUpdate={e => limitPlayback(e.currentTarget)}
       onWaiting={e => { if (!e.currentTarget.paused) setWaiting(true); }}
       onProgress={e => updateCoverage(e.currentTarget)}
       onPlaying={() => setWaiting(false)} onPause={() => setWaiting(false)}
@@ -220,7 +250,7 @@ function Recording({ clip, title, guided, onError }: {
 }
 
 export function InlineModel({ id, page, title, embolismView = false, organModel = false, guidance, frameRef }: {
-  id: string; page: string; title: string; embolismView?: boolean; organModel?: boolean; guidance?: SceneLink; frameRef?: Ref<HTMLIFrameElement>;
+  id: string; page: string; title: string; embolismView?: boolean; organModel?: boolean; guidance?: SceneLink & { id: string }; frameRef?: Ref<HTMLIFrameElement>;
 }) {
   const recording = recordings[id];
   const available = hasWebGL2();
@@ -229,7 +259,8 @@ export function InlineModel({ id, page, title, embolismView = false, organModel 
   const [retry,setRetry]=useState(0);
   const [anatomy,setAnatomy]=useState(false);
   const [compare,setCompare]=useState(false);
-  const reference = available ? caseReferences[id] : undefined;
+  const upper = guidance?.id === 'uti-kidney' || guidance?.id === 'vesicoureteral-reflux-upper';
+  const reference = available ? (upper ? leftRenalPelvis : caseReferences[id]) : undefined;
   const [alternate, setAlternate] = useState(embolismView || guidance?.params?.mode === 'route' || guidance?.params?.scene === 'ulcer' || guidance?.params?.scene === 'upper');
   const variant = recordingVariants[id];
   const clip=alternate && variant ? variant[2] : recording;
@@ -270,7 +301,7 @@ export function InlineModel({ id, page, title, embolismView = false, organModel 
           <button className="motion-button" onClick={()=>{setFailedClip('');setRetry(v=>v+1);}}>
             {english?'Try again':'Yeniden dene'}</button>
         </div> : <Recording key={clip + ':' + retry} clip={clip} title={title}
-          guided={Boolean(guidance)} onError={()=>setFailedClip(clip)} />}</>
+          guided={Boolean(guidance)} part={guidance && recordingParts[guidance.id]} onError={()=>setFailedClip(clip)} />}</>
       : <ModelFrame src={page + '?' + params} title={title} organModel={organModel} frameRef={frameRef} />}
   </>;
 }

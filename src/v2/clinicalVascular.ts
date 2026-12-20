@@ -27,7 +27,7 @@ export const clinicalVascular = {
   },
   varicose: {
     causes: 'Yüzeyel ven duvarının genişlemeye yatkın olması ve kapakçıkların tam kapanamaması primer varis gelişimine katkıda bulunur. Aile öyküsü, yaş ve gebelik riski artırır. Uzun süre ayakta kalmak yakınmaları belirginleştirebilir.',
-    mechanism: 'Ayakta dururken baldır kas pompası kanı yukarı iter. Sağlıklı ven kapakçıkları kas gevşediğinde aşağı yönlü akımı sınırlar. Vena saphena magna veya dallarında kapak yaprakçıkları birleşemezse geri akım (reflü) olur. Yüzeyel venlerdeki basınç yükü ve genişleme birbirini artırabilir.',
+    mechanism: 'Yürürken baldır kasları kasılıp toplardamarları sıkıştırır ve kanı kalbe doğru iter. Sağlıklı ven kapakçıkları kaslar gevşediğinde geri akımı sınırlar. Vena saphena magna veya dallarında kapak yaprakçıkları tam kapanamazsa kan geriye kaçabilir (reflü). Yüzeyel venlerdeki basınç yükü ve genişleme birbirini artırabilir.',
     presentation: 'Cilt altında kıvrımlı damarlarla birlikte gün sonunda artan ağırlık hissi, sızlama, kaşıntı veya ayak bileği şişliği olabilir. Bacağı yükseltmek yakınmaları hafifletebilir. Yeni gelişen tek taraflı belirgin şişlikte derin ven trombozu da değerlendirilir.',
     diagnosis: 'Ayakta muayenede genişlemiş venlerin dağılımı ve cilt değişiklikleri incelenir. Dupleks ultrasonografi, akımı uyarıcı manevralardan sonra geri akımın kaynağını ve hangi safen segmentlerinin etkilendiğini gösterir. Derin sistemin açıklığı da aynı incelemede değerlendirilebilir.',
     complications: 'Ağrılı, sert bir ven kordonu yüzeyel ven trombozunu düşündürür. İncelmiş cilt üzerinden varis kanaması, staz egzaması veya daha ileri venöz hastalıkta ülser gelişebilir. Bazı varisler uzun süre yalnızca görünür damar genişlemesi olarak kalır.',

@@ -5,7 +5,7 @@ type FlatPoint = [number, number];
 type GridPoint = { x: number; y: number; distance: number };
 const { clamp, smoothstep, lerp } = THREE.MathUtils;
 
-// A palmar view of a LEFT hand. +Y is distal, +Z is palmar, and −X is radial.
+// A palmar view of a RIGHT hand. +Y is distal, +Z is palmar, and −X is radial.
 export const wristFocus: Point = [-.06, -1.68, .17];
 
 const palette = {

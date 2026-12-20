@@ -65,7 +65,7 @@ export const expansionCases: OrganCase[] = [
   {
     id: "acute-bronchitis", name: "Akut bronşit", system: "Solunum",
     organs: ["airways"],
-    structures: ["Bronchi principales (ana bronşlar)", "Bronş mukozası ve mukosiliyer yüzey"],
+    structures: ["Bronchus segmentalis (segment bronşu)", "Bronş mukozası ve mukosiliyer yüzey"],
     aliases: ["Acute bronchitis", "akut bronşit"],
   },
   {
@@ -230,7 +230,7 @@ export const expansionCases: OrganCase[] = [
   {
     id: "posterior-canal-bppv", name: "Benign paroksismal pozisyonel vertigo · arka kanal", system: "İşitme ve denge",
     organs: ["ears"],
-    structures: ["Utriculus (utrikül)", "Canalis semicircularis posterior (arka yarım daire kanalı)", "Kupula ve otokoniler"],
+    structures: ["Utriculus (utrikül)", "Ductus semicircularis posterior (arka yarım daire kanalının zarlı bölümü)", "Kupula ve otokoniler"],
     aliases: ["Benign paroxysmal positional vertigo", "BPPV", "benign paroksismal pozisyonel vertigo", "benign paroxysmal positional vertigo"],
   },
   {
@@ -275,8 +275,8 @@ export const expansionCases: OrganCase[] = [
   },
   {
     id: "seasonal-influenza", name: "Mevsimsel influenza", system: "Enfeksiyonlar",
-    organs: ["airways", "lungs"],
-    structures: ["Nazofarinks (geniz)", "Trakeobronşiyal epitel", "Solunum yolundaki silli hücreler", "Lamina propria (epitel altındaki bağ dokusu)"],
+    organs: ["airways", "nose", "pharynx"],
+    structures: ["Burun tabanında silli solunum epiteli", "Pars nasalis pharyngis (nazofarenks)", "Trachea (soluk borusu)", "Lamina propria (epitel altındaki bağ dokusu)"],
     aliases: ["Seasonal influenza", "mevsimsel grip", "grip", "flu", "influenza"],
   },
   {

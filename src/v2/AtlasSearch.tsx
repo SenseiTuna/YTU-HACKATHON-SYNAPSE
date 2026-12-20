@@ -6,7 +6,7 @@ import { caseGuides } from './caseGuides';
 import { organRoute } from './OrganExplorer';
 import { organCases, organs } from './organCatalog';
 import { pathologies } from './pathologies';
-import { findCaseScene } from './scenePresets';
+import { findCaseScene, findFocusedScene } from './scenePresets';
 import { modelPages } from './InlineModel';
 
 const normalize = (text: string) => text.toLocaleLowerCase('tr').normalize('NFKD')
@@ -43,7 +43,10 @@ function search(text: string) {
     const rank = item.id === named || names[0] === query ? 0
       : names[0].startsWith(query) ? 1 : names.some(name => name.includes(query)) ? 2 : related.has(item.id) ? 3 : undefined;
     return rank === undefined ? [] : [{ item, rank }];
-  }).sort((a, b) => a.rank - b.rank || a.item.title.localeCompare(b.item.title, 'tr')).map(({ item }) => item);
+  }).sort((a, b) => a.rank - b.rank || a.item.title.localeCompare(b.item.title, 'tr')).map(({ item }) => {
+    const focus = findFocusedScene(item.id, text);
+    return focus ? { ...item, href: focus.href } : item;
+  });
 }
 
 export function AtlasSearch() {

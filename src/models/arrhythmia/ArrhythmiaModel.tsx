@@ -49,7 +49,9 @@ const anatomy = (['right','left'] as const).map(side=>{
 const vessels: {name:string; color:string; points:Point[]; radius:number}[] = [
   {name:'vena-cava-superior',color:'#538c9d',points:[[-.60,.79,-.40],[-.71,.92,-.25],[-.73,1.19,-.18],[-.77,1.36,-.14]],radius:.136},
   {name:'vena-cava-inferior',color:'#467989',points:[[-.72,.39,-.24],[-.91,.15,-.35],[-.98,-.09,-.37],[-1.00,-.23,-.31]],radius:.124},
-  {name:'arcus-aortae',color:'#8c80ac',points:[[.30,.16,-.35],[.08,.63,-.42],[-.17,.98,-.41],[-.08,1.26,-.44],[.18,1.36,-.51],[.43,1.26,-.54],[.50,.98,-.56],[.51,.74,-.57]],radius:.151},
+  // Keep the root on the ventricular side of the basal septum. Its proximal
+  // wall previously protruded through the exposed left atrial endocardium.
+  {name:'arcus-aortae',color:'#8c80ac',points:[[.146,.065,-.291],[.065,.365,-.42],[.01,.63,-.45],[-.17,.98,-.41],[-.08,1.26,-.44],[.18,1.36,-.51],[.43,1.26,-.54],[.50,.98,-.56],[.51,.74,-.57]],radius:.151},
   {name:'truncus-brachiocephalicus',color:'#8c80ac',points:[[-.10,1.23,-.47],[-.16,1.38,-.45],[-.23,1.49,-.41]],radius:.067},
   {name:'arteria-carotis-communis-sinistra',color:'#8c80ac',points:[[.085,1.33,-.50],[.065,1.44,-.49],[.078,1.54,-.47]],radius:.047},
   {name:'arteria-subclavia-sinistra',color:'#8c80ac',points:[[.26,1.31,-.53],[.31,1.42,-.55],[.39,1.50,-.51]],radius:.051},
@@ -149,11 +151,12 @@ function Electrical({frame,variant}: {frame:{current:Frame};variant:ArrhythmiaMo
 function FillingTraces({frame}:{frame:{current:Frame}}) {
   const root=useRef<Group>(null);
   useFrame(()=>{
-    const {filling,ventricular}=frame.current;
+    const {filling,ventricular,conducted}=frame.current;
     root.current?.children.forEach((m,i)=>{
       const s=i<3?-1:1;
       const u=filling*1.6-(i%3)*.19;
-      m.visible=u>=0 && u<=1 && ventricular<.11 && filling>.025;
+      // Suppress the decreasing volume coordinate at onset of systole.
+      m.visible=u>=0 && u<=1 && conducted<0 && ventricular<.11 && filling>.025;
       if(!m.visible) return;
       const x= s<0 ? -.47+u*.22 : .38+u*.11;
       m.position.set(x+.017*(i%3),.44-u*(s<0?.95:1.21),-.045+.018*Math.sin(u*Math.PI));

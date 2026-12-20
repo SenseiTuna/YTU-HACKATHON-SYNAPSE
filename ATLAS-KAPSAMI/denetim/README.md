@@ -1,6 +1,6 @@
 # Vitruvian 3B anatomi denetimi
 
-[3B anatomiyi aç](https://senseituna.github.io/YTU-HACKATHON-SYNAPSE/anatomi-onizleme/#anatomi) · [Hastalık Atlası](https://senseituna.github.io/YTU-HACKATHON-SYNAPSE/anatomi-onizleme/#atlas) · [Üretim yönergesi](../ANATOMI-URETIMI.md) · [Veri kaynakları ve lisanslar](../../public/anatomy/credits.txt)
+[3B anatomiyi aç](https://senseituna.github.io/YTU-HACKATHON-SYNAPSE/anatomi-onizleme/#anatomi) · [81 vakanın anatomi incelemesi](ANATOMI-81.md) · [Hastalık Atlası](https://senseituna.github.io/YTU-HACKATHON-SYNAPSE/anatomi-onizleme/#atlas) · [Üretim yönergesi](../ANATOMI-URETIMI.md) · [Veri kaynakları ve lisanslar](../../public/anatomy/credits.txt)
 
 İlk yedi incelemeye altı çalışma grubundan 20 inceleme eklendi. **27 inceleme ve 395 soru** var. Bunların dayandığı 702 farklı kaynak parçası arasında aynı organın dalları ve katmanları da bulunuyor. Bir soru birden çok parçayı birlikte hedefleyebilir. Aynı parça farklı incelemelerde kullanılabilir.
 

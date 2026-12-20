@@ -33,11 +33,12 @@ const respiratoryPieces = organPieces.filter(({ id }) => id === 'airways' || id 
 const locationScale = 28;
 const overviewCenter = new Vector3(0, 1.04, 0);
 const sectionCenter = new Vector3(0, -.22, 0);
+// Same left inferior lobar centreline as organGeometry's profiledTube.
 const branch = new CatmullRomCurve3([
-  new Vector3(.48, .70, -.11), new Vector3(.695, .635, -.10), new Vector3(.91, .57, .05),
+  new Vector3(.46, .75, -.11), new Vector3(.60, .575, -.168), new Vector3(.68, .40, -.15),
 ]);
-const segmentCenter = branch.getPoint(.78);
-const tangent = branch.getTangent(.78);
+const segmentCenter = branch.getPointAt(.67);
+const tangent = branch.getTangentAt(.67);
 const sectionRotation = new Quaternion().setFromUnitVectors(new Vector3(0, 0, 1), tangent);
 const target = segmentCenter.clone().multiplyScalar(-locationScale);
 const pulmonaryBranches = [-1, 1].map(side => new CatmullRomCurve3([
@@ -45,7 +46,7 @@ const pulmonaryBranches = [-1, 1].map(side => new CatmullRomCurve3([
   new Vector3(side * .65, .55, .012), new Vector3(side * .93, .44, .043),
 ]));
 const contextLabels: Anchor[] = [
-  { label: 'Trachea (soluk borusu)', point: [0, 1.77, .12] },
+  { label: 'Trachea (soluk borusu)', point: [0, 1.77, .045] },
   { label: 'Bronchus (bronş)', point: segmentCenter.toArray() },
   { label: 'Arteria pulmonalis (akciğer atardamarı)', point: pulmonaryBranches[1].getPoint(.65).toArray() },
 ];
@@ -69,12 +70,18 @@ function AtlasAirway({ context }: { context: number }) {
           transparent opacity={opacity} depthWrite={false} roughness={.48} />
       </mesh>;
     })}
+    {/* The open ends of the shared bronchial tubes meet at an angle.
+        Close their small junction gaps behind the airway surfaces. */}
+    {[-1,1].map(side => <mesh key={side} position={[side*.46, side<0?.64:.75, -.11]} renderOrder={4}>
+      <sphereGeometry args={[.045, 20, 14]} />
+      <meshStandardMaterial color={colors.airway} transparent opacity={.95 * fade} depthWrite={false} roughness={.48} />
+    </mesh>)}
     {pulmonaryBranches.map((curve, index) => <mesh key={index} renderOrder={4}>
       <tubeGeometry args={[curve, 42, .024, 12, false]} />
       <meshStandardMaterial color={colors.vessel} transparent opacity={.9 * fade} depthWrite={false} roughness={.42} />
     </mesh>)}
     <mesh position={segmentCenter} quaternion={sectionRotation} renderOrder={6}>
-      <ringGeometry args={[.045, .054, 56]} />
+      <torusGeometry args={[.05, .005, 10, 56]} />
       <meshBasicMaterial color={colors.cut} side={DoubleSide} transparent opacity={fade} depthWrite={false} />
     </mesh>
     <mesh position={segmentCenter} quaternion={sectionRotation} renderOrder={3}>

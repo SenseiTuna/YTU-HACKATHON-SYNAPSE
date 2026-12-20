@@ -10,9 +10,11 @@ const stops = {
   knee:[-.31,-1.15], groin:[-.22,-.48], pelvis:[-.09,-.27],
   cava:[-.09,.34], atrium:[-.09,.57], inlet:[-.08,.46],
   ventricle:[.055,.32], outlet:[.018,.57], trunk:[.04,.73],
-  bifurcation:[.12,.81], lung:[.33,.81], lodged:[.46,.94],
+  bifurcation:[.12,.81], lung:[.33,.81], lodged:[.365,.918],
 } satisfies Record<string,XY>;
 const s=stops;
+// Follow the same intrapulmonary branch for both the open vessel and the embolus.
+const upperBranch:XY[]=[s.lung,[.349,.848],[.359,.885],s.lodged];
 const sections = [
   {a:1.20,b:3.15,path:curve([s.knee,[-.28,-.87],[-.25,-.66],s.groin])},
   {a:3.15,b:4.30,path:curve([s.groin,[-.20,-.40],[-.15,-.33],s.pelvis])},
@@ -23,7 +25,7 @@ const sections = [
   {a:7.85,b:8.55,path:curve([s.ventricle,[.058,.408],[.029,.495],s.outlet])},
   {a:8.85,b:9.6,path:curve([s.outlet,[.012,.646],s.trunk,s.bifurcation])},
   {a:9.6,b:10.3,path:curve([s.bifurcation,[.19,.833],[.26,.817],s.lung])},
-  {a:10.3,b:11.45,path:curve([s.lung,[.371,.854],[.412,.907],s.lodged])},
+  {a:10.3,b:11.45,path:curve(upperBranch)},
 ];
 export const routeStops=[
   {time:0,label:'Diz arkası'}, {time:6.45,label:'Sağ kulakçığa giriş'},
@@ -95,13 +97,13 @@ vessel('vena-iliaca-sinistra',[[.25,-.51],[.193,-.41],[.063,-.316],s.pelvis],.03
 vessel('vena-cava-superior',[[-.13,.838],[-.13,.746],[-.13,.637]],.044,.044,-.1);
 vessel('truncus-pulmonalis',[s.outlet,[.012,.646],s.trunk,s.bifurcation],.055,.053,.065,'#61aeb3');
 for(const d of [-1,1]){
-  const adjust=(p:XY):XY=>d===1?p:[.12-(p[0]-.12)*1.69,p[1]-.035];
+  const adjust=(p:XY):XY=>d===1?p:[.12-(p[0]-.12)*1.69,p[1]-.035*Math.min(1,(p[0]-.12)/.12)];
   const add=(name:string,ps:XY[],a:number,b:number)=>vessel(name,ps.map(adjust),a,b,-.015,'#529fa6');
   add('arteria-pulmonalis-'+d,[s.bifurcation,[.19,.833],[.26,.817],s.lung],.052,.036);
-  add('ramus-superior-'+d,[s.lung,[.371,.854],[.412,.907],s.lodged,[.465,.975]],.036,.012);
+  add('ramus-superior-'+d,[...upperBranch,[.367,.955]],.036,.012);
   add('ramus-inferior-'+d,[[.265,.817],[.30,.739],[.346,.652],[.382,.581]],.027,.009);
   add('ramus-lateralis-'+d,[[.30,.739],[.378,.734],[.445,.702]],.015,.006);
-  add('ramus-apicalis-'+d,[[.371,.854],[.35,.928],[.309,1.002]],.020,.007);
+  add('ramus-apicalis-'+d,[upperBranch[1],[.318,.928],[.272,1.002]],.020,.007);
 }
 const colors=['#15505b','#1d414d'];
 export function Route({time}:{time:number}){

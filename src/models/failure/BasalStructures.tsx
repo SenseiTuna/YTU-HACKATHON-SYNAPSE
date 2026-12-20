@@ -1,7 +1,7 @@
 import { useEffect, useMemo } from 'react'
 import { BufferGeometry, CatmullRomCurve3, DoubleSide, Float32BufferAttribute, Quaternion, Vector3 } from 'three'
 import { getFailureCycle } from './timing'
-import { vesselLine } from './ventricle'
+import { papillaryRoot, vesselLine } from './ventricle'
 
 type Point = [number,number,number]
 type Variant = 'healthy' | 'failure'
@@ -104,11 +104,20 @@ export function BasalStructures({position,variant,monochrome,particles}:Props){
     cusp(-.48,-.726,.56,.60,s.aorticAperture,true),cusp(-.48,-.234,.56,.60,s.aorticAperture,true),
     cusp(.34,-.112,.48,.60,s.mitralAperture,false),cusp(.34,.792,.48,.60,s.mitralAperture,false),
   ],[s.aorticAperture,s.mitralAperture])
-  const chordae=useMemo(()=>[-1,1].flatMap(sign=>[-.06,.035].map(delta=>{
-    const tip=.34+sign*.375*s.mitralAperture
-    return vesselLine([new Vector3(tip+delta,.48-.28*s.mitralAperture,.04),
-      new Vector3((tip+.18+sign*.25)/2,.08,-.07),new Vector3(.18+sign*.25+.03*s.contraction,-.32+.1*s.contraction,-.27)],.008,15)
-  })),[s.mitralAperture,s.contraction])
+  const amount=s.contraction*(variant==='healthy'?1:.34)
+  const muscles=useMemo(()=>[-1,1].map(sign=>{
+    const root=papillaryRoot(sign,amount)
+    const tip=new Vector3(.18+sign*(.25-.09*amount),-.32+.1*amount,-.22+.11*amount)
+    const axis=tip.clone().sub(root)
+    const pose=new Quaternion().setFromUnitVectors(yAxis,axis.clone().normalize())
+    return {tip,pose,center:root.lerp(tip,.45),radius:axis.length()*.55}
+  }),[amount])
+  const chordae=useMemo(()=>muscles.flatMap(({tip},index)=>leaves.slice(2).map(leaf=>{
+    // Sample the two moving free margins in the same commissural sector.
+    const vertex=leaf.getAttribute('position')
+    const end=new Vector3().fromBufferAttribute(vertex,vertex.count-(index===0?2:5))
+    return vesselLine([end,tip.clone().lerp(end,.5),tip],.008,15)
+  })),[leaves,muscles])
   useEffect(()=>()=>leaves.forEach(g=>g.dispose()),[leaves])
   useEffect(()=>()=>chordae.forEach(g=>g.dispose()),[chordae])
   const eject=s.aorticAperture>.05, fill=s.mitralAperture>.05
@@ -126,9 +135,8 @@ export function BasalStructures({position,variant,monochrome,particles}:Props){
       <meshStandardMaterial color={monochrome?'#cecece':'#ceb6ba'} roughness={.54} side={DoubleSide}/></mesh>)}
     {chordae.map((g,i)=><mesh key={i} geometry={g} name="chordae-tendineae">
       <meshStandardMaterial color={monochrome?'#828282':'#938090'}/></mesh>)}
-    {[-1,1].map(sign=><mesh key={sign} name="musculus-papillaris"
-      position={[.18+sign*.25+.03*s.contraction,-.50+.1*s.contraction,-.37]}
-      rotation={[.43,0,sign*-.13]} scale={[.065,.23,.085]}>
+    {muscles.map(({center,pose,radius},i)=><mesh key={i} name="musculus-papillaris"
+      position={center} quaternion={pose} scale={[.065,radius,.075]}>
       <sphereGeometry args={[1,16,16]}/><meshStandardMaterial color={dark} roughness={.68}/>
     </mesh>)}
     {particles && (eject||fill) && Array.from({length:count},(_,i)=><Trace key={i} track={eject?outflow:inflow} t={((eject?s.ejection:s.filling)+i/count)%1}

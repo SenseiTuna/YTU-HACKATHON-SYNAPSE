@@ -2,6 +2,15 @@ import { CatmullRomCurve3, SphereGeometry, TubeGeometry, Vector3, type BufferGeo
 import type { Point } from '../anatomy/geometry';
 import type { OrganId } from './organCatalog';
 
+// The two secretory ducts meet just before the major papilla in this common variant.
+export const ampulla: Point = [-.298,-.98,.014];
+export const laryngealInlet: Point = [0,2.31,-.044];
+export const pharyngoesophagealJunction: Point = [0,2.12,-.116];
+
+export function nasopharynx(side: number): Point {
+  return [side*.049,2.684,.035];
+}
+
 // Patient's left is +X and anterior is +Z, matching the body model.
 export function addExpansionGeometry(add: (id: OrganId, geometry: BufferGeometry, detail?: boolean) => void) {
   const oval = (id: OrganId, center: Point, radii: Point, detail = false) => {
@@ -14,7 +23,8 @@ export function addExpansionGeometry(add: (id: OrganId, geometry: BufferGeometry
   // Pancreas: broad head at the duodenal curve, tapering toward the patient's left.
   path('pancreas', [[-.35,-.92,-.10],[-.25,-.88,-.10],[0,-.83,-.13],[.30,-.76,-.15],[.56,-.70,-.17]], .085);
   oval('pancreas',[-.31,-.94,-.10],[.13,.16,.10]);
-  path('pancreas',[[-.31,-.92,.005],[0,-.83,-.025],[.32,-.75,-.05],[.53,-.70,-.08]],.012,true);
+  path('pancreas',[[.53,-.70,-.163],[.32,-.75,-.143],[0,-.83,-.122],[-.235,-.88,-.09],
+    [-.281,-.941,-.061],ampulla],.012,true);
   // Midline axial structures and branching vessel/lymphatic networks.
   for (let i=0;i<5;i++) {
     const y=-.72-i*.23;
@@ -42,8 +52,23 @@ export function addExpansionGeometry(add: (id: OrganId, geometry: BufferGeometry
     oval('shoulder',[side*.99,1.32,-.10],[.17,.08,.14],true);
     path('shoulder',[[side*.95,1.42,-.06],[side*1.10,1.44,-.04],[side*1.22,1.38,-.02]],.027,true);
     oval('elbow',[side*2.67,1.25,-.11],[.16,.17,.15]);
-    oval('wrist',[side*4.18,1.28,-.075],[.11,.12,.09]);
-    for(let row=0;row<2;row++) for(let col=0;col<3;col++) oval('wrist',[side*(4.15+row*.075),1.20+col*.075,-.01],[.032,.032,.03],true);
+    // Radial is superior in the T-pose. The pisiform lies on the palmar face of the triquetrum.
+    for (const [x,y,z,rx,ry] of [
+      [4.137,1.351,-.05,.045,.04],[4.14,1.28,-.076,.038,.035],
+      [4.137,1.209,-.061,.036,.036],[4.141,1.204,-.006,.024,.023],
+      [4.224,1.366,-.034,.04,.032],[4.219,1.311,-.066,.033,.025],
+      [4.221,1.256,-.079,.046,.034],[4.226,1.19,-.046,.039,.035],
+    ]) oval('wrist',[side*x,y,z],[rx,ry,.035]);
+    // A retinaculum over the concave floor, with 4 deep, 4 superficial and 1 thumb flexor tendon.
+    for (const x of [4.14,4.167,4.194,4.221]) {
+      path('wrist',[[side*x,1.203,.005],[side*x,1.265,.036],[side*x,1.31,.035],[side*x,1.35,.001]],.014);
+    }
+    for (const [y,z] of [
+      [1.235,-.029],[1.257,-.033],[1.279,-.033],[1.301,-.028],
+      [1.237,-.008],[1.259,-.011],[1.281,-.011],[1.303,-.006],[1.324,-.016],
+    ]) path('wrist',[[side*4.015,y,-.045],[side*4.135,y,z],[side*4.221,y,z],[side*4.333,y,.002]],.008,true);
+    path('wrist',[[side*4.015,1.295,-.008],[side*4.13,1.295,.012],[side*4.222,1.296,.012],
+      [side*4.36,1.30,.017]],.011,true);
     // In adults, active red marrow is concentrated in axial bones and proximal femur.
     oval('bone-marrow',[side*.45,-1.94,-.16],[.25,.28,.065]);
     oval('bone-marrow',[side*.43,-2.65,-.08],[.13,.18,.11]);
@@ -58,19 +83,34 @@ export function addExpansionGeometry(add: (id: OrganId, geometry: BufferGeometry
     path('ears',[[side*.44,2.78,.00],[side*.35,2.78,-.01],[side*.29,2.78,-.02]],.018,true);
     oval('ears',[side*.29,2.78,-.02],[.012,.045,.04],true);
     path('ears',[[side*.28,2.79,-.02],[side*.25,2.81,-.025],[side*.225,2.79,-.03],[side*.20,2.80,-.03]],.009,true);
-    // Three approximately perpendicular semicircular canals, each returning to the vestibule.
-    for (let plane=0; plane<3; plane++) {
-      const loop: Point[]=[];
-      for(let i=0;i<=24;i++) {
-        const a=2*Math.PI*i/24, u=.052*Math.cos(a), v=.052*Math.sin(a);
-        loop.push([side*(.20+(plane===0 ? u : plane===1 ? u : 0)),
-          2.83+(plane===0 ? v : plane===2 ? u : 0), -.04+(plane===1 || plane===2 ? v : 0)]);
-      }
-      path('ears',loop,.007,true);
+    // The pharyngotympanic tube descends medially and anteriorly from the middle ear.
+    oval('ears',[side*.265,2.781,-.019],[.023,.035,.026]);
+    path('ears',[[side*.266,2.772,-.012],[side*.21,2.745,.004],[side*.13,2.715,.022],nasopharynx(side)],.012,true);
+    const ear = (x:number,y:number,z:number): Point => [side*x,y,z];
+    oval('ears',ear(.20,2.8,-.035),[.023,.025,.026],true);
+    // The anterior and posterior canals share a common crus. The lateral canal has its own ends.
+    const common = ear(.173,2.837,-.071);
+    path('ears',[common,ear(.185,2.819,-.054),ear(.19,2.812,-.045)],.008,true);
+    path('ears',[ear(.21,2.813,-.025),ear(.23,2.85,-.027),ear(.222,2.889,-.042),
+      ear(.19,2.892,-.066),common],.006,true);
+    path('ears',[ear(.194,2.794,-.05),ear(.213,2.767,-.09),ear(.224,2.798,-.128),
+      ear(.20,2.835,-.118),common],.006,true);
+    path('ears',[ear(.214,2.807,-.032),ear(.253,2.817,-.063),ear(.245,2.812,-.105),
+      ear(.207,2.807,-.097),ear(.203,2.799,-.054)],.006,true);
+    const cochlea:Point[] = [ear(.19,2.795,-.016)];
+    for(let i=0;i<=40;i++){
+      const angle=i*Math.PI/8, radius=.036-.00072*i;
+      cochlea.push(ear(.185+radius*Math.sin(angle),2.776-i*.0008,.019-radius*Math.cos(angle)));
     }
+    path('ears',cochlea,.0065,true);
     // Female reproductive organs are independent targets for filtering by the host.
     oval('ovaries',[side*.31,-2.25,-.03],[.105,.07,.055]);
-    path('uterus',[[side*.05,-2.28,.02],[side*.17,-2.23,.01],[side*.28,-2.23,-.02]],.025,true);
+    // The infundibulum opens beside the ovary, rather than tunnelling into its cortex.
+    const ostium:Point=[side*.401,-2.177,-.005];
+    path('uterus',[[side*.113,-2.236,.02],[side*.192,-2.19,.01],[side*.275,-2.14,-.018],
+      [side*.354,-2.13,-.023],ostium],.016,true);
+    for (const spread of [-1,0,1]) path('uterus',[ostium,[side*(.408+.014*spread),-2.192,.008*spread],
+      [side*(.399+.025*spread),-2.21,.015+.02*spread]],.006,true);
     oval('testes',[side*.105,-2.92,.15],[.075,.11,.07]);
     path('testes',[[side*.16,-3.00,.12],[side*.18,-2.91,.12],[side*.16,-2.82,.12],[side*.13,-2.73,.08]],.018,true);
     for (const offset of [-.018,0,.018]) path('testes',[[side*(.13+offset),-2.82,.08],[side*(.14-offset),-2.73,.05],[side*(.12+offset),-2.64,.02]],.008,true);
@@ -83,16 +123,20 @@ export function addExpansionGeometry(add: (id: OrganId, geometry: BufferGeometry
     oval('adipose',[side*.46,-1.25,.15],[.24,.66,.12]);
     oval('adipose',[side*.57,-2.65,.02],[.18,.33,.14]);
   }
-  // Jaw follows the dental arches rather than a solid rectangular block.
-  for (const y of [2.53,2.45]) for(let i=0;i<10;i++) {
-    const a=Math.PI*(.12+.76*i/9);
-    const x=.27*Math.cos(a), z=.15+.19*Math.sin(a);
-    oval('teeth',[x,y,z],[.037,.038,.037]);
-    // Roots extend into the jaw, away from the occlusal plane.
-    oval('teeth',[x,y+(y>2.49 ? .052 : -.052),z],[.023,.052,.023],true);
+  // Adult dentition without third molars. The two incisors, canine, two premolars
+  // and two molars in each quadrant follow a U-shaped arch.
+  const quadrant: Point[] = [[.032,.349,.031],[.093,.333,.029],[.144,.301,.031],
+    [.185,.252,.032],[.209,.193,.033],[.221,.123,.04],[.227,.043,.04]];
+  for (const y of [2.53,2.45]) for(const side of [-1,1]) for(const [x,z,r] of quadrant) {
+    oval('teeth',[side*x,y,z],[r,.037,r]);
+    oval('teeth',[side*x,y+(y>2.49 ? .052 : -.052),z],[r*.57,.049,r*.57],true);
   }
   oval('nose',[0,2.70,.43],[.075,.105,.10]);
-  path('pharynx',[[0,2.76,.02],[0,2.55,-.04],[0,2.30,-.10],[0,2.10,-.11]],.085);
+  for(const side of [-1,1]){
+    path('nose',[[side*.034,2.657,.425],[side*.04,2.71,.334],
+      [side*.044,2.707,.195],nasopharynx(side)],.038);
+  }
+  path('pharynx',[[0,2.76,.02],[0,2.68,.021],[0,2.55,-.04],[0,2.31,-.096],pharyngoesophagealJunction],.085);
   for (const side of [-1,1]) oval('thyroid',[side*.095,2.09,.10],[.075,.15,.05]);
   path('thyroid',[[-.10,2.07,.11],[0,2.06,.13],[.10,2.07,.11]],.025);
   // A muscular sling surrounding the pelvic outlets.

@@ -183,11 +183,14 @@ export function posteriorAnchor(variant: MitralVariant, position: number) {
   return leafletPoint('posterior', .11, .70, stateAt(position).closed, variant)
 }
 export const supports = [
-  { base: [-.54, -1.10, -.38], tip: [-.39, -.62, -.27], side: 'anterior' },
-  { base: [.89, -.99, -.24], tip: [.76, -.55, -.17], side: 'posterior' },
+  // In this cut, the two fans sit at different depths along the coaptation line.
+  { base: wallPoint('ventricle', section('ventricle', .42), 2.28, 0), tip: [.19, -.71, -.33], q: [11, 14] },
+  { base: wallPoint('ventricle', section('ventricle', .45), .52, 0), tip: [.65, -.64, -.04], q: [20, 25] },
 ] as const
-export function chordTip(side: Side, index: number, closed: number, variant: MitralVariant) {
-  return leafletPoint(side, [-.61, -.30, -.10][index], [.77, .83, .88][index], closed, variant)
+export function chordTip(side: Side, q: number, closed: number, variant: MitralVariant) {
+  // Match vertices on the ventricular side of the free margin. More remote
+  // commissural vertices are behind the remaining ventricular wall in this cut.
+  return leafLocation(side, q / 30, 15 / 16, closed, variant)
 }
 export function tube(points: Point[], radius: number, steps = 40, sides = 7) {
   return new TubeGeometry(spline(points), steps, radius, sides, false)

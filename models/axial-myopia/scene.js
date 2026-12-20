@@ -12,34 +12,87 @@ export function createEye(canvas) {
     const mat=(c,op=1)=>new THREE.MeshPhysicalMaterial({color:c,transparent:op<1,opacity:op,roughness:.28,metalness:.12,side:THREE.DoubleSide,depthWrite:op===1});
     const colors={globe:0x81c9c2,retina:0x9f89db,cornea:0x99e9ee,lens:0x7ee2d3};
     const materials={globe:mat(colors.globe,.25),retina:mat(colors.retina,.85),cornea:mat(colors.cornea,.48),lens:mat(colors.lens,.62),iris:mat(0x46a6b3,.95), corrective:mat(0x8de1ff,.42), rim:mat(0xa6e0d5,.95), vessel:mat(0xd4b4ec,.9)};
+    materials.retina.roughness=.82;
     let meshes={}, lastMode='', width=0, height=0;
-    function surface(rx,ry,rz,start,end){
+    // Horizontal section. Posterior is +X, nasal is -Y. Only the posterior
+    // wall moves in the axial comparison, so the limbus stays put.
+    const center=-.09, limbus=.80, edge=Math.PI-Math.asin(limbus/1.38);
+    const sag=center+1.62*Math.cos(edge)+1.79;
+    const curvature=(limbus**2+sag**2)/(2*sag);
+    const dome=r=>-1.79+curvature-Math.sqrt(curvature**2-r**2);
+    function surface(profile,start,end){
       const positions=[],indices=[],nx=64,na=48;
-      for(let i=0;i<=nx;i++){let u=start+(end-start)*i/nx; for(let j=0;j<=na;j++){let a=Math.PI*j/na;positions.push(rx*Math.cos(u),ry*Math.sin(u)*Math.cos(a),-rz*Math.sin(u)*Math.sin(a));}}
+      for(let i=0;i<=nx;i++){
+        const [x,r]=profile(start+(end-start)*i/nx);
+        for(let j=0;j<=na;j++){
+          const a=Math.PI*j/na;
+          positions.push(x,r*Math.cos(a),-r*Math.sin(a));
+        }
+      }
       for(let i=0;i<nx;i++)for(let j=0;j<na;j++){let a=i*(na+1)+j,b=a+na+1;indices.push(a,b,a+1,b,b+1,a+1);}
       let g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(positions,3));g.setIndex(indices);g.computeVertexNormals();return g;
     }
     function add(g,m,key,x=0){let o=new THREE.Mesh(g,m);o.position.x=x;anatomy.add(o);if(key)meshes[key]=o;return o;}
     function build(mode){
       while(anatomy.children.length){let o=anatomy.children.pop();o.parent=null;o.geometry.dispose();}
-      meshes={}; let elongated=mode!=='healthy', rx=elongated?1.95:1.62, center=elongated?.24:-.09;
-      add(surface(rx,1.38,1.38,.0,Math.PI),materials.globe,'globe',center);
-      add(surface(rx-.06,1.31,1.31,0,1.68),materials.retina,'retina',center);
-      // Anterior transparent corneal dome is shared by both examples.
-      let cor=add(new THREE.SphereGeometry(1,48,32),materials.cornea,'cornea');cor.position.set(-1.45,0,0);cor.scale.set(.34,.68,.68);
-      let lens=add(new THREE.SphereGeometry(1,48,32),materials.lens,'lens');lens.position.set(-.99,0,0);lens.scale.set(.22,.59,.59);
-      // Iris annulus leaves a central pupil.
-      let iris=add(new THREE.RingGeometry(.54,.76,64),materials.iris);iris.rotation.y=Math.PI/2;iris.position.x=-1.22;
-      let optic=add(new THREE.CylinderGeometry(.20,.25,.55,24),materials.globe);optic.rotation.z=Math.PI/2;optic.position.set(center+rx+.18,0,-.08);
-      // Bright exposed borders show the thickness of the cut surface.
-      function tube(points, radius, material){let curve=new THREE.CatmullRomCurve3(points);return add(new THREE.TubeGeometry(curve,64,radius,6,false),material);}
-      [0,1].forEach(side=>{let pts=[];for(let i=0;i<=64;i++){let u=Math.PI*i/64;pts.push(new THREE.Vector3(center+rx*Math.cos(u), (side?1:-1)*1.38*Math.sin(u),0));}tube(pts,.018,materials.rim);});
-      for(let branch=0;branch<5;branch++){let pts=[];for(let i=0;i<=20;i++){let u=.17+i*.046, a=.65+branch*.37+.10*Math.sin(i*.25+branch);pts.push(new THREE.Vector3(center+(rx-.08)*Math.cos(u),1.29*Math.sin(u)*Math.cos(a),-1.29*Math.sin(u)*Math.sin(a)));}tube(pts,.012,materials.vessel);}
+      meshes={};
+      const rx=mode==='healthy'?1.62:2.28;
+      const wall=u=>[center+(u<Math.PI/2?rx:1.62)*Math.cos(u),1.38*Math.sin(u)];
+      const retina=u=>[center+(u<Math.PI/2?rx-.06:1.56)*Math.cos(u),1.31*Math.sin(u)];
+      add(surface(wall,0,edge),materials.globe,'globe');
+      add(surface(retina,0,2.075),materials.retina,'retina');
+      // The cornea meets the sclera at the limbus, anterior to the iris.
+      add(surface(r=>[dome(r),r],limbus,0),materials.cornea,'cornea');
+      const lens=add(new THREE.SphereGeometry(1,48,32),materials.lens,'lens');
+      lens.position.set(-.99,0,0);lens.scale.set(.22,.59,.59);
+      const iris=add(new THREE.RingGeometry(.54,.96,64,1,-Math.PI/2,Math.PI),materials.iris);
+      iris.rotation.y=Math.PI/2;iris.position.x=-1.24;
+      function tube(points,radius,material){
+        return add(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(points),64,radius,12,false),material);
+      }
+      for(const sign of [-1,1]){
+        const pts=Array.from({length:65},(_,i)=>{
+          const [x,r]=wall(edge*i/64);
+          return new THREE.Vector3(x,sign*r,0);
+        });
+        tube(pts,.018,materials.rim);
+        tube(Array.from({length:33},(_,i)=>{
+          const r=limbus*i/32;
+          return new THREE.Vector3(dome(r),sign*r,0);
+        }),.012,materials.cornea);
+      }
+      // The nerve and vascular arcades share a nasal disc, clear of the focal spot.
+      const disc=-.285;
+      const fundus=(a,b)=>new THREE.Vector3(center+(rx-.065)*Math.cos(a)*Math.cos(b),
+        1.305*Math.sin(a),-1.305*Math.cos(a)*Math.sin(b));
+      const origin=fundus(disc,.048);
+      tube([origin,origin.clone().add(new THREE.Vector3(.20,-.07,-.01)),
+        origin.clone().add(new THREE.Vector3(.57,-.22,-.05))],.146,materials.globe);
+      const head=add(new THREE.SphereGeometry(1,32,16),materials.rim);
+      head.position.copy(origin);head.scale.set(.058,.125,.114);
+      for(const sign of [-1,1]) for(const k of [0,1]){
+        const pts=Array.from({length:41},(_,i)=>{
+          const t=i/40;
+          const sweep=(sign>0?.94:.49)-.21*k;
+          return fundus(disc+sign*sweep*Math.sin(2.31*t),.048+t*(1.15+.30*k));
+        });
+        tube(pts,.012,materials.vessel);
+      }
       if(mode==='corrected'){
-        // Thin in the center and thicker at the edge: a negative meniscus in section.
-        let vs=[],ix=[],n=48;for(let side=0;side<2;side++)for(let i=0;i<=n;i++){let r=.76*i/n, x=(side?1:-1)*(.025+.13*(r/.76)**2);for(let j=0;j<=n;j++){let a=2*Math.PI*j/n;vs.push(x,r*Math.cos(a),r*Math.sin(a));}}
-        for(let side=0;side<2;side++)for(let i=0;i<n;i++)for(let j=0;j<n;j++){let a=side*(n+1)*(n+1)+i*(n+1)+j,b=a+n+1;ix.push(a,b,a+1,b,b+1,a+1);}
-        let g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(vs,3));g.setIndex(ix);g.computeVertexNormals();let o=add(g,materials.corrective);o.position.x=-2.12;
+        // Thin in the center and thicker at the edge: a biconcave lens in section.
+        const radius=.76, half=r=>.025+.13*(r/radius)**2;
+        for(const side of [-1,1]){
+          add(surface(r=>[-2.12+side*half(r),r],0,radius),materials.corrective);
+        }
+        add(surface(x=>[-2.12+x,radius],-half(radius),half(radius)),materials.corrective);
+        // The exposed section joins both refracting faces into a single lens.
+        const section=new THREE.Shape();
+        section.moveTo(-half(radius),-radius);
+        section.quadraticCurveTo(.105,0,-half(radius),radius);
+        section.lineTo(half(radius),radius);
+        section.quadraticCurveTo(-.105,0,half(radius),-radius);
+        section.closePath();
+        add(new THREE.ShapeGeometry(section,32),materials.corrective,null,-2.12);
       }
     }
     // Five light paths, each with up to five straight segments. Reuse the
@@ -79,7 +132,10 @@ export function createEye(canvas) {
       const correction = mode === 'corrected' ? -parallel / (trace(1, 1).retinalHeight - parallel) : 0;
       [-.48,-.24,0,.24,.48].forEach(h=>{
         const ray = trace(h, h * correction);
-        let points=[[-3.05,h],[-2.12,h],[-1.68,ray.corneaHeight],[-.99,ray.lensHeight],[focus,0]];
+        // Draw the paraxial bend on the curved surface instead of the reference plane.
+        let xCor=dome(h);
+        for(let i=0;i<5;i++)xCor=dome(h+(xCor+2.12)*h*correction);
+        let points=[[-3.05,h],[-2.12,h],[xCor,h+(xCor+2.12)*h*correction],[-.99,ray.lensHeight],[focus,0]];
         if(ret>focus+1e-6) points.push([ret,ray.retinalHeight]);
         for(let j=1;j<points.length;j++){
           const [x,y]=points[j-1], [nextX,nextY]=points[j];
@@ -120,7 +176,13 @@ export function createEye(canvas) {
       }
       root.rotation.y=opts.yaw||0;root.scale.setScalar((opts.zoom||1)*(.82+.18*Math.min(1,(opts.t==null?1:opts.t)/.2))); root.position.y=-(opts.pan||0)*.008;
       R.render(scene,camera);
-      let m=meshes[opts.structure],v; if(!m)return null;let anchors={retina:[mode==='healthy'?1.30:1.96,.37,0],globe:[mode==='healthy'?.9:1.45,1.03,0],cornea:[-1.68,.38,0],lens:[-.99,.52,0]};v=new THREE.Vector3(...anchors[opts.structure]);root.localToWorld(v);v.project(camera);return {x:(v.x+1)*w/2,y:(1-v.y)*h/2};
+      let m=meshes[opts.structure],v; if(!m)return null;const rx=mode==='healthy'?1.62:2.28;
+      const anchors={
+        retina:[center+(rx-.06)*Math.cos(.43),1.31*Math.sin(.43),0],
+        globe:[center+rx*Math.cos(.86),1.38*Math.sin(.86),0],
+        cornea:[dome(.38),.38,0],lens:[-.99,.52,0]
+      };
+      v=new THREE.Vector3(...anchors[opts.structure]);root.localToWorld(v);v.project(camera);return {x:(v.x+1)*w/2,y:(1-v.y)*h/2};
     },dispose:function(){
       clearRays();
       anatomy.children.forEach(o=>o.geometry.dispose());

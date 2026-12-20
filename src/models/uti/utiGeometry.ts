@@ -33,10 +33,11 @@ export const medulla = ring(.12, .72, -.019);
 export const kidneyShell = surface(26, 96, (u, v) => renal(Math.sin(Math.PI * u / 2), tau * v, -.018 - .35 * Math.cos(Math.PI * u / 2)));
 export const kidneyRoof = surface(25, 80, (u, v) => renal(Math.sin(Math.PI * u / 2), tau * v, -.018 + .35 * Math.cos(Math.PI * u / 2)));
 const pelvisCenter:Point=[.87,1.59,.047];
-export const pyramids = [-1.95,-1.33,-.74,-.18,.43,1.03,1.61,2.18].map(a =>
+const papillaryAxes = [-1.95,-1.33,-.74,-.18,.43,1.03,1.61,2.18];
+export const pyramids = papillaryAxes.map(a =>
   surface(18,12,(u,v) => renal(.29+.48*u,a+(v-.5)*(.06+.47*u),-.013+.013*Math.sin(Math.PI*v))));
-export const calyces = [-1.65,-.97,-.27,.41,1.02,1.66].map(a => {
-  const tip=renal(.38,a,.04);
+export const calyces = papillaryAxes.map(a => {
+  const tip=renal(.30,a,.007);
   return tube([pelvisCenter,[(pelvisCenter[0]+tip[0])/2,(pelvisCenter[1]+tip[1])/2,.05],tip],.027);
 });
 export const leftUreter = tract([[.82,1.59,.045],[.75,1.40,.045],[.80,1.08,.045],[.81,.63,.03],
@@ -73,13 +74,12 @@ export const vesicalBack=surface(24,92,(u,v)=>{
 export const vesicalRoof=surface(22,70,(u,v)=>{
   const p=bladder(Math.sin(Math.PI*u/2),tau*v,false);p[2]+=.34*Math.cos(Math.PI*u/2);return p;
 });
-export const folds=Array.from({length:19},(_,i)=>{
-  const a=i*tau/19;
-  return tube(Array.from({length:14},(_,j)=>{
+// Keep the mucosa between the two ostia and the bladder neck smooth.
+export const folds=Array.from({length:19},(_,i)=>i*tau/19)
+  .filter(a=>Math.sin(a)>-.20).map((a,i)=>tube(Array.from({length:14},(_,j)=>{
     const u=j/13;
     const p=bladder(.48+.46*u,a+.10*Math.sin(4*u+i),true);p[2]+=.01;return p;
-  }),.009);
-});
+  }),.009));
 // Swollen mucosal folds follow the posterior wall; the changes never float in the lumen.
 export const inflamedFolds=Array.from({length:12},(_,i)=>{
   const a=.15+2.84*i/11;

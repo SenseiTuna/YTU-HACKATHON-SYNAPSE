@@ -1,4 +1,4 @@
-import { BufferGeometry, CatmullRomCurve3, Float32BufferAttribute, Vector3 } from 'three';
+import { BufferGeometry, CatmullRomCurve3, Float32BufferAttribute, MathUtils, Vector3 } from 'three';
 
 type Node = [number, number, number];
 export type Point = [number, number, number];
@@ -72,6 +72,22 @@ function section(parts:Duct[], bounds:[number,number,number,number], grid:number
 }
 export const tree = section([right,left,hepatic,sac,cystic,common,...small],[-1.86,1.47,-1.16,2.06],.029);
 export const gut = section([bowel],[-.97,1.27,-2.01,-.27],.029);
+
+// The common bile duct passes behind D1 and enters the medial wall of D2.
+// Lift D1 off the duct and fade only this window so the stone remains visible.
+for (const [layer, geometry] of gut.entries()) {
+  const points = geometry.getAttribute('position');
+  const rgba = new Float32Array(points.count * 4).fill(1);
+  for (let i = 0; i < points.count; i++) {
+    const x = points.getX(i), y = points.getY(i);
+    const raised = MathUtils.smoothstep(x, -.53, -.18) * MathUtils.smoothstep(y, -.98, -.71);
+    points.setZ(i, points.getZ(i) + .35 * raised);
+    const window = raised * (1 - MathUtils.smoothstep(x, .31, .5));
+    rgba[4*i+3] = 1 - window * (layer === 2 ? .48 : .87);
+  }
+  geometry.setAttribute('color', new Float32BufferAttribute(rgba, 4));
+  geometry.computeVertexNormals();
+}
 export const cysticStone=cystic.path.getPointAt(.46);
 export const commonStone=common.path.getPointAt(.44);
 

@@ -124,7 +124,7 @@ export function normalize(s: string) {
 const organPatterns: [OrganId, RegExp][] = [
   ['heart', /^(heart|aortic valve|mitral valve|tricuspid valve|pulmonary valve)$|coronary artery/],
   ['brain', /^brain$|cerebr|cerebell|gyrus|thalamus|hippocampus|medulla oblongata|(?:lateral|third|fourth) ventricle/],
-  ['spinal-cord', /spinal cord/], ['eyes', /\beye(s|ball)?\b|retina|macula|cornea|optic nerve/],
+  ['spinal-cord', /spinal cord/], ['eyes', /\beye(s|ball)?\b|\bretina(?:l)?\b|macula|cornea|optic nerve/],
   ['lungs', /\blungs?\b|bronchopulmonary/], ['airways', /trachea|bronch/],
   ['breast', /mammary|lactiferous|areola|nipple/], ['nose', /nasal|\bnose\b/],
   ['pharynx', /pharyn/], ['teeth', /tooth|teeth|gingiva/], ['ears', /external ear/],
@@ -135,7 +135,7 @@ const organPatterns: [OrganId, RegExp][] = [
   ['uterus', /uterus|myometrium|endometrium/], ['ovaries', /ovar(y|ian)/],
   ['testes', /testis|pampiniform/], ['prostate', /prostate/], ['adipose', /adipose/],
   ['knee', /patella|meniscus|cruciate|\bknee\b/], ['shoulder', /shoulder|supraspinatus|deltoid|rotator cuff/],
-  ['wrist', /carpal|wrist/], ['elbow', /elbow|extensor carpi radialis brevis/],
+  ['wrist', /\bcarpal\b|\bwrist\b/], ['elbow', /elbow|extensor carpi radialis brevis/],
   ['lumbar-spine', /lumbar vertebra/], ['vessels', /artery|vein|aorta\b|vena cava/],
 ];
 export function organFor(t: Group, part?: Part): OrganId | undefined {

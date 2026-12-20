@@ -99,7 +99,7 @@ export function LungOverview({phase,disease}: {phase:number;disease:number}) {
     <group scale={[1+.033*inspiration,1+.022*inspiration,1+.04*inspiration]}>
       <Lung side={-1}/><Lung side={1}/>
       {organBranches.map(({points,r},i)=><Tube key={i} path={points} radius={r} color={i===0?'#a6c0bd':'#7ab3ac'}/>)}
-      {Array.from({length:10},(_,i)=><mesh key={i} position={[.004,.57+i*.103,-.054]} rotation={[Math.PI/2,0,0]}>
+      {Array.from({length:10},(_,i)=><mesh key={i} position={[.004,.57+i*.103,-.075+.035*(i/9)**2]} rotation={[Math.PI/2,0,-.36*Math.PI]}>
         <torusGeometry args={[.106,.012,7,26,Math.PI*1.72]}/><meshStandardMaterial color="#779997"/>
       </mesh>)}
       {disease>.001 && <group position={focus} scale={.42+.58*disease} name="intraparenchymal-focus">

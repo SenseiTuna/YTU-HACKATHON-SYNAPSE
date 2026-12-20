@@ -8,11 +8,14 @@ export interface ModelProps {diseased:boolean; swelling:number; breath:number; c
 export const cameraTargets:Record<View,Point>={sagittal:[0,0,0],coronal:[0,0,0],mucosa:[0,0,0]}
 const clamp=(v:number)=>Math.max(0,Math.min(1,v))
 const fract=(v:number)=>((v%1)+1)%1
-export function anchors({view, swelling, diseased}:ModelProps):{id:string;label:string;labelEn:string;point:Point}[]{
+const ciliumAngle=(clearance:number,i:number,j:number)=>.24+.34*Math.sin(clearance*6*Math.PI+i*.46+j*.12)
+export function anchors({view, swelling, diseased, clearance}:ModelProps):{id:string;label:string;labelEn:string;point:Point}[]{
+ // Track the middle cilium on the first ciliated cell after goblet cell 9.
+ const angle=ciliumAngle(clearance,10,1)
  if(view==='mucosa')return [
   {id:'epithelium',label:'Solunum epiteli',labelEn:'Respiratory epithelium',point:[-.9,.15,.26]},
-  {id:'cilia',label:'Silyalar',labelEn:'Cilia',point:[.1,.52+(diseased?clamp(swelling)*.13:0),.27]},
-  {id:'vessels',label:'Mukoza altı damar ağı',labelEn:'Submucosal vessels',point:[.55,-.72,.28]},
+  {id:'cilia',label:'Silyalar',labelEn:'Cilia',point:[.32+.14*Math.sin(angle),.32+.14*Math.cos(angle)+(diseased?clamp(swelling)*.13:0),.21]},
+  {id:'vessels',label:'Mukoza altı damar ağı',labelEn:'Submucosal vessels',point:[.60,-.33,.25]},
  ]
  if(view==='coronal')return [
   {id:'cavity',label:'Cavitas nasi (burun boşluğu)',labelEn:'Nasal cavity',point:[-.24,.12,.32]},
@@ -20,10 +23,10 @@ export function anchors({view, swelling, diseased}:ModelProps):{id:string;label:
   {id:'turbinate',label:'Concha nasalis inferior (alt burun konkası)',labelEn:'Inferior nasal concha',point:[-.72,-.28,.31]},
  ]
  return [
-  {id:'nose',label:'Cavitas nasi (burun boşluğu)',labelEn:'Nasal cavity',point:[-.6,.47,.3]},
+  {id:'nose',label:'Cavitas nasi (burun boşluğu)',labelEn:'Nasal cavity',point:[-.6,.70,.3]},
   {id:'turbinate',label:'Concha nasalis inferior (alt burun konkası)',labelEn:'Inferior nasal concha',point:[-.20,.03,.35]},
   {id:'pharynx',label:'Pars nasalis pharyngis (nazofarinks)',labelEn:'Nasopharynx',point:[1.28,.05,.3]},
-  {id:'palate',label:'Palatum durum (sert damak)',labelEn:'Hard palate',point:[-.22,-.60,.14]},
+  {id:'palate',label:'Palatum durum (sert damak)',labelEn:'Hard palate',point:[-.22,-.53,.09]},
  ]
 }
 const route=(points:Point[])=>new CatmullRomCurve3(points.map(p=>new Vector3(...p)))
@@ -44,12 +47,12 @@ function Mucosa({swelling,clearance,monochrome,particles}:ModelProps){
   {/* Lamina propria stays connected to the epithelial basement membrane. */}
   <mesh position={[0,-.60+shift/2,0]}><boxGeometry args={[3.8,1.05+shift,.4]}/><meshStandardMaterial color={sub}/></mesh>
   {vessels.map((p,i)=><Tube key={i} path={p} radius={(i===0?.065:.038)*(1+swelling*.45)} color={m?'#dddddd':'#b57181'}/>)}
-  <mesh position={[0,-.045+shift,.03]}><boxGeometry args={[3.8,.06,.42]}/><meshStandardMaterial color={m?'#dedede':'#d5c0c1'}/></mesh>
+  <mesh position={[0,-.0375+shift,.03]}><boxGeometry args={[3.8,.075,.42]}/><meshStandardMaterial color={m?'#dedede':'#d5c0c1'}/></mesh>
   {Array.from({length:18},(_,i)=>{const x=-1.78+i*.21, goblet=i%6===3;return <group key={i}>
    <mesh position={[x,.16+shift,.02]}><boxGeometry args={[.195,.32,.38]}/><meshStandardMaterial color={goblet?(m?'#dedede':'#d4bdc3'):epi}/></mesh>
    <mesh position={[x,.08+shift,.22]} scale={[.044,.07,.015]}><sphereGeometry args={[1,12,8]}/><meshStandardMaterial color={m?'#777777':'#726179'}/></mesh>
    {!goblet && [-.05,0,.05].map((dx,j)=><group key={j} position={[x+dx,top,.21]}
-     rotation={[0,0,-.24-.34*Math.sin(clearance*6*Math.PI+i*.46+j*.12)]}>
+     rotation={[0,0,-ciliumAngle(clearance,i,j)]}>
      <mesh position={[0,.105,0]}><cylinderGeometry args={[.008,.011,.21,6]}/><meshStandardMaterial color={cilia}/></mesh>
    </group>)}
    {goblet && <mesh position={[x,top-.05,.22]} scale={[.068,.09,.015]}><sphereGeometry args={[1,12,8]}/><meshStandardMaterial color={fluid}/></mesh>}

@@ -1,7 +1,7 @@
 import '@fontsource-variable/space-grotesk/wght.css';
 import './viewer.css';
 import { AmbientLight, DirectionalLight, HemisphereLight, OrthographicCamera, Scene, Vector3, WebGLRenderer, MathUtils } from 'three';
-import { anchors, createTooth, fissureFocus } from './scene';
+import { anchors, fissureFloor, createTooth, fissureFocus } from './scene';
 
 type Language = 'tr' | 'en';
 type State = {t:number; playing:boolean; zoom:number; pan:number; yaw:number; labels:boolean; mono:boolean; clean:boolean; lang:Language; structure:number};
@@ -82,7 +82,7 @@ function createPanel(element:HTMLElement, diseased:boolean) {
     renderer.render(scene,camera);
     pin.hidden=!state.labels || state.clean;
     if (!pin.hidden) {
-      const a=anchors[state.structure], projected=new Vector3(a[0],a[1],a[2]).project(camera);
+      const a=anchors[state.structure], projected=new Vector3(a[0],state.structure===4?fissureFloor(diseased,state.t):a[1],state.structure===4?.38:a[2]).project(camera);
       const x=(.5+projected.x/2)*w, y=(.5-projected.y/2)*h;
       pin.textContent=words[state.lang].structures[state.structure];
       pin.style.left=x+'px'; pin.style.top=y+'px';

@@ -73,10 +73,13 @@ export function createScene(canvas) {
     collection.forEach(({a,n,base,radius})=>{for(let i=0;i<a.count;i++) {const j=i*3; a.array[j]=base[j]+n.array[j]*radius*(factor-1);a.array[j+1]=base[j+1]+n.array[j+1]*radius*(factor-1);a.array[j+2]=base[j+2]+n.array[j+2]*radius*(factor-1);}a.needsUpdate=true;});
   }
   // Lower-limb collecting veins meet pelvic veins and then the inferior vena cava.
-  const legGroups=[];
+  // Both common iliac veins and the IVC share this point in body coordinates.
+  const confluence = new T.Vector3(.06,.43,z);
   for (const side of [-1,1]) {
-    const g=new T.Group(); g.position.set(side*.16,0,0); body.add(g); legGroups.push(g);
-    const main=curve([[0,-2.23,z],[.04,-1.75,z],[.03,-1.08,z],[.02,-.5,z],[0,.13,z],[side*.06,.43,z]],.055,veinMat,g);
+    const g=new T.Group(); g.position.set(side*.16,0,0); body.add(g);
+    const iliacEnd=confluence.clone().sub(g.position).toArray();
+    const main=curve([[0,-2.23,z],[.04,-1.75,z],[.03,-1.08,z],[.02,-.5,z],[0,.13,z],
+      [-side*.040,.27,z],iliacEnd],.055,veinMat,g);
     adjustable(main,collectors,.055);
     paths.push({curve:main.curve,parent:g,kind:'venous',offset:side===1?.27:0});
     for(let i=0;i<4;i++) {
@@ -86,24 +89,31 @@ export function createScene(canvas) {
     }
   }
   const abdomen=new T.Group(); body.add(abdomen);
-  const cava=curve([[.12,.3,z],[.13,.73,z],[.15,1.1,z],[.13,1.45,z],[.05,1.7,z]],.085,veinMat,abdomen);
+  const cava=curve([confluence.toArray(),[.13,.73,z],[.15,1.1,z],[.13,1.45,z],[.05,1.7,z]],.085,veinMat,abdomen);
   paths.push({curve:cava.curve,parent:abdomen,kind:'venous',offset:.13});
-  for(let i=0;i<3;i++) {let y=.52+i*.25; for(const side of [-1,1]) adjustable(curve([[.14,y+.09,z],[side*.16,y+.12,z],[side*.38,y+.02,z],[side*.35,y-.10,z],[side*.16,y-.13,z],[.14,y-.08,z]],.028,veinMat,abdomen),swollen,.028);}
+  for(let i=0;i<3;i++) {let y=.64+i*.24; for(const side of [-1,1]) adjustable(curve([[.14,y+.09,z],[side*.16,y+.12,z],[side*.38,y+.02,z],[side*.35,y-.10,z],[side*.16,y-.13,z],[.14,y-.08,z]],.028,veinMat,abdomen),swollen,.028);}
   // The right atrium is a visible receiving chamber alongside the vena cava.
   const heartRight=ellipsoid(body,.02,1.79,.48,.19,.22,.15,heartMat); heartRight.rotation.z=-.25;
   const heartLeft=ellipsoid(body,-.18,1.80,.45,.20,.22,.17,heartMat); heartLeft.rotation.z=.25;
   const heartTip=ellipsoid(body,-.10,1.61,.46,.20,.23,.16,heartMat); heartTip.rotation.z=-.35;
-  const arterial=curve([[-.16,1.82,z+.04],[-.23,2.05,z+.04],[-.20,2.40,z+.04],[-.18,2.76,z+.04],[-.15,3.08,z+.04]],.045,arteryMat);
+  // The sinus is on the proximal internal carotid, just beyond the fork.
+  const fork=[-.2,2.54,z+.04], brainEntry=[-.15,3.06,.49];
+  const arterial=curve([[-.16,1.82,z+.04],[-.23,2.05,z+.04],[-.20,2.40,z+.04],fork,[-.16,2.68,z+.04],brainEntry],.045,arteryMat);
+  curve([fork,[-.26,2.67,z+.04],[-.31,2.87,z+.04],[-.34,2.98,z+.04]],.024,arteryMat);
   paths.push({curve:arterial.curve,parent:body,kind:'arterial',offset:0});
-  ellipsoid(body,-.19,2.68,.49,.085,.12,.065,arteryMat);
+  ellipsoid(body,-.16,2.68,z+.04,.064,.103,.061,arteryMat);
   // Branches in the cerebral hemisphere and a loop to suggest intracranial perfusion.
   ellipsoid(body,-.08,3.22,.13,.31,.32,.22,brainMat);
   const foldMat=new T.MeshStandardMaterial({color:0x90c3ba,transparent:true,opacity:.75,roughness:.6});
   for (const [x,y,sx,sy] of [[-.24,3.24,.09,.14],[-.16,3.36,.10,.13],[-.04,3.40,.10,.13],[.08,3.36,.10,.13],[.15,3.23,.08,.12]]) ellipsoid(body,x,y,.35,sx,sy,.045,foldMat);
   const brainVessels=[];
-  const b1=curve([[-.15,3.06,.49],[-.26,3.20,.49],[-.24,3.38,.49],[-.06,3.48,.49],[.15,3.40,.49]],.022,brainFlowMat);
+  const b1=curve([brainEntry,[-.26,3.20,.49],[-.24,3.38,.49],[-.06,3.48,.49],[.15,3.40,.49]],.022,brainFlowMat);
   brainVessels.push(b1); paths.push({curve:b1.curve,parent:body,kind:'brain',offset:.1});
-  for(let i=0;i<4;i++) { const x=-.23+i*.12; const branch=curve([[x,3.17,.50],[x+.04,3.29,.51],[x+.13,3.36,.50]],.021,brainFlowMat.clone()); brainVessels.push(branch); }
+  for(const u of [.22,.46,.68,.92]) {
+    const root=b1.curve.getPointAt(u);
+    const branch=curve([root.toArray(),[root.x+.05,root.y-.09,.51],[root.x+.04,root.y-.20,.50]],.021,brainFlowMat.clone());
+    brainVessels.push(branch);
+  }
   // Small peripheral resistance vessels and a schematic neural signal from the sinus.
   for(const side of [-1,1]) {
     const a=curve([[-.18,1.7,z+.06],[-.32,1.15,z+.06],[side*.26,.5,z+.06],[side*.27,-.18,z+.06],[side*.25,-.70,z+.06]],.032,arteryMat);
@@ -111,7 +121,14 @@ export function createScene(canvas) {
     for(let j=0;j<3;j++) adjustable(curve([[side*.26,-.25-j*.14,z+.06],[side*.38,-.32-j*.14,z+.06],[side*.43,-.40-j*.14,z+.06]],.021,arteryMat),arterioles,.021);
   }
   const signalMat=new T.MeshBasicMaterial({color:0xf5e6b1,transparent:true,opacity:.6});
-  const signal=curve([[-.19,2.68,z+.10],[.02,2.53,z+.12],[.26,2.28,z+.12],[.34,1.93,z+.12]],.012,signalMat);
+  // The afferent limb reaches the medulla. Only the compensatory autonomic
+  // response travels back towards the heart, not a direct sinus-to-heart nerve.
+  const medulla=[.08,2.96,z+.09];
+  ellipsoid(body,.08,2.97,.22,.074,.14,.085,brainMat);
+  const afferentMat=signalMat.clone();
+  const afferent=curve([[-.16,2.68,z+.10],[-.04,2.77,z+.12],medulla],.012,afferentMat);
+  const sensoryDot=ellipsoid(body,0,0,0,.028,.028,.028,afferentMat);
+  const signal=curve([medulla,[.17,2.67,z+.12],[.22,2.28,z+.12],[.15,1.94,z+.12],[.06,1.85,z+.12]],.012,signalMat);
   const signalDots=[];
   for(let i=0;i<3;i++) signalDots.push(ellipsoid(body,0,0,0,.035,.035,.035,signalMat));
   // Moving beads with short comet tails make direction visible without labels or color.
@@ -123,7 +140,7 @@ export function createScene(canvas) {
     const tail=new T.Mesh(new T.CylinderGeometry(.006,.012,.065,8),path.kind==='venous'?flowMat:flowArteryMat); tail.position.y=-.062; group.add(tail); head.renderOrder=100; center.renderOrder=101; tail.renderOrder=100;
     flows.push({path,group,index:i,count:path.kind==='venous'?5:4});
   }
-  const anchors={calf:new T.Vector3(.15,-1.43,.53),brain:new T.Vector3(-.08,3.27,.53),atrium:new T.Vector3(.02,1.78,.55), cava:new T.Vector3(.14,1.03,.53), sinus:new T.Vector3(-.19,2.68,.55), veins:new T.Vector3(.13,-1.25,.53)};
+  const anchors={calf:new T.Vector3(.15,-1.43,.53),brain:new T.Vector3(-.08,3.27,.53),atrium:new T.Vector3(.02,1.78,.55), cava:new T.Vector3(.14,1.03,.53), sinus:new T.Vector3(-.16,2.68,.53), veins:new T.Vector3(.13,-1.25,.53)};
   let lastW=0,lastH=0;
   const clamp=(v,a,b)=>Math.min(b,Math.max(a,v));
   const smooth=(a,b,x)=>{let u=clamp((x-a)/(b-a),0,1);return u*u*(3-2*u)};
@@ -161,7 +178,10 @@ export function createScene(canvas) {
     setRadius(swollen,1+pooling*2.2);
     setRadius(collectors,1+pooling*.9);
     setRadius(arterioles,1-(mode==='healthy'?.52:.12)*early*recovery);
-    signalMat.opacity=.05+.8*early*(mode==='healthy'?(.35+.65*recovery):.25);
+    // Reduced stretch lowers afferent firing while reflex drive increases.
+    afferentMat.opacity=.20+.42*response(t,mode);
+    sensoryDot.position.copy(afferent.curve.getPointAt((travelled(t,mode)*5)%1));
+    signalMat.opacity=.05+.8*early*(mode==='healthy'?(1-.56*recovery):.25);
     signalDots.forEach((dot,i)=>dot.position.copy(signal.curve.getPointAt((t*2+i/3)%1)));
     const returnFactor=response(t,mode);
     brainMat.opacity=.4+.45*returnFactor;

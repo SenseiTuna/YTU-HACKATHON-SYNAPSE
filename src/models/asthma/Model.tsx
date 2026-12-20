@@ -96,7 +96,9 @@ function mucus(attack: number, chronic: number, cross: boolean) {
     for (let j = 0; j <= nt; j++) {
       const theta = Math.PI - 0.85 + 1.70 * j / nt;
       const base = radius(x, theta, attack, chronic);
-      const r = cross ? base - plugDepth(x, theta, severity) * i : base - plugDepth(x, theta, severity);
+      // A radial deposit cannot invert through the axis, even with both sliders at 1.
+      const depth = Math.min(plugDepth(x, theta, severity), base - .085);
+      const r = base - depth * (cross ? i : 1);
       if (cross) positions.push(r * Math.sin(theta), r * Math.cos(theta), 0.035);
       else positions.push(x, r * Math.cos(theta), r * Math.sin(theta));
       if (i < nx && j < nt) { const a = i * (nt + 1) + j, b = a + nt + 1; indices.push(a, b, a + 1, b, b + 1, a + 1); }
@@ -107,7 +109,7 @@ function mucus(attack: number, chronic: number, cross: boolean) {
 
 export function anchors(p: ModelProps): Anchor[] {
   const { attack, chronic } = state(p);
-  const r = radius(0, Math.PI, attack, chronic);
+  const r = radius(0, 0, attack, chronic);
   if (p.view === 'cross') return [
     { label: 'Bronchus (bronş)', point: [0.76, 0.68, 0] },
     { label: 'Tunica mucosa (mukoza)', point: [0, radius(0, 0, attack, chronic), 0.04] },
@@ -117,7 +119,7 @@ export function anchors(p: ModelProps): Anchor[] {
   ];
   return [
     { label: 'Bronchus (bronş)', point: [-1.7, 0.94, 0] },
-    { label: 'Tunica mucosa (mukoza)', point: [0, r, -0.05] },
+    { label: 'Tunica mucosa (mukoza)', point: [0, r, .006] },
     { label: 'Bronş düz kası', point: [0.8, -(radius(0.8, Math.PI, attack, chronic) + 0.20), 0] },
     { label: 'Lümen (hava yolu boşluğu)', point: [-0.85, 0.05, 0] },
     { label: 'Arteria pulmonalis (akciğer atardamarı)', point: [1.1, -1.36, -0.12] },
@@ -133,13 +135,22 @@ function Air({ p, attack, chronic }: { p: ModelProps; attack: number; chronic: n
   const retention = clamp(attack + 0.45 * chronic);
   return <>{Array.from({ length: 15 }, (_, i) => {
     const healthyStart = -2.02 + (i % 5) * 0.13;
-    const retainedStart = 1.18 + i * 0.16;
+    const retainedStart = 1.04 + i * 0.16;
     const start = i < 5 ? healthyStart + (retainedStart - healthyStart) * retention : healthyStart;
     const end = 1.15 + (i % 5) * 0.20;
     const filled = start + (end - start) * inhale;
     // Retained markers occupy the same distal position at both ends of the cycle.
     const x = filled + (start - filled) * exhale;
-    const angle = i * 2.399; const spread = (0.15 + (i % 3) * 0.11) * (1 - 0.20 * attack);
+    // Allow for the folded wall and the deposit along the entire arrow, including its tip.
+    const near = Math.max(0, Math.abs(x) - .17);
+    const local = Math.exp(-Math.pow(near / 1.08, 4));
+    const fold = (.035 + .105 * attack + .035 * chronic) * (.38 + .62 * local);
+    const free = .68 - local * (.23 * attack + .09 * chronic) - fold;
+    const nearestPlug = .10 + Math.max(0, Math.abs(x - .10) - .17);
+    const mucusDepth = plugDepth(nearestPlug, Math.PI, attack * .75 + chronic * .22);
+    const clearance = Math.max(.085, free - mucusDepth);
+    const angle = i * 2.399;
+    const spread = Math.min(.37, clearance - .059) * (.42 + (i % 3) * .29);
     const y = Math.cos(angle) * spread, z = Math.sin(angle) * spread;
     if (p.view === 'cross') {
       // The transverse face shows the markers while they pass its fixed plane.
@@ -150,7 +161,7 @@ function Air({ p, attack, chronic }: { p: ModelProps; attack: number; chronic: n
     const moving = b > 0.015 && b < 0.985 && Math.abs(b - 0.42) > 0.015;
     const trailDirection = b < 0.42 ? -1 : 1;
     const direction = -trailDirection;
-    return <group key={i} position={[x, y, z + 0.04]}>
+    return <group key={i} position={[x, y, z]}>
       <mesh><sphereGeometry args={[0.055, 12, 8]} /><meshStandardMaterial color="#b5fff4" emissive="#50dccc" emissiveIntensity={0.6} /></mesh>
       {moving && <>
         <mesh position={[trailDirection * 0.095, 0, 0]} rotation={[0, 0, Math.PI / 2]}><cylinderGeometry args={[0.008, 0.018, 0.14, 8]} /><meshBasicMaterial color="#9de8df" transparent opacity={0.6} /></mesh>

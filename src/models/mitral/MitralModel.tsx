@@ -48,18 +48,19 @@ function Tendon({ from, to, radius }: { from: Point; to: Point; radius: number }
 }
 function PapillaryApparatus({ variant, squeeze, closed }: { variant: MitralVariant; squeeze: number; closed: number }) {
   return <group name="musculi-papillares-et-chordae-tendineae">
-    {supports.map(({ base, tip, side }) => {
+    {supports.map(({ base, tip, q }, index) => {
       const start = shorten([...base], squeeze), end = shorten([...tip], squeeze)
       const axis = new Vector3(...end).sub(new Vector3(...start))
       const obj = new Object3D()
       obj.position.set(...start).lerp(new Vector3(...end), .34)
       obj.scale.set(.097, axis.length() * .66, .086)
       obj.quaternion.setFromUnitVectors(up, axis.normalize())
-      return <group key={side} name={'papillary-' + side}>
+      return <group key={index} name={'papillary-' + index}>
         <mesh geometry={tailGeometry} position={obj.position} quaternion={obj.quaternion} scale={obj.scale}>
           <meshStandardMaterial color={ink.papilla} roughness={.69} />
         </mesh>
-        {[0, 1, 2].map(i => <Tendon key={i} from={end} to={chordTip(side, i, closed, variant)} radius={i === 1 ? .008 : .006} />)}
+        {(['anterior', 'posterior'] as const).flatMap(side => q.map(offset =>
+          <Tendon key={side + offset} from={end} to={chordTip(side, offset, closed, variant)} radius={.006} />))}
       </group>
     })}
   </group>

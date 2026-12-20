@@ -167,7 +167,12 @@ export const trunk = tube(leftMain.points,[.056,.051,.049]);
 export const circumflex = tube([lad.getPointAt(0),surface(.34,.48,.039),surface(.46,.412,.025),
   surface(.58,.353,.02),surface(.67,.26,.017),surface(.74,.167,.014)], [.038,.030,.019,.009]);
 export const tributaries = [
-  sideBranch([[-.22,.49],[-.4,.41],[-.52,.26],[-.60,.12],[-.64,-.04],[-.59,-.24]],[.028,.021,.012,.005]),
+  // Continue the right coronary from the right aortic sinus to the AV groove,
+  // passing on the patient's right of the pulmonary outflow.
+  tube([new Vector3(-.085,.62,-.11),new Vector3(-.23,.55,.06),
+    surface(-.22,.49,.020),surface(-.4,.41,.020),surface(-.52,.26,.020),
+    surface(-.60,.12,.020),surface(-.64,-.04,.020),surface(-.59,-.24,.020)],
+    [.031,.028,.024,.018,.012,.005]),
   sideBranch([[-.5,.28],[-.38,.16],[-.34,.03],[-.37,-.09]],[.016,.009,.004]),
   sideBranch([[-.59,.12],[-.49,.01],[-.42,-.16],[-.46,-.26]],[.012,.008,.003]),
   sideBranch([[-.41,.40],[-.26,.35],[-.15,.26],[-.12,.20]],[.012,.008,.002]),
@@ -195,7 +200,8 @@ export function sampleFlow(distance: number, toBranch:boolean, narrowed:boolean,
   const d = !onBranch && narrowed ? plaqueDepth(s) : 0;
   const blend = onBranch ? smooth(s/.1) : toBranch ? smooth((fork-s)/.06) : 1;
   const x = d + (1-d)*lane*blend;
-  return {point:f.center.addScaledVector(f.lateral,radius*x),radius};
+  // Tracer diameter follows residual clearance at the eccentric narrowing.
+  return {point:f.center.addScaledVector(f.lateral,radius*x),radius:radius*(1-d)};
 }
 export const pathLengths = { main:lad.getLength(), diagonal:fork*lad.getLength()+diagonal.getLength() };
 

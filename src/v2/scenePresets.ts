@@ -33,7 +33,8 @@ export const scenePresets: Readonly<Record<string, SceneLink>> = {
   })),
   ...Object.fromEntries(focusedVariants.map(variant => {
     const base = Object.values(baseScenes).find(scene => scene.model === variant.model)!;
-    return [variant.id, { ...base, title: variant.label, focus: variant.label, params: variant.params }];
+    const route = 'organ' in variant ? '#atlas/organ/' + variant.organ + '/' + variant.model : base.route;
+    return [variant.id, { ...base, route, title: variant.label, focus: variant.label, params: variant.params }];
   })),
 };
 
@@ -48,9 +49,19 @@ export function readSceneLink(value: unknown) {
   return { ...scene, id: preset, href: scene.route + '?sahne=' + preset };
 }
 
+// Organ links from the side panel don't have a scene query. Respect an
+// explicit assistant/search scene first, then use the organ-specific variant.
+export function readAtlasScene(model: string | undefined, organ: string | undefined, requested: unknown) {
+  if (!model) return;
+  const link = readSceneLink(requested);
+  if (link?.model === model) return link;
+  const variant = focusedVariants.find(item => item.model === model && 'organ' in item && item.organ === organ);
+  return readSceneLink(variant?.id);
+}
+
 export function findFocusedScene(model: string, question: string) {
   const text = question.toLocaleLowerCase('tr');
-  const variant = focusedVariants.find(item => item.model === model && item.terms.test(text));
+  const variant = focusedVariants.find(item => item.model === model && (item.terms.test(text) || item.terms.test(text.replaceAll('ı', 'i'))));
   return readSceneLink(variant?.id);
 }
 

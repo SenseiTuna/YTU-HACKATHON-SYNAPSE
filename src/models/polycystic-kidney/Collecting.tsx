@@ -43,7 +43,7 @@ function duct(points: Point[], radii: Profile[], wall = 0) {
 }
 
 const ureter: Point[] = [[-.22,-1.91,-.19],[-.20,-1.48,-.18],[-.19,-1.07,-.145],
-  [-.22,-.68,-.105],[-.20,-.43,-.065],[-.145,-.23,-.037],[-.075,-.12,-.025]];
+  [-.22,-.68,-.105],[-.20,-.43,-.065],[-.20,-.185,-.010],[-.075,-.12,-.025]];
 const pelvis: Point[] = [ureter[6],[.05,-.055,-.04],[.19,-.005,-.052],[.34,.025,-.064],[.46,.013,-.073]];
 const forks:Point[]=[[.43,.40,-.065],pelvis[4],[.43,-.37,-.064]];
 const majorCalyces: Point[][]=[
@@ -74,11 +74,13 @@ const tract=[
     radii:[[.040,.042],[.035,.040],[.051,.054],[.085,.092]] as Profile[]})),
 ].map(p=>({...p,outer:duct(p.points,p.radii),inner:duct(p.points,p.radii,.009)}));
 
+// At the left hilum the vein lies anterior to the artery, and the pelvis
+// is posterior. Continue both trunks into the sinus wall before sectioning.
 const landmarks=[
   {name:'Aorta abdominalis', color:'#76515e', points:[[-.55,-1.43,-.40],[-.57,-.6,-.39],[-.59,.2,-.43],[-.61,1.26,-.44]],radius:.092},
   {name:'Vena cava inferior', color:'#3b5b70', points:[[-.82,-1.43,-.46],[-.83,-.56,-.43],[-.85,.31,-.43],[-.86,1.23,-.45]],radius:.103},
-  {name:'Arteria renalis sinistra', color:'#9a6471', points:[[-.60,.20,-.43],[-.41,.21,-.28],[-.18,.17,-.18],[.10,.10,-.12],[.26,.12,-.13]],radius:.047},
-  {name:'Vena renalis sinistra', color:'#67899f', points:[[-.84,.13,-.40],[-.71,.095,-.24],[-.54,.077,-.16],[-.28,.082,-.12],[.10,.066,-.005]],radius:.051},
+  {name:'Arteria renalis sinistra', color:'#9a6471', points:[[-.60,.20,-.43],[-.41,.24,-.28],[-.18,.245,-.086],[.02,.232,.049],[.32,.217,.066],[.665,.188,.084]],radius:.047},
+  {name:'Vena renalis sinistra', color:'#67899f', points:[[-.84,.13,-.40],[-.71,.095,-.24],[-.54,.077,-.16],[-.28,.065,.018],[.022,.047,.173],[.29,.028,.189],[.524,-.008,.184]],radius:.051},
 ].map(p=>({...p,geometry:duct(p.points as Point[],[[p.radius,p.radius],[p.radius,p.radius]])}));
 
 export interface CollectingProps { diseased:boolean; stage:number; slice:number }
@@ -97,10 +99,28 @@ export function Collecting({slice,diseased,stage}:CollectingProps): JSX.Element 
     shader.fragmentShader='uniform float renalSlice; varying vec3 vRenalLocal;\n'+shader.fragmentShader.replace('#include <clipping_planes_fragment>',
       '#include <clipping_planes_fragment>\n if(vRenalLocal.x > -.06 && vRenalLocal.z > renalSlice) discard;');
   },[uniform,scale]);
+  // When the moving plane passes behind the hilum, keep only a faint
+  // outline of the removed segments. It follows the same scaled geometry
+  // and fades into the parenchyma instead of leaving free vessel stumps.
+  const context = useMemo(()=>(shader:SectionShader)=>{
+    section(shader);
+    shader.fragmentShader=shader.fragmentShader.replace(
+      'if(vRenalLocal.x > -.06 && vRenalLocal.z > renalSlice) discard;',
+      `if(vRenalLocal.x <= -.06 || vRenalLocal.z <= renalSlice) discard;
+       float fade = smoothstep(-.06,.055,vRenalLocal.x);
+       diffuseColor.a *= mix(1.,.38,fade) * (1.-smoothstep(.47,.78,vRenalLocal.x));`);
+  },[section]);
+  function removed(geometry:BufferGeometry,color:string) {
+    return <mesh geometry={geometry}>
+      <meshStandardMaterial color={color} transparent depthWrite={false} roughness={.62} onBeforeCompile={context}/>
+    </mesh>;
+  }
   return <group name="renal-hilum">
-    {landmarks.map(({name,color,geometry})=><mesh name={name} key={name} geometry={geometry}><meshStandardMaterial color={color} side={DoubleSide} roughness={.62}/></mesh>)}
+    {landmarks.map(({name,color,geometry})=><mesh name={name} key={name} geometry={geometry}><meshStandardMaterial color={color} side={DoubleSide} roughness={.62} onBeforeCompile={section}/></mesh>)}
+    {landmarks.slice(2).map(({name,color,geometry})=><group key={name+'-context'}>{removed(geometry,color)}</group>)}
     {tract.map(({name,internal,outer,inner})=><group key={name} name={name}>
       <mesh geometry={outer}><meshStandardMaterial {...sectionMaterial} {...(internal?{onBeforeCompile:section}:{})} color="#c1a479"/></mesh>
+      {internal && removed(outer,'#c1a479')}
       <mesh geometry={inner}><meshStandardMaterial {...sectionMaterial} {...(internal?{onBeforeCompile:section}:{})} color="#f4ddb0"/></mesh>
     </group>)}
     {papillae.map(({geometry},i)=><mesh key={i} geometry={geometry} name={'Papilla renalis '+i}>

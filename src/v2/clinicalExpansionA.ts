@@ -25,7 +25,7 @@ export const clinicalExpansionA: Record<string, ClinicalProfile> = {
   },
   'dental-caries': {
     causes: 'Diş yüzeyindeki biyofilmde yaşayan bakteriler, yiyecek ve içeceklerdeki şekerleri kullanarak asit üretir. Şekere sık maruz kalma, ağız kuruluğu ve florürden yetersiz yararlanma çürük riskini artırır.',
-    mechanism: 'Asit atakları mine kristallerinden mineral çözer. Atakların arasında tükürük ve florür mineralin geri kazanılmasına yardım edebilir. Kayıp onarımı aştığında önce mine altında gözenekli bir lezyon, daha sonra yüzey çökerse kavite gelişir. Lezyon dentine ilerleyebilir.',
+    mechanism: 'Asit atakları mine kristallerinden mineral çözer. Atakların arasında tükürük ve florür mineralin geri kazanılmasına yardım edebilir. Kayıp onarımı aştığında önce mine dokusu içinde, yüzeyin hemen altında gözenekli bir lezyon gelişir. Yüzey çökerse kavite oluşur. Lezyon dentine ilerleyebilir.',
     presentation: 'Erken mine lezyonu ağrısız olabilir ve mat, beyaz bir alan olarak görülebilir. Dentine ulaştığında soğuk, sıcak veya tatlıyla sızlama olabilir. Derin çürük kendiliğinden başlayan ağrıya neden olabilir.',
     diagnosis: 'Diş hekimi yüzeyi temizleyip kuruttuktan sonra mineral kaybı ve kaviteyi değerlendirir. Uygun olgularda ısırma grafileri, doğrudan görülemeyen diş aralarındaki lezyonları ve dentine ne kadar ilerlediklerini değerlendirmeye yardım eder.',
     complications: 'Çürük pulpaya ulaşırsa pulpa iltihabı ve doku ölümü gelişebilir. Enfeksiyon kök ucuna yayıldığında apse oluşabilir. İleri doku kaybı dişin kırılmasına veya kaybına yol açabilir.',
@@ -143,7 +143,7 @@ export const clinicalExpansionA: Record<string, ClinicalProfile> = {
   },
   'stress-urinary-incontinence': {
     causes: 'Gebelik ve vajinal doğum üretra desteğini oluşturan pelvik taban dokularını etkileyebilir. Prostat ameliyatı sonrası üretra sfinkterinin zayıflaması da sızıntıya neden olabilir. Kronik öksürük ve fazla vücut ağırlığı karın içi basınç yükünü artırabilir.',
-    mechanism: 'Öksürük ya da sıçramada karın içi ve mesane basıncı birden yükselir. Üretra desteği veya sfinkter kapanması yetersizse mesane basıncı üretranın kapanma basıncını aşar ve idrar sızar. Bu sırada mesane kasının kasılması gerekmez.',
+    mechanism: 'Öksürük ya da sıçramayla karın içi basınç ve mesane içi basınç birden yükselebilir. Üretra desteği veya sfinkter kapanması yetersizse mesane içi basınç üretra içi basıncı aşabilir ve idrar sızabilir. Bu sırada mesane kasının kasılması gerekmez.',
     presentation: 'Öksürme, hapşırma, gülme veya koşma sırasında idrar kaçırma tipiktir. Öncesinde ani ve güçlü sıkışma hissi olmadan gelişebilir. Bazı kişilerde fiziksel zorlanmayla kaçırma ve sıkışma ile kaçırma birlikte görülür.',
     diagnosis: 'Kaçağın hangi hareketle ve ne zaman olduğu sorgulanır. Uygun dolulukta mesaneyle öksürük testi, öksürükle eşzamanlı kaçağı gösterebilir. İdrar tahlili enfeksiyon gibi başka nedenlerin araştırılmasına yardım eder.',
     complications: 'Tekrarlayan sızıntı egzersiz, iş ve sosyal etkinlikleri kısıtlayabilir. İdrarla uzun süre temas ciltte tahrişe yol açabilir. Yakınmanın etkisi, kaçak miktarının yanı sıra ne kadar sık ve hangi ortamlarda gerçekleştiğine de bağlıdır.',

@@ -99,10 +99,10 @@ export function Valve({diseased,phase}: {diseased:boolean;phase:number}) {
       <mesh geometry={rim} morphTargetInfluences={weights}><meshStandardMaterial color="#eef3d5" side={DoubleSide} roughness={.46}/></mesh>
     </group>)}
     {cells.map((cell,i) => {
-      const goal = cell.reverse ? diseased ? cell.start : .26 + i*.11 : 1.53+i*.13;
+      const goal = cell.reverse ? diseased ? cell.start : .26 + i*.055 : 1.53+i*.13;
       const y = MathUtils.lerp(cell.start,cell.top,rise) + (goal-cell.top)*back;
       const changing = phase > .15 && phase < .48 || phase > .565 && phase < .885;
-      const down = phase>.55 && cell.reverse;
+      const down = phase>.55 && goal<cell.top;
       const scale = (1-ease(Math.abs(y),1.20,1.34)) * ease(phase,0,.09) * (1-ease(phase,.94,1));
       return <group key={i} name={'tracer-'+i} position={[cell.x,y,cell.z]} scale={scale}>
         <mesh scale={[.85,1.06,.57]}><sphereGeometry args={[i===0?.035:.028,16,12]}/><meshStandardMaterial color={i===0?'#ffd590':'#9cf9de'} emissive={i===0?'#e49a44':'#4aa892'} emissiveIntensity={.30}/></mesh>

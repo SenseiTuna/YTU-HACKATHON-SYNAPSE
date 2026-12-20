@@ -51,6 +51,12 @@ export function vesselLine(points: Vector3[], radius: number, segments = 80) {
   return new TubeGeometry(new CatmullRomCurve3(points),segments,radius,6,false)
 }
 
+// The ventricular mesh interpolates between these two endocardial positions.
+export function papillaryRoot(sign:number, amount:number) {
+  const angle = sign < 0 ? 2.12 : 1.12
+  return surface(.42,angle,true,0).lerp(surface(.42,angle,true,1),amount)
+}
+
 export function buildVentricle() {
   const cutFace = (theta: number) => surfaceGrid((u,v,a) => {
     const p=surface(u,theta,false).lerp(surface(u,theta,true,a),v)

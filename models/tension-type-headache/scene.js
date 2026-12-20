@@ -111,15 +111,18 @@ export function createScene(canvas) {
       ni = [],
       nr = 32,
       nc = 64;
+    function neckPoint(t, a, lift = 0) {
+      const flare = 1 - THREE.MathUtils.smoothstep(t, 0, .58);
+      return new THREE.Vector3((.34 + .78 * flare * flare + lift) * Math.sin(a),
+        -2.02 + t * 1.20, (.34 + .16 * flare + lift) * Math.cos(a) - .12);
+    }
+    // Trace the nuchal surface over the same flaring contour as the neck.
+    function napePoint(u, v, lift) {
+      return neckPoint(.855 - .66 * v, Math.PI + u * (.82 + .12 * v), lift);
+    }
     for (let i = 0; i <= nr; i++) {
-      const t = i / nr,
-        y = -2.02 + t * 1.20,
-        flare = 1 - THREE.MathUtils.smoothstep(t, 0, .58),
-        rx = .34 + .78 * flare * flare,
-        rz = .34 + .16 * flare;
       for (let j = 0; j <= nc; j++) {
-        const a = 2 * Math.PI * j / nc;
-        np.push(rx * Math.sin(a), y, rz * Math.cos(a) - .12);
+        np.push(...neckPoint(i / nr, 2 * Math.PI * j / nc).toArray());
         if (i < nr && j < nc) {
           const q = i * (nc + 1) + j;
           ni.push(q, q + 1, q + nc + 1, q + 1, q + nc + 2, q + nc + 1);
@@ -210,17 +213,19 @@ export function createScene(canvas) {
       for (let k = 0; k < 6; k++) {
         const pts = [];
         for (let j = 0; j <= 10; j++) {
-          const t = j / 10,
-            x = side * (.04 + k * .055) * (1 + .55 * t);
-          pts.push(new THREE.Vector3(x, -.96 - .82 * t, -.47 - .04 * t));
+          pts.push(napePoint(side * (.08 + k * .16), j / 10, .025));
         }
         line(sections, pts, .011, fiber);
       }
     }
-    const nape = new THREE.Mesh(new THREE.PlaneGeometry(.64, .78, 1, 1), tissue);
-    nape.position.set(0, -1.39, -.48);
-    nape.rotation.y = Math.PI;
-    sections.add(nape);
+    const nape = new THREE.PlaneGeometry(1, 1, 30, 24);
+    const p = nape.attributes.position;
+    for (let i = 0; i < p.count; i++) {
+      const point = napePoint(p.getX(i) * 2, .5 - p.getY(i), .014);
+      p.setXYZ(i, point.x, point.y, point.z);
+    }
+    nape.computeVertexNormals();
+    sections.add(new THREE.Mesh(nape, tissue));
     const marks = new THREE.Group();
     g.add(marks);
     // The reported region is a thickness-free surface field with feathered edges.
@@ -250,7 +255,7 @@ export function createScene(canvas) {
     marks.add(map);
     return {
       g,
-      sections,
+      sections, napePoint,
       marks
     };
   }
@@ -317,7 +322,7 @@ export function createScene(canvas) {
     const angle = [1.15, .36, Math.PI, .96][structure] * side;
     if (Math.cos(turnAngle + angle) <= 0) return null;
     const point = structure === 2
-      ? new THREE.Vector3(0, -1.42, -.49)
+      ? panels[1].napePoint(0, .5, .025)
       : headPoint([.35, .52, 0, .18][structure], angle, .025);
     const a = panels[1].g.localToWorld(point);
     a.project(camera);

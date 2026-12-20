@@ -79,7 +79,7 @@ export const clinicalExpansionB: Record<string, ClinicalProfile> = {
   },
   'primary-dysmenorrhea': {
     causes: 'Primer dismenore, belirlenebilir bir pelvik hastalık olmaksızın adetle ilişkili ağrıdır. Sıklıkla ilk adetten sonraki aylar içinde, ovülasyonlu döngüler yerleştikçe başlar.',
-    mechanism: 'Adet başında endometriumdan salınan prostaglandinler miyometriyum kasılmalarını güçlendirir. Kasılan rahim duvarındaki geçici kan akımı azalması kramp tarzı ağrıya katkıda bulunur.',
+    mechanism: 'Adet başında endometriumdan salınan prostaglandinler miyometriyum kasılmalarını güçlendirir. Kasılan rahim duvarındaki geçici kan akımı azalması bazı kişilerde kramp tarzı ağrıya katkıda bulunabilir.',
     presentation: 'Alt karın krampları kanamadan saatler önce veya kanamayla başlayabilir. Ağrı bele ya da uyluklara yayılabilir ve ilk bir ila üç günde hafifler. Bulantı, ishal ve baş ağrısı eşlik edebilir.',
     diagnosis: 'Adetle tutarlı zamanlama ve öykü tipik olgularda klinik tanıyı destekler. Giderek artan, adet dışında da süren veya beklenmeyen kanamayla birlikte olan ağrıda muayene ve gerektiğinde ultrasonla sekonder nedenler değerlendirilir.',
     complications: 'Şiddetli kramplar uykuyu, okul veya işe devamı ve günlük etkinliği bozabilir. Süre veya örüntüde yeni bir değişiklik, endometriozis gibi bir sekonder nedenin değerlendirilmesini gerektirebilir.',

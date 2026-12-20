@@ -9,10 +9,10 @@ export const emphysemaFraming:Record<'overview'|'micro',{target:Point;height:num
   overview:{target:[0,.05,0],height:4.6,yaw:0},micro:{target:[0,.08,0],height:3.95,yaw:0}
 };
 export const emphysemaLabels:{id:string;label:string;position:Point;scale:'overview'|'micro'}[]=[
-  {id:'lung',label:'Pulmo dexter (saÃ„Å¸ akciÃ„Å¸er)',position:[-.85,-.1,.22],scale:'overview'},
-  {id:'bronchiole',label:'Bronchiolus respiratorius (respiratuvar bronÃ…Å¸iyol)',position:[.19,1.22,0],scale:'micro'},
-  {id:'duct',label:'Ductus alveolaris (alveol kanalÃ„Â±)',position:[0,.56,-.2],scale:'micro'},
-  {id:'septum',label:'Septum interalveolare (alveoller arasÃ„Â± bÃƒÂ¶lme)',position:[-.85,-.49,.035],scale:'micro'},
+  {id:'lung',label:'Pulmo dexter (sağ akciğer)',position:[-.85,-.1,.22],scale:'overview'},
+  {id:'bronchiole',label:'Bronchiolus respiratorius (respiratuvar bronşiyol)',position:[.19,1.22,0],scale:'micro'},
+  {id:'duct',label:'Ductus alveolaris (alveol kanalı)',position:[0,.56,-.2],scale:'micro'},
+  {id:'septum',label:'Septum interalveolare (alveoller arası bölme)',position:[-.85,-.49,.035],scale:'micro'},
   {id:'elastic',label:'Elastik doku',position:[.45,.84,.02],scale:'micro'}
 ];
 const tau=Math.PI*2;
@@ -28,9 +28,15 @@ function patch(rows:number,cols:number,sample:(u:number,v:number)=>Point){
 }
 function tube(p:Point[],r:number){return new TubeGeometry(new CatmullRomCurve3(p.map(a=>new Vector3(...a))),Math.max(12,p.length*2),r,10,false);}
 function surface(g:BufferGeometry,color:string,key?:string|number){return <mesh key={key} geometry={g}><meshStandardMaterial color={color} roughness={.7} side={DoubleSide}/></mesh>;}
-const lung=(side:number)=>patch(36,48,(u,v)=>{
-  const y=-1.38+u*2.83, a=tau*v,w=Math.pow(Math.max(.001,Math.sin(Math.PI*u**1.8)),.47)*(.74-.18*u);
-  return [side*(.67-.25*u)+w*Math.cos(a),y+.13*Math.cos(a)*Math.sin(Math.PI*u),.55*w/.7*Math.sin(a)];
+// The broad diaphragmatic surface curves up centrally. Only the superior pole tapers.
+const lung=(side:number)=>patch(44,48,(u,v)=>{
+  const t=clamp((u*44-6)/38), base=clamp(u*44/6);
+  const c=Math.cos(tau*v), s=Math.sin(tau*v);
+  const width=(.61+.055*Math.sin(Math.PI*t))*Math.sqrt(1-t**2.6)*base;
+  const notch=side>0 ? .24*Math.max(0,-c)**2*Math.exp(-(((t-.33)/.22)**2))*base : 0;
+  return [side*(.79-.26*t+width*c+notch),
+    -1.38+2.83*t+.16*(1-base*base)+.065*(1-base*c)*(1-t)**8,
+    -.085+.90*width*s];
 });
 const lungs=[lung(-1),lung(1)];
 const airTree=[tube([[0,1.96,.1],[0,1.48,.1],[0,.66,.05]],.116)];
@@ -40,7 +46,7 @@ for(const side of [-1,1]) {
 }
 function Thorax(){return <group name="Thorax">
  {lungs.map((g,i)=><mesh key={i} geometry={g}><meshStandardMaterial color="#699ba4" transparent opacity={.33} depthWrite={false} side={DoubleSide}/></mesh>)}
- <mesh position={[.20,-.52,-.27]} rotation={[0,0,-.42]} scale={[.43,.68,.36]}><sphereGeometry args={[1,30,20]}/><meshStandardMaterial color="#716186"/></mesh>
+ <mesh position={[.20,-.52,-.27]} rotation={[0,0,.42]} scale={[.43,.68,.36]}><sphereGeometry args={[1,30,20]}/><meshStandardMaterial color="#716186"/></mesh>
  {airTree.map((g,i)=>surface(g,'#98d6c3',i))}
  <mesh position={[-.78,-.26,.36]} rotation={[-.20,.15,.10]}><planeGeometry args={[.86,.62]}/><meshBasicMaterial color="#8de7cf" opacity={.27} transparent side={DoubleSide}/></mesh>
  <mesh position={[-.78,-.26,.39]}><ringGeometry args={[.115,.135,36]}/><meshBasicMaterial color="#b1efda"/></mesh>

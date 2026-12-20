@@ -1,8 +1,8 @@
 import { BufferGeometry, CatmullRomCurve3, Float32BufferAttribute, SphereGeometry, TubeGeometry, Vector3, type MeshPhongMaterial } from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
-import { BODY_HEART_CENTER, type Point } from '../anatomy/geometry';
+import { BODY_HEART_CENTER, type Point } from '../anatomy/geometry.ts';
 import type { OrganId } from './organCatalog';
-import { addExpansionGeometry } from './expansionGeometry';
+import { addExpansionGeometry, ampulla, laryngealInlet, pharyngoesophagealJunction } from './expansionGeometry.ts';
 
 // Patient's left is +X, anterior is +Z. Positions use the existing T-pose's thorax and pelvis.
 export const organFocus: Record<OrganId, Point> = {
@@ -14,27 +14,28 @@ export const organFocus: Record<OrganId, Point> = {
   pancreas: [.08,-.82,-.11], knee: [0,-5.1,0], teeth: [0,2.49,.28],
   'bone-marrow': [0,-2.3,-.1], eyes: [0,2.81,.30], vessels: [0,-1.45,-.15],
   nose: [0,2.70,.43], pharynx: [0,2.43,-.04], 'pelvic-floor': [0,-2.62,.02],
-  wrist: [4.18,1.28,-.075], 'lumbar-spine': [0,-1.18,-.37], shoulder: [1.18,1.25,-.09],
-  elbow: [2.67,1.25,-.11], skin: [0,-.55,0], adipose: [0,-1.45,.1], thyroid: [0,2.08,.1],
+  wrist: [4.18,1.28,-.075], 'lumbar-spine': [0,-1.18,-.37], shoulder: [-1.18,1.25,-.09],
+  elbow: [-2.67,1.25,-.11], skin: [0,-.55,0], adipose: [0,-1.45,.1], thyroid: [0,2.08,.1],
   lymphatics: [0,-.55,-.15], uterus: [0,-2.36,.02], ovaries: [0,-2.25,-.03],
   prostate: [0,-2.67,.12], testes: [0,-2.92,.15], ears: [0,2.78,0],
   placenta: [0,-2.19,0], breast: [0,.68,.27], 'skeletal-muscle': [0,-1.65,0],
 };
 
 // Frontal width and height, including enough clearance for an oblique view.
-// Paired internal targets keep both sides in frame; limb joints focus on the patient's left for detail.
+// Paired internal targets keep both sides in frame; the shoulder and elbow match the right-sided reference models.
 export const organFraming: Partial<Record<OrganId, readonly [width: number, height: number]>> = {
   lungs: [2.82,2.42], airways: [2.50,2.95], pleura: [2.82,2.42],
   esophagus: [1.10,3.55], stomach: [1.45,1.38], liver: [1.98,1.58],
   gallbladder: [1.50,1.40], intestines: [1.85,2.30], kidneys: [1.95,1.55],
   ureters: [1.55,2.13], bladder: [1.05,1.18], brain: [1.31,1.26],
   pancreas: [1.45,.8], knee: [1.45,.8], teeth: [.9,.5], 'bone-marrow': [1.8,1.7],
-  eyes: [.85,.5], vessels: [9.2,9.2], nose: [.45,.5], pharynx: [.5,1.15],
+  'spinal-cord': [3,5.2], nerves: [9.35,10.1],
+  eyes: [.85,.5], vessels: [9.2,10.75], nose: [.9,.5], pharynx: [.5,1.15],
   'pelvic-floor': [1.05,.65], wrist: [.65,.65], 'lumbar-spine': [.75,1.6],
-  shoulder: [.85,.85], elbow: [.7,.7], skin: [2.2,4.3], adipose: [1.8,3],
-  thyroid: [.55,.55], lymphatics: [7.3,7.2], uterus: [1,.8], ovaries: [1,.5],
-  prostate: [.5,.45], testes: [.65,.55], ears: [1.35,.65], placenta: [.7,.5],
-  breast: [1.8,.9], 'skeletal-muscle': [4.5,7.4],
+  shoulder: [.85,.85], elbow: [.7,.7], skin: [2.2,4.3], adipose: [1.8,3.3],
+  thyroid: [.55,.55], lymphatics: [7.3,8.75], uterus: [1,.8], ovaries: [1,.5],
+  prostate: [.5,.45], testes: [.65,.65], ears: [1.35,.65], placenta: [.7,.5],
+  breast: [1.8,.9], 'skeletal-muscle': [4.5,9.25],
 };
 
 export const organColors: Record<OrganId, string> = {
@@ -202,13 +203,20 @@ function buildOrgans() {
       }
       line('lungs',fissure,.006);
     }
-    const hilum: Point = [side * .46,side < 0 ? .64 : .75,-.11];
-    add('airways',profiledTube([[0,1.03,-.045],[side*.18,.86,-.075],hilum], t => .067 - .022*t, 14));
+    // The right upper lobe branches early. Only the middle and lower lobes
+    // share the bronchus intermedius. The left main bronchus runs farther.
+    const right = side < 0;
+    const hilum: Point = [side * .46,right ? .64 : .75,-.11];
+    const firstBranch: Point = right ? [-.235,.79,-.086] : hilum;
+    add('airways',profiledTube([[0,1.03,-.045],right ? [-.118,.91,-.068] : [.225,.90,-.075],firstBranch],
+      t => (right ? .067 : .059) - .014*t, 14));
+    if (right) add('airways',profiledTube([firstBranch,[-.35,.705,-.10],hilum],t=>.052-.007*t,10));
     const lobes = [[.61,.95,-.11],[.68,.40,-.15]];
     if (side < 0) lobes.push([.67,.59,.07]);
     for (const [x,y,z] of lobes) {
       const branch: Point = [side*x,y,z];
-      add('airways',profiledTube([hilum,[side*(x-.08),(hilum[1]+y)/2,z-.018],branch],t=>.045-.018*t,10),true);
+      const start = y > .8 ? firstBranch : hilum;
+      add('airways',profiledTube([start,[(start[0]+branch[0])/2,(start[1]+y)/2,z-.018],branch],t=>.045-.018*t,10),true);
       const direction = y > .8 ? 1 : -1;
       for (const split of [-1,1]) {
         const fork: Point = [side*(x+.074),y+direction*.12,z+split*.085];
@@ -256,7 +264,8 @@ function buildOrgans() {
     line('nerves',[[side*1.2,1.23,-.23],[side*1.94,1.20,-.16],[side*2.63,1.18,-.12],[side*3.37,1.22,-.07],[side*4.44,1.22,-.03]],.028,false);
   }
 
-  line('airways',[[0,2.26,.04],[0,1.95,.05],[0,1.52,.025],[0,1.03,-.045]],.073,false);
+  // The larynx leads into the anterior airway, separately from the posterior oesophagus.
+  line('airways',[laryngealInlet,[0,2.26,.04],[0,1.95,.05],[0,1.52,.025],[0,1.03,-.045]],.073,false);
   for(let i=0;i<11;i++){
     const t=i/11, y=1.07+t*1.12, z=-.04+.09*Math.sin(t*Math.PI/2);
     const ring: Point[] = Array.from({length:14},(_,j) => {
@@ -267,7 +276,7 @@ function buildOrgans() {
   }
   const cardia: Point=[.28,-.45,.075];
   const pylorus: Point=[-.11,-.78,.065];
-  line('esophagus',[[0,2.28,-.12],[-.03,1.68,-.14],[.02,.92,-.22],[.02,.26,-.22],[.065,-.12,-.12],cardia],.057,false);
+  line('esophagus',[pharyngoesophagealJunction,[-.03,1.68,-.14],[.02,.92,-.22],[.02,.26,-.22],[.065,-.12,-.12],cardia],.057,false);
   // One lumen-shaped sweep from the fundus around the greater curvature to the pylorus.
   const gastricAxis: Point[]=[[.45,-.31,-.01],[.46,-.42,.075],[.44,-.58,.12],
     [.39,-.72,.155],[.28,-.82,.15],[.17,-.85,.135],[.045,-.81,.093],pylorus];
@@ -315,7 +324,7 @@ function buildOrgans() {
       add('gallbladder',profiledTube([entry,[entry[0]+.064*side,entry[1]+.03,z*.72],end],t=>.017-.009*t,8,8),true);
     }
   }
-  line('gallbladder',[hepaticConfluence,[-.204,-.741,-.016],biliaryJunction,[-.262,-.90,.001],papilla],.026);
+  line('gallbladder',[hepaticConfluence,[-.204,-.741,-.016],biliaryJunction,[-.262,-.90,.001],ampulla,papilla],.026);
   // Duodenal C-loop, jejunoileal coils and the outer colonic frame.
   line('intestines',[pylorus,[-.31,-.81,.075],[-.365,-.89,.070],[-.36,-1.02,.055],[-.27,-1.15,.045],[.05,-1.16,.04],[.21,-1.03,.055]],.069);
   const coils:Point[]=[

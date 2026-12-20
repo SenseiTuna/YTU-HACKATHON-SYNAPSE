@@ -80,7 +80,7 @@ export function Leg({diseased,phase}:{diseased:boolean;phase:number}) {
     {[{s:ankle,y:-2},{s:thigh,y:2.02}].map(({s,y})=><mesh key={y} position={[(s[0]+s[1])/2,y,0]} rotation={[-Math.PI/2,0,0]} scale={[(s[1]-s[0])/2,s[2],1]}>
       <circleGeometry args={[1,72]}/><meshStandardMaterial color="#62868e" side={DoubleSide}/>
     </mesh>)}
-    <mesh geometry={arterialTube} name="arteria-tibialis-posterior"><meshStandardMaterial color="#996c78" roughness={.65}/></mesh>
+    <mesh geometry={arterialTube} name="femoral-popliteal-posterior-tibial-axis"><meshStandardMaterial color="#996c78" roughness={.65}/></mesh>
     <group scale={[1+pump*.065,1,1+pump*.13]} name="musculus-triceps-surae">
       <mesh position={[.139,-.075,-.036]} rotation={[0,0,-.07]} scale={[.166,.834,.128]}>
         <sphereGeometry args={[1,32,40]}/><meshStandardMaterial color="#486875" roughness={.76}/>

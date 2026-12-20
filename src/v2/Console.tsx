@@ -23,7 +23,7 @@ import { TelemetryPanel, number } from './TelemetryPanel';
 import { AssistantTerminal, TelemetryReview } from './AssistantPanels';
 import { AtlasSearch } from './AtlasSearch';
 import { assistantEnabled, summarizeTelemetry } from './assistantClient';
-import { readScenePreset, scenePresets } from './scenePresets';
+import { readAtlasScene } from './scenePresets';
 import { FavoriteButton, useFavorites } from './Favorites';
 import type { AccountSession } from './accountLibrary';
 import { parseTelemetry, profiles, type TelemetrySample } from './telemetry';
@@ -234,8 +234,7 @@ export default function Console() {
   }
   // A shared guided link must survive switching the interface language.
   const sceneQuery = new URLSearchParams(query);
-  const preset = readScenePreset(sceneQuery.get('sahne') ?? sceneQuery.get('scene'));
-  const guidance = preset && scenePresets[preset].model === modelId ? scenePresets[preset] : undefined;
+  const guidance = readAtlasScene(modelId, organ?.id, sceneQuery.get('sahne') ?? sceneQuery.get('scene'));
   const organMap = atlas && !pathology;
   const visibleOrgans = useMemo(() => pathology ? undefined : visibleOrganIds(system, organ?.id, selection),
     [system, organ?.id, selection, pathology]);
@@ -492,7 +491,7 @@ export default function Console() {
           </div>}
           {modelPage && organMap && organControls}
           {modelPage && modelId
-            ? <><InlineModel key={modelId + (embolismView ? '-route' : '') + (guidance ? preset : '')} id={modelId} page={modelPage} embolismView={embolismView} organModel={organMap} guidance={guidance} frameRef={modelId==='aortic' ? bindValve : modelFrame}
+            ? <><InlineModel key={modelId + (embolismView ? '-route' : '') + (guidance?.id ?? '')} id={modelId} page={modelPage} embolismView={embolismView} organModel={organMap} guidance={guidance} frameRef={modelId==='aortic' ? bindValve : modelFrame}
                 title={caseGuides[modelId]?.title ?? selection?.name ?? pathology!.name} />
                 {organ && <a className="organ-map-link" href={organRoute(organ.id, undefined, system)}>Organ görünümüne dön</a>}</>
             : <><div className="panel-strip">

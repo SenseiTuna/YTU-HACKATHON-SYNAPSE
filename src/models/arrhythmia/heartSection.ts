@@ -183,7 +183,8 @@ export function leaflets(side:Side) {
   });
 }
 function valveHinges(side: Side): [number, number] {
-  return side === 'right' ? [-.684, -.055] : [.008, .671];
+  // Hinges at the inner rim of each cut orifice at gate height.
+  return side === 'right' ? [-.684, -.102] : [.051, .66];
 }
 export function valveSupports(side:Side) {
   const [left,right]=valveHinges(side), center=(left+right)/2;
@@ -211,9 +212,13 @@ export function valveSupports(side:Side) {
     }
     pillar.computeVertexNormals();
     pillars.push(attachMorphs(pillar,side));
-    for(const v of [.23,.72]) {
+    // Each mitral papillary muscle supplies both leaflets in its own sector.
+    // Use actual free-edge vertices, including the leaflet's closure morph.
+    const insertions = side==='left' ? hinges : [hinge,hinge];
+    for(const [i,attachment] of insertions.entries()) {
+      const v=side==='left' ? (edge===0?.1:.5) : (i===0?.1:.5);
       const reach=.09+.04*Math.sin(v*Math.PI);
-      const end:Point=[hinge+sign*reach,gate-.24+.04*Math.cos(v*Math.PI),blend(.12,-.25,v)];
+      const end:Point=[attachment+Math.sign(center-attachment)*reach,gate-.24+.04*Math.cos(v*Math.PI),blend(.12,-.25,v)];
       const mid:Point=[blend(tip[0],end[0],.5),blend(tip[1],end[1],.5),blend(tip[2],end[2],.5)];
       const chord=attachMorphs(tube([tip,mid,end],.0055,9,5),side);
       // attachMorphs installs all seven position targets on this geometry.

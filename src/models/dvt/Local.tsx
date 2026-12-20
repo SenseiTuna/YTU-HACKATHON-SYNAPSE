@@ -2,7 +2,7 @@ import { BufferGeometry, DoubleSide, Float32BufferAttribute, Color } from 'three
 
 type Point = [number, number, number];
 export type LocalSection = 'long' | 'cross' | 'location';
-export const localAnchors: Record<LocalSection, Point> = { long:[.57,.9,.04], cross:[.86,.14,.26], location:[.03,.06,.39] };
+export const localAnchors: Record<LocalSection, Point> = { long:[.57,.9,.04], cross:[.77,.14,.18], location:[.03,.06,.39] };
 export interface LocalProps { healthy:boolean; section:LocalSection; time:number; detached?:boolean }
 
 const tau=Math.PI*2;
@@ -65,13 +65,14 @@ function Cells({time,healthy,transverse}:{time:number;healthy:boolean;transverse
     const lane=i%4, t=(venousTravel(time)+Math.floor(i/4)/6+lane*.063)%1;
     const y=(t-.5)*3.06;
     const baseline=-.48+lane*.29;
-    const bend=healthy?0:Math.exp(-((y/.97)**4));
-    const x=axis(y)+baseline*(1-bend)+(.32+.067*lane)*bend;
+    // Leave room for both the tracer and its trailing tip at the clot shoulders.
+    const bend=healthy?0:taper(Math.max(0,Math.abs(y)-.14));
+    const x=axis(y)+baseline*(1-bend)+(.35+.06*lane)*bend;
     const z=-.045-.048*(i%3);
     if(transverse){
       if(i>9)return null;
       const a=i*2.4, rr=.45*Math.sqrt((i+.5)/10);
-      const cx=healthy?-.1+rr*Math.cos(a):.25+.17*Math.cos(a);
+      const cx=healthy?-.1+rr*Math.cos(a):.344+.105*Math.cos(a);
       const cz=healthy?rr*Math.sin(a):.29*Math.sin(a);
       return <Oval key={i} p={[cx,.16+.045*Math.sin(t*tau),cz]} r={[.034,.023,.034]} c="#91ebdf"/>;
     }

@@ -140,7 +140,7 @@ const staticLeg=memo(function Leg(){
     <group name="Vena femoralis et poplitea"><Solid g={veinGeo} color="#6999e2"/></group>
     <group name="Arteria femoralis et poplitea"><Solid g={shell} color="#458c8e"/>
       {edges.map((g,i)=><Solid key={i} g={g} color="#9bd6bd"/>)}</group>
-    <group name="Arteriae surales">{peripheral.map((g,i)=><mesh key={i} geometry={g}>
+    <group name="Rami surales et continuatio distalis">{peripheral.map((g,i)=><mesh key={i} geometry={g}>
       <meshStandardMaterial color="#50a48c" transparent opacity={.45} depthWrite={false} side={DoubleSide}/></mesh>)}
       {twigs.map((g,i)=><Solid key={i} g={g} color="#70bba6"/>)}</group>
     {anchors.map(a=><object3D name={'anchor:'+a.id} position={a.position} key={a.id}/>)}
@@ -178,7 +178,9 @@ function Blood({time,walk,narrow}:{time:number;walk:boolean;narrow:boolean}) {
       const track=tracks[Number(narrow)][route][Math.abs(k%2)],t=Math.min(samples-.0001,distance/len*samples);
       const low=Math.max(0,Math.floor(t));p.lerpVectors(track[low],track[low+1],t-low);
       direction.subVectors(track[low+1],track[low]).normalize();
-      const r=distance<arteryLength?.019:.016;
+      const s=Math.min(1,distance/arteryLength);
+      const lumenRadius=thighRadius(s)*.81*(1-(narrow?stenosis(s):0));
+      const r=distance<arteryLength?Math.min(.019,.58*lumenRadius):.016;
       O.position.copy(p);O.scale.set(r,r*2.1,r);O.quaternion.setFromUnitVectors(up,direction);O.updateMatrix();
       mesh.setMatrixAt(count++,O.matrix);
     }

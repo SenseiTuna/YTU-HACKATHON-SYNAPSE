@@ -150,6 +150,6 @@ export function Kidney({diseased,stage,slice}: KidneyProps) {
     <object3D name="cortex" position={[1.23,.66,slice/sz]}/>
     <object3D name="medulla" position={[.95,-.25,slice/sz]}/>
     <object3D name="cyst" position={[sacs[0].x-sacs[0].w*.8,sacs[0].y+sacs[0].w*.57,slice/sz]}/>
-    <object3D name="parenchyma" position={[.79,-.40,slice/sz]}/>
+    <object3D name="parenchyma" position={[.612,-.344,slice/sz]}/>
   </group>;
 }

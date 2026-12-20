@@ -16,13 +16,15 @@ const trunkPaths=[
  curve([[.17,-.10,.08],[.75,-.07,.13],[1.48,.10,.12],[2.06,.08,.13]]),
  curve([[.15,-.28,.03],[.68,-.51,.12],[.89,-1.03,.05],[.91,-1.81,.04],[1.04,-2.31,0]])];
 const medulla=[[-.30,1.29,.18],[-.87,.85,.70],[-1.05,.03,1.1],[-.94,-.73,1.72],[-.48,-1.34,2.6]];
+// The glomerular focus is in the superior cortex, clear of medullary pyramids.
+const focusX=.36, focusY=1.34;
 function Organ(){
  return <group name="ren-section">
   <mesh position-z={-.71}><extrudeGeometry args={[organShape,extrude]}/><meshStandardMaterial color="#5b9899" roughness={.65}/></mesh>
   {medulla.map(([x,y,a],i)=><mesh key={i} position={[x,y,.01]} rotation-z={a+Math.PI} scale={[.34,.63,.15]}><coneGeometry args={[1,1.7,32]}/><meshStandardMaterial color="#897d9a"/></mesh>)}
   {trunkPaths.map((p,i)=><Tube key={i} path={p} r={i===2?.11:.12} color={[arterial,'#628db3','#ccb28d'][i]}/>)}
-  <mesh position={[-1.16,.96,.10]}><ringGeometry args={[.18,.206,40]}/><meshBasicMaterial color={water}/></mesh>
-  <mesh position={[-1.16,.96,.08]}><boxGeometry args={[.59,.018,.12]}/><meshBasicMaterial color={rim}/></mesh>
+  <mesh position={[focusX,focusY,.10]}><ringGeometry args={[.18,.206,40]}/><meshBasicMaterial color={water}/></mesh>
+  <mesh position={[focusX,focusY,.08]}><boxGeometry args={[.59,.018,.12]}/><meshBasicMaterial color={rim}/></mesh>
  </group>
 }
 const cellsPaths=loops.map(l=>[inlet,l,outlet]);
@@ -74,12 +76,12 @@ function Mini({x,y,scarred,t}:{x:number;y:number;scarred:boolean;t:number}){
 const neighbors=[[-4.8,2.7],[.1,3.05],[5.0,2.7],[-4.9,-.75],[5.15,-.48],[-3.20,-3.18],[2.25,-3.21]];
 function settings(p:ModelProps){
  const entry=ease(.06,.23,p.progress), back=ease(.68,.88,p.progress);
- return {entry,back,scale:(.045+.955*entry)*(1-.635*back),x:-1.16*(1-entry),y:.96*(1-entry)};
+ return {entry,back,scale:(.045+.955*entry)*(1-.635*back),x:focusX*(1-entry),y:focusY*(1-entry)};
 }
 export function Model(p:ModelProps){
  const {entry,back,scale,x,y}=settings(p),sev=p.variant==='diseased'?Math.min(1,Math.max(0,p.stage)):0,t=p.progress*6;
  return <group>
- {entry<.88&&<group position={[1.16*entry*4,-.96*entry*4,-.15]} scale={1+entry*4}><Organ/></group>}
+ {entry<.88&&<group position={[-focusX*entry*5,-focusY*entry*5,-.15]} scale={1+entry*4}><Organ/></group>}
  <group position={[x,y,.13]} scale={scale}><Unit severity={sev} time={t}/>
  {back>.1&&<group scale={ease(.1,.65,back)}>
  <mesh position={[0,0,-1.38]}><boxGeometry args={[16,10,.46]}/><meshStandardMaterial color="#264750" roughness={.94}/></mesh>
@@ -87,12 +89,13 @@ export function Model(p:ModelProps){
  </group></group>;
 }
 export function anchorsFor(p:ModelProps){
- const q=settings(p);if(q.entry<.52||q.back>.82)return [{id:'cortex',label:'Cortex renalis (böbrek korteksi)',position:(q.entry<.52?[-1.16,.96,.17]:[-2.06,1.41,-.34]) as Point}];
+ const q=settings(p);if(q.entry<.52||q.back>.82)return [{id:'cortex',label:'Cortex renalis (böbrek korteksi)',position:(q.entry<.52?[q.x,q.y,.17]:[-2.06,1.41,-.34]) as Point}];
+ const capillary=plexus.getPointAt(.86);
  return [
  ['glomerulus','Glomerulus (kapiller yumak)',cx,.18,.3],
  ['capsula','Capsula glomeruli (glomerül kapsülü)',cx,1.11,0],
  ['tubulus','Tubulus proximalis (proksimal tübül)',1.48,.60,.1],
- ['peritubular','Vasa capillaria peritubularia (peritübüler kılcal damarlar)',2.37,.54,-.05]
+ ['peritubular','Vasa capillaria peritubularia (peritübüler kılcal damarlar)',capillary.x,capillary.y,capillary.z]
  ].map(([id,label,a,b,c])=>({id:String(id),label:String(label),position:[q.x+Number(a)*q.scale,q.y+Number(b)*q.scale,.13+Number(c)*q.scale] as Point}));
 }
 export default Model;

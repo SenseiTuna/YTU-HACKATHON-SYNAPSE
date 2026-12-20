@@ -29,7 +29,7 @@ export const tunnel = (side:Side,short:boolean) => path(Array.from({length:16},(
 export function ureter(side:Side) {
   const s=side, e=tunnelPoint(1,s,false);
   return path([e,[s*1.36,-.39,-.075],[s*1.38,-.05,.015],[s*1.34,.38,.025],
-    [s*1.43,.79,0],[s*1.42,1.10,.025],[s*1.51,1.37,.045],[s*1.70,1.56,.10],[s*1.87,1.65,.12]]);
+    [s*1.43,.79,0],[s*1.42,1.10,.025],[s*1.51,1.37,.045],[s*1.70,1.56,.148],[s*1.805,1.655,.205]]);
 }
 export const urethra=path([[0,neckY,-.016],[0,-2.18,.018],[.013,-2.44,.025],[.04,-2.78,.075]]);
 export const forwardIn=path([[.12,-1.05,-.28],[.12,-1.34,-.24],[.063,-1.65,-.15],[0,neckY,-.016]]);

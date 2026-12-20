@@ -79,10 +79,10 @@ const Structure=memo(function Structure({detail}:{detail:number}){
   return <>
     <mesh name="Hepar" geometry={liver}><meshStandardMaterial color="#666583" roughness={.76} side={DoubleSide}/></mesh>
     <group name="Duodenum">
-      <mesh geometry={gut[0]}><meshStandardMaterial color="#635775" side={DoubleSide}/></mesh>
-      <mesh geometry={gut[1]}><meshStandardMaterial color="#816c91" roughness={.86} side={DoubleSide}/></mesh>
-      <mesh geometry={gut[2]}><meshStandardMaterial color="#b6a4ba" side={DoubleSide}/></mesh>
-      <mesh geometry={gut[3]}><meshStandardMaterial color="#968aa5" opacity={.22*roof} transparent depthWrite={false}/></mesh>
+      <mesh renderOrder={1} geometry={gut[0]}><meshStandardMaterial vertexColors transparent color="#635775" side={DoubleSide}/></mesh>
+      <mesh renderOrder={2} geometry={gut[1]}><meshStandardMaterial vertexColors transparent color="#816c91" roughness={.86} side={DoubleSide}/></mesh>
+      <mesh renderOrder={3} geometry={gut[2]}><meshStandardMaterial vertexColors transparent color="#b6a4ba" side={DoubleSide}/></mesh>
+      <mesh renderOrder={4} geometry={gut[3]}><meshStandardMaterial vertexColors color="#968aa5" opacity={.22*roof} transparent depthWrite={false}/></mesh>
     </group>
     <group name="Arbor biliaris">
       <mesh geometry={tree[0]}><meshStandardMaterial color="#558d89" side={DoubleSide}/></mesh>
@@ -91,7 +91,7 @@ const Structure=memo(function Structure({detail}:{detail:number}){
       <mesh geometry={tree[3]}><meshStandardMaterial color="#80c6a0" opacity={.26*roof} transparent depthWrite={false}/></mesh>
     </group>
     {gallstonesLabels.map(l=><object3D key={l.id} name={l.id} position={l.position}/>)}
-    {roof>.03&&<mesh position={[-.12,.08,.18]}><planeGeometry args={[3.74,3.93]}/>
+    {roof>.03&&<mesh position={[-.12,.08,.55]}><planeGeometry args={[3.74,3.93]}/>
       <meshBasicMaterial color="#80e0ca" transparent opacity={.032*roof} side={DoubleSide} depthWrite={false}/></mesh>}
   </>;
 });

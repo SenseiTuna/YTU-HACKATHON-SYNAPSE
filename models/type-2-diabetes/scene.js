@@ -101,10 +101,15 @@ function makeOrgan(parent, shared, anchors) {
     }
   }
   const d=material(palette.duodenum);
-  tube(g,[[-2.44,1.27,-.18],[-2.09,.94,-.20],[-2.13,.61,-.15],[-2.36,.28,-.08],[-2.43,-.34,-.05],[-2.22,-.93,-.02],[-1.70,-1.15,-.04],[-.94,-1.14,-.12],[-.55,-.92,-.22]],.217,d,59);
+  // The descending limb embraces the head. Use that same curve for the meal markers.
+  const duodenum=tube(g,[[-2.44,1.27,-.18],[-2.09,.94,-.20],[-2.13,.61,-.15],[-2.17,.28,-.08],[-2.12,-.23,-.05],[-2.07,-.78,-.02],[-1.70,-1.15,-.04],[-.94,-1.14,-.12],[-.55,-.92,-.22]],.217,d,59);
+  const duodenalAxis=duodenum.geometry.parameters.path;
   const duct=material(palette.duct,{transparent:true,opacity:.66});
   const main=Array.from({length:19},(_,i)=>{const u=.075+i*.047;const p=glandPoint(u,.00,1.017);p[1]-=.085;return p;});
-  tube(g,main,.027,duct);
+  // Continue the projected main duct to the medial wall of D2, independently of islet secretion.
+  const papilla=duodenalAxis.getPoint(.5);
+  papilla.x+=.19;
+  tube(g,[papilla.toArray(),[-1.89,-.25,.167],[-1.80,-.29,.284],...main],.027,duct,54);
   for(let i=2;i<17;i+=2) {
     const p=main[i],u=.075+i*.047,a=i%4===0?.70:-.66;
     tube(g,[p,glandPoint(u+.015,a*.45,1.019),glandPoint(u+.008,a,1.012)],.013,duct,10);
@@ -115,7 +120,7 @@ function makeOrgan(parent, shared, anchors) {
   sphere(g,shared.bead,shared.beta,focusPoint,[.057,.053,.048]);
   anchors.set('pancreas',{g,pos:vec(glandPoint(.30,.43,1.035))});
   anchors.set('organ-islet',{g,pos:vec(focusPoint)});
-  return {g,capsule,focusPoint};
+  return {g,capsule,focusPoint,duodenalAxis};
 }
 
 const bloodY = x => .31+.045*Math.sin(1.4*x)-.025*x;
@@ -450,7 +455,8 @@ export function createScene(canvas) {
     });
     meal.forEach((g,i)=>{
       const p=fract(t*3.4+i*.17);
-      g.position.set(-2.39+.33*Math.sin(p*Math.PI),mix(1.13,.49,p),.09);
+      macro.duodenalAxis.getPoint(mix(.047,.30,p),g.position);
+      g.position.z+=.231;
       g.scale.setScalar(.72);
     });
     // Four staggered examples traverse the outlet. The lead marker completes

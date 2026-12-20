@@ -197,6 +197,16 @@ export function createScene(canvas) {
     // Individual curved capillary loops share vascular-pole junctions.
     const loops = [[[-.4, .48, .1], [-.63, .30, .06], [-.76, -.05, .02], [-.63, -.40, .03], [-.34, -.52, .04], [-.13, -.30, .02], [.02, .08, -.02], [.35, .48, -.08]], [[-.4, .48, .1], [-.23, .26, .13], [-.35, -.05, .19], [-.25, -.31, .22], [.02, -.44, .18], [.22, -.28, .11], [.15, .06, .02], [.35, .48, -.08]], [[-.4, .48, .1], [-.18, .35, -.12], [.04, .17, -.2], [.10, -.14, -.23], [.33, -.43, -.18], [.55, -.32, -.14], [.56, .08, -.12], [.35, .48, -.08]], [[-.4, .48, .1], [-.55, .12, -.15], [-.53, -.27, -.19], [-.29, -.62, -.12], [.05, -.64, -.06], [.31, -.50, -.02], [.55, -.14, -.03], [.35, .48, -.08]], [[-.4, .48, .1], [-.13, .43, .08], [.19, .35, .17], [.51, .19, .14], [.68, -.08, .06], [.55, -.37, .02], [.30, -.23, -.02], [.35, .48, -.08]]];
     const strands = loops.map(points => tube(g, points, .065, capillary, 80));
+    // Begin on an actual capillary and join the tubular centreline at
+    // the urinary pole without a depth jump in oblique views.
+    const filtrationPath = new THREE.CatmullRomCurve3([
+      strands[1].getPoint(5 / (loops[1].length - 1)),
+      new THREE.Vector3(.43, -.35, .25),
+      new THREE.Vector3(.79, -.445, .204),
+      new THREE.Vector3(.60, -.728, .146),
+      new THREE.Vector3(.24, -.973, .054),
+      urineCurve.getPoint(0)
+    ]);
     const cells = Array.from({
       length: 12
     }, () => {
@@ -212,6 +222,7 @@ export function createScene(canvas) {
       inCurve,
       outCurve,
       strands,
+      filtrationPath,
       urineCurve,
       cells,
       drops
@@ -292,16 +303,8 @@ export function createScene(canvas) {
         const count = Math.round(8 - 6 * filtrationSeverity);
         drop.visible = phase >= .38 && i < count;
         const t = (urineTravel + [0, 4, 2, 6, 1, 5, 3, 7][i] / 8) % 1;
-        if (t < .34) {
-          const u = t / .34;
-          drop.position.set(.25 + u * .58, -.15 - u * .28, .25);
-        } else if (t < .66) {
-          const u = (t - .34) / .32;
-          drop.position.set(.83 * (1 - u), -.43 - .62 * u, .22);
-        } else {
-          const u = (t - .66) / .34;
-          drop.position.copy(p.urineCurve.getPointAt(u));
-        }
+        const curve = t < .66 ? p.filtrationPath : p.urineCurve;
+        drop.position.copy(curve.getPointAt(t < .66 ? t / .66 : (t - .66) / .34));
       });
     });
     for (const m of mats) {

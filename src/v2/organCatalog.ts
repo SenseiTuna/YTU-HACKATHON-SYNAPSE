@@ -85,7 +85,7 @@ const newCases: OrganCase[] = [
   { id: 'asthma', name: 'Astım', organs: ['airways', 'lungs'],
     structures: ['Bronchus (bronş)', 'Bronchiolus (bronşçuk)', 'Hava yolu düz kası', 'Mukoza ve hava yolu lümeni'] },
   { id: 'emphysema', name: 'KOAH · Amfizem', organs: ['lungs', 'airways'],
-    structures: ['Bronchiolus respiratorius (solunumsal bronşçuk)', 'Ductus alveolaris (alveol kanalı)', 'Septa interalveolaria (alveoller arası bölmeler)', 'Alveol kılcal damar ağı'] },
+    structures: ['Bronchiolus respiratorius (solunumsal bronşçuk)', 'Ductus alveolaris (alveol kanalı)', 'Septa interalveolaria (alveoller arası bölmeler)', 'Elastik lifler'] },
   { id: 'pneumothorax', name: 'Pnömotoraks', organs: ['pleura', 'lungs'],
     structures: ['Pleura parietalis (göğüs duvarı yaprağı)', 'Cavitas pleuralis (havanın biriktiği boşluk)', 'Pleura visceralis (akciğer yüzeyindeki yaprak)', 'Pulmo (akciğer)'] },
   { id: 'pulmonary-embolism', name: 'Pulmoner emboli', organs: ['lungs', 'heart'],

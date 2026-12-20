@@ -93,10 +93,17 @@ function lungs(parent,parts){
       return lungPoint(s,.447-.344*smooth(u,0,.796),a,i);
     }).renderOrder=3;
     if(s<0)line(lobes,parts,fissure,.021,42,(u,i)=>lungPoint(s,.448-.036*u,.001+u*PI,i)).renderOrder=3;
-    path(lobes,bronchi,.101,[[0,.714,-.319],[s*.515,.449,-.38],[s*.935,.247,-.329]]);
+    // Anterior view. The shorter, wider right main bronchus gives off
+    // the upper lobar bronchus before continuing as bronchus intermedius.
+    const right=s<0, carina=[0,.714,-.319];
+    const upper=right?[-.327,.296,-.397]:[.777,.345,-.372];
+    const lower=right?[-.677,-.072,-.376]:upper;
+    path(lobes,bronchi,right?.112:.093,[carina,[s*(right?.162:.391),.522,-.366],upper]);
+    if(right)path(lobes,bronchi,.079,[upper,[-.502,.068,-.386],lower]);
     for(const y of [.939,.391,-.339,-.748]){
       const x=s*(1.25+.273*cos(y*3));
-      path(lobes,branch,.034,[[s*.852,.30,-.354],[s*1.046,.171+.188*y,-.321],[x,y,-.177]]);
+      const start=y>0?upper:lower;
+      path(lobes,branch,.034,[start,[s*1.046,.171+.188*y,-.321],[x,y,-.177]]);
       for(const k of [-1,1]){
         const end=[x+.129*k,y+.19,.22*k];
         rod(lobes,branch,[x,y,-.177],end,.029,.014);
@@ -104,7 +111,7 @@ function lungs(parent,parts){
       }
     }
   }
-  mark(lobes,'diaphragm');
+  // The translucent lungs must not intercept picks for the heart or diaphragm.
   return view=>{
     lung.opacity=(.604+.283*view.glass)*(1-.56*view.nerve);
     fissure.opacity=.692-.421*view.nerve;

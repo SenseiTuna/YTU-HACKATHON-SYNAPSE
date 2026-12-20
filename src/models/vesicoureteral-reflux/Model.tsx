@@ -15,17 +15,28 @@ const renal=new Shape();
 renal.moveTo(-.28,.30);renal.bezierCurveTo(-.60,.73,.00,.98,.32,.64);
 renal.bezierCurveTo(.68,.32,.52,-.56,.20,-.75);renal.bezierCurveTo(-.24,-.99,-.56,-.47,-.36,-.27);
 renal.bezierCurveTo(-.08,-.05,-.12,.12,-.28,.30);
-const calyx=[path([[-.02,-.03,.02],[.09,.20,.01],[.17,.42,0]]),
-  path([[-.02,-.03,.02],[.15,.02,.01],[.27,.04,0]]),
-  path([[-.02,-.03,.02],[.08,-.18,.01],[.12,-.40,0]])];
+// Each cortical base narrows towards a papilla shared with its minor calyx.
+// Build in unmirrored kidney space, then mirror the complete unit together.
+const pyramids=[
+  [-.045,.633, .036,.331], [.342,.273, .169,.117],
+  [.36,-.209, .176,-.124], [.094,-.622, .037,-.349],
+].map(([x,y,tx,ty])=>{
+  const base=new Vector3(x,y,.008),tip=new Vector3(tx,ty,.095);
+  const axis=tip.clone().sub(base);
+  return {center:base.clone().lerp(tip,.5),height:axis.length(),
+    rotation:new Quaternion().setFromUnitVectors(new Vector3(0,1,0),axis.normalize()),
+    calyx:path([[-.065,-.035,.005],[tx*.43,ty*.48,-.007],[tx,ty,tip.z-.14]])};
+});
 function Tube({p,r,color,alpha=1}:{p:CatmullRomCurve3;r:number;color:string;alpha?:number}){
  return <mesh><tubeGeometry args={[p,48,r,8,false]}/><meshStandardMaterial color={color} transparent={alpha<1} opacity={alpha} depthWrite={alpha>=1}/></mesh>;
 }
 function Kidney({s}:{s:Side}){
  return <group name={s<0?'ren-dexter':'ren-sinister'} position={[s*1.87,1.69,-.04]} scale={[s,1,1]}>
   <mesh position-z={-.29}><extrudeGeometry args={[renal,extrude]}/><meshStandardMaterial color={cortex} roughness={.63} side={DoubleSide}/></mesh>
-  {[[-.02,.5,.52],[.24,.18,1.24],[.25,-.22,1.93],[.04,-.51,2.68]].map(([x,y,a],i)=><mesh key={i} position={[x,y,0]} rotation-z={a+Math.PI} scale={[.13,.20,.08]}><coneGeometry args={[1,1.6,18]}/><meshStandardMaterial color={medulla}/></mesh>)}
-  <group position-z={.14}>{calyx.map((p,i)=><Tube key={i} p={p} r={.044} color="#9bbab9"/>)}<mesh position={[-.065,-.035,.005]} scale={[.17,.115,.09]}><sphereGeometry args={[1,22,14]}/><meshStandardMaterial color="#79aaa9"/></mesh></group>
+  {pyramids.map(({center,rotation,height},i)=><mesh key={i} position={center} quaternion={rotation}>
+    <coneGeometry args={[.115,height,20]}/><meshStandardMaterial color={medulla}/>
+  </mesh>)}
+  <group position-z={.14}>{pyramids.map(({calyx},i)=><Tube key={i} p={calyx} r={.044} color="#9bbab9"/>)}<mesh position={[-.065,-.035,.005]} scale={[.17,.115,.09]}><sphereGeometry args={[1,22,14]}/><meshStandardMaterial color="#79aaa9"/></mesh></group>
  </group>;
 }
 const outerPaths=sides.map(ureter);

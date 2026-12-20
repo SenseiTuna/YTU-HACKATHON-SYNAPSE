@@ -48,6 +48,8 @@ function surfaceY(x: number, depth: number) {
   const u = x / 0.36;
   return topY(x) - depth * (1 - u * u) ** 2;
 }
+const cavityDepth = (diseased: boolean, t: number) => diseased && t >= .92 ? .78 : diseased && t >= .77 ? .22 : 0;
+export const fissureFloor = (diseased: boolean, t: number) => surfaceY(0, cavityDepth(diseased,t));
 function enamelHalf(side: -1 | 1, depth: number) {
   // Once the cavity reaches the junction, the shell is split at its true opening.
   let inner = 0;
@@ -110,33 +112,43 @@ export function createTooth(diseased: boolean): { group: THREE.Group; update(t: 
     body.add(slab(pulp, pulpMat, 0.045, 0.31, 0.012));
   }
   const patch = new THREE.Group(); events.add(patch);
-  patch.add(ellipse(0, 1.35, 0.18, 0.12, lesionMat, 0.41));
+  // Bend the subsurface lesion with the fissure so that even its lateral
+  // edges remain between the intact surface and the dentino-enamel junction.
+  const lesion = ellipse(0, 1.35, 0.18, 0.11, lesionMat, 0.41);
+  const nodes = lesion.geometry.getAttribute('position');
+  for(let j=0;j<nodes.count;j++){
+    const x = nodes.getX(j)*.18;
+    nodes.setY(j, nodes.getY(j)+(topY(x)-topY(0))/.11);
+  }
+  patch.add(lesion);
   const poreMat = new THREE.MeshBasicMaterial({ color: 0x485a51 });
   for (let i = 0; i < 30; i++) {
     const a = i * 2.39996, r = Math.sqrt((i + 0.5) / 30);
-    patch.add(ellipse(Math.cos(a) * r * 0.15, 1.35 + Math.sin(a) * r * 0.095, 0.012 + (i % 3) * 0.004, 0.015 + (i % 2) * 0.004, poreMat, 0.425));
+    const x = Math.cos(a) * r * 0.14;
+    patch.add(ellipse(x, 1.35 + topY(x) - topY(0) + Math.sin(a) * r * 0.075, 0.012 + (i % 3) * 0.004, 0.015 + (i % 2) * 0.004, poreMat, 0.425));
   }
   // Surface cap makes the early lesion visibly subsurface and intact.
   const capPts: THREE.Vector3[] = [];
   for (let i = 0; i <= 24; i++) { const x = -0.32 + i * 0.64 / 24; capPts.push(new THREE.Vector3(x, topY(x) + 0.012, 0.44)); }
   const cap = edge(capPts, new THREE.LineBasicMaterial({ color: 0xf0fff3 })); events.add(cap);
   const spread = new THREE.Group(); events.add(spread);
-  // The irregular demineralized dentin hugs the actual floor of the final cavity.
+  // Limit the dentin stain to the exposed floor below the enamel junction.
+  const exposed = .22;
   const stain = new THREE.Shape();
   for (let i = 0; i <= 40; i++) {
-    const x = -0.34 + i * 0.68 / 40;
+    const x = exposed * (i / 20 - 1);
     const y = surfaceY(x, 0.78) - 0.025;
     if (!i) stain.moveTo(x, y); else stain.lineTo(x, y);
   }
   for (let i = 40; i >= 0; i--) {
-    const x = -0.34 + i * 0.68 / 40;
+    const x = exposed * (i / 20 - 1);
     const y = surfaceY(x, 0.78) - 0.17 - 0.025 * Math.cos(x * 24);
     stain.lineTo(x, y);
   }
   spread.add(new THREE.Mesh(new THREE.ShapeGeometry(stain), darkMat));
   spread.position.z = 0.405;
   for (let i = 0; i < 12; i++) {
-    const x = -0.29 + (i % 6) * 0.116;
+    const x = -.19 + (i % 6) * .076;
     spread.add(ellipse(x, surfaceY(x, 0.78) - 0.07 - Math.floor(i / 6) * 0.055, 0.017, 0.014, lesionMat, 0.012));
   }
   const plaque = new THREE.Group(); events.add(plaque);
@@ -167,7 +179,7 @@ export function createTooth(diseased: boolean): { group: THREE.Group; update(t: 
   }
   function update(t: number) {
     t = THREE.MathUtils.clamp(t, 0, 1);
-    const depth = diseased && t >= 0.92 ? 0.78 : diseased && t >= 0.77 ? 0.22 : 0;
+    const depth = cavityDepth(diseased,t);
     if (depth !== currentDepth) { rebuild(depth); currentDepth = depth; }
     plaque.visible = diseased && t >= 0.12 && t < 0.77;
     arrows.visible = diseased && ((t >= 0.23 && t < 0.35) || (t >= 0.47 && t < 0.60));

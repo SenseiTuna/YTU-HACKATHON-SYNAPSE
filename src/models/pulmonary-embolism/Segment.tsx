@@ -43,8 +43,18 @@ const sac=new SphereGeometry(.208,30,22);
 const capPaths=sacCenters.map(([x,y,z])=>curve(...Array.from({length:36},(_,j):Point=>{
  const a=-2.5+j/35*5.4,lat=.32*Math.sin(a*2.7);return [x+.213*Math.cos(a)*Math.cos(lat),y+.213*Math.sin(a)*Math.cos(lat),z+.066+.16*Math.sin(lat)];
 })));
-const feeder=curve([.05,-.86,.05],[.065,-.97,.15],[.09,-1.02,.16],[.14,-1.04,.17]);
-const capillaries=[feeder,...capPaths.slice(0,3)].map(c=>new TubeGeometry(c,64,.013,6,false));
+// Connect the distal branch to the surface plexus, never across an air space.
+const feeder=curve([.05,-.86,.05],[.09,-.82,.08],capPaths[0].getPoint(.82).toArray());
+function anastomosis(a:Route,b:Route){
+  const from=a.getSpacedPoints(48), to=b.getSpacedPoints(48);
+  let start=from[0],end=to[0];
+  for(const p of from)for(const q of to){
+    if(p.distanceToSquared(q)<start.distanceToSquared(end)){start=p;end=q;}
+  }
+  return new CatmullRomCurve3([start,end]);
+}
+const capillaries=[feeder,...capPaths.slice(0,3),anastomosis(capPaths[0],capPaths[1]),
+  anastomosis(capPaths[0],capPaths[2])].map(c=>new TubeGeometry(c,64,.013,6,false));
 const clotGeo=new SphereGeometry(1,30,24);
 const v=clotGeo.attributes.position;
 for(let i=0;i<v.count;i++){const x=v.getX(i),y=v.getY(i),z=v.getZ(i);const k=1+.075*Math.sin(8*x+3*y)*Math.cos(7*z-4*y);v.setXYZ(i,x*k,y*k,z*k);}

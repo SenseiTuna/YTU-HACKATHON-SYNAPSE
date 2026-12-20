@@ -11,8 +11,8 @@ const clamp = (n: number) => Math.max(0, Math.min(1, n))
 export function anchors({ scale, diseased, stage }: ModelProps): { label: string; point: Point }[] {
   if (scale === 'organ') return [
     { label: 'Hepar (karaciğer)', point: [-.55, .55, .65] },
-    { label: 'Vesica biliaris (safra kesesi)', point: [.65, -.9, .65] },
-    { label: 'Lobulus hepatis (karaciğer lobülü)', point: [-.7, .15, 1.03] },
+    { label: 'Vesica biliaris (safra kesesi)', point: [-.10125, -.5805, .431] },
+    { label: 'Lobulus hepatis (karaciğer lobülü)', point: [-.72, .15, .695] },
   ]
   if (scale === 'lobule') return [
     { label: 'Lobulus hepatis (karaciğer lobülü)', point: [-1.55, 1.15, .1] },

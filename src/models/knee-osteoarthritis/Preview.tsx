@@ -26,7 +26,7 @@ const copy = {
   tr: {
     title: 'Diz osteoartriti', question: 'Yük taşıyan iki yüzey diz bükülürken nasıl karşılaşır?',
     specimen: ['Sağlıklı', 'Osteoartrit'], comparison: 'Diz karşılaştırması', scene: '3B diz eklemi',
-    view: 'Görünüm', coronal: 'Medial kesit', lateral: 'Yandan görünüm', radiograph: 'Radyografik izdüşüm',
+    view: 'Görünüm', coronal: 'Koronal kesit', lateral: 'Yandan görünüm', radiograph: 'Radyografik izdüşüm',
     layers: 'Görsel katmanlar', labels: 'Etiketler', monochrome: 'Gri tonlama', opacity: 'Saydamlık',
     tissueLayers: 'Doku katmanları', showCartilage: 'Eklem kıkırdağı',
     showSubchondral: 'Subkondral kemik değişimi', showOsteophytes: 'Kenar osteofitleri',
@@ -41,7 +41,7 @@ const copy = {
   en: {
     title: 'Knee osteoarthritis', question: 'How do the weight-bearing surfaces meet as the knee bends?',
     specimen: ['Healthy', 'Osteoarthritis'], comparison: 'Knee comparison', scene: '3D knee joint',
-    view: 'View', coronal: 'Medial section', lateral: 'Lateral view', radiograph: 'Radiographic projection',
+    view: 'View', coronal: 'Coronal section', lateral: 'Lateral view', radiograph: 'Radiographic projection',
     layers: 'Visual layers', labels: 'Labels', monochrome: 'Grayscale', opacity: 'Transparency',
     tissueLayers: 'Tissue layers', showCartilage: 'Articular cartilage',
     showSubchondral: 'Subchondral bone change', showOsteophytes: 'Marginal osteophytes',

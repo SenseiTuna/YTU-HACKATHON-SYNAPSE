@@ -325,9 +325,10 @@ export function makeArm(variant=0) {
       const r=flow===1?.041:flow===-1?.034:.038;
       for(let j=0;j<count;j++){
         const f=(j/count+distance/curve.getLength())%1;
-        const u=flow===-1?1-f:f;
-        curve.getPointAt(u,sample);
-        curve.getTangentAt(u,dir);
+        // Paths already follow flow: the artery starts at the axilla,
+        // whereas the vein and superficial collectors start distally.
+        curve.getPointAt(f,sample);
+        curve.getTangentAt(f,dir);
         rot.setFromUnitVectors(forward,dir);
         const radius=r*strength*Math.min(1,f*23,(1-f)*23);
         size.set(radius*(blood?1.99:1),radius,radius);

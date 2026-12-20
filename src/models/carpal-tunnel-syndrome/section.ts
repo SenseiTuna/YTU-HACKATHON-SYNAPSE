@@ -39,26 +39,25 @@ function nerveGeometry(diseased:boolean) {
 
 export function createSection(diseased:boolean):{group:THREE.Group,update(t:number):void} {
   const group=new THREE.Group(); group.name='carpal-tunnel-transverse-section';
-  // Individual carpal bones form a fixed, concave dorsal and lateral arch.
-  const bones: [number,number,number,number,number][] = [
-    [-1.25,-.32,.34,.52,-.22],[-.93,-.76,.43,.28,-.32],[-.43,-.91,.40,.22,-.09],
-    [.04,-.96,.39,.22,.05],[.51,-.89,.40,.25,.22],[.96,-.70,.35,.31,.33],[1.26,-.31,.28,.42,.25]
+  // One distal row, radial to ulnar. The trapezial ridge and hamate hook
+  // are continuous with the outer bones and support the retinaculum.
+  const bones: [string,number,number,number,number,[number,number][]][] = [
+    ['trapezium',-1.37,-.33,.14,.29,[[-1.63,-.46],[-1.55,.23],[-1.37,.56],[-1.22,.54],[-1.16,.23],[-1.19,-.36],[-1.11,-.56],[-.99,-.67],[-1.10,-.96],[-1.46,-.86]]],
+    ['trapezoid',-.71,-.91,.20,.12,[[-1.02,-.94],[-.91,-.68],[-.67,-.66],[-.42,-.72],[-.40,-1.11],[-.78,-1.10]]],
+    ['capitate',.07,-.96,.32,.15,[[-.34,-1.13],[-.36,-.72],[.09,-.70],[.43,-.71],[.53,-1.12],[.19,-1.22],[-.14,-1.21]]],
+    ['hamate',.94,-.85,.29,.14,[[.60,-1.10],[.50,-.71],[.87,-.65],[1.07,-.50],[1.13,-.21],[1.11,.28],[1.17,.54],[1.31,.55],[1.43,.19],[1.56,-.42],[1.41,-.81],[1.11,-1.04]]],
   ];
-  bones.forEach(([x,y,rx,ry,angle],i)=>{
-    const pts:[number,number][]=[];
-    for(let j=0;j<12;j++){const a=j*Math.PI/6, r=1+.09*Math.sin(j*2.3+i);const px=rx*r*Math.cos(a),py=ry*r*Math.sin(a);pts.push([x+px*Math.cos(angle)-py*Math.sin(angle),y+px*Math.sin(angle)+py*Math.cos(angle)]);}
-    group.add(extrusion(pts,.72,bone,`carpal-bone-${i+1}`));
-    const cut=disc(x,y,.392,rx*.79,ry*.77,boneCut,`carpal-bone-cut-${i+1}`);cut.rotation.z=angle;group.add(cut);
-    for(let k=0;k<10;k++){const a=k*2.4+i, r=.18+.055*(k%4);const px=x+Math.cos(a)*rx*r,py=y+Math.sin(a)*ry*r;group.add(disc(px,py,.397,.018,.009,marrow,'trabecular-bone'));}
+  bones.forEach(([name,x,y,rx,ry,outline],i)=>{
+    const body=extrusion(outline,.72,bone,`carpal-bone-${i+1}`);
+    body.userData.anatomy=name;
+    group.add(body,disc(x,y,.392,rx,ry,boneCut,`carpal-bone-cut-${i+1}`));
+    for(let k=0;k<10;k++){const a=k*2.4+i, r=.24+.09*(k%4);const px=x+Math.cos(a)*rx*r,py=y+Math.sin(a)*ry*r;group.add(disc(px,py,.397,.018,.009,marrow,'trabecular-bone'));}
   });
-  // Bony palmar projections connect the arch to both retinacular attachments.
-  group.add(extrusion([[-1.52,-.25],[-1.48,.28],[-1.36,.57],[-1.19,.56],[-1.13,.28],[-1.17,-.25]],.72,bone,'radial-carpal-attachment'));
-  group.add(extrusion([[1.12,-.26],[1.12,.30],[1.18,.53],[1.34,.55],[1.45,.20],[1.44,-.26]],.72,bone,'ulnar-carpal-attachment'));
   // Four superficialis, four profundus and one flexor pollicis longus.
   const tendons: [number,number,number,number][] = [
-    [-.88,.05,.16,.18],[-.47,-.04,.17,.17],[-.03,-.08,.18,.17],[.43,-.04,.17,.18],
-    [-.72,-.39,.17,.18],[-.27,-.45,.17,.17],[.18,-.46,.17,.17],[.65,-.36,.17,.18],
-    [-1.03,-.35,.145,.17]
+    [-.73,.08,.16,.17],[-.29,.01,.17,.17],[.15,.01,.17,.17],[.59,.06,.17,.17],
+    [-.54,-.41,.16,.17],[-.12,-.43,.17,.17],[.30,-.43,.17,.17],[.72,-.38,.16,.17],
+    [-.96,-.32,.145,.17]
   ];
   tendons.forEach(([x,y,rx,ry],i)=>{
     if(diseased) group.add(ovalColumn(x,y,rx*1.17,ry*1.17,.76,marrow,`crowded-tendon-sheath-${i+1}`));
@@ -84,11 +83,11 @@ export function createSection(diseased:boolean):{group:THREE.Group,update(t:numb
     const a=k*2.399, r=k===0?0:.54+(k%2)*.18;
     group.add(disc(-.23+nrx*r*Math.cos(a),ny+nry*r*Math.sin(a),.436,diseased?.030:.022,diseased?.012:.022,fascicle,'median-nerve-fascicle'));
   }
-  // Guyon's canal: ulnar nerve and artery lie outside the tunnel, on its ulnar/palmar side.
-  group.add(ovalColumn(1.39,.58,.135,.115,.78,nerveMat,'ulnar-nerve-outside-tunnel'));
-  group.add(disc(1.39,.58,.397,.12,.10,fascicle,'ulnar-nerve-cut'));
-  group.add(ovalColumn(1.66,.53,.105,.105,.78,vesselMat,'ulnar-artery-outside-tunnel'));
-  group.add(disc(1.66,.53,.397,.073,.073,marrow,'ulnar-artery-lumen'));
+  // Guyon's canal: ulnar nerve and artery lie outside the tunnel, with the artery just radial to the nerve.
+  group.add(ovalColumn(1.64,.64,.135,.115,.78,nerveMat,'ulnar-nerve-outside-tunnel'));
+  group.add(disc(1.64,.64,.397,.12,.10,fascicle,'ulnar-nerve-cut'));
+  group.add(ovalColumn(1.37,.70,.105,.105,.78,vesselMat,'ulnar-artery-outside-tunnel'));
+  group.add(disc(1.37,.70,.397,.073,.073,marrow,'ulnar-artery-lumen'));
   const pulse=new THREE.Mesh(new THREE.RingGeometry(.86,1,40),new THREE.MeshBasicMaterial({color:'#efffe6',transparent:true,opacity:.9,side:THREE.DoubleSide,depthTest:false}));
   pulse.name='schematic-median-nerve-transmission-pulse';group.add(pulse);
   const face = group.getObjectByName('median-nerve-cross-section')!;
@@ -119,5 +118,5 @@ export function createSection(diseased:boolean):{group:THREE.Group,update(t:numb
 }
 export function sectionAnchors(diseased:boolean,t:number):Point[] {
   const center = diseased ? THREE.MathUtils.lerp(.405, .48, THREE.MathUtils.smoothstep(t, .21, .40)) : .405;
-  return [[-.23,center,.43],[.38,.74,.43],[.08,-.95,.40],[-.32,-.47,.40],[1.39,.58,.40]];
+  return [[-.23,center,.43],[.38,.74,.43],[.08,-.95,.40],[-.12,-.43,.40],[1.64,.64,.40]];
 }
