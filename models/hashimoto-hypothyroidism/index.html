@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Hashimoto tiroiditi ve hormon yanıtı</title>
+  <meta name="description" content="Tiroid foliküllerindeki değişimle birlikte TSH ve serbest T4 yanıtını karşılaştırın.">
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="./model.css">
+</head>
+<body>
+<main id="root">
+  <header><h1 data-i="title">Hashimoto tiroiditi ve hormon yanıtı</h1><button id="lang" lang="en" aria-label="English">EN</button></header>
+  <div class="viewer" aria-busy="true">
+    <canvas id="plate" tabindex="0" aria-label="Tiroid, folikül kesiti ve hipofiz uyarısı"></canvas>
+    <div id="margin"></div>
+    <div id="status" role="status" hidden></div>
+    <noscript>Tiroid ve hipofiz arasındaki geri bildirimi 3B görmek için JavaScript gerekir.</noscript>
+  </div>
+  <div class="deck">
+    <div id="phases" role="group" aria-label="Evre">
+      <button data-i="section">Tiroid</button><button data-i="stores">Folikül</button>
+      <button data-i="sample">İltihap</button><button data-i="growth">Yanıt</button>
+    </div>
+    <div class="transport">
+      <div id="tools">
+        <button id="in" aria-label="Yakınlaştır"><svg viewBox="0 0 24 24"><path d="M4 12h16M12 4v16"/></svg></button>
+        <button id="out" aria-label="Uzaklaştır"><svg viewBox="0 0 24 24"><path d="M4 12h16"/></svg></button>
+        <button id="reset" aria-label="Görünümü sıfırla"><svg viewBox="0 0 24 24"><path d="M9 3H3v6m12-6h6v6M3 15v6h6m12-6v6h-6"/><circle cx="12" cy="12" r="3"/></svg></button>
+      </div>
+      <button id="play">Oynat</button>
+      <button id="restart" aria-label="Başa al"><svg viewBox="0 0 24 24"><path d="M4 5v6h6M4 11a8 8 0 1 1 2 7"/></svg></button>
+      <input type="range" id="timeline" min="0" max="1000" value="0" aria-label="Zaman">
+      <output id="time" aria-live="off">0:00 / 0:16</output>
+    </div>
+    <div class="explain" aria-live="polite" aria-atomic="true">
+      <strong id="anatomy"></strong>
+      <span id="description"></span>
+    </div>
+    <div class="selectors">
+      <label><span data-i="depot">Yapı</span>
+        <select id="structure">
+          <option value="auto" data-i="auto">Başlangıç</option>
+          <option value="thyroid" data-i="neck">Tiroid bezi</option>
+          <option value="colloid" data-i="core">Kolloid</option>
+          <option value="epithelium" data-i="wall">Folikül epiteli</option>
+          <option value="lymphocytes" data-i="immune">Lenfositler</option>
+          <option value="loss" data-i="damage">Folikül kaybı</option>
+          <option value="feedback" data-i="loop">Hipofiz yanıtı</option>
+        </select>
+      </label>
+      <label><span data-i="view">Görünüm</span>
+        <select id="view"><option value="pair" data-i="pair">Karşılaştır</option><option value="ref" data-i="ref">Referans</option><option value="case" data-i="case">Vaka</option></select>
+      </label>
+      <label><span data-i="glass">Saydamlık</span><input id="glass" type="range" min="0" max="100" value="23"></label>
+      <label><input id="labels" type="checkbox" checked><span data-i="labels">Etiket</span></label>
+      <label><input id="color" type="checkbox" checked><span data-i="color">Renk</span></label>
+    </div>
+    <details id="energy">
+      <summary data-i="energy">TSH ve serbest T4 nasıl okunur?</summary>
+      <div class="contexts" role="group" aria-label="Geri bildirim">
+        <button data-i="biology">Hipofiz</button>
+        <button data-i="environment">Tiroid</button>
+        <button data-i="social">Evreler</button>
+      </div>
+      <p id="context" aria-live="polite"></p>
+      <p data-i="limit"></p>
+      <div class="references">
+        <a id="brain" href="../../#anatomi?model=male&amp;part=FJ1796&amp;solo=1" target="_blank" rel="noopener noreferrer" data-i="brain"></a>
+        <a href="https://www.ncbi.nlm.nih.gov/sites/books/NBK285557/" target="_blank" rel="noopener noreferrer" data-i="r1"></a>
+        <a href="https://www.thyroid.org/thyroid-function-tests/" target="_blank" rel="noopener noreferrer" data-i="r2"></a>
+        <a href="https://www.niddk.nih.gov/health-information/endocrine-diseases/hashimotos-disease" target="_blank" rel="noopener noreferrer" data-i="r3"></a>
+      </div>
+    </details>
+    <p id="hint" data-i="hint"></p>
+  </div>
+</main>
+<script type="module" src="./player.js"></script>
+</body>
+</html>

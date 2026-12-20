@@ -1,5 +1,6 @@
 export const modelFocus: Readonly<Record<string, { label: string; params?: Readonly<Record<string, string>> }>> = {
   obesity: { label: 'Karın içi yağ dağılımı ve adiposit büyümesi' },
+  'hashimoto-hypothyroidism': { label: 'Tiroid folikülü kaybı ve hipofizin TSH yanıtı' },
   'osteoporosis': { label: 'Omur gövdesinde kemik kirişçikleri ve yüke yanıt' },
   'nonspecific-low-back-pain': { label: 'Öne eğilmede bel omurları ve pelvisin hareketi' },
   'rotator-cuff-tear': { label: 'Supraspinatus tendonunun büyük tüberküle yapışma yüzü' },

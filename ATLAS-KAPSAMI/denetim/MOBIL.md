@@ -8,9 +8,9 @@ Node.js 24 ile proje kökünde `npm ci` çalıştır. Testlerde Chrome veya Play
 
 | Komut | Hedef | Boyut | İçerik |
 |---|---|---:|---|
-| `npm run build:site` | `dist/` | 122,4 MB | Türkçe ve İngilizce arayüzler aynı geometri, görsel, video ve yazı tipi dosyalarını paylaşır. |
-| `npm run build:portable` | `dist-app/` | 30,7 MB | Her iki vücudun genel görünümü, bölge çalışmaları, sınamalar ve etkileşimli vaka modelleri yereldir. Ayrıntılı sistemler ve sessiz kayıtlar gerektiğinde indirilir. |
-| `npm run build:portable:offline` | `dist-app/` | 109,7 MB | Tüm 3B katmanlar ve sessiz kayıtlar pakettedir. |
+| `npm run build:site` | `dist/` | 123,2 MB | Türkçe ve İngilizce arayüzler aynı geometri, görsel, video ve yazı tipi dosyalarını paylaşır. |
+| `npm run build:portable` | `dist-app/` | 27,7 MB | Her iki vücudun genel görünümü, bölge çalışmaları, sınamalar ve etkileşimli vaka modelleri yereldir. Ayrıntılı sistemler ve sessiz kayıtlar gerektiğinde indirilir. |
+| `npm run build:portable:offline` | `dist-app/` | 107,3 MB | Tüm 3B katmanlar ve sessiz kayıtlar pakettedir. |
 
 Taşınabilir derlemeler aynı klasöre yazılır. Son çalıştırılan komut hangi sürümün orada kalacağını belirler. Her derlemeden sonra `npm run test:portable` çalıştır. Kontrol, hafif pakette 32 MB, tam pakette 110 MB sınırı aşılırsa veya hafif pakete bir video kopyalanırsa durur. Yeni içerik eklerken boyut artışını incele.
 
@@ -24,7 +24,16 @@ Taşınabilir derlemeler aynı klasöre yazılır. Son çalıştırılan komut h
 
 [Dördüncü grupta](DORDUNCU-GRUP.md) altı sahne eklendi. İki taşınabilir sürümde de vücut katalogları `catalog.bin` içinde gzip ile saklanıyor. Web, `index.json` kullanmaya devam ediyor. İki katalog toplam 1.119.274 bayt küçüldü. `npm run test:portable` açılan veriyi kaynakla karşılaştırıyor ve ön yükleme yolunu denetliyor.
 
-[M25 modelinde](M25.md) etkileşimli iki örnek ortak hücre geometrisini kullanır. 1.338.773 baytlık kayıt hafif pakete dahil edilmez. Çevrimdışı paket 109.672.959 bayta ulaştı. 110 MB bütçesinde 327.041 bayt kaldı. M26 öncesinde kayıtların ve iki dilde yinelenen kodun boyutunu yeniden denetle.
+[M25 modelinde](M25.md) etkileşimli iki örnek ortak hücre geometrisini kullanır. 1.338.773 baytlık kayıt hafif pakete dahil edilmez. O sürümün çevrimdışı paketi 109.672.959 bayttı.
+
+### M26 ile paket boyutu
+
+[P12 paketleme değişikliği](../../scripts/portable-assets.mjs) ile önce M25 sürümü yeniden derlendi. Çevrimdışı paket 106.561.105 bayta düştü. [M26 Hashimoto sahnesi](M26.md) eklenince 107.285.190 bayt oldu. 110 MB bütçesinde 2.714.810 bayt kaldı. Bu boyutlar paket dizininin toplamıdır.
+
+- İki dilde aynı olan yerel betik ve stiller ortak kopyayı kullanır. Betiğin statik bağımlılıkları da aynı olmalıdır. Dil farkı, dinamik bağımlılık, çevrim veya modül adresine bağlı kod varsa her iki kopya korunur. Kendi içinde bağlantı barındıran stiller ayrıdır.
+- Paketlemede Sharp 11 opak PNG dosyasını daha küçük kayıpsız WebP dosyalarına çevirdi. Çözülmüş RGBA değerleri karşılaştırıldı. Kazanç 1.597.315 bayt oldu. Saydamlık, farklı renk profili veya piksel farkı varsa PNG dosyası korunur. Uygulama çalışırken Sharp gerekmez.
+- Yerel 26 önizlemeden 24’ü daha küçük boyutta aynı geometriyi saklıyor. Kazanç 454.986 bayt oldu. [İki çözücüyle yapılan sınama](../../tests/portablePreviews.test.ts) açılan verinin kaynakla eşleşmesini kontrol ediyor. Uzaktan istenen katmanların adı ve verisi değişmedi.
+- M26 öncesindeki 63 video olduğu gibi korundu. Yeni sessiz kayıt 619.043 bayt. [Taşınabilir dosya testleri](../../tests/portableAssets.test.ts) görüntü eşliğini ve dile bağlı modüllerin ayrı kalmasını sınar.
 
 Web derlemesinin ardından `npm run test:recordings` komutu tüm sessiz kayıtları Chrome’da açar. Her kayıtta oynatmayı başlatır, sona yakın bir noktaya gider ve oynatıcının bitiş olayını bekler. Çevrimdışı paket için `npm run test:recordings -- dist-app` kullan. Bu testin çalışması için tüm kayıtların yerel dizinde olması gerekir.
 

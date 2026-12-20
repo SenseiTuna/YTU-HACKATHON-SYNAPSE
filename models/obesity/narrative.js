@@ -23,6 +23,7 @@ export function frameAt(t, selection = 'auto') {
 }
 
 export const tr = {
+  description:'Benzer karın kesitlerinde yağ dokusunun dağılımını ve hücrelerin büyümesini aynı ölçekte karşılaştırın.',
   title:'Yağ dokusu ve enerji dengesi', section:'Kesit', stores:'Depolar', sample:'Örnekleme', growth:'Büyüme',
   ref:'Referans', case:'Vaka', pair:'Karşılaştır', view:'Görünüm', depot:'Yağ deposu', auto:'Otomatik',
   under:'Deri altı', inside:'Mezenter', apron:'Büyük omentum', glass:'Saydamlık', labels:'Etiket', color:'Renk',
@@ -49,6 +50,7 @@ export const tr = {
   hint:'Kesitte bir yağ deposuna dokun. Sürükleyerek döndür veya yukarı aşağı kaydır. İki parmakla ya da tekerlekle yakınlaştır.',
 };
 export const en = {
+  description:'Compare abdominal fat distribution and fat cell growth at matching magnification.',
   title:'Adipose tissue and energy balance', section:'Section', stores:'Depots', sample:'Sample', growth:'Growth',
   ref:'Reference', case:'Case', pair:'Compare', view:'View', depot:'Fat depot', auto:'Automatic',
   under:'Subcutaneous', inside:'Mesentery', apron:'Greater omentum', glass:'Transparency', labels:'Labels', color:'Color',

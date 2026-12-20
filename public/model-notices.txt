@@ -28,6 +28,12 @@ illustrative connections and animation. For full credits and changes see
 anatomy/credits.txt. No endorsement by the source providers is implied.
 https://github.com/slorksmo/Human-Atlas/tree/5bb5713aab18d7fe9380c3339eb09f173491ea06
 
+M26 · models/hashimoto-hypothyroidism
+Boyun ve tiroid kesitleri, hormon şeması ve kayıt bu proje için üretildi.
+Hipofiz bağlantısı yukarıda belirtilen BodyParts3D katmanını açar.
+The neck, follicles, hormone diagram and recording were created for this project.
+The pituitary link opens the BodyParts3D layer credited above.
+
 M25 · models/obesity
 Karın kesiti, hücreler ve sessiz kayıt bu proje için üretildi. Hipotalamus
 bağlantısı yukarıdaki BodyParts3D katmanını açar.
