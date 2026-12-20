@@ -30,5 +30,5 @@ test('local previews load losslessly in streaming and embedded viewers without a
     const layers=readSpecimen(streamed,parts.map((part:{id:string})=>part.id));
     assert.equal(layers.reduce((n,item)=>n+item.batch.spans.length,0),parts.length,path);
   }
-  assert.ok(saved>200_000,'Unexpected local preview size, saved '+saved+' bytes');
+  assert.ok(saved>1_400_000,'Unexpected local preview size, saved '+saved+' bytes');
 });
