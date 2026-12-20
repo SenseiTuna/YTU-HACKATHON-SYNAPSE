@@ -38,6 +38,7 @@ export const caseReferences:Partial<Record<string, CaseReference>> = {
   uti:{region:'urinary'}, ibs:{region:'bowel-female'}, 'bowel-obstruction':{region:'bowel-female'},
   'multiple-sclerosis':{region:'brain-female'}, parkinson:{region:'deep-nuclei'},
   'knee-osteoarthritis':{region:'knee',mesh:'HRAF0914'},
+  'type-2-diabetes':abdomen('FJ1895'), 'primary-hypercholesterolemia':abdomen('FJ1858'),
   'rotator-cuff-tear':{region:'shoulder'}, 'lateral-elbow-tendinopathy':{region:'elbow'},
   'axial-myopia':{region:'eye-female'}, 'age-related-cataract':{region:'eye-female',mesh:'HRAF0033'},
   'acute-bronchitis':{region:'airways-male'}, 'acute-appendicitis':{region:'bowel-female',mesh:'HRAF0520'},

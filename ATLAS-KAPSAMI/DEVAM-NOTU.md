@@ -1,5 +1,7 @@
 # Vitruvian · Çalışmaya dönüş notu
 
+Güncel çalışma sırası ve açık işler [görev panosunda](GOREVLER.md). `npm run gorev` durumları listeler. Aşağıdaki kayıt ilk planlama dönemini anlatır.
+
 **9 Aralık 2026.** Atlas genişletme planı ve üretim promptları hazır. Önceki oturumda kaydedilen 43 taslak kontrol edildi. Yaygınlık ve anatomik kapsam gözden geçirilirken primer hiperkolesterolemi, soğuk algınlığı ve primer dismenore eklendi. Toplam 46 vakanın her biri için yeni bir model sohbetine verilebilecek ayrı dosya var.
 
 ## Nereden devam edilir?

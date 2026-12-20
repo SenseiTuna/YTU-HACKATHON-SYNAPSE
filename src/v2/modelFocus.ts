@@ -1,4 +1,10 @@
 export const modelFocus: Readonly<Record<string, { label: string; params?: Readonly<Record<string, string>> }>> = {
+  'type-2-diabetes': { label: 'Pankreas adacıkları ve kas lifinde glikoz alımı' },
+  'knee-osteoarthritis': { label: 'Dizin iç bölmesinde eklem aralığı' },
+  'dental-caries': { label: 'Azı dişinde mineral kaybı ve kavite oluşumu' },
+  'iron-deficiency-anemia': { label: 'Kemik iliği ve alyuvarlar' },
+  'axial-myopia': { label: 'Gözün eksen uzunluğu ve odak noktası' },
+  'primary-hypercholesterolemia': { label: 'Karaciğer hücresinde LDL alımı' },
   mitral: { label: 'Mitral kapak ve sol kulakçığa geri akım' },
   aortic: { label: 'Aort kapağının eğik kesiti' },
   coronary: { label: 'Koroner damarın daralan lümeni' },

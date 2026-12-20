@@ -15,6 +15,7 @@
     "build:portable": "tsc --noEmit && node scripts/build-portable.mjs",
     "build:portable:offline": "npm run build:portable -- --offline",
     "measure:anatomy": "node scripts/measure-anatomy.mjs dist",
+    "gorev": "node scripts/atlas-tasks.mjs",
     "test:portable": "node scripts/review-portable.mjs",
     "preview": "vite preview --host 0.0.0.0",
     "deploy": "npm run build:site && gh-pages --dist dist --dest v2 --message \"Vitruvian v2 sürümünü yayımla\"",

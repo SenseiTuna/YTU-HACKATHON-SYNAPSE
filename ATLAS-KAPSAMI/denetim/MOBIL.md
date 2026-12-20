@@ -8,13 +8,15 @@ Node.js 24 ile proje kökünde `npm ci` çalıştır. Testlerde Chrome veya Play
 
 | Komut | Hedef | Boyut | İçerik |
 |---|---|---:|---|
-| `npm run build:site` | `dist/` | 105,2 MB | Türkçe ve İngilizce arayüzler aynı geometri, görsel, video ve yazı tipi dosyalarını paylaşır. |
-| `npm run build:portable` | `dist-app/` | 31,2 MB | Her iki vücudun genel görünümü, bölge çalışmaları, sınamalar ve etkileşimli vaka modelleri yereldir. Ayrıntılı sistemler ve sessiz kayıtlar gerektiğinde indirilir. |
-| `npm run build:portable:offline` | `dist-app/` | 105,2 MB | Tüm 3B katmanlar ve sessiz kayıtlar pakettedir. |
+| `npm run build:site` | `dist/` | 109,3 MB | Türkçe ve İngilizce arayüzler aynı geometri, görsel, video ve yazı tipi dosyalarını paylaşır. |
+| `npm run build:portable` | `dist-app/` | 31,5 MB | Her iki vücudun genel görünümü, bölge çalışmaları, sınamalar ve etkileşimli vaka modelleri yereldir. Ayrıntılı sistemler ve sessiz kayıtlar gerektiğinde indirilir. |
+| `npm run build:portable:offline` | `dist-app/` | 109,3 MB | Tüm 3B katmanlar ve sessiz kayıtlar pakettedir. |
 
 Taşınabilir derlemeler aynı klasöre yazılır. Son çalıştırılan komut hangi sürümün orada kalacağını belirler. Her derlemeden sonra `npm run test:portable` çalıştır. Kontrol, hafif pakette 32 MB, tam pakette 110 MB sınırı aşılırsa veya hafif pakete bir video kopyalanırsa durur. Yeni içerik eklerken boyut artışını incele.
 
 Önceki iki dilli web derlemesi 293,1 MB, tam yerel paket 180,8 MB idi. Önceki Pages önizlemesinde eski derleme dosyalarıyla birlikte 311,0 MB vardı. Boyutlar dizindeki dosyaların bayt toplamıdır (1 MB = 1.000.000 bayt). Web sayfası açıldığında yalnızca istenen içerik aktarılır. Telefonda uygulamanın kaplayacağı alanı ve çalışan uygulamanın bellek kullanımını ayrıca ölçmek gerekir.
+
+[Yeni altı vaka](ILK-ALTI.md) eklenince hafif paket 31,2 MB’tan 31,5 MB’a, tam çevrimdışı paket 105,2 MB’tan 109,3 MB’a çıktı. Altı sessiz kaydın toplamı 3,75 MB. Aşağıdaki süre ölçümleri 16c4518 sürümüne aittir.
 
 ## Ayrıntı ve depolama
 
@@ -22,7 +24,7 @@ Taşınabilir derlemeler aynı klasöre yazılır. Son çalıştırılan komut h
 - Bölge çalışmalarında önce modelin sabit görüntüsü gösterilir. Büyük bölgelerde etkileşimli önizleme bunu izler. Yapı seçimi ve sınama özgün modeli bekler. Açık sekmede doğrulanmış bölge paketleri için 4 MiB bellek ayrılır. Üç kalp karşılaştırması aynı paketi paylaşır. Dokunmatik aygıtlarda ayrıntılı sistemler sırayla açılır ve kapatılan katmanların çizim kaynakları bırakılır.
 - Hafif paketin uzak dizini varsayılan olarak [anatomi önizlemesine](https://senseituna.github.io/YTU-HACKATHON-SYNAPSE/anatomi-onizleme/) işaret eder. Yeni dağıtımlar için web derlemesini sürüme özel bir HTTPS dizininde yayımla ve taşınabilir paketi derlerken `VITRUVIAN_MEDIA_BASE` değerini o dizine ayarla. Dizin, uygulama kökeninden dosya alımına ve video oynatımına izin vermeli. Önceki uygulama sürümlerinin ihtiyaç duyduğu dosyaları sunucuda koru.
 - Yalnızca hafif pakette, uzak 3B katmanın boyutu ve SHA-256 özeti kontrol edilir. Doğrulama için Web Crypto destekli güvenli bir uygulama kökeni gerekir. En son kullanılan sıkıştırılmış katmanların IndexedDB içindeki toplamı 16 MiB ile sınırlıdır. **Sistemler ve arama → İndirilen katmanları sil** bunları temizler. Bu sınır tarayıcının kendi medya önbelleğini veya veritabanı ek yükünü kapsamaz. Depolama kullanılamıyorsa model ağ üzerinden açılır.
-- Sessiz kayıtlar kullanıcı oynatmayı seçtiğinde yüklenir. 38 kaydın 25’i aynı çözünürlük ve süreyle yeniden kodlandı. Toplam boyut 70,2 MB’tan 27,9 MB’a indi. Kayıplı kodlama ince gölgeleri yumuşatabilir. Özgün kayıtlar `779ee7b` sürümünde bulunur. [Kalite kontrol betiğini](../../scripts/optimize-clips.mjs) özgün kayıtlar üzerinde çalıştır. `FFMPEG_PATH` ile libx264, libvpx-vp9 ve libvmaf içeren FFmpeg uygulamasının yolunu belirt. Betik sonuçları `.qa/optimized-clips/` altına yazar.
+- Sessiz kayıtlar kullanıcı oynatmayı seçtiğinde yüklenir. İlk 38 kaydın 25’i aynı çözünürlük ve süreyle yeniden kodlandı. Toplam boyut 70,2 MB’tan 27,9 MB’a indi. Kayıplı kodlama ince gölgeleri yumuşatabilir. Özgün kayıtlar `779ee7b` sürümünde bulunur. [Kalite kontrol betiğini](../../scripts/optimize-clips.mjs) özgün kayıtlar üzerinde çalıştır. `FFMPEG_PATH` ile libx264, libvpx-vp9 ve libvmaf içeren FFmpeg uygulamasının yolunu belirt. Betik sonuçları `.qa/optimized-clips/` altına yazar.
 - WebGL 2 gerekir. Yerleşik gzip akışı yoksa paket içindeki çözücü kullanılır. Yeni modeller eklendiğinde `npm run pack:anatomy` sonrasında `npm run build:site`, `npm run pack:posters` ve tekrar `npm run build:site` çalıştırarak bekleme görsellerini güncelle.
 
 ## Yükleme ölçümü

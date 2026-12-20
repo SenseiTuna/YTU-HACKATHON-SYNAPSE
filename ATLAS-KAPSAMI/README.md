@@ -1,5 +1,7 @@
 # Vitruvian · Atlas genişletme dosyaları
 
+[Görev panosu ve atamalar](GOREVLER.md) · [Kaynaklar ve ticari kullanım](LISANSLAR.md)
+
 Bu klasörde bir organın yapılarından ilgili hastalıklara, oradan çalıştırılabilir 3B modelin üretim talimatına geçebilirsin. 9 Aralık 2026 tarihli karşılaştırmada Vitruvian’da 35 model paketi ve 15 seçilebilir organ veya bölge vardı. Bu sürüm için 16 anatomik çalışma grubu ve bunları kesen dört klinik alan üzerinden **46 yeni model** seçildi.
 
 | Yapmak istediğin iş | Açılacak dosya |

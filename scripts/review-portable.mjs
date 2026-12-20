@@ -10,6 +10,10 @@ const outDir=process.argv[2]||'dist-app';
 assert.ok(existsSync(join(outDir,'index.html')) && existsSync(join(outDir,'en/index.html')),'Run npm run build:portable');
 assert.ok(!existsSync(join(outDir,'en/anatomy')),'The app must use a single anatomy tree');
 const {offline,remoteBase}=JSON.parse(readFileSync(join(outDir,'portable.json'),'utf8'));
+const notices=readFileSync(join(outDir,'model-notices.txt'),'utf8');
+for(const name of ['@react-three/fiber','models/type-2-diabetes','CC BY 4.0'])assert.ok(notices.includes(name),name);
+for(const file of ['anatomy/credits.txt','bagimlilik-lisanslari.txt','JetBrains-Mono-LICENSE.txt','Space-Grotesk-LICENSE.txt'])
+  assert.ok(statSync(join(outDir,file)).size>100,file);
 const files=readdirSync(outDir,{recursive:true,withFileTypes:true}).filter(f=>f.isFile());
 const size=files.reduce((sum,f)=>sum+statSync(join(f.parentPath,f.name)).size,0);
 assert.ok(size<=(offline?110:32)*1e6,'Review portable bundle growth: '+size+' bytes');

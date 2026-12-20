@@ -28,7 +28,7 @@ import { FavoriteButton, useFavorites } from './Favorites';
 import type { AccountSession } from './accountLibrary';
 import { parseTelemetry, profiles, type TelemetrySample } from './telemetry';
 import { telemetryOrgans, type TelemetryOrgan } from './telemetryChannels';
-import { english, formatFixed, formatPercent, languageUrl, rememberLanguage } from './locale';
+import { english, formatFixed, formatPercent, languageUrl, rememberLanguage, siteHome } from './locale';
 import type { ScanLayers } from './ScannerScene';
 import './hud.css';
 
@@ -560,7 +560,11 @@ export default function Console() {
           setProfile={(value) => { setUseRecord(false); setTelemetryFocus(undefined); setProfile(value); }} cursor={cursor} setCursor={setCursor} moving={moving}
           restoreRecord={!useRecord && samples.length > 0 ? () => setUseRecord(true) : undefined} />} />}
       </div>
-      <footer className="console-footer"><span><Activity size={14} /> Vitruvian v2.4</span><span>Tarayıcıda işlenen ölçümler</span></footer>
+      <footer className="console-footer">
+        <span><Activity size={14} /> Vitruvian v2.4</span>
+        <a href={new URL('model-notices.txt',siteHome()).href} target="_blank" rel="noreferrer">{english?'Model licenses':'Model lisansları'}</a>
+        <span>Tarayıcıda işlenen ölçümler</span>
+      </footer>
     </main>
     {dialog && <DataDialog close={() => setDialog(false)} onLoad={(data, name, review) => {
       setRecordRevision(value => value + 1); setAutomaticReview(review);

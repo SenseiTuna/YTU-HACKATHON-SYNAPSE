@@ -28,10 +28,18 @@ import refluxClip from '../../artifacts/vesicoureteral-reflux/mild/sessiz.webm?u
 import upperRefluxClip from '../../artifacts/vesicoureteral-reflux/upper/sessiz.webm?url';
 import msClip from '../../models/multiple-sclerosis/media/silent.mp4?url';
 import parkinsonClip from '../../teslim/parkinson/sessiz.webm?url';
+import diabetesClip from '../../deliverables/type-2-diabetes/silent.webm?url';
+import kneeClip from '../../teslim/knee-osteoarthritis/sessiz.webm?url';
+import cariesClip from '../../models/dental-caries/media/silent.mp4?url';
+import ironClip from '../../deliverables/iron-deficiency-anemia/sessiz.webm?url';
+import myopiaClip from '../../artifacts/axial-myopia/preview.webm?url';
+import ldlClip from '../../deliverables/primary-hypercholesterolemia/sessiz.webm?url';
 
 declare const __MODEL_PAGES__: Partial<Record<string, string>>;
 
 const recordings: Partial<Record<string, string>> = {
+  'type-2-diabetes': diabetesClip, 'knee-osteoarthritis': kneeClip, 'dental-caries': cariesClip,
+  'iron-deficiency-anemia': ironClip, 'axial-myopia': myopiaClip, 'primary-hypercholesterolemia': ldlClip,
   mitral: mitralClip, aortic: aorticClip, coronary: coronaryClip, infarction: infarctionClip,
   failure: failureClip, congenital: congenitalClip, arrhythmia: './models/arrhythmia/media/walls.mp4',
   hypertension: './evidence/hypertension/silent.webm',

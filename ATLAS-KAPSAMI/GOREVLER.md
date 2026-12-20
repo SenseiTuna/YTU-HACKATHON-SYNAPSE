@@ -1,0 +1,133 @@
+# Vitruvian görev panosu
+
+[Anatomi önizlemesi](https://senseituna.github.io/YTU-HACKATHON-SYNAPSE/anatomi-onizleme/#anatomi) · [Üretim sırası](URETIM-SIRASI.txt) · [Anatomi denetimi](denetim/README.md) · [Mobil ölçümler](denetim/MOBIL.md) · [Lisans incelemesi](LISANSLAR.md)
+
+## Şu anda
+
+**İlk altı vaka teknik kabulü geçti.** [Kabul raporunu ve modelleri aç](denetim/ILK-ALTI.md). Sıradaki iş P08 ile paket boyutunu planlamak, ardından M07 ortostatik hipotansiyon modelini birleştirmek. M07–M24 için ayrı model dalları, M25–M46 için üretim dosyaları var. 46 vakanın klinik metinleri katalogda yer alıyor. Klinik değerlendirme ile ticari yayın için ayrı görevler var.
+
+### Nasıl güncellenir?
+İşe başlarken `Sırada` durumunu `Çalışılıyor` yap. İncelemeye gönderdiğinde `Kontrolde` yaz. Sonuç olumsuzsa `Düzeltilecek` durumuna al ve sorunu aynı satıra ekle. Kabul şartları sağlandığında kutuyu `[x]` olarak işaretle, durumu `Bitti` yap ve kanıt bağlantısını ekle. Yeni sohbette ilk olarak açık kalan görevi oku.
+
+Markdown satırını düzenleyebilir veya proje kökünden aşağıdaki komutları kullanabilirsin. İlk komut durumları listeler. Diğerleri yalnızca örnekteki görevi değiştirir. Sonuçta yazılan bağlantının o vakaya ait olduğundan emin ol.
+
+```sh
+npm run gorev
+npm run gorev -- M07 Çalışılıyor
+npm run gorev -- M07 Kontrolde
+npm run gorev -- M07 Düzeltilecek "Telefon ekranında son evrenin etiketi görünmüyor"
+npm run gorev -- M07 Bitti "Kabul raporunun bağlantısı"
+```
+
+| Atama | Sorumluluk |
+|---|---|
+| A · 3B çalışma grubu | İlk grupta diyabet ve miyopi. Oynatma, ölçek ve odak. |
+| B · 3B çalışma grubu | İlk grupta diz ve diş. Kesitler, etiketler ve hareket. |
+| C · 3B çalışma grubu | İlk grupta anemi ve LDL. Hücre görünümü ve karşılaştırma. |
+| Entegrasyon · ana ajan | Atlas, iki dil, asistan, kayıtlar, kaynaklar, testler ve önizleme |
+| Proje ekibi | Sürüm kararı, sözleşmeler, fiziksel cihazlar ve uzman görevlendirmesi |
+
+A, B ve C sonraki gruplar için planlanan iş dağılımını da gösterir. Görevler yalnızca aktif çalışma sırasında yürütülür.
+
+## Ortak işler
+
+- [x] **P01 · Bitti** · Entegrasyon · [16 anatomik grup ve dört klinik alanı listele](SISTEMLER-VE-ANATOMI.md).
+- [x] **P02 · Bitti** · Entegrasyon · [46 klinik vakayı ve organ bağlantılarını oluştur](../src/v2/expansionCases.ts).
+- [x] **P03 · Bitti** · Entegrasyon · [27 anatomi incelemesi, 395 soru ve altı bağlantıyı denetle](denetim/README.md).
+- [x] **P04 · Bitti** · Entegrasyon · [Kademeli yükleme, paylaşılan medya, 16 MiB önbellek ve çevrimdışı seçeneği test et](denetim/MOBIL.md).
+- [x] **P05 · Bitti** · Entegrasyon · İlk altı vaka için özgün sahne, sessiz kayıt, asistan odağı ve uygun normal anatomi bağlantısını ekle. · Kayıt — [Model ve kayıt bağlantıları](../src/v2/InlineModel.tsx)
+- [x] **P06 · Bitti** · Entegrasyon · İlk altı vakayı iki dilde telefonda ve masaüstünde test et. Önizlemede tekrar aç. · Kayıt — [Kabul raporu](denetim/ILK-ALTI.md)
+- [x] **P07 · Bitti** · Entegrasyon · Paketlerdeki kaynak ve izin metinlerini doğrula, [lisans incelemesini](LISANSLAR.md) tamamla. · Kayıt — [Dağıtılan metinler](../public/model-notices.txt)
+- [ ] **P08 · Sırada** · Entegrasyon · İkinci gruptan önce tam çevrimdışı paketin boyutunu kontrol et. 110 MB sınırına yaklaşınca eski model kayıtlarını ve tekrar eden kodu ölç. Gerekiyorsa indirilebilir sistem paketlerine ayır.
+- [ ] **P09 · Sırada** · Entegrasyon · M07–M24 model dallarının her birini aşağıdaki sırayla incele. Mevcut sahneleri ve lisansları doğrula, atlasla birleştir.
+- [ ] **P10 · Sırada** · A, B, C · M25–M46 için önce [ortak anatomiyi](ANATOMI-URETIMI.md) kontrol et. Eksik parçaları ayrı oluştur, vaka değişikliklerini ayrı katmanda uygula.
+
+## Vaka kabulü
+
+1. Doğru organdan veya asistan yanıtından açıldığında model doğrudan atlas alanında görünsün. Başka bir vakanın dosyalarını yüklemesin.
+2. Türkçe ve İngilizce başlıkları, araçları ve klinik metni kontrol et. Telefon ekranında yatay taşma olmasın.
+3. Karşılaştırmayı, duraklatmayı, son olayı, yeniden başlatmayı ve hareket azaltmayı sına. WebGL olmadığında sessiz kaydı kontrol et.
+4. Kaynak, uyarlama ve izinleri kaydet. Uygun bir normal anatomi karşılığı varsa modelden geçişi kontrol et.
+5. Üretim derlemesini, tarayıcı testlerini ve iki taşınabilir paket sınırını doğrula. Önizleme adresini aç. Bir hata varsa kutuyu açık bırak.
+
+### 1. grup · İlk altı model
+
+- [x] **M01 · Bitti** · A · [Tip 2 diabetes mellitus](promptlar/endokrin/type-2-diabetes.md) · Model dalı `codex/model-type-2-diabetes` · `03cf97b` · Kayıt — [Canlı model](https://senseituna.github.io/YTU-HACKATHON-SYNAPSE/anatomi-onizleme/?v=600a99c#atlas/organ/pancreas/type-2-diabetes)
+- [x] **M02 · Bitti** · B · [Diz osteoartriti](promptlar/kemik-eklem/knee-osteoarthritis.md) · Model dalı `codex/model-knee-osteoarthritis` · `8281b20` · Kayıt — [Canlı model](https://senseituna.github.io/YTU-HACKATHON-SYNAPSE/anatomi-onizleme/?v=600a99c#atlas/organ/knee/knee-osteoarthritis)
+- [x] **M03 · Bitti** · B · [Diş çürüğü](promptlar/agiz-dis/dental-caries.md) · Model dalı `codex/model-dental-caries` · `3dcfd47` · Kayıt — [Canlı model](https://senseituna.github.io/YTU-HACKATHON-SYNAPSE/anatomi-onizleme/?v=600a99c#atlas/organ/teeth/dental-caries)
+- [x] **M04 · Bitti** · C · [Demir eksikliği anemisi](promptlar/kan/iron-deficiency-anemia.md) · Model dalı `codex/model-iron-deficiency-anemia` · `aebbdb1` · Kayıt — [Canlı model](https://senseituna.github.io/YTU-HACKATHON-SYNAPSE/anatomi-onizleme/?v=600a99c#atlas/organ/bone-marrow/iron-deficiency-anemia)
+- [x] **M05 · Bitti** · A · [Miyopi · aksiyel örnek](promptlar/goz/axial-myopia.md) · Model dalı `codex/model-axial-myopia` · `33b52d3` · Kayıt — [Canlı model](https://senseituna.github.io/YTU-HACKATHON-SYNAPSE/anatomi-onizleme/?v=600a99c#atlas/organ/eyes/axial-myopia)
+- [x] **M06 · Bitti** · C · [Primer hiperkolesterolemi · LDL temizlenmesi](promptlar/dolasim/primary-hypercholesterolemia.md) · Model dalı `codex/model-primary-hypercholesterolemia` · `6f638ad` · Kayıt — [Canlı model](https://senseituna.github.io/YTU-HACKATHON-SYNAPSE/anatomi-onizleme/?v=600a99c#atlas/organ/liver/primary-hypercholesterolemia)
+
+### 2. grup · Dolaşım ve solunum
+
+- [ ] **M07 · Sırada** · C · [Ortostatik hipotansiyon](promptlar/dolasim/orthostatic-hypotension.md) · Model dalı `codex/model-orthostatic-hypotension` · `650c8d0`
+- [ ] **M08 · Sırada** · C · [Biküspit aort kapağı](promptlar/dolasim/bicuspid-aortic-valve.md) · Model dalı `codex/model-bicuspid-aortic-valve` · `698ff99`
+- [ ] **M09 · Sırada** · A · [Soğuk algınlığı · akut nazofarenjit](promptlar/solunum/common-cold.md) · Model dalı `codex/model-common-cold` · `cad64c8`
+- [ ] **M10 · Sırada** · A · [Obstrüktif uyku apnesi](promptlar/solunum/obstructive-sleep-apnea.md) · Model dalı `codex/model-obstructive-sleep-apnea` · `5f31d44`
+- [ ] **M11 · Sırada** · A · [Akut bronşit](promptlar/solunum/acute-bronchitis.md) · Model dalı `codex/model-acute-bronchitis` · `c6bc4a2`
+- [ ] **M12 · Sırada** · A · [Kronik kabızlık · yavaş geçiş örneği](promptlar/sindirim/slow-transit-constipation.md) · Model dalı `codex/model-slow-transit` · `d006662`
+
+### 3. grup · Sindirim, idrar yolları ve sinirler
+
+- [ ] **M13 · Sırada** · B · [Akut apandisit](promptlar/sindirim/acute-appendicitis.md) · Model dalı `codex/model-acute-appendicitis` · `e9102da`
+- [ ] **M14 · Sırada** · C · [Stres tipi idrar kaçırma](promptlar/uriner/stress-urinary-incontinence.md) · Model dalı `codex/model-stress-urinary-incontinence` · `6878e8f`
+- [ ] **M15 · Sırada** · A · [Akut böbrek hasarı · perfüzyon azalması](promptlar/uriner/acute-kidney-injury.md) · Model dalı `codex/model-acute-kidney-injury` · `0ebcb21`
+- [ ] **M16 · Sırada** · C · [Gerilim tipi baş ağrısı](promptlar/sinir/tension-type-headache.md) · Model dalı `codex/model-tension-type-headache` · `d9bffd6`
+- [ ] **M17 · Sırada** · A · [Migren · tipik görsel aura](promptlar/sinir/migraine-with-aura.md) · Model dalı `codex/model-migraine-with-aura` · `bfe2bae`
+- [ ] **M18 · Sırada** · A · [Karpal tünel sendromu](promptlar/sinir/carpal-tunnel-syndrome.md) · Model dalı `codex/model-carpal-tunnel-syndrome` · `a068f34`
+
+### 4. grup · Hareket ve deri
+
+- [ ] **M19 · Sırada** · B · [Osteoporoz](promptlar/kemik-eklem/osteoporosis.md) · Model dalı `codex/model-osteoporosis` · `d62da10`
+- [ ] **M20 · Sırada** · B · [Özgül olmayan bel ağrısı](promptlar/kas-tendon/nonspecific-low-back-pain.md) · Model dalı `codex/model-nonspecific-low-back-pain` · `19a7e59`
+- [ ] **M21 · Sırada** · B · [Rotator manşet yırtığı](promptlar/kas-tendon/rotator-cuff-tear.md) · Model dalı `codex/model-rotator-cuff-tear` · `f2b239d`
+- [ ] **M22 · Sırada** · B · [Lateral dirsek tendinopatisi](promptlar/kas-tendon/lateral-elbow-tendinopathy.md) · Model dalı `codex/model-lateral-elbow` · `61ee113`
+- [ ] **M23 · Sırada** · C · [Akne vulgaris](promptlar/deri/acne-vulgaris.md) · Model dalı `codex/model-acne-vulgaris` · `70e0cf4`
+- [ ] **M24 · Sırada** · C · [Atopik dermatit](promptlar/deri/atopic-dermatitis.md) · Model dalı `codex/model-atopic-dermatitis` · `57e1a03`
+
+### 5. grup · Metabolizma, bağışıklık ve ağız
+
+- [ ] **M25 · Sırada** · A · [Obezite · yağ dokusu ve enerji dengesi](promptlar/endokrin/obesity.md) · Üretim dosyası hazır, sahne oluşturulacak.
+- [ ] **M26 · Sırada** · A · [Primer hipotiroidi · Hashimoto örneği](promptlar/endokrin/hashimoto-hypothyroidism.md) · Üretim dosyası hazır, sahne oluşturulacak.
+- [ ] **M27 · Sırada** · C · [B12 eksikliğine bağlı megaloblastik anemi](promptlar/kan/b12-deficiency-anemia.md) · Üretim dosyası hazır, sahne oluşturulacak.
+- [ ] **M28 · Sırada** · A · [Alerjik rinit](promptlar/lenf-bagisiklik/allergic-rhinitis.md) · Üretim dosyası hazır, sahne oluşturulacak.
+- [ ] **M29 · Sırada** · C · [Sekonder üst ekstremite lenfödemi](promptlar/lenf-bagisiklik/secondary-lymphedema.md) · Üretim dosyası hazır, sahne oluşturulacak.
+- [ ] **M30 · Sırada** · B · [Periodontitis](promptlar/agiz-dis/periodontitis.md) · Üretim dosyası hazır, sahne oluşturulacak.
+
+### 6. grup · Üreme ve görme
+
+- [ ] **M31 · Sırada** · C · [Primer dismenore](promptlar/kadin-ureme/primary-dysmenorrhea.md) · Üretim dosyası hazır, sahne oluşturulacak.
+- [ ] **M32 · Sırada** · C · [Endometriozis](promptlar/kadin-ureme/endometriosis.md) · Üretim dosyası hazır, sahne oluşturulacak.
+- [ ] **M33 · Sırada** · C · [Polikistik over sendromu](promptlar/kadin-ureme/polycystic-ovary-syndrome.md) · Üretim dosyası hazır, sahne oluşturulacak.
+- [ ] **M34 · Sırada** · C · [Benign prostat hiperplazisi](promptlar/erkek-ureme/benign-prostatic-hyperplasia.md) · Üretim dosyası hazır, sahne oluşturulacak.
+- [ ] **M35 · Sırada** · C · [Varikosel](promptlar/erkek-ureme/varicocele.md) · Üretim dosyası hazır, sahne oluşturulacak.
+- [ ] **M36 · Sırada** · A · [Yaşa bağlı katarakt](promptlar/goz/age-related-cataract.md) · Üretim dosyası hazır, sahne oluşturulacak.
+
+### 7. grup · Denge, yenidoğan ve ruh sağlığı
+
+- [ ] **M37 · Sırada** · A · [Akut orta kulak iltihabı](promptlar/kulak/acute-otitis-media.md) · Üretim dosyası hazır, sahne oluşturulacak.
+- [ ] **M38 · Sırada** · A · [Benign paroksismal pozisyonel vertigo · arka kanal](promptlar/kulak/posterior-canal-bppv.md) · Üretim dosyası hazır, sahne oluşturulacak.
+- [ ] **M39 · Sırada** · C · [Gestasyonel diyabet](promptlar/gebelik/gestational-diabetes.md) · Üretim dosyası hazır, sahne oluşturulacak.
+- [ ] **M40 · Sırada** · C · [Yenidoğan sarılığı · fizyolojik örnek](promptlar/gebelik/neonatal-jaundice.md) · Üretim dosyası hazır, sahne oluşturulacak.
+- [ ] **M41 · Sırada** · B · [Depresif dönem · işlevsellik ve zaman](promptlar/ruh/depressive-episode.md) · Üretim dosyası hazır, sahne oluşturulacak.
+- [ ] **M42 · Sırada** · B · [Panik bozukluğu · atak ve beklenti döngüsü](promptlar/ruh/panic-disorder.md) · Üretim dosyası hazır, sahne oluşturulacak.
+
+### 8. grup · Onkoloji ve enfeksiyonlar
+
+- [ ] **M43 · Sırada** · C · [İnvaziv meme karsinomu · duktal örnek](promptlar/onkoloji/invasive-breast-carcinoma.md) · Üretim dosyası hazır, sahne oluşturulacak.
+- [ ] **M44 · Sırada** · C · [Kolorektal adenokarsinom · adenom örneği](promptlar/onkoloji/colorectal-adenocarcinoma.md) · Üretim dosyası hazır, sahne oluşturulacak.
+- [ ] **M45 · Sırada** · A · [Mevsimsel influenza](promptlar/enfeksiyon/seasonal-influenza.md) · Üretim dosyası hazır, sahne oluşturulacak.
+- [ ] **M46 · Sırada** · A · [Akut viral gastroenterit · norovirüs örneği](promptlar/enfeksiyon/viral-gastroenteritis.md) · Üretim dosyası hazır, sahne oluşturulacak.
+
+## Klinik ve ticari yayın
+
+- [ ] **Y08 · Sırada** · Entegrasyon + proje ekibi · Anevrizma, ateroskleroz, periferik arter hastalığı, derin ven trombozu, inme, varis ve venöz yetmezlik sahneleri için katkı ve kaynak kayıtlarını tamamla.
+
+- [ ] **Y01 · Sırada** · Proje ekibi · Anatomi ve klinik uzmanlarını belirle. [Bilinen sınırlara](denetim/README.md) ve her vakaya ait görüşü kaydet. Etiketsiz provada bağımsız inceleyicinin gördüğü mekanizmayı vaka dosyasıyla karşılaştır.
+- [ ] **Y02 · Sırada** · Proje ekibi · Ekip üyelerinin katkı haklarını, hackathon koşullarını, logo kaynağını ve varsa üçüncü taraf sözleşmelerini doğrula. Ticari sürümden önce hukukçu incelemesini kaydet.
+- [ ] **Y03 · Sırada** · Entegrasyon · Sistem paketleri için sürümlü medya adreslerini ve geriye uyumluluğu test et. Eski uygulama sürümlerinin kayıtlarını erişilebilir tut.
+- [ ] **Y04 · Sırada** · Entegrasyon + proje ekibi · iOS ve Android kabuğunda önbellek temizleme, indirilen içerik, uçak modu, bellek, ısınma ve arka plandan dönüşü gerçek telefon ve tablette sına.
+- [ ] **Y05 · Sırada** · Proje ekibi · Sağlık verisi, hesap, asistan, silme ve saklama süreçlerini gözden geçir. Saat ve telefon entegrasyonunu izinli ve küçük örneklerle doğrula.
+- [ ] **Y06 · Sırada** · Proje ekibi · Ürün iddialarını, mağaza kurallarını, ödeme ve abonelik akışını hedef pazara göre değerlendir. Ücretli sürüm ve ana dala geçiş kararını kaydet.
+- [ ] **Y07 · Sırada** · Entegrasyon · İlk 46 vaka sonrasında [hastalık dizinindeki](HASTALIK-DIZINI.md) kapsam boşluklarını sistem bazında yeniden çıkar. Yeni vakaları önceliklendir ve sonraki üretim listesini oluştur.

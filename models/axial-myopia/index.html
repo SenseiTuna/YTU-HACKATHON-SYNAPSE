@@ -1,0 +1,17 @@
+<!doctype html>
+<html lang="tr">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="Sağlıklı ve aksiyel uzunluğu artmış gözde ışığın retinaya göre odaklandığı yeri inceleyin."><title>Retina ve odak | Vitruvian</title><link rel="stylesheet" href="model.css"></head>
+<body>
+<main id="root">
+<header><h1 data-i="heading">Retina ve odak</h1><button id="language" lang="en" aria-label="English">EN</button></header>
+<section class="workbench">
+<div class="scene"><canvas id="eye" tabindex="0" aria-label="Gözün optik eksen boyunca kesiti"></canvas><svg class="leader" aria-hidden="true"><path id="leader"></path><circle id="dot" r="3"></circle></svg><span id="tag" hidden></span><noscript>Etkileşim için JavaScript’i etkinleştirin.</noscript></div>
+<div class="panel">
+<div class="row"><label class="field"><span data-i="view">Görünüm</span><select id="mode"><option value="case" data-i="case">Aksiyel miyopi</option><option value="healthy" data-i="healthy">Sağlıklı referans</option><option value="corrected" data-i="corrected">Miyopi + eksi mercek</option></select></label>
+<label class="field"><span data-i="structure">Yapı</span><select id="structure"><option value="retina">Retina</option><option value="cornea">Cornea</option><option value="lens">Lens</option><option value="globe">Bulbus oculi</option></select></label></div>
+<div class="phases" role="group" aria-label="Evre"><button data-phase="0"></button><button data-phase=".26"></button><button data-phase=".55"></button><button data-phase=".85"></button></div>
+<div class="transport"><button id="play"></button><button id="restart" data-i="restart">Başa al</button><input id="timeline" type="range" min="0" max="1000" value="0" aria-label="Zaman"><output id="time">0,0 / 8 s</output></div>
+<div class="options"><label><input type="checkbox" id="labels" checked><span data-i="labels">Etiket</span></label><label><input id="color" type="checkbox" checked><span data-i="color">Renk</span></label><label><span data-i="glass">Dış çeper</span><input id="glass" aria-label="Dış çeper" type="range" min="0" max="100" value="50"></label><button id="reset" data-i="reset">Görünümü sıfırla</button></div>
+<p id="hint" data-i="hint">Işın hareketi yavaşlatılmıştır. Yakınlaştırmak için tekerleği veya iki parmağınızı kullanın. Döndürmek ve kaydırmak için sürükleyin.</p>
+</div></section></main>
+<script type="module" src="./player.js"></script></body></html>
