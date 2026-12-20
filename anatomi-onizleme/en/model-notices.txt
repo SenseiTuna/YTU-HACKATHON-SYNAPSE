@@ -2,6 +2,14 @@ Vitruvian · Model kaynakları ve lisanslar / Model sources and licenses
 
 Anatomi verileri / Anatomy data
 
+İnme, epilepsi, Parkinson, auralı migren ve demir eksikliği anemisi / Stroke, epilepsy, Parkinson's disease, migraine with aura and iron deficiency anemia
+Kristen Browne and Heidi Schlehlein, 3D Reference Organ Set for Female v1.10, HuBMAP Human Reference Atlas, 2026.
+https://cdn.humanatlas.io/digital-objects/ref-organ/united-female/v1.10/assets/3d-vh-f-united.glb
+CC BY 4.0 https://creativecommons.org/licenses/by/4.0/
+Vitruvian, yönü düzeltilmiş beyin yüzeylerini ve sağ femur parçalarını seçip yeniden paketledi. Koronal kesit, ilik penceresi, doku, akış ve hastalık animasyonlarını ekledi.
+Vitruvian repacked selected aligned brain surfaces and right femur segments. Adaptations include a coronal section, a marrow window, materials, flow and pathology animations.
+Kaynak ve dönüşüm bilgisi / Additional credits and transformations: anatomy/credits.txt
+
 BodyParts3D, © The Database Center for Life Science licensed under CC Attribution 4.0 International.
 https://dbarchive.biosciencedbc.jp/en/bodyparts3d/lic.html
 
