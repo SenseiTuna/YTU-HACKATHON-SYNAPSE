@@ -8,9 +8,9 @@ Node.js 24 ile proje kökünde `npm ci` çalıştır. Testlerde Chrome veya Play
 
 | Komut | Hedef | Boyut | İçerik |
 |---|---|---:|---|
-| `npm run build:site` | `dist/` | 404,35 MB | Türkçe ve İngilizce arayüzler aynı geometri, görsel, video ve yazı tipi dosyalarını paylaşır. |
+| `npm run build:site` | `dist/` | 152,01 MB | Türkçe ve İngilizce arayüzler aynı geometri, görsel, video ve yazı tipi dosyalarını paylaşır. |
 | `npm run build:portable` | `dist-app/` | 26,63 MB | Her iki vücudun genel görünümü, bölge çalışmaları, sınamalar ve etkileşimli vaka modelleri yereldir. Ayrıntılı sistemler ve sessiz kayıtlar gerektiğinde indirilir. |
-| `npm run build:portable:offline` | `dist-app/` | 376,27 MB | Tüm 3B katmanlar ve sessiz kayıtlar pakettedir. |
+| `npm run build:portable:offline` | `dist-app/` | 123,92 MB | Tüm 3B katmanlar ve sessiz kayıtlar pakettedir. |
 
 Taşınabilir derlemeler aynı klasöre yazılır. Son çalıştırılan komut hangi sürümün orada kalacağını belirler. Her derlemeden sonra `npm run test:portable` çalıştır. Tam çevrimdışı pakette boyut sınırı yoktur. Derleyici kayıtların SHA-256 özetlerini `portable.json` içine yazar. Test paket boyutunu bildirir, her kaydın değişmeden kopyalandığını sınar ve eksik ya da fazladan kayıt bulursa durur. Hafif sürümde 32 MB kontrolü ve videoların gerektiğinde yüklenmesi korunur.
 
@@ -26,7 +26,24 @@ Taşınabilir derlemeler aynı klasöre yazılır. Son çalıştırılan komut h
 
 [M25 modelinde](M25.md) etkileşimli iki örnek ortak hücre geometrisini kullanır. 1.338.773 baytlık kayıt hafif pakete dahil edilmez. O sürümün çevrimdışı paketi 109.672.959 bayttı.
 
-### M42–M46 ile paket boyutu
+### VP9 RGB ile dağıtım
+
+[Beş kayıtta kalite karşılaştırması](M42-M46.md) sonucunda panik bozukluğu, meme karsinomu ve influenza için CRF 46 seçildi. Kolorektal adenokarsinom ile viral gastroenteritte ince yüzey ayrıntılarını korumak için CRF 40 kullanıldı. Kaynaklar Git geçmişindedir. Etkileşimli modeller ve diğer 79 kaydın içerikleri değişmedi.
+
+| Ölçüm | Önce, bayt | Sonra, bayt |
+|---|---:|---:|
+| Beş sessiz kayıt | 266.048.310 | 13.702.946 |
+| 84 sessiz kayıt | 323.880.824 | 71.535.460 |
+| Web derlemesi | 404.351.512 | 152.006.148 |
+| Hafif paket | 26.627.012 | 26.627.012 |
+| Tam çevrimdışı paket | 376.265.890 | 123.920.526 |
+| Karşılaştırma sayfası dahil yayımlanan anatomi dizini | 406.137.171 | 153.791.932 |
+
+Tam paketteki kazanç 252.345.364 bayt (%67,07). Yayımlanan dizin, web derlemesine ek olarak bağımsız kolorektal karşılaştırmayı içerir. Bu değerler ilk açılıştaki ağ trafiğini veya Git geçmişinin boyutunu göstermez. Önceki video adresleri derleme ile değiştiğinden eski hafif paketler için güncel derlemeyi kullan.
+
+Her iki mobil paketi yeniden derledik. Yeni beş dosyanın SHA-256 değerleri kaynak dizininde, web çıktısında, yayımlanan dizinde ve tam çevrimdışı pakette aynı. Diğer 79 kaydın paket içindeki adları ve özetleri önceki sürümle eşleşiyor. Chrome’da 84 videonun oynatma, ileri sarma ve bitiş kontrolüyle beş vakaya yönelik 22 masaüstü ve telefon görünümü testi geçti. [Yayından](https://github.com/SenseiTuna/YTU-HACKATHON-SYNAPSE/actions/runs/50648942934) sonra WebGL kapalıyken beş video da 19. saniyeye kadar otomatik oynadı. Testler fiziksel cihazlarda tekrarlanmadı.
+
+### İlk M42–M46 derlemesi ve kayıpsız kaynaklar
 
 [Son beş vaka](M42-M46.md) ile bütün modeller ve kayıtlar çevrimdışı pakette. Boyutlar iki dil birlikte ölçüldü. Aşağıdaki değerler derleme dizinlerinin toplamıdır. Sayfa açılışındaki ağ trafiği ve telefon belleği farklı ölçümlerdir.
 

@@ -2,7 +2,7 @@
 
 [Task board](ATLAS-KAPSAMI/GOREVLER.md) · [Model licensing](ATLAS-KAPSAMI/LISANSLAR.md) · [First six model checks](ATLAS-KAPSAMI/denetim/ILK-ALTI.md) · [Six more models and checks](ATLAS-KAPSAMI/denetim/IKINCI-GRUP.md) · [Models 13–18](ATLAS-KAPSAMI/denetim/UCUNCU-GRUP.md) · [Models 19–24](ATLAS-KAPSAMI/denetim/DORDUNCU-GRUP.md) · [Adipose tissue and energy balance](https://senseituna.github.io/YTU-HACKATHON-SYNAPSE/anatomi-onizleme/en/?v=fe7376a#atlas/organ/adipose/obesity) · [Hashimoto’s disease](https://senseituna.github.io/YTU-HACKATHON-SYNAPSE/anatomi-onizleme/en/?v=1d983d5#atlas/organ/thyroid/hashimoto-hypothyroidism) · [Vitamin B12 absorption and megaloblastic anaemia](https://senseituna.github.io/YTU-HACKATHON-SYNAPSE/anatomi-onizleme/en/?v=c159a1a#atlas/organ/bone-marrow/b12-deficiency-anemia)
 
-[Explore the 81-model anatomy preview](https://senseituna.github.io/YTU-HACKATHON-SYNAPSE/anatomi-onizleme/en/?v=113e1d1#atlas) · [Five new cases and lossless recordings, in Turkish](ATLAS-KAPSAMI/denetim/M42-M46.md) · [M36–M41](ATLAS-KAPSAMI/denetim/M36-M41.md) · [M28–M35](ATLAS-KAPSAMI/denetim/M28-M35.md)
+[Explore the 81-model anatomy preview](https://senseituna.github.io/YTU-HACKATHON-SYNAPSE/anatomi-onizleme/en/?v=8e6d0f5#atlas) · [Five new cases and video quality checks, in Turkish](ATLAS-KAPSAMI/denetim/M42-M46.md) · [M36–M41](ATLAS-KAPSAMI/denetim/M36-M41.md) · [M28–M35](ATLAS-KAPSAMI/denetim/M28-M35.md)
 
 [Open Vitruvian](https://senseituna.github.io/YTU-HACKATHON-SYNAPSE/v2/en/) · [Live atlas](https://senseituna.github.io/YTU-HACKATHON-SYNAPSE/v2/en/#atlas) · [Telemetry](https://senseituna.github.io/YTU-HACKATHON-SYNAPSE/v2/en/#telemetri) · [Türkçe](README.md)
 
@@ -36,7 +36,7 @@ Geometry and [credits](public/anatomy/credits.txt) are bundled locally. To rebui
 
 The overview opens with two lightweight geometry files. Select a system to load its original geometry. **Full detail** shows the size of the remaining visible layers. Quizzes wait for full resolution.
 
-`npm run build:portable` prepares a 26.63 MB bilingual web bundle in `dist-app/` for future iOS and Android apps. Full-body detail layers and silent recordings load on demand. Use `npm run build:portable:offline` to include all models and recordings in the same directory (376.27 MB). The offline build has no size cap. All frames in the five new videos were verified against the original renderings. Run `npm run test:portable` after either build. Native packaging and physical device validation are separate steps. [Size, caching, connectivity and testing notes in Turkish](ATLAS-KAPSAMI/denetim/MOBIL.md).
+`npm run build:portable` prepares a 26.63 MB bilingual web bundle in `dist-app/` for future iOS and Android apps. Full-body detail layers and silent recordings load on demand. Use `npm run build:portable:offline` to include all models and recordings in the same directory (123.92 MB). The offline build has no size cap. The five VP9 RGB distribution copies total 13.70 MB. The [quality report](ATLAS-KAPSAMI/denetim/M42-M46.md) links to the lossless originals. Run `npm run test:portable` after either build. Native packaging and physical device validation are separate steps. [Size, caching, connectivity and testing notes in Turkish](ATLAS-KAPSAMI/denetim/MOBIL.md).
 
 ### Anatomy practice
 

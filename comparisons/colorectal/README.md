@@ -7,16 +7,18 @@
 | Kayıt | Biçim | Bayt |
 |---|---|---:|
 | [Kayıplı](vp9-crf36.webm) | VP9, CRF 36, YUV 4:2:0 | 1.767.776 |
-| [Kayıpsız](../../models/colorectal-adenocarcinoma/media/silent.webm) | VP9, RGB | 79.209.049 |
+| [Kayıpsız](https://raw.githubusercontent.com/SenseiTuna/YTU-HACKATHON-SYNAPSE/4f179e318d24c40e9cfebfe5689f501b82c13a39/models/colorectal-adenocarcinoma/media/silent.webm) | VP9, RGB | 79.209.049 |
 
 Fark 77.441.273 bayttır. MB değerleri 1.000.000 bayt üzerinden yazıldı. Yüzde fark dosya boyutunu belirtir. Bu karşılaştırma için kayıplı kopya önceki kayıt betiğinin varsayılan sıkıştırma ayarıyla yeniden üretildi. Önceki serinin 18 FPS ayarını kullanmak hareketi de değiştireceğinden iki tarafta 24 FPS korundu.
 
 ## Yeniden üretme
 
+Önce [kayıpsız arşiv kaydını](https://raw.githubusercontent.com/SenseiTuna/YTU-HACKATHON-SYNAPSE/4f179e318d24c40e9cfebfe5689f501b82c13a39/models/colorectal-adenocarcinoma/media/silent.webm) `original.webm` adıyla indir. Atlas artık dağıtım için sıkıştırılmış bir kopya kullandığından karşılaştırmayı arşivdeki kayıttan üret.
+
 FFmpeg 7.1 ve libvpx-vp9 1.14.1 ile proje kökünde aşağıdaki komut kullanıldı. Çıkışı farklı bir dosyaya yazar.
 
 ```sh
-ffmpeg -n -i models/colorectal-adenocarcinoma/media/silent.webm -map 0:v:0 -an -map_metadata -1 -c:v libvpx-vp9 -b:v 0 -crf 36 -threads 3 -g 144 -row-mt 1 -speed 2 -pix_fmt yuv420p -color_range tv -fps_mode passthrough comparison-test.webm
+ffmpeg -n -i original.webm -map 0:v:0 -an -map_metadata -1 -c:v libvpx-vp9 -b:v 0 -crf 36 -threads 3 -g 144 -row-mt 1 -speed 2 -pix_fmt yuv420p -color_range tv -fps_mode passthrough comparison-test.webm
 ```
 
-Bu bağımsız inceleme sayfası mobil paketlere dahil edilmez. Pages'te `anatomi-onizleme/karsilastirma/kolorektal-kanser/` altında bu dizindeki HTML, CSS, JS ve kayıplı WebM yer alır. HTML içindeki kayıpsız kaydın göreli adresi yayımlanırken aynı içerikteki `../../assets/silent-B3XmJTfB.webm` dosyasına yönlendirildi. Gelecek sürümlerde dosya adı değişirse iki kaydın boyutunu ve kaynağını kontrol ederek bu adresi güncelle.
+Bu bağımsız inceleme sayfası mobil paketlere dahil edilmez. Pages'te `anatomi-onizleme/karsilastirma/kolorektal-kanser/` altında bu dizindeki HTML, CSS, JS ve kayıplı WebM yer alır. Kayıpsız örnek sabit bir Git sürümünden yüklenir. Bu nedenle karşılaştırmanın sağ tarafı internet bağlantısı gerektirir. Atlasın normal oynatıcısı arşive bağlanmaz.
