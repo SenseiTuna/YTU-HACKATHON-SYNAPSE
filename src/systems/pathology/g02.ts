@@ -55,6 +55,22 @@ const clearance:Vec[] = [
 ];
 
 export const cases: Record<string,Study> = {
+  'acute-bronchiolitis': {
+    body:'female', kind:'location', focus:0, eye:[.49,.47,.92],
+    groups:[
+      tissue([759],['Sağ orta lob · medial segment','Right middle lobe · medial segment'],'lung',.39),
+      tissue([760],['Sağ orta lob · lateral segment','Right middle lobe · lateral segment'],'lung',.21),
+      tissue([796],['Sağ orta lob bronşu','Right middle lobar bronchus'],'mucosa'),
+      tissue([802],['Medial segment bronşu','Medial segmental bronchus'],'mucosa'),
+      tissue([801],['Lateral segment bronşu','Lateral segmental bronchus'],'mucosa'),
+    ],
+    effects:[{group:0,center:mm(-61,1229,-34),radius:mm(27,28,26),color:'#c56b43',strength:.78}],
+    note:[
+      'Erişkin atlasında renkli alan, sağ orta lobda segment bronşunun ötesindeki örnek bölgeyi gösterir. Bronşiyoller bu ölçekte seçilemez. Bebekteki değişiklik büyütülmüş kesitte gösterilir.',
+      'The shaded area in this adult atlas locates an example region beyond the segmental bronchus in the right middle lobe. Bronchioles are too small to see here. The enlarged section illustrates the infant airway.',
+    ],
+    source:'https://www.msdmanuals.com/professional/pediatrics/respiratory-disorders-in-young-children/bronchiolitis',
+  },
   'pulmonary-edema': {
     body:'female', kind:'change', focus:0, eye:[.045,.073,-1],
     groups:[

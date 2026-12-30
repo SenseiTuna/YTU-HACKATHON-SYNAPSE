@@ -97,6 +97,26 @@ export const cases: Record<string,Study> = {
     source:'https://pmc.ncbi.nlm.nih.gov/articles/PMC4624520/',
   },
 
+  'rheumatoid-arthritis': {
+    body:'male', kind:'change', focus:0,
+    eye:[-.37,-.14,-1], target:mm(-258,889,14), zoom:7.3,
+    groups:[
+      part(['FJ3349'],'bone','Sağ radiusun el bileği ucu','Distal right radius'),
+      part(['FJ3383'],'bone','Sağ skafoid','Right scaphoid'),
+      part(['FJ3374'],'bone','Sağ lunatum','Right lunate'),
+    ],
+    // Local inward displacement at the dorsal lip, away from the joint.
+    effects:[
+      {group:0,center:mm(-256.7,889.4,8.8),radius:mm(5.8,4.9,4.6),
+        shift:mm(0,1.05,1.24),color:'#9c5139',strength:.93},
+    ],
+    note:[
+      'Sağ bileğin sırt tarafından bakıldığında radiusun skafoide bakan kenarında örnek bir erozyon görülüyor. Sinovyum ve kıkırdak kesitte gösteriliyor.',
+      'A dorsal view of the right wrist shows an example of erosion at the radial margin facing the scaphoid. The section shows the synovium and cartilage.',
+    ],
+    source:'https://pmc.ncbi.nlm.nih.gov/articles/PMC4096779/',
+  },
+
   'carpal-tunnel-syndrome': {
     body:'male', kind:'change', focus:0,
     eye:[-.2,-.51,1], target:mm(-253,873,30), zoom:1.06,

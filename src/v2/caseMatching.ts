@@ -10,7 +10,7 @@ const aliases: Partial<Record<string, string[]>> = {
   failure: ['kalp yetersizliği', 'heart failure'],
   arrhythmia: ['atriyal fibrilasyon', 'atrial fibrillation', 'ritim bozukluğu', 'cardiac arrhythmia'],
   congenital: ['doğuştan kalp hastalığı', 'konjenital kalp hastalığı', 'congenital heart disease', 'ventriküler septal defekt', 'vsd'],
-  hypertension: ['yüksek tansiyon', 'hypertension'],
+  hypertension: ['yüksek tansiyon', 'hypertension', 'high blood pressure'],
   atherosclerosis: ['damar sertliği', 'atherosclerosis'],
   pad: ['periferik damar hastalığı', 'peripheral artery disease', 'bacak atardamar darlığı'],
   aneurysm: ['aort anevrizması', 'aort balonlaşması', 'aortic aneurysm'],
@@ -97,6 +97,22 @@ function fuzzyForms(text: string) {
   })];
 }
 
+// A qualifier can change the diagnosis. Exclude only that phrase before
+// both exact and typo-tolerant searches, keeping other mentions intact.
+const eyeQualifier = /\b(?:goz(?: ?ici(?:nde(?:ki)?)?|(?:um|un)?de(?:ki)?)?|(?:intra)?okuler|(?:intra)?ocular|eye) (high blood pressure|yuksek tansiyon[a-z]*|[a-z]+)\b/g;
+function caseQuery(question: string) {
+  return normalize(question)
+    .replace(eyeQualifier, (phrase, term: string) => {
+      if (term === 'high blood pressure' || term.startsWith('yuksek tansiyon')) return '';
+      const pressure = fuzzyForms(term).some(form =>
+        ['hipertansiyon', 'hypertension'].some(word => word === form || differsByOneEdit(word, form)));
+      return pressure ? '' : phrase;
+    })
+    .replace(/\b(?:hypertension|high blood pressure) (?:of|in) (?:(?:the|my|both) )?eyes?\b/g, '')
+    .replace(/\b(?:secondary open angle glaucoma|(?:sekonder|ikincil) acik acili glokom[a-z]*)\b/g, '')
+    .trim();
+}
+
 function differsAcrossTwoWords(alias: string, form: string) {
   const expected = alias.split(' ');
   const actual = form.split(' ');
@@ -120,7 +136,7 @@ function findNearCases(forms: string[], minimumLength: number, excluded: typeof 
 }
 
 export function findNamedCase(question: string) {
-  const name = normalize(question);
+  const name = caseQuery(question);
   const exact = catalog.filter(entry => entry.names.has(name));
   if (exact.length) return exact.length === 1 ? exact[0] : undefined;
   if (name.length < 5 || name.length > 55) return;
@@ -129,7 +145,7 @@ export function findNamedCase(question: string) {
 }
 
 export function findDiseaseMentions(question: string) {
-  const text = normalize(question);
+  const text = caseQuery(question);
   if (!text) return [];
   const exact = catalog.flatMap(entry => entry.mentions.flatMap(pattern => [...text.matchAll(pattern)].map(match => {
     const start = match.index + match[0].length - match[1].length;
@@ -154,7 +170,7 @@ export function findDiseaseMentions(question: string) {
 }
 
 export function findContextCase(question: string) {
-  const query = normalize(question);
+  const query = caseQuery(question);
   const nameInModelRequest = query.replace(/ (?:model(?:ini|lemesini|de)|3b modelini|3d modelini) (?:ac|goster)(?:ir misin)?$/, '');
   const named = nameInModelRequest !== query ? findNamedCase(nameInModelRequest) : undefined;
   if (named) return named.id;

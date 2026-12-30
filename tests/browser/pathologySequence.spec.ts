@@ -16,7 +16,7 @@ for(let start=0;start<cases.length;start+=9){
     page.on('pageerror',error=>errors.push(error.message));
     const view=page.locator('.vt-sequence');
     const slider=view.locator('.vt-transport input');
-    expect(cases).toHaveLength(83);
+    expect(cases).toHaveLength(89);
     for(const id of batch)await test.step(id,async()=>{
       const url=findCaseScene(id)!.href+'&atlas3d=1';
       await page.goto('./'+url,{waitUntil:'domcontentloaded'});

@@ -16,20 +16,22 @@ import type { TextPair } from '../src/systems/pathology/types.ts';
 
 const directory = new URL('../src/systems/pathology/mechanisms/', import.meta.url);
 const ids = organCases.map(c => c.id).sort();
-const originalIds = [
+// The adult lung only locates the region. The separate mechanism shows an infant bronchiole.
+const regionalIds = [
+  'acute-bronchiolitis',
   'acute-otitis-media', 'allergic-rhinitis', 'bicuspid-aortic-valve', 'colorectal-adenocarcinoma',
   'gastritis-ulcer', 'hashimoto-hypothyroidism', 'nonspecific-low-back-pain', 'posterior-canal-bppv',
   'tension-type-headache', 'uti',
 ];
 
-test('the original ten location studies retain their mechanism modules', () => {
-  assert.deepEqual(Object.keys(pathologyCases).filter(id => pathologyCases[id].kind === 'location').sort(), originalIds);
+test('regional studies have separate mechanisms at the relevant scale', () => {
+  assert.deepEqual(Object.keys(pathologyCases).filter(id => pathologyCases[id].kind === 'location').sort(), regionalIds);
   const files = new Set(readdirSync(directory));
-  for (const id of originalIds) assert.ok(files.has(id + '.ts'), id);
+  for (const id of regionalIds) assert.ok(files.has(id + '.ts'), id);
 });
 
 test('all primary atlas cases have dedicated mechanism modules', () => {
-  assert.equal(ids.length, 83);
+  assert.equal(ids.length, 89);
   assert.deepEqual(Object.keys(pathologyCases).sort(), ids);
   const modules = readdirSync(directory).filter(f => f.endsWith('.ts') && Object.hasOwn(pathologyCases, f.slice(0, -3)));
   assert.deepEqual(modules.sort(), ids.map(id => id + '.ts'));

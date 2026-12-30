@@ -400,4 +400,22 @@ export const cases: Record<string,Study> = {
     ],
     source:'https://www.msdmanuals.com/professional/cardiovascular-disorders/symptoms-of-cardiovascular-disorders/orthostatic-hypotension',
   },
+  'cardiac-tamponade': {
+    body:'female',kind:'function',focus:0,
+    groups:[
+      part(['HRAF0618'],'heart','Sağ kulakçık','Right atrium'),
+      rv(),lv(.75),la(.63),
+    ],
+    eye:[-.51,.17,1],target:mm(36,1234,-55),
+    note:[
+      'İşaretli sağ kalp duvarları dış basıya farklı evrelerde duyarlıdır. Atlasta ayrı bir perikard yüzeyi yoktur. Sıvının etkisini hareketli kesit gösterir.',
+      'The highlighted right heart walls are vulnerable to external pressure at different times. The atlas lacks a separate pericardial surface. The moving section shows the effect of fluid.',
+    ],
+    // Exposed free-wall vertices, not simultaneous chamber collapse.
+    effects:[
+      region(0,[-26.88,1232.36,-44.37],[21,29,25],'#f1aa6e',.94),
+      region(1,[38.56,1222.40,-11.95],[31,29,18],'#f1aa6e',.94),
+    ],
+    source:'https://pmc.ncbi.nlm.nih.gov/articles/PMC5401877/',
+  },
 };

@@ -265,6 +265,22 @@ export const cases: Record<string,Study> = {
       'Below the bladder neck, benign growth on either side of the urethra can narrow the passage. The nodules illustrate growth in the transition zone, whose boundary is not segmented.'],
     source:'https://www.niddk.nih.gov/health-information/urologic-diseases/prostate-problems/enlarged-prostate-benign-prostatic-hyperplasia',
   },
+  'testicular-torsion': {
+    // Local BP3D surfaces. Scale around the same point to preserve the
+    // relationship between epididymis and testis during enlargement.
+    body:'male',kind:'change',focus:0,eye:[1,.12,-.31],target:mm(17.82,785.62,51.6),
+    groups:[
+      tissue(['FJ3138'],'Sol testis','Left testis','gland'),
+      tissue(['FJ3136'],'Sol epididim','Left epididymis','duct'),
+    ],
+    effects:[
+      {group:0,center:mm(17.53,782.33,52.43),scale:[.107,.069,.108],color:'#824050',strength:.83},
+      {group:1,center:mm(17.53,782.33,52.43),scale:[.107,.069,.108],color:'#995965',strength:.52},
+    ],
+    note:['Sol epididim testisin arka kenarı boyunca uzanır. Renk ve hacim değişimi venöz göllenmeyi ve ödemi temsil eder. Kordun dönmesi ayrı kesitte gösterilir.',
+      'The left epididymis runs along the back of the testis. Changes in colour and volume illustrate venous congestion and swelling. The cord twists in the separate cutaway.'],
+    source:'https://www.aafp.org/afp/2013/1215/p835',
+  },
   'varicocele': {
     body:'male',kind:'function',focus:0,eye:[-.16,-1,-.31],target:mm(31.4,943.4,21),zoom:1.045,
     groups:[

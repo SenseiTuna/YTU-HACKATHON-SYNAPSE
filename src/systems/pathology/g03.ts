@@ -374,4 +374,29 @@ export const cases: Record<string,Study> = {
     ],
     source:'https://www.nimh.nih.gov/health/publications/panic-disorder-when-fear-overwhelms',
   },
+
+  'open-angle-glaucoma': {
+    body:'female',kind:'change',focus:0,eye:[-.9,.09,.6],
+    groups:[
+      part(hra(38,34),'duct','Trabeküler ağ ve Schlemm kanalı','Trabecular meshwork and Schlemm’s canal'),
+      part(hra(23),'nerve','Sağ optik disk','Right optic disc'),
+      part(hra(39,29,36),'muscle','İris, siliyer çıkıntılar ve siliyer cisim','Iris, ciliary processes and ciliary body',.34),
+      part(hra(41,35),'eye','Kornea ve aköz hümör','Cornea and aqueous humour',.13),
+      part(hra(33),'eye','Doğal mercek','Crystalline lens',.27),
+      part(hra(20,26),'eye','Retina ve sklera','Retina and sclera',.085),
+    ],
+    // HRAF0038 and HRAF0034 run around the limbus. Use measured superior
+    // and inferior sectors as landmarks, without narrowing the iris angle.
+    effects:[
+      area(0,[-35.7995,1563.3058,21.8637],[5,2.6,1.55],'#b87036',.96),
+      area(0,[-35.8003,1552.9267,21.8413],[5,2.6,1.55],'#b87036',.96),
+      area(1,[-31.5541,1558.1555,3.1992],[1.08,1.29,.87],'#f3dcab',.96),
+      area(5,[-31.7955,1556.7362,3.047],[2.8,2.6,.65],'#bd7051',.87),
+    ],
+    note:[
+      'Sağ gözde iris ile kornea arasındaki açı açık kalır. Renkler dışa akım direncinin arttığı bölgeyi ve optik disk çevresini gösterir. Basınç ve sinir lifi kaybı bu yüzeylerden ölçülemez.',
+      'The angle between the iris and cornea stays open in the right eye. Colour marks the region of increased outflow resistance and the optic disc region. These surfaces cannot measure pressure or nerve fibre loss.',
+    ],
+    source:'https://eyewiki.org/Primary_Open-Angle_Glaucoma',
+  },
 };

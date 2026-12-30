@@ -127,6 +127,23 @@ export const cases: Record<string,Study> = {
     ],
     source:'https://www.msdmanuals.com/professional/hepatic-and-biliary-disorders/gallbladder-and-bile-duct-disorders/cholelithiasis',
   },
+  'liver-cirrhosis': {
+    body:'female', kind:'function', focus:0, eye:[-.19,-.33,1],
+    groups:[
+      liver(.32), portal(.57),
+      hra([690,691,695], 'Hepatik arter ile sağ ve sol dalları', 'Proper hepatic artery and its right and left branches', 'artery', .94),
+      hra([697,698,699], 'Hepatik venler', 'Hepatic veins', 'vein', .9),
+    ],
+    // Inflow measured in the portal trunk. The atlas does not resolve the
+    // sinusoidal bed between the supplying branches and the draining veins.
+    paths:[route(inflow,1.72,'#4c729b')],
+    effects:[{group:0, color:'#ad7353', strength:.64}],
+    note:[
+      'Portal ven ve hepatik arter karaciğere kan getirir. Kan hepatik venlerden çıkar. Sirozda fibrozis ve nodüller karaciğer içindeki akıma direnci artırır. Çizgi portal giriş yönünü gösterir. Büyük damarların arasındaki sinüzoidler yalnızca büyütülmüş kesitte görünür.',
+      'The portal vein and hepatic artery supply the liver. Hepatic veins drain it. In cirrhosis, fibrosis and nodules increase resistance to flow within the liver. The line shows the direction of portal inflow. The sinusoids between the larger vessels are visible only in the magnified section.',
+    ],
+    source:'https://www.msdmanuals.com/professional/hepatic-and-biliary-disorders/fibrosis-and-cirrhosis/cirrhosis',
+  },
   'fatty-liver': {
     body:'female', kind:'change', focus:0, eye:[-.3,-.52,1],
     groups:[

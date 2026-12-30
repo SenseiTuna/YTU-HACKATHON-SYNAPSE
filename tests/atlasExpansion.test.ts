@@ -15,7 +15,7 @@ const queue = readFileSync(new URL('ATLAS-KAPSAMI/URETIM-SIRASI.txt', root), 'ut
 
 test('each production prompt has a unique atlas route, anatomical target and bilingual clinical reading', () => {
   assert.equal(new Set(queue).size, queue.length);
-  assert.equal(queue.length, 48);
+  assert.equal(queue.length, 54);
   assert.deepEqual(expansionCases.map(entry => entry.name), queue);
   assert.equal(new Set(organCases.map(entry => entry.id)).size, organCases.length);
   assert.equal(new Set(organs.map(organ => organ.id)).size, organs.length);
@@ -54,7 +54,14 @@ test('native models are discoverable from Turkish and English disease names', ()
   const expected: Record<string,string[]> = {
     'pulmonary-edema': ['Akciğer ödemi nasıl gelişir?', 'cardiogenic pulmonary edema'],
     'acute-urticaria': ['Kurdeşen nedir?', 'hives'],
+    'cardiac-tamponade': ['Kalp tamponadı nedir?', 'Cardiac tamponade'],
+    'acute-bronchiolitis': ['Bronşiolit nasıl gelişir?', 'Bronchiolitis'],
+    'open-angle-glaucoma': ['Açık açılı glokom', 'Primary open-angle glaucoma'],
+    'liver-cirrhosis': ['Siroz', 'Liver cirrhosis'],
+    'testicular-torsion': ['Testis torsiyonu', 'Testicular torsion'],
+    'rheumatoid-arthritis': ['Romatoid artrit', 'Rheumatoid arthritis'],
   };
+  assert.deepEqual(organCases.filter(entry => entry.nativeModel).map(entry => entry.id).sort(), Object.keys(expected).sort());
   for (const [id, questions] of Object.entries(expected)) {
     const entry = organCases.find(item => item.id === id);
     assert.ok(entry?.nativeModel, id);
