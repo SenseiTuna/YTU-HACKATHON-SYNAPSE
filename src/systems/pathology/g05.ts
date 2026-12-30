@@ -84,6 +84,26 @@ const outlet = {center:mm(-6.5,777,-59),radius:mm(27,29,28),shift:mm(.25,-6.4,-3
 const compression = {center:mm(-.72,861,-17.45),radius:mm(5.4,9.5,8.7)};
 
 export const cases: Record<string,Study> = {
+  'upj-obstruction': {
+    body:'female',kind:'change',focus:0,eye:[.39,-1.36,1],target:mm(-63,953,-99),
+    groups:[
+      tissue([591],'Sağ böbrek pelvisi','Right renal pelvis','mucosa'),
+      tissue([592],'Sağ üreter','Right ureter','duct'),
+      tissue(range(578,590),'Sağ minör ve majör kaliksler','Right minor and major calyces','duct',.96),
+      tissue([556],'Sağ böbrek korteksi','Right renal cortex','kidney',.18),
+    ],
+    effects:[
+      // The rim shared by HRAF0591 and HRAF0592 is oblique. Deform both
+      // margins about its measured centre. Leave the distal ureter alone.
+      ...[0,1].map(group=>({group,center:mm(-49.57,1026.67,-93.65),radius:mm(6.5,6.6,6.5),
+        scale:[-.614,-.403,-.626] as Point,color:'#9b4241',strength:.96})),
+      ...[0,2].map(group=>({group,center:mm(-49.57,1026.67,-93.65),
+        scale:[.187,.153,.212] as Point,color:'#e3ae70',strength:.44})),
+    ],
+    note:['Sağ böbrek pelvisinin üretere açıldığı yer dardır. Pelvis ve kaliksler genişlerken darlığın altındaki üreter normal çapını korur.',
+      'The outlet of the right renal pelvis is narrow. The pelvis and calyces dilate while the ureter below the narrowing retains its normal calibre.'],
+    source:'https://www.chop.edu/conditions-diseases/ureteropelvic-junction-upj-obstruction',
+  },
   'kidney-stone': {
     body:'female',kind:'change',focus:0,eye:[-.19,-.92,1],target:mm(-62,949,-98),zoom:1.04,
     groups:[

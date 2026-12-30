@@ -1,6 +1,6 @@
 # Vitruvian · Çalışmaya dönüş notu
 
-**Güncel durum** · [76 modelin kontrolü](denetim/GORSEL-76.md), [M47–M48](denetim/M47-M48.md), [M49–M54](denetim/M49-M54.md), [M55–M60](denetim/M55-M60.md), [M61–M66](denetim/M61-M66.md) ve [M67–M72](denetim/M67-M72.md) tamamlandı. 107 vaka ve 535 aşama var. Sıradaki üretim kimliği M73.
+**Güncel durum** · [76 modelin kontrolü](denetim/GORSEL-76.md), [M47–M48](denetim/M47-M48.md), [M49–M54](denetim/M49-M54.md), [M55–M60](denetim/M55-M60.md), [M61–M66](denetim/M61-M66.md), [M67–M72](denetim/M67-M72.md) ve [M73–M78](denetim/M73-M78.md) tamamlandı. 113 vaka ve 565 aşama var. Sıradaki üretim kimliği M79.
 
 ## Önceki üretim turları
 

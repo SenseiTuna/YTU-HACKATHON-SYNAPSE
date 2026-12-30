@@ -482,4 +482,22 @@ export const cases: Record<string,Study> = {
     ],
     source:'https://www.msdmanuals.com/professional/cardiovascular-disorders/cardiomyopathies/hypertrophic-cardiomyopathy',
   },
+  'mitral-stenosis': {
+    body:'female',kind:'change',focus:0,
+    groups:[mitral(),la(.085),lv(.095),papillary(.59),aortic(.48)],
+    eye:[-.806,.59,-.059],target:mm(34,1236,-75),zoom:1.96,
+    note:[
+      'Sol kulakçıktan bakışta mitral açıklığın iki ucu vurgulanır. Romatizmal darlıkta bu komissürler kaynaşabilir. Atlas yaprakçıkları tek yüzeyde birleştirir. Kordalar ve diyastolik hareket ayrı kesitte gösterilir.',
+      'The atrial view highlights both ends of the mitral orifice. Rheumatic stenosis can fuse these commissures. The atlas combines both leaflets in one mesh. Chordae and diastolic motion appear in the separate cutaway.',
+    ],
+    // Atrial projection of the two ends of the native HRAF0627 opening,
+    // vertices 119 and 130. Small inward displacements keep the lumen patent.
+    effects:[
+      {...region(0,[42.70,1235.85,-80.91],[6.1,6.6,5.9],'#ebcb94',.96),shift:mm(-.88,-.91,.78)},
+      {...region(0,[29.08,1228.64,-66.63],[6.6,6.1,6.3],'#edc084',.94),shift:mm(.84,.91,-.84)},
+      region(0,[35.53,1235.46,-73.84],[5.1,4.6,4.3],'#dba772',.79),
+      region(0,[38.14,1228.53,-74.75],[5.3,4.9,4.5],'#daba87',.81),
+    ],
+    source:'https://www.msdmanuals.com/professional/cardiovascular-disorders/valvular-disorders/mitral-stenosis',
+  },
 };

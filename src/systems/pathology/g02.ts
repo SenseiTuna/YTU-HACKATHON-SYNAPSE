@@ -55,6 +55,26 @@ const clearance:Vec[] = [
 ];
 
 export const cases: Record<string,Study> = {
+  'deviated-nasal-septum': {
+    body:'male',kind:'change',focus:0,eye:[.265,.07,1],
+    groups:[
+      tissue([2557],['Septum kıkırdağı','Septal cartilage'],'cartilage'),
+      tissue([3395],['Vomer','Vomer'],'bone',.78),
+      tissue([3199],['Etmoid kemik','Ethmoid bone'],'bone',.55),
+      tissue([3369],['Sağ alt konka','Right inferior nasal concha'],'bone',.89),
+      tissue([3263],['Sol alt konka','Left inferior nasal concha'],'bone',.89),
+      tissue([3269,3375],['Üst çene kemikleri ve sert damağın ön kısmı','Maxillae and anterior hard palate'],'bone',.23),
+    ],
+    // +X is the subject's left. Limit the rightward bow to cartilage
+    // above the maxillary crest and anterior to the vomer.
+    effects:[{group:0,center:mm(-.8,1573,80),radius:mm(8,14,14),
+      shift:mm(-4.7,0,0),color:'#ac5a4c',strength:.74}],
+    note:[
+      'Önden bakışta kişinin sağı ekranın solundadır. Bu örnekte septum kıkırdağı sağa kıvrılır. Atlas alt konkaların kemiklerini gösterir. Mukozayı ve hava geçişini kesitte izleyebilirsiniz.',
+      'In the front view the person’s right is on the left of the screen. Here the septal cartilage bows to the right. The atlas shows the bony inferior conchae. The section adds mucosa and airflow.',
+    ],
+    source:'https://pmc.ncbi.nlm.nih.gov/articles/PMC7416352/',
+  },
   'adenoid-hypertrophy': {
     body:'male', kind:'location', focus:0, eye:[-.56,.12,-1],
     groups:[

@@ -4,6 +4,13 @@
 
 ## Şu anda
 
+- [x] **M73 · Bitti** · [Mitral darlığı](denetim/M73-M78.md) · Vitruvian 01 · [Atlasta aç](https://senseituna.github.io/YTU-HACKATHON-SYNAPSE/anatomi-onizleme/#atlas/organ/heart/mitral-stenosis)
+- [x] **M74 · Bitti** · [Nazal septum deviasyonu](denetim/M73-M78.md) · Vitruvian 02 · [Atlasta aç](https://senseituna.github.io/YTU-HACKATHON-SYNAPSE/anatomi-onizleme/#atlas/organ/nose/deviated-nasal-septum)
+- [x] **M75 · Bitti** · [Doğuştan gözyaşı kanalı tıkanıklığı](denetim/M73-M78.md) · Vitruvian 03 · [Atlasta aç](https://senseituna.github.io/YTU-HACKATHON-SYNAPSE/anatomi-onizleme/#atlas/organ/eyes/nasolacrimal-duct-obstruction)
+- [x] **M76 · Bitti** · [İnfantil hipertrofik pilor stenozu](denetim/M73-M78.md) · Vitruvian 04 · [Atlasta aç](https://senseituna.github.io/YTU-HACKATHON-SYNAPSE/anatomi-onizleme/#atlas/organ/stomach/hypertrophic-pyloric-stenosis)
+- [x] **M77 · Bitti** · [Üreteropelvik bileşke darlığı](denetim/M73-M78.md) · Vitruvian 05 · [Atlasta aç](https://senseituna.github.io/YTU-HACKATHON-SYNAPSE/anatomi-onizleme/#atlas/organ/kidneys/upj-obstruction)
+- [x] **M78 · Bitti** · [Gut artriti](denetim/M73-M78.md) · Vitruvian 06 · [Atlasta aç](https://senseituna.github.io/YTU-HACKATHON-SYNAPSE/anatomi-onizleme/#atlas/organ/knee/gout)
+
 - [x] **M67 · Bitti** · [Hipertrofik kardiyomiyopati](denetim/M67-M72.md) · Vitruvian 01 · [Atlasta aç](https://senseituna.github.io/YTU-HACKATHON-SYNAPSE/anatomi-onizleme/#atlas/organ/heart/hypertrophic-cardiomyopathy)
 - [x] **M68 · Bitti** · [Adenoid hipertrofi](denetim/M67-M72.md) · Vitruvian 02 · [Atlasta aç](https://senseituna.github.io/YTU-HACKATHON-SYNAPSE/anatomi-onizleme/#atlas/organ/pharynx/adenoid-hypertrophy)
 - [x] **M69 · Bitti** · [Kulak zarı perforasyonu](denetim/M67-M72.md) · Vitruvian 03 · [Atlasta aç](https://senseituna.github.io/YTU-HACKATHON-SYNAPSE/anatomi-onizleme/#atlas/organ/ears/tympanic-membrane-perforation)

@@ -72,6 +72,23 @@ const colon:Point[] = [
 ];
 
 export const cases: Record<string,Study> = {
+  'hypertrophic-pyloric-stenosis': {
+    body:'male',kind:'location',focus:0,eye:[-.64,.31,1],
+    groups:[
+      stomach(1),
+      {ids:['FJ2573'],name:['Duodenum','Duodenum'],tissue:'organ',opacity:.78},
+    ],
+    // The adjacent shells meet obliquely near (-20,1145,50) mm.
+    // Only mark the outlet on the gastric side of that junction.
+    effects:[
+      {group:0,center:mm(-22,1145,57),radius:mm(18,19,17),color:'#bd523d',strength:.97},
+    ],
+    note:[
+      'Renk erişkin midesinin duodenuma açıldığı pilor bölgesini gösterir. Bu atlasta pilor kası ayrı bir yüzey değildir. Bebekteki kalınlaşma kesitte gösterilir.',
+      'The highlight marks the outlet of the adult stomach into the duodenum. The atlas does not separate the pyloric muscle. The cutaway shows its thickening in an infant.',
+    ],
+    source:'https://pmc.ncbi.nlm.nih.gov/articles/PMC3369120/',
+  },
   'inguinal-hernia': {
     body:'male',kind:'change',focus:0,eye:[-.2,-.093,1],zoom:1.04,
     groups:[

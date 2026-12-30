@@ -20,6 +20,21 @@ test('atlas search distinguishes direct and indirect hernias', async ({page}) =>
   }
 });
 
+test('atlas search selects the specific valve or urinary junction', async ({page}) => {
+  await page.goto('./#atlas');
+  await page.locator('.atlas-search-trigger').first().click();
+  const search = page.locator('.atlas-search');
+  for (const [term, id] of [
+    ['mitral darlığı', 'mitral-stenosis'], ['mitral stenossis', 'mitral-stenosis'],
+    ['mitral yetersizliği', 'mitral'], ['UPJ obstruction', 'upj-obstruction'],
+  ]) {
+    await search.locator('input').fill(term);
+    await expect(search.locator('li a').first()).toHaveAttribute('href', new RegExp('/' + id + '[?]'));
+  }
+  await search.locator('input').fill('UVJ obstruction');
+  await expect(search.locator('li a[href*="/upj-obstruction?"]')).toHaveCount(0);
+});
+
 // Split the suite so a regression in one organ does not hide failures in later groups.
 for(let start=0;start<cases.length;start+=9){
   const batch=cases.slice(start,start+9);
@@ -29,7 +44,7 @@ for(let start=0;start<cases.length;start+=9){
     page.on('pageerror',error=>errors.push(error.message));
     const view=page.locator('.vt-sequence');
     const slider=view.locator('.vt-transport input');
-    expect(cases).toHaveLength(107);
+    expect(cases).toHaveLength(113);
     for(const id of batch)await test.step(id,async()=>{
       const url=findCaseScene(id)!.href+'&atlas3d=1';
       await page.goto('./'+url,{waitUntil:'domcontentloaded'});
@@ -78,6 +93,9 @@ test('alternate sites retain the correct regional view',async({page})=>{
 test('the circulation picker includes organ-based cases and preserves the original routes', async ({page}) => {
   await page.goto('./#atlas');
   const picker = page.locator('.circulation-picker select');
+  await picker.selectOption('mitral-stenosis');
+  await expect(page.locator('.vt-sequence')).toHaveAttribute('data-case', 'mitral-stenosis');
+  await expect(page).toHaveURL(/#atlas\/organ\/heart\/mitral-stenosis$/);
   await picker.selectOption('aortic-dissection');
   await expect(page.locator('.vt-sequence')).toHaveAttribute('data-case', 'aortic-dissection');
   await expect(page).toHaveURL(/#atlas\/organ\/vessels\/aortic-dissection$/);

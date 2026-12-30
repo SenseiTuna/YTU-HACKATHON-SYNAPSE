@@ -4,7 +4,9 @@ import { pathologies } from './pathologies.ts';
 
 const aliases: Partial<Record<string, string[]>> = {
   aortic: ['aort darlığı', 'aortic stenosis', 'aortic valve stenosis'],
-  mitral: ['mitral yetersizliği', 'mitral regurgitation'],
+  mitral: ['mitral yetersizliği', 'mitral yetmezliği', 'mitral kapak yetmezliği', 'mitral kapak yetersizliği',
+    'mitral yetmezlik', 'mitral kapak kaçağı', 'mitral kaçak', 'mitral regurgitation', 'mitral valve regurgitation',
+    'mitral insufficiency', 'mitral valve insufficiency', 'mitral kapak prolapsusu', 'mitral prolapsus', 'mitral valve prolapse'],
   coronary: ['koroner damar hastalığı', 'koroner kalp hastalığı', 'coronary artery disease'],
   infarction: ['miyokard enfarktüsü', 'miyokart enfarktüsü', 'myocardial infarction', 'heart attack'],
   failure: ['kalp yetersizliği', 'heart failure'],
@@ -33,7 +35,7 @@ const aliases: Partial<Record<string, string[]>> = {
   uti: ['idrar yolu iltihabı', 'sistit', 'piyelonefrit', 'pyelonefrit', 'böbrek enfeksiyonu', 'kidney infection', 'urinary tract infection', 'uti', 'cystitis', 'pyelonephritis'],
   'chronic-kidney-disease': ['kronik böbrek yetmezliği', 'chronic kidney disease', 'ckd'],
   'polycystic-kidney': ['polikistik böbrek', 'polycystic kidney disease', 'adpkd'],
-  'vesicoureteral-reflux': ['idrar reflüsü', 'vezikoüreteral reflü', 'vesicoureteral reflux'],
+  'vesicoureteral-reflux': ['idrar reflüsü', 'üriner reflü', 'vezikoüreteral reflü', 'vesicoureteral reflux'],
   epilepsy: ['sara hastalığı', 'sara', 'fokal nöbet', 'epilepsy'],
   parkinson: ['parkinson disease', 'parkinson s disease'],
   'multiple-sclerosis': ['multipl skleroz', 'multiple sclerosis', 'ms'],
@@ -67,8 +69,8 @@ const catalog = [...caseIds].map(id => {
   const names = new Set([title, organCase?.name ?? '', pathology?.name ?? '', id.replaceAll('-', ' ')]
     .flatMap(name => organCase?.aliases ? [name, name.split('·')[0]] : [name, ...name.split(/[·()/]/)])
     .map(normalize).filter(name => name.length >= 4));
-  // "Aortic" alone also describes dissections and other non-valvular conditions.
-  if (id === 'aortic') names.delete('aortic');
+  // These legacy route names are also adjectives in other diagnoses.
+  if (id === 'aortic' || id === 'mitral' || id === 'congenital') names.delete(id);
   for (const alias of [...(aliases[id] ?? []), ...(organCase?.aliases ?? [])]) names.add(normalize(alias));
   const queries = [...new Set([...names, ...(anatomyTerms[id] ?? []).map(normalize)])]
     .map(name => ({ length: name.length, pattern: new RegExp('(?:^| )' + name + caseSuffix + '(?: |$)') }));
@@ -104,6 +106,13 @@ function fuzzyForms(text: string) {
 const eyeQualifier = /\b(?:goz(?: ?ici(?:nde(?:ki)?)?|(?:um|un)?de(?:ki)?)?|(?:intra)?okuler|(?:intra)?ocular|eye) (high blood pressure|yuksek tansiyon[a-z]*|[a-z]+)\b/g;
 // Exclude only conflicting subtypes so comparisons keep other mentions.
 const otherSubtypes = [
+  /\b(?:acquired|adult|edinsel|sonradan kazanilmis|eriskinlerde?) (?:tear duct|nasolacrimal duct|nazolakrimal kanal|goz ?yasi kanali) (?:obstruction|tikan[a-z]*|darli[a-z]*)\b/g,
+  /\b(?:adult|acquired) (?:blocked tear duct|(?:hypertrophic )?pyloric stenosis)\b/g,
+  /\b(?:eriskin[a-z]*|yetiskin[a-z]*) (?:hipertrofik )?pilor (?:stenoz[a-z]*|darli[a-z]*)\b/g,
+  /\b(?:yalanci|pseudo|psodo) (?:gut|gout)\b/g,
+  // In English, "gut" often refers to the digestive tract.
+  /\bgut (?=health|flora|bacteria|microbi|brain|motility|lining|inflammation|dysbiosis|infection|issues|problems|pain|wall|function|symptoms|barrier|disorders|disease)/g,
+  /\b(?:what is|leaky|my|the|human|healthy|your) gut\b/g,
   /\b(?:non ?obstructive|non ?obstruktif|obstruktif olmayan) (?:hypertrophic cardiomyopathy|hipertrofik kardiyomi?yopati[a-z]*|hcm|hkm)\b/g,
   /\bgeniz eti(?:nin)? (?:iltihab|enfeksiyon)[a-z]*\b/g,
   /\b(?:direct|direkt|dogrudan) (?:inguinal|kasik) (?:herni[a-z]*|fiti[kg][a-z]*)\b/g,
@@ -146,6 +155,7 @@ function differsAcrossTwoWords(alias: string, form: string) {
 // A single letter can identify a different syndrome or ligament. Restrict
 // only approximate matching for that candidate, even in mixed questions.
 const distinctTerms = new Map([
+  ['upj-obstruction', /\b(?:uvj|uvb|uvjo|vuj|ureterovesical|ureterovezikal)\b/],
   ['nephrotic-syndrome', /\b(?:nefritik|nephritic)\b/],
   ['acl-tear', /\b(?:pcl|mcl|lcl|acb|arka|posterior|collateral)\b/],
 ]);

@@ -15,7 +15,7 @@ const queue = readFileSync(new URL('ATLAS-KAPSAMI/URETIM-SIRASI.txt', root), 'ut
 
 test('each production prompt has a unique atlas route, anatomical target and bilingual clinical reading', () => {
   assert.equal(new Set(queue).size, queue.length);
-  assert.equal(queue.length, 72);
+  assert.equal(queue.length, 78);
   assert.deepEqual(expansionCases.map(entry => entry.name), queue);
   assert.equal(new Set(organCases.map(entry => entry.id)).size, organCases.length);
   assert.equal(new Set(organs.map(organ => organ.id)).size, organs.length);
@@ -57,6 +57,8 @@ test('clinical fields reuse the right anatomy and alternative tissue layers appe
   assert.equal(findAtlasKnowledge('glenoid labrum').organs[0]?.id, 'shoulder');
   for (const [query, target] of [
     ['left ventricular outflow tract', 'heart'], ['geniz eti', 'pharynx'], ['eardrum', 'ears'],
+    ['mitral komissürler', 'heart'], ['nasal septum', 'nose'], ['ductus nasolacrimalis', 'eyes'],
+    ['pilor kanalı', 'stomach'], ['ureteropelvic junction', 'kidneys'], ['articulatio genus', 'knee'],
     ['ince bağırsak', 'intestines'], ['Bowman boşluğu', 'kidneys'], ['rete ridges', 'skin'],
   ]) {
     assert.equal(findAtlasKnowledge(query).organs[0]?.id, target, query);
@@ -92,6 +94,12 @@ test('native models are discoverable from Turkish and English disease names', ()
     'inguinal-hernia': ['Kasık fıtığı', 'Inguinal hernia'],
     'acute-glomerulonephritis': ['Akut glomerülonefrit', 'Acute glomerulonephritis'],
     'plaque-psoriasis': ['Sedef hastalığı', 'Plaque psoriasis'],
+    'mitral-stenosis': ['Mitral kapak darlığı', 'Mitral stenosis'],
+    'deviated-nasal-septum': ['Burun kemiği eğriliği', 'Deviated nasal septum'],
+    'nasolacrimal-duct-obstruction': ['Gözyaşı kanalı tıkanıklığı', 'Congenital nasolacrimal duct obstruction'],
+    'hypertrophic-pyloric-stenosis': ['Pilor stenozu', 'Infantile hypertrophic pyloric stenosis'],
+    'upj-obstruction': ['ÜPB darlığı', 'Ureteropelvic junction obstruction'],
+    'gout': ['Gut hastalığı', 'Gouty arthritis'],
   };
   assert.deepEqual(organCases.filter(entry => entry.nativeModel).map(entry => entry.id).sort(), Object.keys(expected).sort());
   for (const [id, questions] of Object.entries(expected)) {

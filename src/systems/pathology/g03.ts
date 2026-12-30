@@ -470,4 +470,31 @@ export const cases: Record<string,Study> = {
     ],
     source:'https://www.msdmanuals.com/professional/ear%2C-nose%2C-and-throat-disorders/middle-ear-and-tympanic-membrane-disorders/traumatic-perforation-of-the-tympanic-membrane',
   },
+
+  'nasolacrimal-duct-obstruction': {
+    body:'male',kind:'function',focus:0,eye:[-.09,-.16,1],
+    groups:[
+      part(['FJ1302'],'duct','Sol nazolakrimal kanal','Left nasolacrimal duct'),
+      part(['FJ1298','FJ1309','FJ1301'],'duct','Sol kanaliküller, gözyaşı kesesi ve gölcüğü','Left canaliculi, lacrimal sac and lake'),
+      part(['FJ1349','FJ1360','FJ1352','FJ1353'],'duct','Sağ gözyaşı yolları','Right lacrimal passages'),
+      part(['FJ1299','FJ1350'],'gland','Gözyaşı bezleri','Lacrimal glands'),
+      part(['FJ1317','FJ1297','FJ1368','FJ1348'],'eye','Skleralar ve irisler','Sclerae and irides'),
+      part(['FJ3263','FJ3369','FJ3265','FJ3371'],'bone','Alt burun konkaları ve gözyaşı kemikleri','Inferior nasal conchae and lacrimal bones',.36),
+    ],
+    // FJ1302 terminates near (12.72,1565.86,55.77) mm. Tint the distal
+    // surface rather than introducing a solid plug or constricting the duct.
+    effects:[area(0,[12.72,1565.86,55.77],[2.7,2.75,3.4],'#bc5946',.96)],
+    paths:[
+      route([[-15.4,1593.4,62],[-15.6,1588,61.4],[-16,1582,60.4],[-16.1,1575,60.4],
+        [-16.1,1572,60.4],[-15.4,1570,58],[-14.2,1568,55.7],[-13.8,1566.3,55.7]],'#448eab',.51,'both'),
+      route([[14,1593.4,62],[14.3,1588,61.4],[14.7,1582,60.4],[14.8,1575,60.4],
+        [14.8,1572,60.4],[14.1,1570,58],[12.9,1568,55.7]],'#448eab',.51,'both'),
+      route([[12.9,1568,55.7],[12.52,1566.3,55.7]],'#448eab',.51,'normal'),
+    ],
+    note:[
+      'BodyParts3D erişkin anatomisini gösterir. Sol kanaldaki renk, alt konka altındaki çıkış bölgesini belirtir. Bebekte doğumda kalmış ince zar bu atlasta ayrı bir yüzey değildir.',
+      'BodyParts3D shows adult anatomy. Colour on the left duct marks its outlet region beneath the inferior turbinate. The persistent membrane in an infant is not a separate atlas surface.',
+    ],
+    source:'https://www.aapos.org/glossary/nasolacrimal-duct-obstruction',
+  },
 };

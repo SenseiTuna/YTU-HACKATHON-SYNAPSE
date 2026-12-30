@@ -50,8 +50,32 @@ test('M67–M72 distinguish the illustrated mechanism from other subtypes', () =
   assert.deepEqual(diagnoses('PSGN ve nefrotik sendrom').sort(), ['acute-glomerulonephritis', 'nephrotic-syndrome']);
 });
 
+test('M73–M78 distinguish similar diseases and ambiguous names in both languages', () => {
+  for (const term of [
+    'mitral valve', 'congenital glaucoma', 'nasal septal defect', 'septum perforasyonu',
+    'acquired nasolacrimal duct obstruction', 'edinsel gözyaşı kanalı tıkanıklığı',
+    'adult pyloric stenosis', 'erişkinde pilor darlığı', 'pylorospasm',
+    'UVJ obstruction', 'UVJ darlığı', 'ÜVB darlığı', 'hidronefroz',
+    'yalancı gut', 'psödo gut', 'pseudogout', 'gut microbiome', 'gut health', 'septik artrit',
+  ]) {
+    assert.equal(findNamedCase(term), undefined, term);
+    assert.equal(findContextCase(term + ' modelini aç'), undefined, term);
+    assert.deepEqual(diagnoses(term + ' nedir?'), [], term);
+  }
+  assert.deepEqual(diagnoses('Mitral darlığı ve mitral yetmezliği').sort(), ['mitral', 'mitral-stenosis']);
+  assert.deepEqual(diagnoses('Aortic stenosis vs mitral stenosis').sort(), ['aortic', 'mitral-stenosis']);
+  assert.deepEqual(diagnoses('What causes congenital nasolacrimal duct obstruction?'), ['nasolacrimal-duct-obstruction']);
+  assert.deepEqual(diagnoses('UPJ obstruction vs UVJ obstruction'), ['upj-obstruction']);
+  assert.deepEqual(diagnoses('Üriner reflü ve ÜPB darlığı').sort(), ['upj-obstruction', 'vesicoureteral-reflux']);
+  assert.deepEqual(diagnoses('Gut ile yalancı gut farkı'), ['gout']);
+  assert.deepEqual(diagnoses('MS nedir?'), ['multiple-sclerosis']);
+});
+
 test('true spelling errors still open the model and comparisons keep the correct mentions', () => {
   for (const [name, id] of [
+    ['mitral stenossis', 'mitral-stenosis'], ['nazal septum deviyasyonu', 'deviated-nasal-septum'],
+    ['nasolacrimal duct obstructon', 'nasolacrimal-duct-obstruction'], ['pilor stenou', 'hypertrophic-pyloric-stenosis'],
+    ['UPJ obstructon', 'upj-obstruction'], ['Gouty arthrits', 'gout'],
     ['HOCM', 'hypertrophic-cardiomyopathy'], ['geniz eti büyümes', 'adenoid-hypertrophy'],
     ['perforated eardum', 'tympanic-membrane-perforation'], ['kasık fıtığ', 'inguinal-hernia'],
     ['glomerulonephrits', 'acute-glomerulonephritis'], ['psorasis', 'plaque-psoriasis'],

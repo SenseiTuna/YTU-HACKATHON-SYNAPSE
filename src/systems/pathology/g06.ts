@@ -92,6 +92,33 @@ export const cases: Record<string,Study> = {
     source:'https://pmc.ncbi.nlm.nih.gov/articles/PMC3302044/',
   },
 
+  gout: {
+    body:'female',kind:'location',focus:0,
+    eye:[-1,.11,.19],target:mm(-145,448,-43),zoom:7.35,
+    groups:[
+      part(['HRAF0929'],'bone','Sağ patella','Right patella'),
+      part(['HRAF0911','HRAF0913','HRAF0921','HRAF0922','HRAF0923','HRAF0924','HRAF0925','HRAF0926'],
+        'bone','Sağ femur','Right femur'),
+      part(['HRAF0912','HRAF0914','HRAF0915','HRAF0916','HRAF0917','HRAF0918','HRAF0919','HRAF0920'],
+        'cartilage','Femurun eklem yüzü','Femoral articular surface'),
+      part(['HRAF0397'],'tendon','Kuadriseps tendonu','Quadriceps tendon',.88),
+      part(['HRAF0909'],'tendon','Patellar bağ','Patellar ligament',.78),
+      part(['HRAF0910'],'cartilage','Sağ diz menisküsleri','Right knee menisci',.78),
+      part(['HRAF0927'],'bone','Sağ tibia','Right tibia',.75),
+    ],
+    // The atlas locates the patellofemoral compartment. No macroscopic
+    // crystals or osseous damage are assigned to the bone surfaces.
+    effects:[
+      {group:0,center:mm(-148,449,-37),radius:mm(23,21,15),color:'#b8d9da',strength:.91},
+      {group:2,center:mm(-149,433,-44),radius:mm(18,23,13),color:'#8ebcc3',strength:.94},
+    ],
+    note:[
+      'Sağ dizde patella femurun önündedir. Kesitte, kuadriseps tendonunun arkasındaki eklem cebinde sıvı birikimi ve ayrı bir büyütmede ürat kristalleri gösterilir.',
+      'In the right knee the patella lies in front of the femur. The section shows fluid collecting behind the quadriceps tendon. A separate magnified view shows urate crystals.',
+    ],
+    source:'https://pmc.ncbi.nlm.nih.gov/articles/PMC8745871/',
+  },
+
   'knee-osteoarthritis': {
     body:'female', kind:'change', focus:0,
     eye:[-1,-.29,.37], target:mm(111,414,-82), zoom:6.18,
