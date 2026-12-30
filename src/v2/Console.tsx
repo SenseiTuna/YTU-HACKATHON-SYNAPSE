@@ -491,7 +491,7 @@ export default function Console() {
           </div>}
           {modelPage && organMap && organControls}
           {modelPage && modelId
-            ? <><InlineModel key={modelId + (embolismView ? '-route' : '') + (guidance?.id ?? '')} id={modelId} page={modelPage} embolismView={embolismView} organModel={organMap} guidance={guidance} frameRef={modelId==='aortic' ? bindValve : modelFrame}
+            ? <><InlineModel showSpecimen={sceneQuery.get('atlas3d')==='1'} key={modelId + (sceneQuery.get('atlas3d')??'') + (embolismView ? '-route' : '') + (guidance?.id ?? '')} id={modelId} page={modelPage} embolismView={embolismView} organModel={organMap} guidance={guidance} frameRef={modelId==='aortic' ? bindValve : modelFrame}
                 title={caseGuides[modelId]?.title ?? selection?.name ?? pathology!.name} />
                 {organ && <a className="organ-map-link" href={organRoute(organ.id, undefined, system)}>Organ görünümüne dön</a>}</>
             : <><div className="panel-strip">

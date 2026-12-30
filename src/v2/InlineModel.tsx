@@ -143,6 +143,7 @@ const recordingVariants: Partial<Record<string, [string, string, string]>> = {
 };
 
 export const modelPages = __MODEL_PAGES__;
+const SpecimenView=lazy(()=>import('../systems/pathology/SpecimenView'));
 const CaseReferenceView=lazy(()=>import('../systems/CaseReferenceView'));
 const HeartComparison=lazy(()=>import('../systems/HeartComparison'));
 
@@ -252,8 +253,8 @@ function Recording({ clip, title, guided, part, onError }: {
   </div>;
 }
 
-export function InlineModel({ id, page, title, embolismView = false, organModel = false, guidance, frameRef }: {
-  id: string; page: string; title: string; embolismView?: boolean; organModel?: boolean; guidance?: SceneLink & { id: string }; frameRef?: Ref<HTMLIFrameElement>;
+export function InlineModel({ id, page, title, showSpecimen = false, embolismView = false, organModel = false, guidance, frameRef }: {
+  id: string; page: string; title: string; showSpecimen?: boolean; embolismView?: boolean; organModel?: boolean; guidance?: SceneLink & { id: string }; frameRef?: Ref<HTMLIFrameElement>;
 }) {
   const recording = recordings[id];
   const available = hasWebGL2();
@@ -261,6 +262,7 @@ export function InlineModel({ id, page, title, embolismView = false, organModel 
   const [failedClip,setFailedClip]=useState('');
   const [retry,setRetry]=useState(0);
   const [anatomy,setAnatomy]=useState(false);
+  const [specimen,setSpecimen]=useState(showSpecimen && available);
   const [compare,setCompare]=useState(false);
   const upper = guidance?.id === 'uti-kidney' || guidance?.id === 'vesicoureteral-reflux-upper';
   const reference = available ? (upper ? leftRenalPelvis : caseReferences[id]) : undefined;
@@ -276,23 +278,30 @@ export function InlineModel({ id, page, title, embolismView = false, organModel 
   return <>
     <div className="panel-strip case-tools">
       <h2><Box size={16} /> {title}</h2>
+      {available && <button className="motion-button vt-open" aria-pressed={specimen}
+        onClick={()=>{setAnatomy(false);setCompare(false);setVideo(false);setSpecimen(!specimen);}}>
+        <Box size={15}/>{specimen ? (english?'Disease model':'Hastalık modeli') : (english?'3D anatomy':'Anatomik model')}
+      </button>}
       {reference && <button className="motion-button case-reference-toggle" aria-pressed={anatomy}
-        onClick={()=>{setCompare(false);setVideo(false);setAnatomy(!anatomy);}}>
+        onClick={()=>{setSpecimen(false);setCompare(false);setVideo(false);setAnatomy(!anatomy);}}>
         {anatomy ? <><Box size={15}/>{english?'Disease model':'Hastalık modeli'}</> :
           <><ScanLine size={15}/>{english?'Normal anatomy':'Normal anatomi'}</>}
       </button>}
       {available && isComparison(id) && <button className="motion-button" aria-pressed={compare}
-        onClick={()=>{setVideo(false);setAnatomy(false);setCompare(!compare);}}>
+        onClick={()=>{setSpecimen(false);setVideo(false);setAnatomy(false);setCompare(!compare);}}>
         <Columns2 size={15}/>{compare ? (english?'Disease model':'Hastalık modeli') : (english?'Compare in 3D':'3B karşılaştır')}
       </button>}
-      {recording && available && <button className="motion-button" aria-pressed={video} onClick={() => {setCompare(false);setAnatomy(false);setVideo(!video);}}>
+      {recording && available && <button className="motion-button" aria-pressed={video} onClick={() => {setSpecimen(false);setCompare(false);setAnatomy(false);setVideo(!video);}}>
         {video ? <Box size={15} /> : <Film size={15} />}{video ? '3B modele dön' : 'Sessiz kayıt'}
       </button>}
     </div>
-    {!anatomy && !video && !compare && guidance?.focus && <p className="model-focus-caption"><Box size={14} aria-hidden="true" /><span>Model odağı</span> {guidance.focus}</p>}
-    {compare && isComparison(id) ? <Suspense fallback={<p role="status">{english?'Loading the heart…':'Kalp hazırlanıyor…'}</p>}>
+    {!specimen && !anatomy && !video && !compare && guidance?.focus && <p className="model-focus-caption"><Box size={14} aria-hidden="true" /><span>Model odağı</span> {guidance.focus}</p>}
+    {specimen ? <Suspense fallback={<p role="status">{english?'Loading the 3D view…':'3B görünüm hazırlanıyor…'}</p>}>
+      <SpecimenView scene={guidance?.id} id={id} title={title} back={()=>setSpecimen(false)}/>
+    </Suspense> : compare && isComparison(id) ? <Suspense fallback={<p role="status">{english?'Loading the heart…':'Kalp hazırlanıyor…'}</p>}>
       <HeartComparison kind={id} inline/>
     </Suspense> : anatomy && reference ? <Suspense fallback={<p role="status">{english?'Loading region…':'Bölge yükleniyor…'}</p>}>
+      {id==='knee-osteoarthritis'&&<p className="model-focus-caption">{english?'Right knee reference. The case shows the left knee.':'Sağ diz referansı. Olguda sol diz gösteriliyor.'}</p>}
       <CaseReferenceView reference={reference}/>
     </Suspense> : video && clip
       ? <>{variant && <div className="phase-switch" role="group" aria-label="Kayıt seçimi">

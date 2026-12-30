@@ -4,6 +4,10 @@
 
 ## Şu anda
 
+- [x] **Anatomik görünüm · Bitti** · Vitruvian 01–06 · 81 olgu ve üç ek görünüm. [Dağılım, kaynaklar ve doğrudan bağlantılar](denetim/REFERANS-81.md).
+- [x] **Teknik kontrol · Bitti** · İki dilde 84’er sahne açılışı, 84 kayıt, web, hafif ve çevrimdışı paket kontrolü.
+- [ ] **Klinik değerlendirme** · Temsili değişimlerin, akış yollarının ve anatomik sınırların ilgili uzmanlarla incelenmesi.
+
 **46 yeni vakanın tamamı teknik kabulü geçti.** [İlk altı modeli](denetim/ILK-ALTI.md), [ikinci grubu](denetim/IKINCI-GRUP.md), [üçüncü grubu](denetim/UCUNCU-GRUP.md) ve [dördüncü grubu](denetim/DORDUNCU-GRUP.md) önizlemede açabilirsin. Beşinci grupta [M25 obezite](denetim/M25.md), [M26 Hashimoto](denetim/M26.md) ve [M27 B12 eksikliği](denetim/M27.md) hazır. [M28–M35](denetim/M28-M35.md) ile sekiz model daha eklendi. [M36–M41](denetim/M36-M41.md) ve [M42–M46](denetim/M42-M46.md) ile etkileşimli vaka sayısı 81’e çıktı. 46 vakanın klinik metinleri katalogda yer alıyor. Klinik değerlendirme ile ticari yayın için ayrı görevler var.
 
 ### Nasıl güncellenir?

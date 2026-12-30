@@ -2,7 +2,7 @@
 
 [Task board](ATLAS-KAPSAMI/GOREVLER.md) · [Model licensing](ATLAS-KAPSAMI/LISANSLAR.md) · [First six model checks](ATLAS-KAPSAMI/denetim/ILK-ALTI.md) · [Six more models and checks](ATLAS-KAPSAMI/denetim/IKINCI-GRUP.md) · [Models 13–18](ATLAS-KAPSAMI/denetim/UCUNCU-GRUP.md) · [Models 19–24](ATLAS-KAPSAMI/denetim/DORDUNCU-GRUP.md) · [Adipose tissue and energy balance](https://senseituna.github.io/YTU-HACKATHON-SYNAPSE/anatomi-onizleme/en/?v=fe7376a#atlas/organ/adipose/obesity) · [Hashimoto’s disease](https://senseituna.github.io/YTU-HACKATHON-SYNAPSE/anatomi-onizleme/en/?v=1d983d5#atlas/organ/thyroid/hashimoto-hypothyroidism) · [Vitamin B12 absorption and megaloblastic anaemia](https://senseituna.github.io/YTU-HACKATHON-SYNAPSE/anatomi-onizleme/en/?v=c159a1a#atlas/organ/bone-marrow/b12-deficiency-anemia)
 
-[Explore the 81-model anatomy preview](https://senseituna.github.io/YTU-HACKATHON-SYNAPSE/anatomi-onizleme/en/?v=8e6d0f5#atlas) · [Five new cases and video quality checks, in Turkish](ATLAS-KAPSAMI/denetim/M42-M46.md) · [M36–M41](ATLAS-KAPSAMI/denetim/M36-M41.md) · [M28–M35](ATLAS-KAPSAMI/denetim/M28-M35.md)
+[Explore the 81-model anatomy preview](https://senseituna.github.io/YTU-HACKATHON-SYNAPSE/anatomi-onizleme/en/?v=referans81#atlas) · [Five new cases and video quality checks, in Turkish](ATLAS-KAPSAMI/denetim/M42-M46.md) · [M36–M41](ATLAS-KAPSAMI/denetim/M36-M41.md) · [M28–M35](ATLAS-KAPSAMI/denetim/M28-M35.md)
 
 [Open Vitruvian](https://senseituna.github.io/YTU-HACKATHON-SYNAPSE/v2/en/) · [Live atlas](https://senseituna.github.io/YTU-HACKATHON-SYNAPSE/v2/en/#atlas) · [Telemetry](https://senseituna.github.io/YTU-HACKATHON-SYNAPSE/v2/en/#telemetri) · [Türkçe](README.md)
 
@@ -20,6 +20,14 @@ Choose **Compare in 3D** for [aortic stenosis](https://senseituna.github.io/YTU-
 
 The new animation depicts calcific stenosis of a three-leaflet valve. The [model notes](src/models/aortic/README.md) give anatomical references and limitations. This illustration contains no patient data and cannot provide clinical measurements. Other animations and the silent recordings are unchanged.
 
+## 81 interactive anatomy cases
+
+[Explore stroke](https://senseituna.github.io/YTU-HACKATHON-SYNAPSE/anatomi-onizleme/en/#atlas/stroke?scene=stroke&atlas3d=1) · [All 81 cases and clinical references, in Turkish](ATLAS-KAPSAMI/denetim/REFERANS-81.md)
+
+Choose **3D anatomy** in the Disease Atlas to rotate the region, inspect a section or tap a structure to isolate it. Play, pause or scrub the comparison. **Disease model** returns to the original mechanism animation.
+
+63 cases use Human Reference Atlas surfaces and 18 use BodyParts3D. Each view identifies its purpose as structural change, functional link or anatomical location. Colours, flows and regional changes are illustrative.
+
 ## 3D anatomy preview
 
 [Open the 3D anatomy preview](https://senseituna.github.io/YTU-HACKATHON-SYNAPSE/anatomi-onizleme/en/#anatomi) · [Explore the internal organs](https://senseituna.github.io/YTU-HACKATHON-SYNAPSE/anatomi-onizleme/en/#anatomi?model=female&view=organs)
@@ -36,7 +44,7 @@ Geometry and [credits](public/anatomy/credits.txt) are bundled locally. To rebui
 
 The overview opens with two lightweight geometry files. Select a system to load its original geometry. **Full detail** shows the size of the remaining visible layers. Quizzes wait for full resolution.
 
-`npm run build:portable` prepares a 31.70 MB bilingual web bundle in `dist-app/` for future iOS and Android apps. Full-body detail layers and silent recordings load on demand. Use `npm run build:portable:offline` to include all models and recordings in the same directory (151.19 MB). The offline build has no size cap. The [review of the first 76 cases](ATLAS-KAPSAMI/denetim/KAYIT-76.md) led to 27 recordings being rendered again from the original models. The [anatomical review of all 81 cases](ATLAS-KAPSAMI/denetim/ANATOMI-81.md) led to corrections in 29 scenes and 28 new recordings. The [next review of 25 schematic models](ATLAS-KAPSAMI/denetim/GERCEKLIK-25.md) refined tissue layers, anatomical connections and motion. The 84 videos total 93.73 MB. The [M42–M46 quality report](ATLAS-KAPSAMI/denetim/M42-M46.md) documents the earlier recordings and lossless sources before these anatomical changes. Run `npm run test:portable` after either build. Native packaging and physical device validation are separate steps. [Size, caching, connectivity and testing notes in Turkish](ATLAS-KAPSAMI/denetim/MOBIL.md).
+`npm run build:portable` prepares a 31.86 MB bilingual web bundle in `dist-app/` for future iOS and Android apps. Full-body detail layers and silent recordings load on demand. Use `npm run build:portable:offline` to include all models and recordings in the same directory (151.35 MB). The offline build has no size cap. The [review of the first 76 cases](ATLAS-KAPSAMI/denetim/KAYIT-76.md) led to 27 recordings being rendered again from the original models. The [anatomical review of all 81 cases](ATLAS-KAPSAMI/denetim/ANATOMI-81.md) led to corrections in 29 scenes and 28 new recordings. The [next review of 25 schematic models](ATLAS-KAPSAMI/denetim/GERCEKLIK-25.md) refined tissue layers, anatomical connections and motion. The 84 videos total 93.73 MB. The [M42–M46 quality report](ATLAS-KAPSAMI/denetim/M42-M46.md) documents the earlier recordings and lossless sources before these anatomical changes. Run `npm run test:portable` after either build. Native packaging and physical device validation are separate steps. [Size, caching, connectivity and testing notes in Turkish](ATLAS-KAPSAMI/denetim/MOBIL.md).
 
 ### Anatomy practice
 

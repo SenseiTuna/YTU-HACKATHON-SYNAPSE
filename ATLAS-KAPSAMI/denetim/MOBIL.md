@@ -8,13 +8,15 @@ Node.js 24 ile proje kökünde `npm ci` çalıştır. Testlerde Chrome veya Play
 
 | Komut | Hedef | Boyut | İçerik |
 |---|---|---:|---|
-| `npm run build:site` | `dist/` | 176,72 MB | Türkçe ve İngilizce arayüzler aynı geometri, görsel, video ve yazı tipi dosyalarını paylaşır. |
-| `npm run build:portable` | `dist-app/` | 31,70 MB | Her iki vücudun genel görünümü, bölge çalışmaları, sınamalar ve etkileşimli vaka modelleri yereldir. Ayrıntılı sistemler ve sessiz kayıtlar gerektiğinde indirilir. |
-| `npm run build:portable:offline` | `dist-app/` | 151,19 MB | Tüm 3B katmanlar ve sessiz kayıtlar pakettedir. |
+| `npm run build:site` | `dist/` | 176,88 MB | Türkçe ve İngilizce arayüzler aynı geometri, görsel, video ve yazı tipi dosyalarını paylaşır. |
+| `npm run build:portable` | `dist-app/` | 31,86 MB | Her iki vücudun genel görünümü, bölge çalışmaları, sınamalar ve etkileşimli vaka modelleri yereldir. Ayrıntılı sistemler ve sessiz kayıtlar gerektiğinde indirilir. |
+| `npm run build:portable:offline` | `dist-app/` | 151,35 MB | Tüm 3B katmanlar ve sessiz kayıtlar pakettedir. |
 
 Taşınabilir derlemeler aynı klasöre yazılır. Son çalıştırılan komut hangi sürümün orada kalacağını belirler. Her derlemeden sonra `npm run test:portable` çalıştır. Tam çevrimdışı pakette boyut sınırı yoktur. Derleyici kayıtların SHA-256 özetlerini `portable.json` içine yazar. Test paket boyutunu bildirir, her kaydın değişmeden kopyalandığını sınar ve eksik ya da fazladan kayıt bulursa durur. Hafif sürümde 32 MB kontrolü ve videoların gerektiğinde yüklenmesi korunur.
 
 Önceki iki dilli web derlemesi 293,1 MB, tam yerel paket 180,8 MB idi. Önceki Pages önizlemesinde eski derleme dosyalarıyla birlikte 311,0 MB vardı. Boyutlar dizindeki dosyaların bayt toplamıdır (1 MB = 1.000.000 bayt). Web sayfası açıldığında yalnızca istenen içerik aktarılır. Telefonda uygulamanın kaplayacağı alanı ve çalışan uygulamanın bellek kullanımını ayrıca ölçmek gerekir.
+
+[81 anatomik model ve üç ek görünüm](REFERANS-81.md) yerleşik yüzeylerden yararlanır. İki dil aynı vaka verisini paylaşır. Güncel web paketi 176.881.612 bayt, hafif paket 31.860.213 bayt, çevrimdışı paket 151.350.981 bayt. Önceki sürüme göre hafif pakete 156.023 bayt eklendi. 84 kaydın toplamı değişmedi ve 93.731.291 bayt kaldı. Web ve çevrimdışı kopyaların SHA-256 değerleri eşleşti.
 
 [İlk altı vaka](ILK-ALTI.md) eklenince hafif paket 31,2 MB’tan 31,5 MB’a, tam çevrimdışı paket 105,2 MB’tan 109,3 MB’a çıktı. Altı sessiz kaydın toplamı 3,75 MB. Aşağıdaki süre ölçümleri 16c4518 sürümüne aittir.
 
@@ -30,7 +32,7 @@ Taşınabilir derlemeler aynı klasöre yazılır. Son çalıştırılan komut h
 
 [Yeni sahneler ve sınırları](GERCEKLIK-25.md) her vakanın bağlantısını ve kaynaklarını içerir. 25 kayıt 29.869.507 bayttan 30.573.859 bayta çıktı. Toplam 84 kaydın boyutu 93.731.291 bayt. Web paketinde iki dilin aynı içerik ve bağımlılıklara sahip kod ve stil dosyaları ortak kullanılıyor. Bu sürümde 127 dosyada 6.551.710 bayt tasarruf edildi. Görseller ve video kareleri bu işlemden etkilenmiyor.
 
-Web paketi 176.724.175 bayt, hafif paket 31.704.190 bayt ve çevrimdışı paket 151.193.536 bayt. Referans beyin ve femur geometrileri etkileşimli modellerle birlikte gelir. Atlasın sessiz kayıtları hafif pakette hâlâ istek üzerine indirilir. Telefon ve tablet kontrolleri Chrome emülasyonunda yapıldı. Fiziksel cihaz, Safari ve uygulama mağazası paket boyutu ayrıca doğrulanmalı.
+25 animasyonun yenilendiği sürümde web paketi 176.724.175 bayt, hafif paket 31.704.190 bayt ve çevrimdışı paket 151.193.536 bayt. Referans beyin ve femur geometrileri etkileşimli modellerle birlikte gelir. Atlasın sessiz kayıtları hafif pakette hâlâ istek üzerine indirilir. Telefon ve tablet kontrolleri Chrome emülasyonunda yapıldı. Fiziksel cihaz, Safari ve uygulama mağazası paket boyutu ayrıca doğrulanmalı.
 
 ### Önceki sürümde 81 vakada anatomik inceleme
 

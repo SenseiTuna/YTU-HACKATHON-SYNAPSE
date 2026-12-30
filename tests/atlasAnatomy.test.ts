@@ -90,6 +90,8 @@ test('scene links respect the requested site in both languages', () => {
 test('normal comparison uses a matching anatomical region', () => {
   const ref = (id: string) => atlasReference(undefined, undefined, id);
   assert.deepEqual(ref('gallstones'), {region: 'liver-female', mesh: 'HRAF0527'});
-  assert.deepEqual(ref('vesicoureteral-reflux'), {region: 'urinary', mesh: 'HRAF0613'});
+  assert.deepEqual(ref('vesicoureteral-reflux'), {region: 'urinary', mesh: 'HRAF0614'});
+  assert.deepEqual(ref('chronic-kidney-disease'), {region: 'urinary', mesh: 'HRAF0553'});
+  assert.deepEqual(ref('orthostatic-hypotension'), {region: 'heart', mesh: 'HRAF0715'});
   assert.notEqual(ref('atherosclerosis')?.region, 'aorta'); // Current study includes only the thoracic aorta.
 });

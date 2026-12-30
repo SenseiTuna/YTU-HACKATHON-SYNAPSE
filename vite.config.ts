@@ -41,6 +41,8 @@ export default defineConfig(({ mode }) => ({
     rollupOptions: { input: { atlas: 'index.html', ...modelPages }, output: {
       onlyExplicitManualChunks:true,
       manualChunks(id) {
+        // The same bilingual study data can be reused by both portable editions.
+        if(/\/src\/systems\/pathology\/(g0[1-6]|cases|variants)\.ts$/.test(id))return 'studyCases';
         if(id.includes('/node_modules/lucide-react/'))return 'icons';
       },
     } },
