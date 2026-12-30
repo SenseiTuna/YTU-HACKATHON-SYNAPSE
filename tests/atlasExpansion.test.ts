@@ -15,7 +15,7 @@ const queue = readFileSync(new URL('ATLAS-KAPSAMI/URETIM-SIRASI.txt', root), 'ut
 
 test('each production prompt has a unique atlas route, anatomical target and bilingual clinical reading', () => {
   assert.equal(new Set(queue).size, queue.length);
-  assert.equal(queue.length, 60);
+  assert.equal(queue.length, 66);
   assert.deepEqual(expansionCases.map(entry => entry.name), queue);
   assert.equal(new Set(organCases.map(entry => entry.id)).size, organCases.length);
   assert.equal(new Set(organs.map(organ => organ.id)).size, organs.length);
@@ -44,11 +44,17 @@ test('clinical fields reuse the right anatomy and alternative tissue layers appe
   }
   assert(visibleOrganIds('Sindirim').includes('pancreas'));
   assert(visibleOrganIds('Endokrin ve metabolizma').includes('pancreas'));
+  assert(visibleOrganIds('Gebelik ve yenidoğan').includes('uterus'));
+  assert(visibleOrganIds('İskelet ve eklemler').includes('shoulder'));
   assert(visibleOrganIds('Onkoloji').includes('breast'));
   assert(visibleOrganIds('Gebelik ve yenidoğan').includes('placenta'));
   assert(visibleOrganIds('').includes('heart'));
   assert(!visibleOrganIds('').includes('breast'));
   assert(visibleOrganIds('', 'breast').includes('breast'));
+  for (const query of ['Fallop tüpü', 'Tuba uterina', 'Fallopian tube', 'uterine tubes']) {
+    assert.equal(findAtlasKnowledge(query).organs[0]?.id, 'uterus', query);
+  }
+  assert.equal(findAtlasKnowledge('glenoid labrum').organs[0]?.id, 'shoulder');
   assert(findAtlasKnowledge('What does bone marrow do?').organs.some(organ => organ.id === 'bone-marrow' && organ.source.url.includes('openstax')));
 });
 
@@ -68,6 +74,12 @@ test('native models are discoverable from Turkish and English disease names', ()
     'acute-pancreatitis': ['Akut pankreatit', 'Acute pancreatitis'],
     'nephrotic-syndrome': ['Nefrotik sendrom', 'Nephrotic syndrome'],
     'acl-tear': ['Ön çapraz bağ yırtığı', 'ACL tear'],
+    'infective-endocarditis': ['Enfektif endokardit', 'Infective endocarditis'],
+    'bronchiectasis': ['Bronşektazi nedir?', 'Bronchiectasis'],
+    'subdural-hematoma': ['Akut subdural hematom', 'Acute subdural haematoma'],
+    'intussusception': ['Bağırsakların iç içe geçmesi', 'Intussusception'],
+    'ectopic-pregnancy': ['Dış gebelik', 'Ectopic pregnancy'],
+    'anterior-shoulder-dislocation': ['Ön omuz çıkığı', 'Anterior shoulder dislocation'],
   };
   assert.deepEqual(organCases.filter(entry => entry.nativeModel).map(entry => entry.id).sort(), Object.keys(expected).sort());
   for (const [id, questions] of Object.entries(expected)) {

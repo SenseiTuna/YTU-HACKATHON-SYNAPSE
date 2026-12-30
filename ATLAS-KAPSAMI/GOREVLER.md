@@ -4,6 +4,13 @@
 
 ## Şu anda
 
+- [x] **M61 · Bitti** · [Enfektif endokardit](denetim/M61-M66.md) · Vitruvian 01 · [Atlasta aç](https://senseituna.github.io/YTU-HACKATHON-SYNAPSE/anatomi-onizleme/#atlas/organ/heart/infective-endocarditis)
+- [x] **M62 · Bitti** · [Bronşektazi](denetim/M61-M66.md) · Vitruvian 02 · [Atlasta aç](https://senseituna.github.io/YTU-HACKATHON-SYNAPSE/anatomi-onizleme/#atlas/organ/airways/bronchiectasis)
+- [x] **M63 · Bitti** · [Akut subdural hematom](denetim/M61-M66.md) · Vitruvian 03 · [Atlasta aç](https://senseituna.github.io/YTU-HACKATHON-SYNAPSE/anatomi-onizleme/#atlas/organ/brain/subdural-hematoma)
+- [x] **M64 · Bitti** · [İnvajinasyon](denetim/M61-M66.md) · Vitruvian 04 · [Atlasta aç](https://senseituna.github.io/YTU-HACKATHON-SYNAPSE/anatomi-onizleme/#atlas/organ/intestines/intussusception)
+- [x] **M65 · Bitti** · [Ektopik gebelik](denetim/M61-M66.md) · Vitruvian 05 · [Atlasta aç](https://senseituna.github.io/YTU-HACKATHON-SYNAPSE/anatomi-onizleme/#atlas/organ/uterus/ectopic-pregnancy)
+- [x] **M66 · Bitti** · [Ön omuz çıkığı](denetim/M61-M66.md) · Vitruvian 06 · [Atlasta aç](https://senseituna.github.io/YTU-HACKATHON-SYNAPSE/anatomi-onizleme/#atlas/organ/shoulder/anterior-shoulder-dislocation)
+
 - [x] **M55 · Bitti** · [Aort diseksiyonu](denetim/M55-M60.md) · Vitruvian 01 · [Atlasta aç](https://senseituna.github.io/YTU-HACKATHON-SYNAPSE/anatomi-onizleme/#atlas/organ/vessels/aortic-dissection)
 - [x] **M56 · Bitti** · [Plevral efüzyon](denetim/M55-M60.md) · Vitruvian 02 · [Atlasta aç](https://senseituna.github.io/YTU-HACKATHON-SYNAPSE/anatomi-onizleme/#atlas/organ/pleura/pleural-effusion)
 - [x] **M57 · Bitti** · [Hidrosefali](denetim/M55-M60.md) · Vitruvian 03 · [Atlasta aç](https://senseituna.github.io/YTU-HACKATHON-SYNAPSE/anatomi-onizleme/#atlas/organ/brain/hydrocephalus)

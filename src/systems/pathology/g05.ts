@@ -214,6 +214,23 @@ export const cases: Record<string,Study> = {
       'Prostaglandins can intensify uterine contractions during menstruation. The motion illustrates contraction. A cramp does not necessarily mean that blood flow has fallen.'],
     source:'https://www.msdmanuals.com/professional/gynecology-and-obstetrics/abnormal-uterine-bleeding/dysmenorrhea',
   },
+  'ectopic-pregnancy': {
+    body:'female',kind:'change',focus:0,eye:[-.78,.29,1],target:mm(-25,838,-59),
+    groups:[
+      tissue([408],'Sağ uterin tüpün ampullası','Ampulla of the right uterine tube','mucosa'),
+      tissue([409,410,411],'Sağ istmus, infundibulum ve fimbrialar','Right isthmus, infundibulum and fimbriae','mucosa'),
+      tissue([433],'Sağ over','Right ovary','gland'),
+      tissue([439,440,437],'Rahim duvarları ve boynuzları','Uterine walls and cornua','muscle',.86),
+      uterusOutlet(),tissue([426],'Sağ over bağı','Right ovarian ligament','tendon',.68),
+    ],
+    effects:[
+      {group:0,center:mm(-60.34,850,-44.71),radius:mm(12,14,6),scale:[.22,.16,2.65],shift:mm(.45,0,2.1),
+        color:'#8f3445',strength:.94},
+    ],
+    note:['Sağ tüpün ampullasındaki genişleme, bu örnekte gebeliğin yerleştiği bölgeyi gösterir. Bu bölge sağ overin yakınında ve rahim boşluğunun dışındadır.',
+      'In this example, implantation occurs in the ampulla of the right uterine tube, near the ovary and outside the uterine cavity. Local distension marks the site.'],
+    source:'https://pubmed.ncbi.nlm.nih.gov/28076513/',
+  },
   'endometriosis': {
     body:'female',kind:'change',focus:0,eye:[-.11,-1,.15],target:mm(-19.2,837.8,-60),zoom:1.035,
     groups:[

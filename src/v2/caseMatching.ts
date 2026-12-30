@@ -112,6 +112,10 @@ function caseQuery(question: string) {
     })
     .replace(/\b(?:hypertension|high blood pressure) (?:of|in) (?:(?:the|my|both) )?eyes?\b/g, '')
     .replace(/\b(?:secondary open angle glaucoma|(?:sekonder|ikincil) acik acili glokom[a-z]*)\b/g, '')
+    .replace(/\b(?:chronic|subacute|kronik|subakut) subdural (?:ha?ematoma?|hematom[a-z]*|bleed|ha?emorrhage|kanama[a-z]*)\b/g, '')
+    .replace(/\b(?:posterior|inferior|arka|arkaya) (?:glenohumeral|shoulder|omuz) (?:dislocation|ciki[kg][a-z]*|cikma[a-z]*|dislokasyon[a-z]*)\b/g, '')
+    .replace(/\b(?:non ?(?:infective|infectious|bacterial)(?: thrombotic)?|marantic|libman sacks) endocarditis\b/g, '')
+    .replace(/\b(?:(?:infektif|enfektif|enfeksiyoz) olmayan|non ?bakteriyel(?: trombotik)?|marantik|libman sacks) endokardi[td][a-z]*\b/g, '')
     .trim();
 }
 

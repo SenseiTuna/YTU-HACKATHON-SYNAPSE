@@ -169,6 +169,30 @@ export const cases: Record<string,Study> = {
     ],
     source:'https://www.msdmanuals.com/professional/gastrointestinal-disorders/pancreatitis/acute-pancreatitis',
   },
+  intussusception: {
+    body:'female',kind:'change',focus:0,eye:[.24,.18,1],
+    groups:[
+      terminal(.61),valve(),caecum(.34),
+      hra([519], 'Çıkan kolon', 'Ascending colon', 'organ', .34),
+    ],
+    // The line follows the direction of telescoping in the adult atlas.
+    // The changing wall layers and entrained mesentery are in the section.
+    paths:[route([
+      [-51,918,-40.7],[-56,926,-41.2],[-61,934,-41.7],[-65.2,940,-41.4],
+      [-70.8,943,-42.7],[-79,943,-42.7],[-87,945,-44],[-93,950,-48],
+      [-95.8,955,-53],[-97.4,964,-58.7],[-98.3,973,-63.9],[-97.7,982,-67.2],
+    ],1.86,'#ab4a39','case')],
+    effects:[
+      {group:0,center:mm(-58,929,-41.5),radius:mm(24,33,16),color:'#a6384b',strength:.89},
+      {group:1,color:'#97384c',strength:.88},
+      {group:3,center:mm(-95,962,-57),radius:mm(43,48,42),color:'#cb665a',strength:.57},
+    ],
+    note:[
+      'Erişkin atlasında çizgi, terminal ileumun ileoçekal kapaktan çekuma ve çıkan kolona doğru ilerlediği yönü gösterir. Çocuktaki duvar katlanması ve mezenter kesitte büyütülmüştür.',
+      'On the adult atlas the line shows the direction of invagination through the ileocecal valve into the cecum and ascending colon. The section magnifies the folded bowel and mesentery in a child.',
+    ],
+    source:'https://www.rch.org.au/clinicalguide/guideline_index/Intussusception/',
+  },
   'fatty-liver': {
     body:'female', kind:'change', focus:0, eye:[-.3,-.52,1],
     groups:[

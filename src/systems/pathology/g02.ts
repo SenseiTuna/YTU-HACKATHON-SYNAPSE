@@ -55,6 +55,23 @@ const clearance:Vec[] = [
 ];
 
 export const cases: Record<string,Study> = {
+  bronchiectasis: {
+    body:'male', kind:'location', focus:0, eye:[-.49,-.12,1],
+    groups:[
+      tissue([2487,2489],['Sağ B10 · lateral dallar','Right B10 · lateral branches'],'mucosa'),
+      tissue([3013,3014],['Sağ A10 · laterobazal dallar','Right A10 · laterobasal branches'],'artery'),
+      tissue([2457,2470,2481,2486],['Arka bazal segment bronşu ve diğer dalları','Posterior basal segmental bronchus and other branches'],'mucosa',.85),
+      tissue([3008,3009,3010,3012],['Eşlik eden pulmoner arter dalları','Accompanying pulmonary artery branches'],'artery',.81),
+    ],
+    // Matched distal branches from one BodyParts3D donor. Preserve their
+    // native calibres here. The enlarged dissection models luminal change.
+    effects:[{group:0,center:mm(-68,1237,-62),radius:mm(23,17,21),color:'#b0513a',strength:.83}],
+    note:[
+      'Sağ alt lobun arka bazal segmentinde bronş ve pulmoner arter yan yana dallanır. Renkli bronş örnek bölgeyi gösterir. Kalıcı genişleme büyütülmüş kesitte izlenir.',
+      'A bronchus and pulmonary artery branch side by side in the posterior basal segment of the right lower lobe. The highlighted bronchus locates the example. The enlarged section shows the permanent dilation.',
+    ],
+    source:'https://pmc.ncbi.nlm.nih.gov/articles/PMC6717619/',
+  },
   'pleural-effusion': {
     body:'female', kind:'change', focus:0, eye:[-.74,.023,-1],
     groups:[

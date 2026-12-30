@@ -202,6 +202,27 @@ export const cases: Record<string,Study> = {
     source:'https://www.who.int/news-room/fact-sheets/detail/low-back-pain',
   },
 
+  'anterior-shoulder-dislocation': {
+    body:'male',kind:'location',focus:0,
+    eye:[-.39,-.24,1],target:mm(-147,1390,-29),zoom:3.05,
+    groups:[
+      part(['FJ3384'],'bone','Sağ skapula ve glenoid','Right scapula and glenoid'),
+      part(['FJ3368'],'bone','Sağ humerus','Right humerus',.56),
+      part(['FJ3362'],'bone','Sağ klavikula','Right clavicle',.86),
+    ],
+    // Anterior-inferior rim on FJ3384. Keep the humerus in its atlas pose
+    // here. A rigid pivot and translation are shown in the mechanism.
+    effects:[
+      {group:0,center:mm(-140,1378,-24.6),radius:mm(8,10,6),color:'#ad503b',strength:.97},
+      {group:1,center:mm(-144,1384,-22),radius:mm(14,22,19),color:'#97bdc2',strength:.77},
+    ],
+    note:[
+      'Sağ omuzun doğal konumunda glenoidin ön-alt kenarı vurgulanıyor. Çıkıkta humerus başı bu kenarı aşabilir. Labrum ve hareket, mekanizma görünümünde gösterilir.',
+      'The anteroinferior glenoid rim is highlighted in the resting right shoulder. The humeral head can pass over this rim during dislocation. The mechanism view shows the labrum and motion.',
+    ],
+    source:'https://pmc.ncbi.nlm.nih.gov/articles/PMC5685956/',
+  },
+
   'rotator-cuff-tear': {
     // FJ1506 contains the distal tendon. Displace the anterior edge away from
     // its footprint, not the scapular belly. No holes are cut into the atlas.

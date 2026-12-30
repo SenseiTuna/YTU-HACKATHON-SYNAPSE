@@ -16,7 +16,7 @@ for(let start=0;start<cases.length;start+=9){
     page.on('pageerror',error=>errors.push(error.message));
     const view=page.locator('.vt-sequence');
     const slider=view.locator('.vt-transport input');
-    expect(cases).toHaveLength(95);
+    expect(cases).toHaveLength(101);
     for(const id of batch)await test.step(id,async()=>{
       const url=findCaseScene(id)!.href+'&atlas3d=1';
       await page.goto('./'+url,{waitUntil:'domcontentloaded'});
@@ -70,6 +70,27 @@ test('the circulation picker includes organ-based cases and preserves the origin
   await expect(page).toHaveURL(/#atlas\/organ\/vessels\/aortic-dissection$/);
   await picker.selectOption('aortic');
   await expect(page).toHaveURL(/#atlas\/aortic$/);
+});
+
+test('on narrow screens the toolbar clears the model and the pin stays on the canvas', async ({page}) => {
+  await page.goto('./#atlas/organ/intestines/intussusception');
+  const view = page.locator('.vt-sequence');
+  await expect(view).toHaveAttribute('data-state', 'ready', {timeout:15000});
+  await view.locator('.vt-locate').click();
+  for (const width of [320, 390, 510]) {
+    await page.setViewportSize({width, height:800});
+    await view.locator('.vt-stages button').nth(3).click();
+    await expect(view.locator('.vt-pin')).toBeVisible();
+    await expect.poll(() => view.evaluate(node => {
+      const box = (selector:string) => node.querySelector(selector)!.getBoundingClientRect();
+      const canvas = box('canvas'), pin = box('.vt-pin');
+      return box('.vt-controls').bottom <= canvas.top && box('.vt-focus').bottom <= canvas.top
+        && box('.vt-hint').top >= canvas.bottom && pin.top >= canvas.top && pin.bottom <= canvas.bottom
+        && Math.abs(pin.left + pin.width/2 - canvas.left - canvas.width/2) < 2
+        && Math.abs(pin.top + pin.height/2 - canvas.top - canvas.height/2) < 2
+        && document.documentElement.scrollWidth <= innerWidth;
+    })).toBe(true);
+  }
 });
 
 for (const item of organCases.filter(entry => entry.nativeModel)) {

@@ -104,7 +104,7 @@ export const expansionOrgans = [
   {
     id: "uterus", system: "Kadın üreme ve meme", name: "Rahim", latin: "Uterus",
     description: "Rahim mesane ile rektum arasında yer alır. İç yüzündeki endometrium döngüsel olarak değişir. Düz kas tabakası olan miyometrium adet ve doğum sırasında kasılır.",
-    structures: ["Endometrium (rahim iç zarı)", "Myometrium (rahim kası)"],
+    structures: ["Endometrium (rahim iç zarı)", "Myometrium (rahim kası)", "Tuba uterina (Fallop tüpü)"],
     sourceSection: ["27-2-anatomy-and-physiology-of-the-female-reproductive-system", "Female reproductive anatomy"],
   },
   {

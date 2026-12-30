@@ -443,4 +443,24 @@ export const cases: Record<string,Study> = {
     ],
     source:'https://www.msdmanuals.com/professional/cardiovascular-disorders/diseases-of-the-aorta-and-its-branches/aortic-dissection',
   },
+  'infective-endocarditis': {
+    body:'female',kind:'change',focus:0,
+    groups:[mitral(),la(.095),lv(.105),papillary(.62)],
+    eye:[-.44,.44,-1],target:mm(34,1234,-77),zoom:1.86,
+    note:[
+      'Arka mitral yaprakçığın sol kulakçığa bakan yüzündeki düzensiz kitle örnek bir vejetasyondur. Atlas, kapağın yerini gösterir. Olası yaprakçık delinmesi ve sistolik kaçak hareketli kesitte izlenir.',
+      'The irregular mass on the atrial face of the posterior mitral leaflet represents a vegetation. The atlas localises the valve. The animated section shows possible perforation and systolic regurgitation.',
+    ],
+    // HRAF0627 vertex 164, on the side facing HRAF0616. Follow the local
+    // atrial normal away from the leaflet without shifting the valve itself.
+    effects:[region(0,[36.24,1227.08,-78.93],[5.2,5.3,5.6],'#a8473c',.98)],
+    nodules:[
+      deposit([35.19,1228.14,-78.52],[2.45,2.03,2.72],'#ba714e'),
+      deposit([33.45,1230.01,-79.19],[2.02,2.24,1.91],'#d5995c'),
+      deposit([33.82,1229.48,-77.26],[1.39,1.66,1.47],'#c88155'),
+      deposit([32.17,1231.69,-79.20],[1.53,1.45,1.39],'#ebc688'),
+      deposit([32.51,1232.23,-80.17],[1.02,1.09,1.23],'#d89661'),
+    ],
+    source:'https://pmc.ncbi.nlm.nih.gov/articles/PMC4659949/',
+  },
 };

@@ -424,4 +424,35 @@ export const cases: Record<string,Study> = {
     ],
     source:'https://pmc.ncbi.nlm.nih.gov/articles/PMC6352391/',
   },
+
+  'subdural-hematoma': {
+    body:'male',kind:'change',focus:0,eye:[.67,.68,.94],
+    groups:[
+      part(['FJ1732','FJ1739','FJ1744','FJ1746','FJ1748','FJ1783','FJ1785','FJ1787','FJ1789','FJ1791',
+        'FJ1797','FJ1800','FJ1833','FJ1835','FJ1837','FJ1839','FJ1841'],'brain','Sol yarımküre kıvrımları','Left cerebral gyri'),
+      part(['FJ1733','FJ1740','FJ1745','FJ1747','FJ1749','FJ1784','FJ1786','FJ1788','FJ1790','FJ1792',
+        'FJ1798','FJ1801','FJ1834','FJ1836','FJ1838','FJ1840','FJ1842'],'brain','Sağ yarımküre kıvrımları','Right cerebral gyri'),
+      part(['FJ1742','FJ1758','FJ1806','FJ1750','FJ1751'],'brain','Korpus kallozum ve beyaz cevher','Corpus callosum and white matter'),
+      part(['FJ1754','FJ1802','FJ1757','FJ1805','FJ1776','FJ1823','FJ1782','FJ1827','FJ1759','FJ1807',
+        'FJ1770','FJ1817','FJ1756','FJ1804'],'brain','Derin çekirdekler, hipokampus, forniks ve mezensefalon','Deep nuclei, hippocampi, fornices and midbrain'),
+      part(['FJ1832','FJ1767','FJ1814','FJ1730'],'brain','Septum ve ventriküller','Septum and ventricles'),
+      part(['FJ3274','FJ3380'],'bone','Parietal kemikler','Parietal bones',.12),
+    ],
+    // Illustrative venous connection from the left superior convexity to
+    // the superior sagittal sinus. The blood collection is extra-axial.
+    paths:[
+      route([[41.1,1697,-34],[32.1,1703.1,-28],[21.6,1707.6,-24],[13,1709.8,-21]],'#635781',1.12,'both',false),
+      route([[13,1709.8,-21],[8,1710.2,-20],[2.3,1710,-20]],'#635781',1.12,'normal',false),
+      route([[9.7,1710,-20],[2.3,1710,-20]],'#635781',1.12,'case',false),
+    ],
+    effects:[
+      ...[0,2,3,4].map(group=>({group,center:mm([55,1678,-29]),radius:mm([103,93,79]),shift:mm([-10,-5,0])})),
+      {group:1,center:mm([3,1644,-22]),radius:mm([58,54,67]),shift:mm([-4,0,0])},
+    ],
+    note:[
+      'Sol köprü veninin temsili seyri ve alttaki dokunun sağa itilmesi gösterilir. Kan beyin dokusunun dışında, dura ile araknoid sınırında birikir. Kanamanın biçimi kesitli modelde görülebilir.',
+      'The illustrated left bridging vein overlies tissue displaced to the right. Blood collects outside the brain at the dural–arachnoid interface. The cutaway shows the shape of the collection.',
+    ],
+    source:'https://pmc.ncbi.nlm.nih.gov/articles/PMC3026928/',
+  },
 };

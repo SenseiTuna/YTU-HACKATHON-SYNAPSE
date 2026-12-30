@@ -64,3 +64,13 @@
   .vt-stages,.vt-transport {padding:8px;gap:4px}
   .vt-stages button {flex-basis:40%}
 }
+@container (max-width:520px) {
+  /* Reserve a toolbar outside the model. The pin's percentage coordinates
+     still refer to the same grid area as the WebGL canvas. */
+  .vt-sequence .vt-viewport {display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-rows:minmax(56px,auto) auto auto;align-items:center}
+  .vt-sequence canvas,.vt-sequence .vt-pin {grid-area:2 / 1 / 3 / -1}
+  .vt-sequence .vt-focus {position:static;grid-area:1 / 1;max-width:none;margin:4px 0 4px 8px;overflow-wrap:anywhere}
+  .vt-sequence .vt-controls {position:static;grid-area:1 / 2;grid-auto-flow:column;margin:6px 8px}
+  .vt-sequence .vt-controls button {width:42px;min-height:42px}
+  .vt-sequence .vt-hint {position:static;grid-area:3 / 1 / 4 / -1;max-width:none;text-align:center}
+}
