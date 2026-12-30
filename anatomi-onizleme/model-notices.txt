@@ -2,6 +2,12 @@ Vitruvian · Model kaynakları ve lisanslar / Model sources and licenses
 
 Anatomi verileri / Anatomy data
 
+Anatomik model / 3D anatomy
+81 olgunun her biri aşağıda belirtilen Human Reference Atlas kadın veya BodyParts3D erkek referansından seçilmiş yüzeyler içerir. Vitruvian doku gölgelendirmesini, bölgesel biçim ve renk değişikliklerini, temsili kitleleri, akışları ve yolları ekledi. Her olguda kaynak aynı beden içinde korunur. Bunlar hasta taramaları değildir.
+Each of the 81 cases uses selected surfaces from either the female Human Reference Atlas or the male BodyParts3D reference credited below. Vitruvian added tissue shading, regional deformation and colour changes, illustrative masses, flows and paths. Each study stays in one reference frame. These are not patient scans.
+CC BY 4.0 https://creativecommons.org/licenses/by/4.0/
+Ayrıntılar / Full attribution: anatomy/credits.txt
+
 İnme, epilepsi, Parkinson, auralı migren ve demir eksikliği anemisi / Stroke, epilepsy, Parkinson's disease, migraine with aura and iron deficiency anemia
 Kristen Browne and Heidi Schlehlein, 3D Reference Organ Set for Female v1.10, HuBMAP Human Reference Atlas, 2026.
 https://cdn.humanatlas.io/digital-objects/ref-organ/united-female/v1.10/assets/3d-vh-f-united.glb
