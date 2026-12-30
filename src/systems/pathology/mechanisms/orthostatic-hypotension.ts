@@ -12,11 +12,11 @@ export const mechanism: Mechanism = {
     {at:0, title:["Başlangıç dengesi","Baseline balance"],
       text:["Yatarken bacaklardan dönen kan alt ana toplardamar üzerinden sağ kulakçığa ulaşır.","While supine, blood returns from the legs to the right atrium through the inferior vena cava."], point:[-8,1170,-99]},
     {at:0.25, title:["Yerçekimi etkisi","Gravitational pooling"],
-      text:["Ayağa kalkınca alt vücut venlerinde daha fazla kan kalır. Alttaki ven kesiti genişler.","Standing shifts blood into lower-body veins. The lower venous section expands."], point:[138,1000,-64]},
+      text:["Ayağa kalkınca alt vücut venlerinde daha fazla kan kalır. Alttaki ven kesiti genişler.","Standing shifts blood into lower-body veins. The lower venous section expands."], point:[130.098,996.146,-71.835]},
     {at:0.5, title:["Azalan ön yük","Reduced preload"],
       text:["Kalbe dönen kan azalır. Karıncıkların doluşu ve atım hacmi düşebilir.","Less blood returns to the heart. Ventricular filling and stroke volume may fall."], point:[-5,1202,-91]},
     {at:0.75, title:["Yetersiz telafi","Incomplete compensation"],
-      text:["Barorefleks normalde damarları daraltır. Bu örnekte üst kesitteki arteriol yeterince daralmaz.","The baroreflex normally constricts blood vessels. In this example the upper arteriole constricts too little."], point:[138,1191,-61]},
+      text:["Barorefleks normalde damarları daraltır. Bu örnekte üst kesitteki arteriol yeterince daralmaz.","The baroreflex normally constricts blood vessels. In this example the upper arteriole constricts too little."], point:[138.4,1190.8,-65]},
     {at:1, title:["Süren tansiyon düşüşü","Sustained pressure drop"],
       text:["Dönüş hâlâ azdır. Basınç düşük kalırsa beyin kanlanması azalabilir ve baş dönmesi olabilir.","Return remains reduced. Persistently low pressure can reduce brain perfusion and cause dizziness."], point:[-16,1066,-82]},
   ],
@@ -41,8 +41,8 @@ export const mechanism: Mechanism = {
     s.sweep('Volume of venous return','#d69885',(_u,t)=>2.65*supply(t),curve(caval),60,[1,0,0]);
     s.stream('Caval return','#f2c79e',caval,23,5.36,supply,dist,.95);
     const iliac:P[][]=[
-      [[52,890,-78],[43,910,-82],[37.5,920,-82],[27.3,930,-79],[13.3,940,-76],[4.6,950,-73],[-9,960,-72]],
-      [[-48,890,-77],[-38,910,-83],[-34.7,920,-82],[-30.6,930,-79],[-25.7,940,-77],[-19.6,950,-75],[-11,960,-72]]];
+      [[52,890,-78],[43,910,-82],[37.5,920,-82],[27.3,930,-79],[13.3,940,-76],[4.6,950,-73],[-9,960,-72],caval[0]],
+      [[-48,890,-77],[-38,910,-83],[-34.7,920,-82],[-30.6,930,-79],[-25.7,940,-77],[-19.6,950,-75],[-11,960,-72],caval[0]]];
     for(const p of iliac)s.stream('Common iliac return','#dfc0ce',p,12,2.98,t=>1-.52*low(t),dist);
     for(const vein of [true,false]){
       const y=vein?997:1149;
@@ -58,7 +58,8 @@ export const mechanism: Mechanism = {
         const r=(radius(t)-4)*Math.sqrt(hash(i+38));
         o.position.set(138+r*cos(i*2.4),y+r*sin(i*2.4)*(vein?.64+.31*pool(t):1),-103+34*((hash(i)+dist(t))%1));
         const k=vein&&i>47?pool(t):1;
-        o.scale.set(4*k,1.98*k,4*k);o.rotation.set(i+t*3,i*2,i+1);
+        const fade=ease(o.position.z,-103,-99)*(1-ease(o.position.z,-73,-69));
+        o.scale.set(4*k,1.98*k,4*k).multiplyScalar(fade);o.rotation.set(i+t*3,i*2,i+1);
       },true);
     }
     return s.pose;

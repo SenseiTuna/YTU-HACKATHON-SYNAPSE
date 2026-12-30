@@ -3,13 +3,49 @@ import type { Mechanism } from './types.ts';
 import { ease, grain, grains, pigment, rand, step, v } from './shared/g03.ts';
 import { dissect, fovea, lens, light } from './shared/g03/eye.ts';
 
+// HRAF0026 is not supplied in this cutaway. The anterior rim below is an
+// illustrative surface fitted to its measured radial envelope in the same
+// specimen. It joins the corneal edge to the wall above the ciliary body.
+// Profile samples are (radius, axial position), in mm.
+function limbus(root:T.Group){
+  const profile=[
+    [8.52,18.68],[8.04,19.48],[7.45,20.25],[6.73,21.04],
+    [5.68,21.85],[5.22,22.12],[5.92,22.84],[6.36,22.88],
+    [7.33,22.32],[8.15,21.71],[8.89,20.91],[9.23,20.21],
+    [9.28,19.69],[9.05,19.09],[8.79,18.69],
+  ].map(([r,z])=>new T.Vector2(r,z));
+  const rows=72,n=profile.length,position:number[]=[],faces:number[]=[];
+  for(let j=0;j<=rows;j++){
+    const a=Math.PI*j/rows;
+    for(let i=0;i<n;i++){
+      const {x:radius,y:z}=profile[i],k=j*n+i,h=j*n+(i+1)%n;
+      // The inferior corneal edge in HRAF0041 is closer to the axis.
+      const r=radius-.34*Math.max(0,-Math.cos(a));
+      position.push(-35.72+r*Math.sin(a),1558.1+r*Math.cos(a),z);
+      if(j<rows)faces.push(k,h,k+n,h,h+n,k+n);
+    }
+  }
+  for(const [a,b,c] of T.ShapeUtils.triangulateShape(profile,[])){
+    const off=n*rows;
+    faces.push(a,b,c,off+c,off+b,off+a);
+  }
+  const geometry=new T.BufferGeometry();
+  geometry.setAttribute('position',new T.Float32BufferAttribute(position,3));
+  geometry.setIndex(faces);geometry.computeVertexNormals();
+  const material=pigment(0xe2d1b7);material.side=T.DoubleSide;
+  const rim=new T.Mesh(geometry,material);
+  rim.name='Corneoscleral rim';
+  root.add(rim);
+}
+
 export const mechanism:Mechanism={
   title:['Çekirdek kataraktında ışık saçılımı','Light scatter in nuclear cataract'],
   kind:'change',atlas:true,eye:[-1,.04,.115],center:[-35.55,1558,16],size:[32,25],
-  note:['Sağ göz merceğinin çekirdeği atlas yüzeyinin içinde temsilî olarak çizildi. Işınlar, bulanıklık ve saçılım büyütüldü. Kırma kusurundaki olası değişimler bu örneğe dahil edilmedi.',
-    'An illustrative nucleus is drawn inside the right lens surface. Rays, haze and scatter are enlarged. Possible changes in refractive power are omitted.'],
+  note:['Sağ gözde mercek çekirdeği ve kornea çevresindeki sklera kenarı temsilîdir. Işınlar, bulanıklık ve saçılım büyütüldü. Kırma kusurundaki olası değişimler bu örneğe dahil edilmedi.',
+    'The lens nucleus and the scleral rim around the cornea are illustrative in this right eye section. Rays, haze and scatter are enlarged. Possible changes in refractive power are omitted.'],
   sources:[['National Eye Institute · Types of cataract','https://www.nei.nih.gov/eye-health-information/eye-conditions-and-diseases/cataracts/types-cataract'],
-    ['StatPearls · Cataract','https://www.ncbi.nlm.nih.gov/books/NBK539699/']],
+    ['StatPearls · Cataract','https://www.ncbi.nlm.nih.gov/books/NBK539699/'],
+    ['NCBI Bookshelf · The Ocular Circulation','https://www.ncbi.nlm.nih.gov/sites/books/NBK53329/']],
   steps:[
     step(0,[-35.8,1558.1,25.7],'Saydam optik yol','Clear optical path','Kornea ve saydam mercek ışığı retinada küçük bir bölgeye odaklar.','The cornea and clear lens focus light on a small area of the retina.'),
     step(.25,lens.toArray(),'Çekirdek sararır','The nucleus yellows','Yaşla birlikte merceğin merkezindeki proteinler değişebilir. Çekirdek sararmaya ve saydamlığını yitirmeye başlar.','Proteins can change in the centre of the ageing lens. The nucleus starts to yellow and lose transparency.'),
@@ -19,6 +55,7 @@ export const mechanism:Mechanism={
   ],
   build(root,parts){
     dissect(root,parts);
+    limbus(root);
     const capsule=parts.get('HRAF0033')!.material as T.MeshStandardMaterial;
     capsule.opacity=.205;
     capsule.side=T.FrontSide;

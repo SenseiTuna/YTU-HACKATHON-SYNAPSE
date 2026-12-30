@@ -12,11 +12,11 @@ export const mechanism:Mechanism={
     'An enlarged example of macrovesicular steatosis. Droplets are intracellular. This appearance alone does not establish inflammation or fibrosis.'],
   sources:[['World Journal of Gastroenterology · Liver biopsy in NAFLD','https://pmc.ncbi.nlm.nih.gov/articles/PMC4112884/'],['University of Utah · Hepatic pathology','https://webpath.med.utah.edu/LIVEHTML/LIVER004.html']],
   steps:[
-    step(0,[0,0,.02],'Sinüzoid','Sinusoid','Kan, iki hepatosit dizisi arasındaki sinüzoidden geçer. Hücre çekirdekleri çoğunlukla ortadadır.','Blood flows through a sinusoid between plates of hepatocytes. Most nuclei lie near the cell center.'),
-    step(.25,[-.27,.81,.13],'Yağ asidi alımı','Fatty acid uptake','Hepatosit dolaşımdan yağ asitleri alır. Kullanım ve dışa taşıma bu girdiyi dengeleyemezse yağ birikir.','The hepatocyte takes up fatty acids. Fat accumulates when utilization and export cannot balance this supply.'),
-    step(.5,[-.29,1.21,.14],'Trigliserit depolanması','Triglyceride storage','Hücre, yağ asitlerini trigliseritlere dönüştürür. Küçük lipit damlacıkları belirginleşir.','The cell converts fatty acids into triglycerides. Small lipid droplets become apparent.'),
-    step(.75,[-.19,1.14,.25],'Damlacık büyür','Droplet enlargement','Depolanan yağın hacmi arttıkça baskın damlacık sitoplazmada yer kaplar.','As stored fat increases, a dominant droplet occupies more of the cytoplasm.'),
-    step(1,[.508,1.204,.185],'Çekirdek kenara itilir','Peripheral nucleus','Büyük yağ damlacığı çekirdeği hücrenin kenarına iter. Sinüzoid hücre dışında kalır.','A large fat droplet displaces the nucleus toward the cell margin. The sinusoid remains outside the cell.'),
+    step(0,[-.2832,.058,.044],'Sinüzoid','Sinusoid','Kan, iki hepatosit dizisi arasındaki sinüzoidden geçer. Hücre çekirdekleri çoğunlukla ortadadır.','Blood flows through a sinusoid between plates of hepatocytes. Most nuclei lie near the cell center.'),
+    step(.25,[-.23,.6231,.253],'Yağ asidi alımı','Fatty acid uptake','Hepatosit dolaşımdan yağ asitleri alır. Kullanım ve dışa taşıma bu girdiyi dengeleyemezse yağ birikir.','The hepatocyte takes up fatty acids. Fat accumulates when utilization and export cannot balance this supply.'),
+    step(.5,[-.3299,1.3435,.27],'Trigliserit depolanması','Triglyceride storage','Hücre, yağ asitlerini trigliseritlere dönüştürür. Küçük lipit damlacıkları belirginleşir.','The cell converts fatty acids into triglycerides. Small lipid droplets become apparent.'),
+    step(.75,[-.18,1.1566,.3645],'Damlacık büyür','Droplet enlargement','Depolanan yağın hacmi arttıkça baskın damlacık sitoplazmada yer kaplar.','As stored fat increases, a dominant droplet occupies more of the cytoplasm.'),
+    step(1,[.5159,1.2171,.2756],'Çekirdek kenara itilir','Peripheral nucleus','Büyük yağ damlacığı çekirdeği hücrenin kenarına iter. Sinüzoid hücre dışında kalır.','A large fat droplet displaces the nucleus toward the cell margin. The sinusoid remains outside the cell.'),
   ],
   build(root){
     const {grid,put,tube,oval,run}=tissue(root,'Hepatic plates flanking a sinusoid');
@@ -42,7 +42,7 @@ export const mechanism:Mechanism={
     return run(t=>{
       fat=ease(.374,1,t);
       for(const s of [-1,1])for(let j=-2;j<=2;j++){
-        const x=j*1.315,y=row(x,s),q=load(j,s),dx=.512*q;
+        const x=j*1.315,y=row(x,s),q=load(j,s),dx=.512*q+.084*(1-q)*ease(0,.06,q);
         oval(x+dx,y+.058*q,.163,.207-.073*q,.204,.116,0x774662,.27*q);
         oval(x+dx-.036,y+.048*q,.263,.052,.054,.024,0x492742);
         for(let k=0;k<23;k++){
@@ -53,8 +53,11 @@ export const mechanism:Mechanism={
         }
         for(let k=0;k<6;k++){
           const a=k*tau/6+j,d=.36+.074*cos(k);
-          const w=(.048+.049*seed(k+6))*ease(.237,.502,t)*(1-ease(.243,.934,q));
-          oval(x+d*sin(a),y+d*cos(a),.186,w,w,w,0xf3c966);
+          const ax=d*sin(a),ay=d*cos(a);
+          // Leave cytoplasm between the small droplets, the nucleus and the growing vacuole.
+          const space=Math.min(Math.hypot(ax-dx,ay-.058*q)-.216,Math.hypot(ax+.147,ay)-.493*q-.008);
+          const w=Math.min(Math.max(0,space),(.048+.049*seed(k+6))*ease(.237,.502,t)*(1-ease(.243,.934,q)));
+          oval(x+ax,y+ay,.186,w,w,w,0xf3c966);
         }
         const r=.493*q;
         oval(x-.147,y,.145,r,r,.74*r,0xf4c967);

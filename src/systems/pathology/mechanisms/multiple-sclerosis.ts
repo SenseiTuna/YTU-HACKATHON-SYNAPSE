@@ -97,8 +97,11 @@ export const mechanism:Mechanism={
         const i=Math.min(4,Math.floor(f));
         const x=nodes[i]+(nodes[i+1]-nodes[i])*ease(.08,.92,f-i);
         const power=ease(.01,.09,t)*(b>0?1:1-ease(-1.6,1.72,x));
-        const r=power*(.72+.47*Math.pow(Math.cos(Math.PI*f),4));
-        grain(pulse,0,axis(x,b),r*1.22,r,r);
+        // Keep the voltage cue inside the sheath profile and short
+        // of the cut end, especially at the final Ranvier node.
+        const r=power*(.604+.269*Math.pow(Math.cos(Math.PI*f),4));
+        const tangent=axis(x+.02,b).sub(axis(x-.02,b)).normalize();
+        grain(pulse,0,axis(x,b),r,r*.69,r,tangent);
         pulse.instanceMatrix.needsUpdate=true;
         for(let j=0;j<pos.count;j++){
           tmp.copy(base).lerp(hot,power*(1-ease(.38,2.1,Math.abs(pos.getX(j)-x))));

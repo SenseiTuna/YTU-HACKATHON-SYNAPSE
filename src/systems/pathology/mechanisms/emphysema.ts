@@ -13,9 +13,9 @@ export const mechanism:Mechanism={
   steps:[
     stage(0,[-.92,.34,.09],'İnce bölmeler','Thin partitions','Alveoller ortak bir kanala açılır. Aralarındaki bölmelerde kılcal damarlar ve elastik lifler bulunur.','Alveoli open into a shared duct. Their partitions contain capillaries and elastic fibres.'),
     stage(.25,[-1.21,-.48,.13],'Duvar hasarı','Wall damage','Bazı alveol bölmelerinde doku ve elastik lif kaybı başlar.','Some alveolar partitions begin to lose tissue and elastic fibres.'),
-    stage(.5,[-1.42,.33,-.12],'Hava boşlukları birleşir','Air spaces merge','Bölmeler parçalandıkça komşu hava boşlukları büyür ve gaz alışverişi yüzeyi azalır.','As partitions break down, neighbouring spaces enlarge and the area for gas exchange decreases.'),
-    stage(.75,[-2.35,.63,-.21],'Elastik destek azalır','Loss of elastic support','Soluk alma sonunda bu genişlemiş bölgeyi geri çekecek elastik doku daha azdır.','At the end of inspiration, less elastic tissue is available to pull the enlarged region back.'),
-    stage(1,[.1,1.96,.1],'Hava hapsi','Air trapping','Soluk verirken küçük hava yolu daralabilir. Hasarlı kesim yeterince boşalamaz ve içinde fazla hava kalır.','During expiration the small airway can narrow. The damaged region empties incompletely and retains excess air.'),
+    stage(.5,[-1.521,.212,-.962],'Hava boşlukları birleşir','Air spaces merge','Bölmeler parçalandıkça komşu hava boşlukları büyür ve gaz alışverişi yüzeyi azalır.','As partitions break down, neighbouring spaces enlarge and the area for gas exchange decreases.'),
+    stage(.75,[-2.3084,.6785,.1367],'Elastik destek azalır','Loss of elastic support','Soluk alma sonunda bu genişlemiş bölgeyi geri çekecek elastik doku daha azdır.','At the end of inspiration, less elastic tissue is available to pull the enlarged region back.'),
+    stage(1,[.14,2.52,-.57],'Hava hapsi','Air trapping','Soluk verirken küçük hava yolu daralabilir. Hasarlı kesim yeterince boşalamaz ve içinde fazla hava kalır.','During expiration the small airway can narrow. The damaged region empties incompletely and retains excess air.'),
   ],
   eye:[.12,.14,1],center:[-.22,.4,-.47],size:[6.52,6.49],
   build(root){
@@ -54,9 +54,9 @@ export const mechanism:Mechanism={
       }
     }
     const throat=patch(root,'Noncartilaginous bronchiole',mat(0xcb7669),28,21,(u,v,p)=>{
-      const a=(u*1.53+.24)*Math.PI;
+      const a=u*tau;
       const r=.46-.31*p*sin(v*2.66);
-      return [.26*v+r*cos(a),1.72+1.45*v,-.74+r*sin(a)];
+      return [.26*v+r*cos(a),1.805+1.365*v,-1.061+.38*rise(v,0,.47)+r*sin(a)];
     },[0,1]);
     const specks=cells(sac,'Trapped and exhaled air',mat(0xb8dfe0,.25,.8),53);
     return play(...ticks,p=>{
@@ -68,11 +68,17 @@ export const mechanism:Mechanism={
       for(let j=0;j<53;j++){
         const a=rand(j+4)*tau,r=.37+1.49*rand(j+72);
         const trapped=cos(a)<-.18;
-        const f=out*(trapped?.12:.73+.26*rand(j));
+        const f=out*(trapped?.12:.86+.14*rand(j));
         const q=polar(a+.27*breath,r,-.32+.12*sin(j*6));
         const d=.052+.039*rand(j+188);
-        const k=d*(trapped?1:1-.91*out);
-        specks.place(j,[mix(q[0],.37,f),mix(q[1],2.6,f),mix(q[2],-.68,f)],[k,k*1.19,k]);
+        // First reach the mouth, then follow the centre of the narrowing
+        // bronchiole in world space, compensating for the acinus motion.
+        const via=rise(f,.01,.72),exit=rise(f,.72,1);
+        const x=(.196*exit-sac.position.x)/sac.scale.x;
+        const y=(1.809+1.017*exit)/sac.scale.y;
+        const z=(-1.061+.38*rise(exit,0,.59))/sac.scale.z;
+        const k=d*(trapped?1:1-rise(f,.6,.91));
+        specks.place(j,[mix(q[0],x,via),mix(q[1],y,via),mix(q[2],z,via)],[k,k*1.19,k]);
       }
     });
   },

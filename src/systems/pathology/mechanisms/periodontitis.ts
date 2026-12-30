@@ -8,7 +8,7 @@ const keys=[0,.25,.5,.75,1];
 function support(side:number,p:number){
   const active=side>0?p:0,red=rise(active,.235,.49),loss=rise(active,.51,.773),bone=rise(active,.672,1);
   const margin=.309+.208*red-.741*bone,base=-.041-.789*loss-.563*bone;
-  const crest=(u:number)=>-.497-.248*u-.039*cos(12*u)-1.468*bone*(1-.66*rise(u,.012,.94));
+  const crest=(u:number)=>-.497-.248*u-.039*cos(12*u)-(.662*loss+.806*bone)*(1-.66*rise(u,.012,.94));
   const soft=(u:number)=>margin+.094*sin(8*u)-.682*u-.186*u*u;
   const gap=.089+.06*red+.142*loss+.086*bone;
   return {base,margin,crest,soft,gap,red,loss,bone};
@@ -20,10 +20,10 @@ export const mechanism:Mechanism={
   sources:[['NIDCR','https://www.nidcr.nih.gov/health-info/gum-disease']],
   steps:[
     stage(0,[.719,.014,.16],'Sabit mine-sement sınırı','Fixed cementoenamel junction','Sağlıklı diş eti kenarı sığ bir oluk oluşturur. Kök, periodontal bağ ile alveol kemiğine tutunur.','The healthy gingival margin forms a shallow sulcus. The periodontal ligament anchors the root to alveolar bone.'),
-    stage(.25,[.792,.392,.24],'Diş eti kenarında plak','Plaque at the gumline','Diş yüzeyinde ve diş eti oluğunun girişinde bakteri içeren bir biyofilm birikir.','A bacterial biofilm collects on the tooth and at the entrance to the gingival sulcus.'),
+    stage(.25,[.924,.383,.199],'Diş eti kenarında plak','Plaque at the gumline','Diş yüzeyinde ve diş eti oluğunun girişinde bakteri içeren bir biyofilm birikir.','A bacterial biofilm collects on the tooth and at the entrance to the gingival sulcus.'),
     stage(.5,[1.18,.401,.11],'Gingivit','Gingivitis','Diş eti kızarır ve şişer. Bu aşamada köke tutunma düzeyi ve kemik tepesi korunur.','The gum becomes red and swollen. Attachment to the tooth and the bone crest are still preserved.'),
-    stage(.75,[.846,-.74,.096],'Ataşman kaybı ve cep','Attachment loss and pocketing','Bu örnekte tutunma kaybıyla cebin tabanı mine-sement sınırından kök ucuna doğru ilerler.','In this example, loss of attachment shifts the base of the pocket from the cementoenamel junction towards the root tip.'),
-    stage(1,[1.02,-1.9,.099],'Kemik desteği azalır','Bone support recedes','Alveol kemiğinin tepesi geriler. Diş eti çekilmesi kök yüzeyini açığa çıkarır ve daha az bağ lifi destek sağlar.','The alveolar crest recedes. Gingival recession exposes the root, and fewer ligament fibres remain to support the tooth.'),
+    stage(.75,[.78021,-.93265,.134],'Ataşman kaybı ve cep','Attachment loss and pocketing','Bu örnekte tutunma kaybıyla cebin tabanı mine-sement sınırından kök ucuna doğru ilerler.','In this example, loss of attachment shifts the base of the pocket from the cementoenamel junction towards the root tip.'),
+    stage(1,[.923,-1.98,-.018],'Kemik desteği azalır','Bone support recedes','Alveol kemiğinin tepesi geriler. Diş eti çekilmesi kök yüzeyini açığa çıkarır ve daha az bağ lifi destek sağlar.','The alveolar crest recedes. Gingival recession exposes the root, and fewer ligament fibres remain to support the tooth.'),
   ],
   center:[0,-.52,-.47],eye:[.066,.126,1],size:[5.48,6.37],
   build(root){
@@ -57,7 +57,7 @@ export const mechanism:Mechanism={
       const gumAt=(u:number,v:number,p:number):P=>{
         const {crest,soft,base,gap}=support(side,p);
         const y=mix(crest(u),soft(u),v);
-        const next=width(y)+.041+gap*rise(y,base-.017,base+.114);
+        const next=width(y)+.041+.318*max(0,y)+gap*rise(y,base-.017,base+.114);
         return [side*mix(next,2.429+.074*sin(v*3.14),u),y,.072+.046*sin(3.14*v)];
       };
       for(const [name,m,point] of [['Alveolar bone',bone,boneAt],['Gingiva',gum,gumAt]] as const){
@@ -105,8 +105,8 @@ export const mechanism:Mechanism={
     return play(...ticks,p=>{
       const a=support(1,p);shift(.9*a.red);
       for(let i=0;i<94;i++){
-        const y=mix(.635,a.base+.043,rand(i+11)),r=(.028+.039*rand(i))*rise(p,.02,.243);
-        plaque.place(i,[width(y)+.268*max(0,y)+.043+.084*rand(i+5),y,.174],[r,r*1.17,r],i);
+        const y=mix(.635,a.base+.111,rand(i+11)),r=(.028+.039*rand(i))*rise(p,.02,.243);
+        plaque.place(i,[width(y)+.326*max(0,y)+.043+.046*rand(i+5),y,.174],[r,r*1.17,r],i);
       }
     });
   },

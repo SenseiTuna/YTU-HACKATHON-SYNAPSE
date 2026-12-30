@@ -13,9 +13,10 @@ function build(root:T.Group){
     const r=contour(v);
     return [r*cos(u*tau),-1.81+3.774*v,.665*r*sin(u*tau)];
   });
-  uterus.surface(61,35,0xe49682,(u,v)=>{
-    const x=(2*u-1)*contour(v)*.99,y=-1.81+3.774*v;
-    return [x,y,zAt(x,y)+.014+.008*sin(32*u+13*v)];
+  // Match the serosal lattice to the posterior uterine surface at the fundus.
+  uterus.surface(42,72,0xe49682,(u,v)=>{
+    const r=contour(v),a=PI*u;
+    return [r*cos(a),-1.81+3.774*v,.665*r*sin(a)+(.018+.005*sin(32*u+13*v))*sin(a)];
   });
   for(let i=0;i<21;i++){
     const y=-.97+i*.121;
@@ -41,10 +42,15 @@ function build(root:T.Group){
   const lesions=cells(root,'Superficial peritoneal implants',24,0x762939,18);
   const fresh=cells(root,'Small haemorrhagic foci',13,0xb23736,15);
   for(let i=0;i<19;i++){
-    const y=.26+.45*(rand(i)-.5),tip=1.74+.124*sin(i);
+    const y=.26+.36*(rand(i)-.5),tip=1.79+.06*sin(i);
+    const contactY=y+.055*cos(i);
+    // End each strand just inside the moving ovarian capsule.
+    const dx=tip-target[0],dy=contactY-target[1];
+    const ax=(dx*cos(.48)-dy*sin(.48))/.633,ay=(dx*sin(.48)+dy*cos(.48))/.48;
+    const depth=.404*Math.sqrt(Math.max(0,1-ax*ax-ay*ay));
     adhesion.tube(i%3?0xe8c6a5:0xc99586,(u,k)=>{
-      const x=.704+u*(tip+.223*(1-k)-.704),z=L(zAt(.704,y)+.09,.334,u);
-      return [x,y+.093*u*cos(i)+.13*sin(PI*u)*(1-k),z-.092*sin(PI*u)*(1-k)];
+      const x=.704+u*(tip+.223*(1-k)-.704),z=L(zAt(.704,y)+.043,depth+L(origin[2],target[2],k),u);
+      return [x,L(y,contactY,u)+.13*sin(PI*u)*(1-k),z-.092*sin(PI*u)*(1-k)];
     },(u,k)=>k*(.014+.018*(1-sin(PI*u))),32,7);
   }
   const pull=adhesion.mount(root,'Peritoneal fibrous strands');
@@ -72,7 +78,7 @@ export const mechanism:Mechanism={
   steps:[
     {at:0,title:["Periton yüzeyi","Peritoneal surface"],
       text:["İnce periton rahmin arka yüzünü örter. Sağ over bu yüzeye komşudur.","A thin peritoneal layer covers the back of the uterus. The right ovary lies nearby."],
-      point:[1.1241,0.5092,0.4314]},
+      point:[1.125,0.508,0.424]},
     {at:0.25,title:["Yüzeyel odak","Superficial implant"],
       text:["Rahim boşluğunun dışında, periton üzerinde endometriyuma benzeyen bir doku odağı görülür.","A focus of endometrium-like tissue lies on the peritoneum outside the uterine cavity."],
       point:[0.6426,0.3177,0.8047]},
@@ -81,10 +87,10 @@ export const mechanism:Mechanism={
       point:[0.8256,0.5443,0.7189]},
     {at:0.75,title:["Fibrozis","Fibrosis"],
       text:["Doku onarımı sırasında odak çevresinde lifli skar ve komşu yüzeye uzanan bantlar oluşabilir.","Repair can leave fibrous scarring around a lesion and bands extending to a neighbouring surface."],
-      point:[1.2516,0.3258,0.4938]},
+      point:[1.251,0.327,0.501]},
     {at:1,title:["Hareket kısıtlılığı","Restricted mobility"],
       text:["Bu örnekte yapışıklıklar sağ overi uterusun arka yüzüne bağlar ve hareketini sınırlayabilir.","Here adhesions tether the right ovary to the posterior uterine surface and can limit its motion."],
-      point:[1.7239,0.336,0.5011]},
+      point:[1.721,0.339,0.522]},
   ],
   build,
 };

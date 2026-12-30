@@ -5,10 +5,10 @@ import {type P, type Line, Tissue, cells, curve, E, bell, cos, sin, PI, tau} fro
 function build(root:T.Group){
   const organ=new Tissue(),system=new Tissue();
   const cysts=[
-    [.56,1.69,.59],[1.26,.88,.49],[1.37,-.4,.62],[.15,-1.86,.65],
+    [.56,1.69,.531],[1.26,.88,.49],[1.37,-.4,.516],[.15,-1.86,.577],
     [-.56,1.85,.47],[.58,.26,.37],[.73,-.94,.35],[-.77,-1.36,.34],
-    [-.08,1.1,.29],[1.55,.28,.24],[.91,-1.58,.29],[-.62,.96,.27],
-    [.95,1.37,.18],[1.06,-.07,.19],[.19,-.85,.21],[.21,2.22,.19],
+    [-.08,1.1,.29],[1.55,.28,.189],[.91,-1.58,.271],[-.62,.96,.27],
+    [1.316,1.52,.144],[.742,-.224,.139],[.19,-.85,.21],[.053,2.22,.173],
   ];
   const map=(x:number,y:number,z:number,k:number):P=>{
     let dx=0,dy=0;
@@ -25,7 +25,8 @@ function build(root:T.Group){
   organ.tube(0xe19874,(u,k)=>outline(u*tau,1,-.037,k),.044,112,9);
   for(let j=0;j<8;j++){
     const a=-2.19+.623*j,tip:P=[.67*cos(a),1.05*sin(a),.026];
-    const fan:Line=(v,k)=>map((.67+.64*v)*cos(a),(1.05+.84*v)*sin(a),.002,k);
+    // Taper displacement towards the papilla so its tip stays in its cup.
+    const fan:Line=(v,k)=>map((.67+.64*v)*cos(a),(1.05+.84*v)*sin(a),.002,k*E(v,0,.57));
     organ.surface(20,16,0xd68769,(u,v,k)=>{
       const p=fan(v,k),h=(u-.5)*(.13+.56*v);
       return [p[0]-sin(a)*h,p[1]+cos(a)*h,.033+.012*cos(40*u)];
@@ -70,16 +71,16 @@ export const mechanism:Mechanism={
       point:[1.2239,0.3223,0.0445]},
     {at:0.25,title:["Küçük kistler","Small cysts"],
       text:["Bazı tübül bölümlerinden sıvı dolu küçük kesecikler gelişir.","Small fluid-filled sacs develop from segments of kidney tubules."],
-      point:[0.5602,1.6901,0.2311]},
+      point:[0.558,1.689,0.216]},
     {at:0.5,title:["Sıvı birikimi","Fluid accumulation"],
       text:["Kist duvarını döşeyen hücreler çoğalıp sıvı salgıladıkça bazı boşluklar büyür.","As lining cells multiply and secrete fluid, some cyst cavities enlarge."],
       point:[1.2652,0.883,0.3525]},
     {at:0.75,title:["Komşu dokuya bası","Local compression"],
       text:["Farklı boyutlardaki kistler komşu böbrek dokusunu sıkıştırır ve yerinden iter.","Cysts of different sizes compress and displace adjacent tissue."],
-      point:[1.2851,-0.4133,0.6097]},
+      point:[1.269,-0.423,0.508]},
     {at:1,title:["Hacim artışı","Kidney enlargement"],
       text:["Kist yükü artınca böbrek büyüyebilir. İşlev gören doku zamanla azalabilir.","With a larger cyst burden, the kidney may enlarge and functioning tissue can decline over time."],
-      point:[0.2017,-1.7937,0.632]},
+      point:[0.191,-1.8,0.566]},
   ],
   build,
 };

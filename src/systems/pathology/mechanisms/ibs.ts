@@ -3,7 +3,7 @@ import {ease,gauss,mix,shade,step,tau,tissue,type P} from './shared/g04.ts';
 const {sin,cos,PI}=Math;
 
 const gut=(u:number):P=>[-1.79+.176*sin(4*u),2.27-4.52*u,-.023];
-const nerve=(u:number):P=>[-.887+3.942*u,-.154+.77*u+.22*sin(7.21*u)-.049*cos(24*u),.211];
+
 
 export const mechanism:Mechanism={
   title:['İnen kolonda gerilme duyusu','Stretch sensation in the descending colon'],
@@ -13,11 +13,11 @@ export const mechanism:Mechanism={
   sources:[['NIDDK · Irritable bowel syndrome','https://www.niddk.nih.gov/health-information/digestive-diseases/irritable-bowel-syndrome/symptoms-causes'],
     ['Neural mechanisms of visceral hypersensitivity','https://pmc.ncbi.nlm.nih.gov/articles/PMC3362095/']],
   steps:[
-    step(0,[-1.63,.033,-.19],'Açık lümen','Patent lumen','Kolon duvarında kıvrımlar ve kas katmanları izlenir. Duyu lifleri duvarda dallanır.','The colon has folds and muscle layers. Sensory fibers branch within its wall.'),
-    step(.25,[-.86,-.16,.16],'Gerilme','Stretch','İçerik duvarı gerer. Mekanik uyarı duvardaki duyu uçlarını etkinleştirir.','Contents stretch the wall. The mechanical stimulus activates sensory endings.'),
-    step(.5,[1.82,.17,.18],'Olağan yanıt','Usual response','Seyrek uyarılar duyu lifi boyunca omuriliğe doğru iletilir. Duyu nöronunun gövdesi arka kök gangliyonundadır.','Sparse impulses travel toward the spinal cord. The sensory neuron cell body lies in the dorsal root ganglion.'),
-    step(.75,[-.63,.045,.18],'Aynı gerilme','Equal stretch','İkinci örnekte duvar aynı miktarda gerilir. Duyarlı uçlar aynı uyarana daha sık yanıt verir.','The second example has the same wall stretch. Sensitized endings respond more often to the same stimulus.'),
-    step(1,[2.58,.483,.211],'Artmış duyusal iletim','Heightened sensory signaling','Artan sinyal trafiği normal miktarda içeriğin bile ağrılı algılanmasına katkıda bulunabilir.','Increased signaling can contribute to pain even with a normal amount of bowel contents.'),
+    step(0,[-1.604,.056,.295],'Açık lümen','Patent lumen','Kolon duvarında kıvrımlar ve kas katmanları izlenir. Duyu lifleri duvarda dallanır.','The colon has folds and muscle layers. Sensory fibers branch within its wall.'),
+    step(.25,[-.539,-.20,.064],'Gerilme','Stretch','İçerik duvarı gerer. Mekanik uyarı duvardaki duyu uçlarını etkinleştirir.','Contents stretch the wall. The mechanical stimulus activates sensory endings.'),
+    step(.5,[1.825,.174,.272],'Olağan yanıt','Usual response','Seyrek uyarılar duyu lifi boyunca omuriliğe doğru iletilir. Duyu nöronunun gövdesi arka kök gangliyonundadır.','Sparse impulses travel toward the spinal cord. The sensory neuron cell body lies in the dorsal root ganglion.'),
+    step(.75,[-.539,-.20,.064],'Aynı gerilme','Equal stretch','İkinci örnekte duvar aynı miktarda gerilir. Duyarlı uçlar aynı uyarana daha sık yanıt verir.','The second example has the same wall stretch. Sensitized endings respond more often to the same stimulus.'),
+    step(1,[2.58,.483,.213],'Artmış duyusal iletim','Heightened sensory signaling','Artan sinyal trafiği normal miktarda içeriğin bile ağrılı algılanmasına katkıda bulunabilir.','Increased signaling can contribute to pain even with a normal amount of bowel contents.'),
   ],
   build(root){
     const {lumen,tube,oval,run}=tissue(root,'Descending colon and spinal sensory neuron');
@@ -32,11 +32,19 @@ export const mechanism:Mechanism={
     };
     lumen(gut,bore,.213,{transverse:[1,0],inner:0xe39886,relief:.052});
     const end=(u:number)=>gut(u)[0]+bore(u)+.114;
+    // The sensory trunk emerges from the moving muscle layer. Keep
+    // the ganglion fixed and taper the displacement along the axon.
+    const trunk=.547;
+    const nerve=(u:number):P=>{
+      const attachment=1-ease(0,.37,u);
+      return [-.887+3.942*u+attachment*(end(trunk)+.935),
+        -.154+.77*u+.22*sin(7.21*u)-.049*cos(24*u),.211-.186*attachment];
+    };
     // Afferent terminals sit within the outer muscle, with the soma
     // on a short stem off the conducting axon (pseudounipolar neuron).
     for(let j=0;j<8;j++)tube(v=>{
-      const u=.525+v*(j-3.5)*.043;
-      return [mix(nerve(0)[0],end(u)+.026*cos(v*8+j),ease(0,.49,v)),mix(nerve(0)[1],gut(u)[1],v),.083+.128*(1-v)];
+      const u=mix(trunk,.525+(j-3.5)*.043,v);
+      return [end(u)+mix(.048,.018*cos(8*v+j),v),gut(u)[1],.025];
     },v=>.034*(1-.62*v),0xe2ac49,17);
     for(let j=-2;j<=2;j++)tube(v=>{
       const [x,y,z]=nerve(v);
@@ -60,7 +68,7 @@ export const mechanism:Mechanism={
       }
       for(let j=0;j<8;j++){
         const u=.525+(j-3.5)*.043;
-        oval(end(u),gut(u)[1],.082,.046,.066,.043,shade(0xc59246,0xffdf93,stretch),.14);
+        oval(end(u),gut(u)[1],.021,.046,.066,.043,shade(0xc59246,0xffdf93,stretch),.14);
       }
       for(let k=0;k<11;k++){
         const u=k<2?(t-.233)*3.02-k*.38:(t-.685)*3.03-(k-2)*.105;

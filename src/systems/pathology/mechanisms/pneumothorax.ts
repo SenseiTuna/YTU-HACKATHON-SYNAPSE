@@ -21,11 +21,11 @@ export const mechanism:Mechanism={
     'The faint surface marks the original lung boundary. Pale tracers represent pleural air. Pleural layers and pressure values are not modelled.'],
   sources:[['MSD Manual','https://www.msdmanuals.com/professional/pulmonary-disorders/mediastinal-and-pleural-disorders/pneumothorax']],
   steps:[
-    stage(0,[-29,71,23],'Göğüs duvarına komşu akciğer','Expanded lung','Normalde plevra yaprakları ince bir sıvı tabakasıyla temas eder. Akciğer göğüs kafesinin hareketine uyar.','Normally a thin film of fluid couples the pleural layers. The lung follows movement of the chest wall.'),
-    stage(.25,[-15,91,8],'Plevral aralığa hava girer','Air enters the pleural space','Bu örnekte akciğerin tepesine yakın bir kaçaktan plevra boşluğuna hava geçer.','In this example, air enters the pleural space through a leak near the lung apex.'),
-    stage(.5,[-39,55,14],'Üst lob geri çekilir','Upper lobe recoil','Akciğeri açık tutan basınç farkı azalır. Üst lobun yüzeyi eski sınırından ayrılır.','The pressure difference keeping the lung expanded falls. The upper lobe recoils from its original boundary.'),
-    stage(.75,[-57,-25,19],'Kısmi kollaps','Partial collapse','Sağ akciğerin diğer lobları da hilusa doğru çekilir. Hava akciğerin dışında birikir.','Other right lung lobes also recoil towards the hilum. Air accumulates outside the lung.'),
-    stage(1,[-37,-32,14],'Sınırlı genişleme','Limited re-expansion','Soluk alma çabası sürse de sağ akciğer daha az genişler. Bu örnekte tansiyon pnömotoraks gösterilmez.','Despite inspiratory effort, the right lung expands less. This example does not show tension pneumothorax.'),
+    stage(0,[-32.73,71.81,29.116],'Göğüs duvarına komşu akciğer','Expanded lung','Normalde plevra yaprakları ince bir sıvı tabakasıyla temas eder. Akciğer göğüs kafesinin hareketine uyar.','Normally a thin film of fluid couples the pleural layers. The lung follows movement of the chest wall.'),
+    stage(.25,[-13.057,89.235,7.068],'Plevral aralığa hava girer','Air enters the pleural space','Bu örnekte akciğerin tepesine yakın bir kaçaktan plevra boşluğuna hava geçer.','In this example, air enters the pleural space through a leak near the lung apex.'),
+    stage(.5,[-24.19,48.96,-4.43],'Üst lob geri çekilir','Upper lobe recoil','Akciğeri açık tutan basınç farkı azalır. Üst lobun yüzeyi eski sınırından ayrılır.','The pressure difference keeping the lung expanded falls. The upper lobe recoils from its original boundary.'),
+    stage(.75,[-49.38,-26.79,6.94],'Kısmi kollaps','Partial collapse','Sağ akciğerin diğer lobları da hilusa doğru çekilir. Hava akciğerin dışında birikir.','Other right lung lobes also recoil towards the hilum. Air accumulates outside the lung.'),
+    stage(1,[-50.69,-28.876,35.95],'Sınırlı genişleme','Limited re-expansion','Soluk alma çabası sürse de sağ akciğer daha az genişler. Bu örnekte tansiyon pnömotoraks gösterilmez.','Despite inspiratory effort, the right lung expands less. This example does not show tension pneumothorax.'),
   ],
   center:[-22,-4,10],eye:[-.61,.14,1],size:[196,229],
   build(root,parts){

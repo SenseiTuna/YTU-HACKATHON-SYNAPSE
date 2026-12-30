@@ -1,7 +1,7 @@
 import { erythrocytes } from './shared/g06/blood.ts';
 import type { Mechanism } from './types.ts';
 import * as T from 'three';
-import {ramp, lerp, noise, ball, cloud, cable, curve, tint, TAU, sin, cos} from './shared/g06.ts';
+import {ramp, noise, ball, cloud, cable, curve, tint, TAU, sin, cos} from './shared/g06.ts';
 
 export const mechanism:Mechanism = {
   kind:'function',
@@ -16,13 +16,13 @@ export const mechanism:Mechanism = {
   steps:[
     {at:0, point:[-2.12,0.54,0.56], title:["İlik adacığı","Marrow island"],
       text:["Solda eritrosit öncülleri bir makrofaj çevresinde olgunlaşır. Sağ üstte karşılaştırma için olgun eritrositler görülür.","On the left, red cell precursors mature around a macrophage. Mature red cells at upper right provide a reference."]},
-    {at:0.25, point:[-1.86,0.49,0.56], title:["Depolar azalır","Depleted stores"],
+    {at:0.25, point:[-1.643,0.464,0.6], title:["Depolar azalır","Depleted stores"],
       text:["Depodaki demir azaldıkça gelişen hücrelere sağlanabilen demir de azalabilir.","As iron stores decline, less iron may be available to developing cells."]},
     {at:0.5, point:[-0.69,0.15,0.43], title:["Hemoglobin yapımı","Haemoglobin synthesis"],
       text:["Demir yetersizliği hem yapımını kısıtlar. Öncül hücre olgunlaşırken yeterli hemoglobin birikmez.","Iron shortage limits haem synthesis. The maturing precursor accumulates less haemoglobin."]},
-    {at:0.75, point:[-0.56,-1.17,0.17], title:["Çekirdeğin atılması","Nuclear extrusion"],
+    {at:0.75, point:[-1.655,0.26,0.56], title:["Çekirdeğin atılması","Nuclear extrusion"],
       text:["Yoğunlaşmış çekirdek makrofaj tarafından alınır. Çekirdeksiz genç hücre kan dolaşımına katılır.","The macrophage takes up the condensed nucleus. The young enucleated cell enters the circulation."]},
-    {at:1, point:[2.14,-0.79,0], title:["Küçük ve soluk hücreler","Small, pale red cells"],
+    {at:1, point:[2.04,-0.38,0.073], title:["Küçük ve soluk hücreler","Small, pale red cells"],
       text:["Alttaki yayma örneğinde eritrositler daha küçük ve değişken boyutlu. Santral solukluk alanı daha geniş.","Red cells in the lower film are smaller and vary in size. Their area of central pallor is wider."]},
   ],
   build(root) {
@@ -60,15 +60,19 @@ export const mechanism:Mechanism = {
       const x=-.71+.28*exit,y=.45-.56*mature-1.42*exit;
       const r=.602-.208*mature;
       precursor.position.set(x,y,.17);precursor.scale.set(r,r,r*(.87-.52*exit));
-      precursor.visible=t<.82;
+      precursor.material.transparent=true;
+      precursor.material.opacity=1-ramp(t,.74,.84);
+      precursor.visible=t<.84;
       tint(precursor,0x9c698d,0xe19a83,mature);
-      nucleus.position.set(x-.94*extrude,.47-.38*mature+.17*extrude,.63-.16*mature);
+      nucleus.position.set(-.71-.94*extrude,.47-.38*mature+.17*extrude,.63-.16*mature);
       nucleus.scale.setScalar((.345-.159*mature)*(1-ramp(t,.7,.81)));
       for(let i=0;i<4;i++)healthy(i,1.23+(i%2)*1.37,.9+Math.floor(i/2)*1.18,0,.54,1,i,.18*sin(i));
       for(let i=0;i<8;i++){
         const k=ramp(t,.72+i*.017,.87+i*.017);
         const size=(.36+.15*noise(i+3))*k;
-        affected(i,lerp(-.48,1+(i%3)*1.04,k),lerp(-1.49,-.38-Math.floor(i/3)*.89,k),.05,
+        // The smear is a separate field. Cells should not fly through
+        // the sinus or traverse each other on their way into the field.
+        affected(i,1+(i%3)*1.04,-.38-Math.floor(i/3)*.946,.05,
           Math.max(.00001,size),i===5?.62:.95,.54*i,.2*cos(i));
       }
     };

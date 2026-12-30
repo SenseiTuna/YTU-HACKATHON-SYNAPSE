@@ -14,13 +14,13 @@ export const mechanism:Mechanism = {
   steps:[
     {at:0, point:[1,987,-105], title:["Diskin iki katmanı","Disc layers"],
       text:["Dıştaki lifli halka, diskin daha yumuşak çekirdeğini çevreler.","A fibrous ring surrounds the softer nucleus of the disc."]},
-    {at:0.25, point:[8,987,-114], title:["Öne eğilme yükü","Flexion loading"],
+    {at:0.25, point:[7.93,986.73,-112.98], title:["Öne eğilme yükü","Flexion loading"],
       text:["Öne eğilme sırasında arka lifler gerilebilir. Burada çekirdeğin bir bölümü arkaya kayıyor.","During forward bending the posterior fibres can stretch. Here part of the nucleus shifts backwards."]},
     {at:0.5, point:[8,988,-120], title:["Solda çıkıntı","Left-sided protrusion"],
       text:["Diskin arka kenarı orta hattın solunda omurilik kanalına doğru kabarıyor.","The posterior disc margin bulges towards the canal just left of the midline."]},
     {at:0.75, point:[8,987,-123], title:["L5 köküne temas","L5 root contact"],
       text:["Çıkıntı bu seviyeden aşağı geçen L5 köküne ulaşıyor. Bu seviyede çıkan kök L4’tür.","The protrusion reaches the traversing L5 root. L4 is the root exiting at this level."]},
-    {at:1, point:[9,973,-123], title:["Kökün sıkışması","Root compression"],
+    {at:1, point:[8.5,988,-125.2], title:["Kökün sıkışması","Root compression"],
       text:["Kök yer değiştirip yassılaşıyor. Tahriş, bacağın dış yanına ve ayak sırtına yayılan ağrıya eşlik edebilir.","The root shifts and flattens. Irritation may accompany pain along the outer leg and top of the foot."]},
   ],
   build(root,parts) {
@@ -48,7 +48,7 @@ export const mechanism:Mechanism = {
       route(u,t,p);
       p.z-=2.8*bell((p.y-987)/3.45)*ramp(t,.54,.96);
     };
-    const pressure=(u:number,t:number)=>bell((u-.348)/.107)*ramp(t,.67,1);
+    const pressure=(u:number,t:number)=>bell((u-.427)/.107)*ramp(t,.67,1);
     const sheath=cable(root,0xefbd64,axis,(v,t)=>1.57+.76*pressure(v,t),56,18,.78,(v,t)=>1.55-.67*pressure(v,t));
     poses.push(sheath.update);
     for(let j=0;j<6;j++){

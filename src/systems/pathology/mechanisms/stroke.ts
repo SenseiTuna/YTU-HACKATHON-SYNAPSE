@@ -31,6 +31,9 @@ export const mechanism:Mechanism = {
     // Preserve the common origin and the side branches at their measured
     // surface landmarks. The opercular portions are seen through the pia.
     const branches=[main,...[1,2,3,4,5].map(i=>trace('stroke',i))];
+    // Use the actual bifurcation rather than a fixed fraction of the
+    // entire upper route. Distal particles must not wrap past a lodged clot.
+    const split=main.getLengths(200)[40]/main.getLength();
     const vessels=branches.map((path,i)=>{
       const r=[1.8,1.42,1,1.44,1.35,1.1][i];
       const mesh=new Fibres().add(path.points,r,r*.69,54,12).mesh(root,pigment(0xae342e,i<2?.86:.91));
@@ -59,9 +62,11 @@ export const mechanism:Mechanism = {
         const n=Math.ceil(length/4.9);
         mat.color.copy(open).lerp(stagnant,i>=3?loss:0);
         for(let j=0;j<n;j++){
-          const f=(j/n+((i>=3?Math.min(t,.62):t)*68)/length)%1;
-          if(i===0&&f>.23&&blocked>.97)continue;
-          const fade=i>=3?1-ease(.46,.59+f*.16,t):i===0&&f>.23?1-blocked:1;
+          const time=i>=3?Math.min(t,.49):t;
+          const residual=i>=3?Math.max(0,t-.49)*68*(1-.5*ease(.49,.75,t)):0;
+          const f=(j/n+time*68/length)%1+residual/length;
+          if(f>1||i===0&&f>split&&blocked>.97)continue;
+          const fade=i>=3?1-ease(.49,.607+f*.14,t):i===0&&f>split?1-blocked:1;
           if(fade<.01)continue;
           const s=r*(.51+rand(j)*.1)*fade;
           grain(flow,k++,path.getPointAt(f),s,s*1.48,s,path.getTangentAt(f));

@@ -1,6 +1,6 @@
 import type { Mechanism } from './types.ts';
 import { studio, ease, mix, hash, sin } from './shared/g01/tissue.ts';
-import { artery } from './shared/g01/artery.ts';
+import { artery } from './shared/g01.ts';
 
 export const mechanism: Mechanism = {
   title:["Karın aortunda plak gelişimi","Plaque formation in the abdominal aorta"], kind:'change',
@@ -11,13 +11,13 @@ export const mechanism: Mechanism = {
     {at:0, title:["Sağlam iç yüzey","Intact lining"],
       text:["Kan, aortun düz iç yüzeyi boyunca ilerler. İnce intima kas tabakasının içindedir.","Blood passes over a smooth lining. The thin intima lies inside the muscular layer."], point:[-2.3,-1,0]},
     {at:0.25, title:["LDL tutulması","LDL retention"],
-      text:["LDL parçacıkları endotelin altında tutulur. Dışa genişleme akım yolunu bir süre korur.","LDL particles accumulate beneath the endothelium. Outward remodelling initially preserves the lumen."], point:[0.05,-1.07,0.06]},
+      text:["LDL parçacıkları endotelin altında tutulur. Dışa genişleme akım yolunu bir süre korur.","LDL particles accumulate beneath the endothelium. Outward remodelling initially preserves the lumen."], point:[0.014,-1.043,0.075]},
     {at:0.5, title:["Köpük hücreleri","Foam cells"],
-      text:["Dokuya geçen monositlerden gelişen makrofajlar lipit yüklenir ve köpük hücrelerine dönüşür.","Monocytes enter the wall and differentiate into macrophages. Lipid uptake turns these into foam cells."], point:[-0.34,-0.9,0.1]},
+      text:["Dokuya geçen monositlerden gelişen makrofajlar lipit yüklenir ve köpük hücrelerine dönüşür.","Monocytes enter the wall and differentiate into macrophages. Lipid uptake turns these into foam cells."], point:[-0.336,-0.89,0.223]},
     {at:0.75, title:["Lipit çekirdeği","Lipid core"],
       text:["Hücre kalıntıları ve lipitler birikir. Düz kas hücrelerinin ürettiği lifler çekirdeğin üstünde bir başlık oluşturur.","Lipid and cell debris accumulate. Fibres produced by smooth muscle cells form a cap over the core."], point:[0.12,-0.28,0.09]},
     {at:1, title:["Eksantrik plak","Eccentric plaque"],
-      text:["Arka duvardaki plak lümene uzanır. Kan öndeki dar kanaldan geçmeye devam eder.","The posterior plaque projects into the lumen. Blood still passes through the narrow anterior channel."], point:[0.05,0.53,0.08]},
+      text:["Arka duvardaki plak lümene uzanır. Kan öndeki dar kanaldan geçmeye devam eder.","The posterior plaque projects into the lumen. Blood still passes through the narrow anterior channel."], point:[0.051,0.534,0.135]},
   ],
   build(root) {
     const s=studio(root);

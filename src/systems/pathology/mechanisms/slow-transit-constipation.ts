@@ -13,11 +13,11 @@ export const mechanism:Mechanism={
   sources:[['Idiopathic slow transit constipation','https://pmc.ncbi.nlm.nih.gov/articles/PMC10819559/'],
     ['NIDDK · Constipation','https://www.niddk.nih.gov/health-information/digestive-diseases/constipation/symptoms-causes']],
   steps:[
-    step(0,[-2.13,.037,.22],'Yumuşak içerik','Soft contents','Su içeren bağırsak içeriği kolonun kese biçimli bölümlerinden birinde durur.','Water-rich contents rest in one of the sacculations of the colon.'),
-    step(.25,[-1.75,.422,.02],'İtici kasılma','Propulsive contraction','Kasılma içeriğin arkasından ilerler ve onu kısa bir mesafe öteye taşır.','A contraction travels behind the contents and moves them a short distance.'),
-    step(.5,[-1.03,-.399,.342],'Uzun bekleme','Long pause','Bu örnekte itici kasılmalar seyrektir. Lümen açıkken bile içerik aynı bölgede uzun süre kalır.','In this example propulsive contractions are infrequent. Contents remain in one region despite an open lumen.'),
-    step(.75,[-1.185,-1.305,.084],'Suyun geri emilimi','Water reabsorption','Temas süresi uzadıkça kolon daha çok su emebilir. İçeriğin hacmi azalır.','Longer contact allows the colon to absorb more water. The contents lose volume.'),
-    step(1,[.315,-.698,.158],'Sertleşen dışkı','Firmer stool','Bir sonraki kasılma daha kuru, parçalı içeriği ileri taşır. Toplam ilerleme sınırlı kalır.','The next contraction advances drier, lumpier contents. Overall progress remains limited.'),
+    step(0,[-2.1121,.0902,.5137],'Yumuşak içerik','Soft contents','Su içeren bağırsak içeriği kolonun kese biçimli bölümlerinden birinde durur.','Water-rich contents rest in one of the sacculations of the colon.'),
+    step(.25,[-2.1994,.6746,0],'İtici kasılma','Propulsive contraction','Kasılma içeriğin arkasından ilerler ve onu kısa bir mesafe öteye taşır.','A contraction travels behind the contents and moves them a short distance.'),
+    step(.5,[-1.0202,-.3698,.5034],'Uzun bekleme','Long pause','Bu örnekte itici kasılmalar seyrektir. Lümen açıkken bile içerik aynı bölgede uzun süre kalır.','In this example propulsive contractions are infrequent. Contents remain in one region despite an open lumen.'),
+    step(.75,[-1.269,-1.4106,.1232],'Suyun geri emilimi','Water reabsorption','Temas süresi uzadıkça kolon daha çok su emebilir. İçeriğin hacmi azalır.','Longer contact allows the colon to absorb more water. The contents lose volume.'),
+    step(1,[.328,-.6596,.3704],'Sertleşen dışkı','Firmer stool','Bir sonraki kasılma daha kuru, parçalı içeriği ileri taşır. Toplam ilerleme sınırlı kalır.','The next contraction advances drier, lumpier contents. Overall progress remains limited.'),
   ],
   build(root){
     const {lumen,tube,grid,put,oval,run}=tissue(root,'Transverse colon · haustra and longitudinal muscle');

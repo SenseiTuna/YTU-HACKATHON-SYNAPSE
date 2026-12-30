@@ -247,7 +247,9 @@ function structures(root:T.Group,parts:ReadonlyMap<string,T.Mesh>,updates:Update
     rims.push({a:c,b:d,r:.105,wide:.157});
     const offset=sign>0?0:.68;
     const branch=(points:XY[],delta:number,r:number,w:number,small=false)=>{
-      const layer=small?.265:.246;
+      // In this cut, keep the deeper return branch behind the exposed
+      // bone even at full distension (bone face z=.36).
+      const layer=small?.249:delta<.2?.192:.246;
       const track=(f:number)=>points.map(([x,y]):P=>[sign*(x+offset-f*delta*(1-ease(x,5.1,8.5))),y-(sign<0?1.32*ease(y,3.3,7.8):0),layer]);
       (small?capillaries:veins).push({a:track(0),b:track(1),r,wide:w});
     };
@@ -337,6 +339,21 @@ function pollenGeometry(){
 }
 
 function response(root:T.Group,updates:Update[]){
+  // Measure the luminal edge of each moving scroll at the particle's own
+  // height. A centreline approximation left grains suspended near the tips.
+  const edges=[-1,1].map(sign=>[false,true].map(full=>curve(scroll(sign,full),152)));
+  const boundary=(side:number,y:number,edema:number)=>{
+    const [a,b]=edges[side>0?1:0];
+    let inner=Infinity;
+    for(let i=0;i<a.length;i++){
+      const j=(i+1)%a.length;
+      const ya=mix(a[i].y,b[i].y,edema),yb=mix(a[j].y,b[j].y,edema);
+      if((ya<y)===(yb<y))continue;
+      const xa=mix(a[i].x,b[i].x,edema),xb=mix(a[j].x,b[j].x,edema);
+      inner=Math.min(inner,side*mix(xa,xb,(y-ya)/(yb-ya)));
+    }
+    return inner;
+  };
   const grains=cloud(root,material(0xf5ae37,.54),10,'Enlarged pollen',pollenGeometry());
   const mast=cloud(root,material(0xaa697e,.4),2,'Sensitised mast cells');
   const granules=cloud(root,material(0x632f61,.48),58,'Mast cell granules');
@@ -354,7 +371,7 @@ function response(root:T.Group,updates:Update[]){
       const u=ease(exposure,.065*k,.72+.059*k);
       const y=-.64+(side<0?-.98:0)+[0,2.25,-1.81,3.75,-3.22][k];
       const r=(k===0?.695:.35+.072*cos(i*5))*u*(1-.81*edema);
-      const hit=wetMargin(side,edema)+.15*ease(Math.abs(y),1.2,3.5)-.12-r*.81;
+      const hit=boundary(side,y,edema)-.132-r*.716;
       const x=mix(2.53+.29*sin(i*32),hit,u);
       grains(i,side*x,mix(y+6.4+.31*sin(i),y,u),mix(2.15,.3-.42*k,u),r,r*.92,r,1.4*i+u);
     }
@@ -381,13 +398,12 @@ function response(root:T.Group,updates:Update[]){
       for(let j=0;j<8;j++){
         const k=j/8,y=1.49-6.32*k-secretion*.89;
         const r=(.092+.194*(.5+.5*cos(j*5.24+i)))*secretion;
-        const offset=.42*ease(-y,2,5);
-        drops(i*8+j,side*(wetMargin(side,edema)+offset-.18),y,.18-.46*(j%3),
+        drops(i*8+j,side*(boundary(side,y,edema)-.159),y,.18-.46*(j%3),
           r,r*(1.17+.87*secretion),.9*r,.066*side);
       }
       for(let j=0;j<9;j++){
         const y=.83-.72*j;
-        surface(i*9+j,side*(wetMargin(side,edema)+.47*ease(-y,2,5)-.124),y,-1.02,
+        surface(i*9+j,side*(boundary(side,y,edema)-.149),y,-1.02,
           .148*secretion,.67*secretion,1.21*secretion,.035);
       }
     }
@@ -419,7 +435,7 @@ export const mechanism:Mechanism = {
     {at:.68,title:['Damarlar genişler','Vessels dilate'],point:[4.92,1.58,.37],
       text:['Konkanın damarları kanla dolar. Küçük damarlardan çevre dokuya sıvı geçişi artar ve ödem gelişir.',
         'Vessels in the turbinate become engorged. More fluid leaves small vessels and accumulates in the tissue, causing edema.']},
-    {at:1,title:['Ödem ve sulu akıntı','Swelling and watery discharge'],point:[1.93,-.67,.28],
+    {at:1,title:['Ödem ve sulu akıntı','Swelling and watery discharge'],point:[2.085,.597,.343],
       text:['Şişen mukoza hava geçidini daraltır. Yüzeyde sulu salgı artarken alttaki kemik aynı kalır.',
         'Swollen mucosa narrows the airway. Watery secretion increases on the surface while the underlying bone remains unchanged.']},
   ],

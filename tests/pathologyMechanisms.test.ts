@@ -3,7 +3,7 @@ import { createHash } from 'node:crypto';
 import { readFileSync, readdirSync, statSync } from 'node:fs';
 import test, { type TestContext } from 'node:test';
 import {
-  Group, InstancedMesh, Line, Mesh, Points, Vector3,
+  Group, InstancedMesh, Line, Mesh, Points, Raycaster, Vector3,
   type BufferGeometry, type Material, type MeshStandardMaterial,
 } from 'three';
 import { organCases } from '../src/v2/organCatalog.ts';
@@ -81,7 +81,7 @@ function checkContract(id: string, m: Mechanism) {
           step.text[lang].trim() !== previous.text[lang].trim(), 'repeated stage description ' + i);
       }
     }
-    if (!originalIds.includes(id)) assert.ok(step.point, 'missing pinpoint at stage ' + i);
+    assert.ok(step.point, 'missing pinpoint at stage ' + i);
     if (step.point !== undefined) {
       vector(step.point, 'pinpoint ' + i);
       const point = new Vector3(...step.point).sub(new Vector3(...m.center));
@@ -184,6 +184,39 @@ function snapshot(root: Group, at: number) {
   return hash.digest('hex');
 }
 
+// Match the initial orthographic view. A marker can be inside the frustum
+// yet point between two particles, or just beyond a moving surface.
+function checkTarget(id: string, model: Mechanism, root: Group, stage: number) {
+  const eye = new Vector3(...model.eye).normalize();
+  const point = new Vector3(...model.steps[stage].point!);
+  const span = Math.hypot(...model.size);
+  const meshes: Mesh[] = [];
+  root.traverseVisible(node => {
+    if (!(node instanceof Mesh)) return;
+    const materials = Array.isArray(node.material) ? node.material : [node.material];
+    if (!materials.some(m => m.visible && m.opacity > 0)) return;
+    if (node instanceof InstancedMesh) node.computeBoundingSphere();
+    else node.geometry.computeBoundingSphere();
+    meshes.push(node);
+  });
+  const ray = new Raycaster(point.addScaledVector(eye, span * 3), eye.clone().negate(), 0, span * 16);
+  const hit = () => meshes.some(mesh => ray.intersectObject(mesh, false).length > 0);
+  if (id === 'allergic-rhinitis' && stage === 0) {
+    // This stage marks air in the patent nasal passage between the two walls.
+    assert.ok(!hit(), 'the nasal passage should initially be open');
+    const across = new Vector3(0, 1, 0).cross(eye).normalize();
+    for (const side of [-1, 1]) {
+      const wall = [.03, .04, .05, .06, .07].some(offset => {
+        ray.ray.origin.copy(point).addScaledVector(across, side * model.size[0] * offset);
+        return hit();
+      });
+      assert.ok(wall, 'missing nasal wall beside the open passage');
+    }
+    return;
+  }
+  assert.ok(hit(), id + ' marker misses the model at stage ' + (stage + 1));
+}
+
 for (const id of ids) {
   test(id + ' has five distinct bilingual stages and reproducible animation after backward seeks', async t => {
     const {mechanism}: {mechanism: Mechanism} = await import(new URL(id + '.ts', directory).href);
@@ -197,6 +230,7 @@ for (const id of ids) {
     mechanism.steps.forEach(({at}, i, steps) => {
       if (i) frame((steps[i-1].at + at) / 2);
       const current = frame(at);
+      checkTarget(id, mechanism, root, i);
       if (i) assert.notEqual(current, expected.get(steps[i-1].at), 'unchanged scene at stage ' + (i + 1));
       expected.set(at, current);
     });

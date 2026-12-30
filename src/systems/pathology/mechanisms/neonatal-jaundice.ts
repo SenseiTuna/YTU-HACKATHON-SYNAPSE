@@ -13,11 +13,11 @@ export const mechanism:Mechanism={
   sources:[['MSD Manual · Neonatal hyperbilirubinemia','https://www.msdmanuals.com/professional/pediatrics/metabolic-electrolyte-and-toxic-disorders-in-neonates/neonatal-hyperbilirubinemia'],
     ['NCBI Bookshelf · Neonatal jaundice','https://www.ncbi.nlm.nih.gov/books/NBK532930/']],
   steps:[
-    step(0,[-1.254,1.422,.133],'Kanda taşıma','Transport in blood','Eritrositlerin yıkımından oluşan indirekt bilirubin kanda albümine bağlı taşınır.','Unconjugated bilirubin formed during red cell breakdown travels in blood bound to albumin.'),
-    step(.25,[-.178,.876,.138],'Karaciğere alım','Hepatic uptake','Bilirubin albüminden ayrılır ve hepatositin sinüzoide bakan yüzünden hücreye girer.','Bilirubin dissociates from albumin and enters the hepatocyte across its sinusoidal surface.'),
-    step(.5,[-.288,-.235,.172],'Konjugasyon sınırlı','Limited conjugation','İlk günlerde UGT1A1 etkinliği düşüktür. Bilirubine glukuronik asit eklenmesi üretim hızına yetişemeyebilir.','UGT1A1 activity is low in the first days. Addition of glucuronic acid to bilirubin may lag behind bilirubin production.'),
-    step(.75,[.384,1.338,.105],'Geçici yükselme','Transient rise','Bu örnekte ilk 24 saatten sonra indirekt bilirubin artar. Zamanında doğan bebeklerde düzey genellikle 3–5. günlerde en yüksektir.','In this example unconjugated bilirubin rises after 24 hours. In term infants levels typically peak on days 3–5.'),
-    step(1,[-1.848,-.834,.165],'Safraya atılım','Excretion into bile','Konjuge bilirubin iki hepatosit arasındaki kanaliküle atılır. Karaciğer olgunlaştıkça kandaki yük azalır.','Conjugated bilirubin enters the canaliculus between hepatocytes. As the liver matures, the circulating burden falls.'),
+    step(0,[-1.2612,1.435,.2443],'Kanda taşıma','Transport in blood','Eritrositlerin yıkımından oluşan indirekt bilirubin kanda albümine bağlı taşınır.','Unconjugated bilirubin formed during red cell breakdown travels in blood bound to albumin.'),
+    step(.25,[-.2092,1.027,.25],'Karaciğere alım','Hepatic uptake','Bilirubin albüminden ayrılır ve hepatositin sinüzoide bakan yüzünden hücreye girer.','Bilirubin dissociates from albumin and enters the hepatocyte across its sinusoidal surface.'),
+    step(.5,[-.2927,-.2265,.2443],'Konjugasyon sınırlı','Limited conjugation','İlk günlerde UGT1A1 etkinliği düşüktür. Bilirubine glukuronik asit eklenmesi üretim hızına yetişemeyebilir.','UGT1A1 activity is low in the first days. Addition of glucuronic acid to bilirubin may lag behind bilirubin production.'),
+    step(.75,[.3813,1.3428,.1461],'Geçici yükselme','Transient rise','Bu örnekte ilk 24 saatten sonra indirekt bilirubin artar. Zamanında doğan bebeklerde düzey genellikle 3–5. günlerde en yüksektir.','In this example unconjugated bilirubin rises after 24 hours. In term infants levels typically peak on days 3–5.'),
+    step(1,[-1.8532,-.8247,.2443],'Safraya atılım','Excretion into bile','Konjuge bilirubin iki hepatosit arasındaki kanaliküle atılır. Karaciğer olgunlaştıkça kandaki yük azalır.','Conjugated bilirubin enters the canaliculus between hepatocytes. As the liver matures, the circulating burden falls.'),
   ],
   build(root){
     const {grid,put,tube,oval,run}=tissue(root,'Hepatocyte plate · sinusoid and canalicular pole');
@@ -73,14 +73,17 @@ export const mechanism:Mechanism={
         oval(a,apical(a),.103,.071,.041,.036,0xbcc978);
       }
       const peak=ease(.116,.751,t)*(1-ease(.763,1,t));
+      const drift=ease(0,.202,t),uptake=ease(.153,.46,t),excrete=ease(.688,.829,t);
+      const carrierX=-1.254+1.061*drift+.943*ease(.231,.658,t);
       for(let k=0;k<13;k++){
         const v=(k/13+.327*t)%1,x=5.88*(v-.5),y=1.342+.095*cos(21*k+3*t);
-        albumin(x,y,.715);
-        const r=.055*(k%4===0?1:peak);
+        // Leave the tracked albumin legible as blood moves past it.
+        const space=ease(.218,.338,Math.hypot(x-carrierX,y-1.413));
+        albumin(x,y,.715*space);
+        const r=.055*space*(k%4===0?1:peak);
         oval(x+.044,y-.03,.133,r,r,r,0xf8c638);
       }
-      const drift=ease(0,.202,t),uptake=ease(.153,.46,t),excrete=ease(.688,.829,t);
-      albumin(-1.254+1.061*drift+.943*ease(.231,.658,t),1.413,1);
+      albumin(carrierX,1.413,1);
       const x=mix(mix(-1.254,-.187,drift),-.281,uptake)-1.567*ease(.826,1,t);
       const y=mix(mix(1.418,-.236,uptake),apical(x),excrete);
       const bind=ease(.528,.711,t);

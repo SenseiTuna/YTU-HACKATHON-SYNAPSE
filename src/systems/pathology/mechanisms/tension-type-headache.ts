@@ -31,7 +31,11 @@ function scalpPoint(u:number,a:number){
   const tension=smooth(y,1571,1585)*(1-smooth(y,1621,1639));
   const belly=tension*smooth(abs(a),.13,.29)*(1-smooth(abs(a),1.09,1.34));
   const rim=-31-59*sqrt(Math.max(0,1-(x/61)**2));
-  const z=T.MathUtils.lerp(-18-r.z*cos(a)-2.7*belly,rim,edge);
+  // Measured occipital prominences and inferior lateral ridges of
+  // FJ3309. Keep the galea outside the bone and project the nerves anew.
+  const relief=2.75*bell(x+38,y-1633,13,11)+2.94*bell(x+56,y-1611,11,13)
+    +1.48*bell(x-38,y-1633,13,11)+6.2*bell(x+57,y-1580,8,5.7)+2.8*bell(x-56,y-1580,8,5.7);
+  const z=T.MathUtils.lerp(-18-r.z*cos(a)-2.7*belly,rim,edge)-relief;
   return {x,y,z,belly};
 }
 

@@ -25,7 +25,7 @@ export const mechanism:Mechanism={
     stage(.25,[.07,2.11,.14],'Plakta asit oluşur','Acid forms in plaque','Plaktaki bakteriler şekerleri kullanırken asit üretir. Asit mineden mineral çözebilir.','Plaque bacteria make acids as they use sugars. Acid can dissolve minerals from enamel.'),
     stage(.5,[-.09,1.73,.13],'Yüzey altı mineral kaybı','Subsurface mineral loss','Tekrarlayan asit etkisi minede tebeşirimsi bir alan oluşturabilir. Dış yüzey henüz bütündür.','Repeated acid exposure can produce a chalky area in enamel while the surface remains intact.'),
     stage(.75,[.04,1.61,.015],'Mine yüzeyi çöker','Enamel breaks down','Bu örnekte zayıflayan yüzey çöker ve çiğneme oluğunda küçük bir kavite açılır.','Here the weakened surface breaks down and a small cavity opens in the groove.'),
-    stage(1,[0,1.07,.087],'Dentine ulaşan çürük','Decay reaches dentin','Çürük mine-dentin sınırını geçer. Bu kesitte pulpa odası henüz açılmamıştır.','Decay crosses the enamel-dentin junction. The pulp chamber has not been exposed in this section.'),
+    stage(1,[.038,.957,.023],'Dentine ulaşan çürük','Decay reaches dentin','Çürük mine-dentin sınırını geçer. Bu kesitte pulpa odası henüz açılmamıştır.','Decay crosses the enamel-dentin junction. The pulp chamber has not been exposed in this section.'),
   ],
   eye:[-.099,.245,1],center:[0,.027,-.45],size:[4.31,5.99],
   build(root){
@@ -67,11 +67,6 @@ export const mechanism:Mechanism={
     solid(root,'Pulp chamber',pulp,[[-.87,.14],[-.821,.951],[-.61,.724],[-.01,.61],[.57,.712],[.859,.948],[.88,.11],
       [.706,-.375],[.29,-.23],[-.167,-.199],[-.724,-.343]],.147,.151,.038);
     const rays=cells(root,'Dentinal tubules',mat(0xd6a76b),84);
-    for(let i=0;i<84;i++){
-      const x=-1.57+3.14*i/84;
-      const y=mix(.86,heights(x,0,0).dej-.17,rand(i));
-      rays.place(i,[x,y,.003],[.009,.092,.009],-.21*x);
-    }
     const bacteria=cells(root,'Dental plaque',mat(0xbb9952,.54),89),acid=cells(root,'Acid in biofilm',mat(0xf5c454),33);
     const white=cells(root,'Porous enamel',mat(0xfffefd,.86),96);
     const brown=mat(0x72412c,.8,.98);
@@ -88,14 +83,23 @@ export const mechanism:Mechanism={
       const initial=rise(p,.28,.531);
       floor.seek(p);floor.o.visible=p>.536;brown.opacity=rise(p,.535,.747);
       lesion.seek(p);lesion.o.visible=p>.77;
+      for(let i=0;i<84;i++){
+        const x=-1.57+3.14*i/84;
+        const y=mix(.86,heights(x,0,0).dej-.17,rand(i));
+        const height=heights(x,0,p).junction;
+        const r=.092*rise(height-y,.092,.16);
+        rays.place(i,[x,y,.003],[Math.min(.009,r),r,Math.min(.009,r)],-.21*x);
+      }
       for(let i=0;i<96;i++){
         const u=rand(i+151),x=.721*(rand(i+33)-.5);
         const z=-.53*rand(i+14);
-        const w=initial*(.028+.038*u)*(1-rise(p,.55,.847));
-        white.place(i,[x*(.47+u*.63),heights(x,0,p).surface-.078-.26*u,.029],[w,w*1.17,w*.42],i);
+        // Subsurface mineral loss belongs to remaining enamel, never dentin.
+        const px=x*(.47+u*.63),h=heights(px,0,p),depth=h.surface-h.junction;
+        const w=min(.12*depth,initial*(.028+.038*u)*(1-rise(p,.55,.788)))*rise(depth,.054,.13);
+        white.place(i,[px,h.surface-depth*(.19+.616*u),.016],[w,w*1.1,w*.42],i);
         if(i<89){
           const k=bio*(.041+.052*u);
-          bacteria.place(i,[x,heights(x,z,p).surface+.053+.16*bio*rand(i),z+.071],[k*1.4,k,k],.77*i);
+          bacteria.place(i,[x,heights(x,z,p).surface+k*(.55+1.08*rand(i)),z+.026],[k*1.4,k,k],.77*i);
         }
         if(i<33){
           const k=rise(p,.105,.239)*(1-rise(p,.29,.67))*.046;

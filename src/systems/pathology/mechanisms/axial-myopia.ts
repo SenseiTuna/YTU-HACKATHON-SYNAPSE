@@ -40,17 +40,16 @@ export const mechanism:Mechanism={
     spot.renderOrder=6;root.add(spot);
     const vertex=v(),end=v(),cross=v();
     return t=>{
-      const extra=3.25*ease(.035,.465,t),correct=ease(.61,.75,t);
+      const extra=3.25*ease(.035,.465,t),correct=ease(.594,.978,t);
       stretch(extra);
-      glass.visible=t>.605;
-      glass.material.opacity=.53*correct;
-      // Follow a fresh wavefront after placing the negative lens.
-      const transit=1-ease(.565,.705,t)+ease(.751,.992,t);
+      glass.visible=t>.594;
+      glass.material.opacity=.53*ease(.594,.75,t);
+      // Keep the incident and refracted rays continuous while the focus
+      // moves back. No reverse travel or missing retinal segment.
       const blur=extra*(1-correct);
       const extent=.155+blur*.083;
       spot.position.copy(fovea);spot.position.z+=.09-extra;
       spot.scale.set(extent,extent,.094);
-      spot.visible=transit>.992;
       beam.start();spread.start();
       for(let j=-3;j<=3;j++){
         const s=j/3,a=1558.1;
@@ -64,9 +63,8 @@ export const mechanism:Mechanism={
         beam.segment(p1,p2,.055);
         beam.segment(p2,p3,.052);
         beam.segment(p3,p4,.052);
-        vertex.lerpVectors(p4,cross,transit);
-        beam.segment(p4,vertex,.056);
-        if(blur>.001&&transit>.999){
+        beam.segment(p4,cross,.056);
+        if(blur>.001){
           end.copy(cross).addScaledVector(vertex.subVectors(cross,p4),blur/(p4.z-cross.z));
           spread.segment(cross,end,.069);
         }

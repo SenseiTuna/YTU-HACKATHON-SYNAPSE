@@ -144,15 +144,15 @@ export const mechanism: Mechanism = {
   center:[0,-0.07,-0.09], size:[4.95,4.16], eye:[0.02,-0.23,1],
   steps:[
     {at:0, title:["Diyastolde kapanış","Diastolic closure"],
-      text:["Üç yaprakçığın serbest kenarları birleşerek aorttan sol karıncığa geri akışı sınırlar.","The free edges of three cusps meet to prevent backflow from the aorta into the left ventricle."], point:[0,0,0.33]},
+      text:["Üç yaprakçığın serbest kenarları birleşerek aorttan sol karıncığa geri akışı sınırlar.","The free edges of three cusps meet to prevent backflow from the aorta into the left ventricle."], point:[0,-0.005,0.354]},
     {at:0.25, title:["Sistolde açılma","Systolic opening"],
-      text:["Karıncık basıncı aort basıncını aşınca esnek yaprakçıklar sinüslere doğru açılır.","As ventricular pressure exceeds aortic pressure, pliable cusps open towards the sinuses."], point:[0.95,0.55,0.52]},
+      text:["Karıncık basıncı aort basıncını aşınca esnek yaprakçıklar sinüslere doğru açılır.","As ventricular pressure exceeds aortic pressure, pliable cusps open towards the sinuses."], point:[0.95,0.541,0.555]},
     {at:0.5, title:["Kalsiyum birikimi","Calcium deposits"],
-      text:["Yıllar içinde yaprakçıkların aort yüzünde gelişen kalsifik odaklar dokuyu sertleştirebilir.","Calcific deposits on the aortic face of the cusps can stiffen the tissue over years."], point:[-0.84,0.52,-0.12]},
+      text:["Yıllar içinde yaprakçıkların aort yüzünde gelişen kalsifik odaklar dokuyu sertleştirebilir.","Calcific deposits on the aortic face of the cusps can stiffen the tissue over years."], point:[-0.749,0.424,-0.403]},
     {at:0.75, title:["Kısıtlı açılma","Restricted excursion"],
       text:["Sistolde sert yaprakçıklar yeterince açılamaz. Serbest kenarlar arasında daha dar bir geçit kalır.","Stiff cusps open less in systole, leaving a smaller passage between the free margins."], point:[0,-0.35,0.41]},
     {at:1, title:["Hızlanan çıkış akımı","Accelerated outflow"],
-      text:["Benzer akım daha dar açıklıktan hızlanarak geçer. Sol karıncık ile aort arasında basınç farkı artar.","At comparable flow, blood accelerates through the smaller opening. The pressure gradient from ventricle to aorta rises."], point:[0,0,0.87]},
+      text:["Benzer akım daha dar açıklıktan hızlanarak geçer. Sol karıncık ile aort arasında basınç farkı artar.","At comparable flow, blood accelerates through the smaller opening. The pressure gradient from ventricle to aorta rises."], point:[0.055,-0.004,0.715]},
   ],
   build(root) {
     const s=studio(root);

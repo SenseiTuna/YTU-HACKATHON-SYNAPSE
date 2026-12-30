@@ -15,7 +15,7 @@ export const mechanism:Mechanism={
   sources:[['CDC','https://www.cdc.gov/acute-bronchitis/about/'],['European Respiratory Review','https://publications.ersnet.org/content/errev/34/175/240224']],
   steps:[
     stage(0,[-1.05,-.82,.01],'Silli yüzey','Ciliated lining','Siller ince mukus tabakasını küçük dallardan büyük bronşlara doğru taşır.','Cilia move a thin film of mucus from smaller branches towards larger bronchi.'),
-    stage(.25,[-1.9,1.05,.09],'Bronş iltihabı','Bronchial inflammation','Çoğunlukla viral bir enfeksiyon bronşun iç yüzeyinde iltihaba yol açar.','An infection, usually viral, inflames the lining of the bronchus.'),
+    stage(.25,[-1.86,.797,.085],'Bronş iltihabı','Bronchial inflammation','Çoğunlukla viral bir enfeksiyon bronşun iç yüzeyinde iltihaba yol açar.','An infection, usually viral, inflames the lining of the bronchus.'),
     stage(.5,[-1.48,-.63,.13],'Duvar kalınlaşır','The wall thickens','Ödem mukozayı lümene doğru kabartır ve hava geçidini daraltır.','Edema makes the lining swell inwards and narrows the airway.'),
     stage(.75,[-.56,-.26,.21],'Mukus birikir','Mucus collects','Artan salgı hava yolunda birikir. İltihap ve mukus öksürüğü tetikleyebilir.','Excess secretion collects in the airway. Inflammation and mucus can trigger coughing.'),
     stage(1,[-3.62,-.34,.22],'Öksürükle taşınma','Clearance by coughing','Öksürük mukusun bir bölümünü büyük bronşa doğru taşır. İltihap hemen kaybolmaz.','A cough shifts some mucus towards the larger bronchus. Inflammation does not clear immediately.'),
@@ -88,8 +88,8 @@ export const mechanism:Mechanism={
           gel.place(i,[-4.4+5.61*k,base(k,swelling)+.143,.063],[.149,d,.189],-.059);
         }
         if(i<32){
-          const k=.702-.562*cough+.27*(rand(i)-.5),d=wet*(.084+.115*rand(47+i));
-          sputum.place(i,[-4.4+5.61*k,base(k,swelling)+.2+.16*rand(i+1),.03+.31*rand(i+12)],[1.24*d,d,d],i);
+          const k=.697-.523*cough+.247*(rand(i)-.5),d=wet*(.084+.115*rand(47+i));
+          sputum.place(i,[-4.4+5.61*k,base(k,swelling)+.143+d*(.41+.54*rand(i+1)),.037+.17*rand(i+12)],[1.24*d,d,d],i);
         }
       }
     });

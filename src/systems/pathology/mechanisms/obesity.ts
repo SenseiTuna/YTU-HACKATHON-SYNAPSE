@@ -17,7 +17,7 @@ export const mechanism:Mechanism = {
       text:["Deri altı örnekleri saydamlaştıkça bağırsakların önüne uzanan omentum belirginleşir.","As the superficial samples fade, the omentum draped over the bowel comes into view."]},
     {at:0.5, point:[221,971,51], title:["Enerji depolama","Energy storage"],
       text:["Uzun süreli enerji fazlasında adipositler trigliserit depolar. Büyütülmüş hücredeki damlacığı izleyin.","During sustained energy surplus, adipocytes store triglycerides. Follow the droplet in the magnified cell."]},
-    {at:0.75, point:[289,974,49], title:["Hücre büyümesi","Cell enlargement"],
+    {at:0.75, point:[301.8,970,62.9], title:["Hücre büyümesi","Cell enlargement"],
       text:["Lipit damlacığı genişlerken çekirdek, hücre kenarında yassı durur.","As the lipid droplet expands, the flattened nucleus remains at the cell margin."]},
     {at:1, point:[30,936,48], title:["Depo hacmi","Depot volume"],
       text:["Bu örnekte omentumdaki yağ artıyor. Yağın dağılımı kişiden kişiye değişir.","In this example the omental fat depot expands. Fat distribution varies from person to person."]},
@@ -55,7 +55,7 @@ export const mechanism:Mechanism = {
       const reveal=ramp(t,0,.25),store=ramp(t,.24,.83),volume=ramp(t,.54,1);
       for(const sample of samples){
         const m=sample.material as T.MeshStandardMaterial;
-        m.transparent=true;m.depthWrite=false;m.side=T.FrontSide;m.opacity=.88-.72*reveal;
+        m.transparent=true;m.depthWrite=false;m.side=T.FrontSide;m.opacity=.88*(1-reveal);sample.visible=reveal<1;
       }
       for(let i=0;i<sites.length;i++){
         p.fromBufferAttribute(skin,sites[i]).multiplyScalar(1000);

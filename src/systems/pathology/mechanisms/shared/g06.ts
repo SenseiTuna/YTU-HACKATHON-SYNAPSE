@@ -104,7 +104,7 @@ export function cable(parent:T.Object3D,color:number,axis:Axis,width:Width,steps
 
 // Cut a regional working section at exact transverse planes. Interpolate
 // the supplied HRA normals, grain coordinates, and baked cavity shading.
-function clip(g:T.BufferGeometry,lo:number,hi:number){
+function clip(g:T.BufferGeometry,lo:number,hi:number,seal:boolean){
   const channels=Object.entries(g.attributes);
   const out=channels.map(()=>[] as number[]), idx=g.index!.array;
   const points=g.getAttribute('position'), cache=new Map<number,number>();
@@ -130,17 +130,55 @@ function clip(g:T.BufferGeometry,lo:number,hi:number){
     }
     for(let j=2;j<polygon.length;j++)faces.push(polygon[0],polygon[j-1],polygon[j]);
   }
+  // Only seal a single closed contour of a cut bone. Never bridge gaps
+  // between separate anatomical parts or span the carpal tunnel itself.
+  if(seal){
+    const xyz=out[channels.findIndex(([name])=>name==='position')];
+    for(const h of [lo,hi]){
+      const next=new Map<string,number>(),vertexAt=new Map<string,number>();
+      const key=(i:number)=>Math.fround(xyz[3*i])+','+Math.fround(xyz[3*i+2]);
+      const cut=(i:number)=>Math.abs(xyz[3*i+1]*1000-h)<1e-5;
+      for(let i=0;i<faces.length;i+=3)for(let k=0;k<3;k++){
+        const u=faces[i+k],v=faces[i+(k+1)%3];
+        if(cut(u)&&cut(v)&&key(u)!==key(v)){
+          next.set(key(u),v);
+          vertexAt.set(key(u),u);
+        }
+      }
+      if(next.size<3)continue;
+      const start=vertexAt.keys().next().value!;
+      let id=start;
+      const border:number[]=[];
+      while(next.has(id)){
+        border.push(vertexAt.get(id)!);
+        const other=next.get(id)!;
+        next.delete(id);id=key(other);
+      }
+      if(id!==start||next.size)continue;
+      const outline=border.map(i=>new T.Vector2(xyz[3*i],xyz[3*i+2]));
+      const cap=T.ShapeUtils.triangulateShape(outline,[]);
+      const offset=xyz.length/3;
+      for(const idx of border)channels.forEach(([name,a],n)=>{
+        const data=out[n];
+        if(name==='normal')data.push(0,h===lo?-1:1,0);
+        else for(let j=0;j<a.itemSize;j++)data.push(data[idx*a.itemSize+j]);
+      });
+      for(const [a,b,c] of cap){
+        faces.push(offset+a,offset+(h===lo?b:c),offset+(h===lo?c:b));
+      }
+    }
+  }
   g.setIndex(faces);
   channels.forEach(([k,a],i)=>g.setAttribute(k,new T.Float32BufferAttribute(out[i],a.itemSize)));
 }
 
 // Atlas working coordinates are millimetres. The original mesh still shades
 // its undeformed surface in metres.
-export function native(root:T.Object3D,parts:ReadonlyMap<string,T.Mesh>,id:string,color:number,alpha=1,limits?:[number,number]){
+export function native(root:T.Object3D,parts:ReadonlyMap<string,T.Mesh>,id:string,color:number,alpha=1,limits?:[number,number],seal=false){
   const obj=parts.get(id);
   if(!obj)throw Error('Missing atlas part '+id);
   if(limits){
-    clip(obj.geometry,...limits);
+    clip(obj.geometry,...limits,seal);
     if(!obj.geometry.getAttribute('position').count||!obj.geometry.index?.count){
       obj.removeFromParent();
       obj.visible=false;

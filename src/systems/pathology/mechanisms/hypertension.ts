@@ -16,7 +16,7 @@ export const mechanism: Mechanism = {
     {at:0.75, title:["Konsantrik hipertrofi","Concentric hypertrophy"],
       text:["Serbest duvar ve septum kalınlaşır. Kasılma sırasında küçük boşluk daha da daralır.","The free wall and septum thicken. The smaller cavity narrows further during contraction."], point:[-1.17,0.25,0.04]},
     {at:1, title:["Kısıtlı doluş","Impaired filling"],
-      text:["Gevşeyen karıncık başlangıçtaki kadar genişleyemez. Ejeksiyon fraksiyonu korunsa bile doluş basıncı yükselebilir.","The relaxing ventricle expands less than at baseline. Filling pressure can rise despite a preserved ejection fraction."], point:[0.47,0.03,-0.43]},
+      text:["Gevşeyen karıncık başlangıçtaki kadar genişleyemez. Ejeksiyon fraksiyonu korunsa bile doluş basıncı yükselebilir.","The relaxing ventricle expands less than at baseline. Filling pressure can rise despite a preserved ejection fraction."], point:[0.431,-0.059,-1.24]},
   ],
   build(root) {
     const s=studio(root);

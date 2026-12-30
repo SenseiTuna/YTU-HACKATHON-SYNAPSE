@@ -4,6 +4,7 @@
 
 ## Şu anda
 
+- [x] **Görsel denetim · Bitti** · Vitruvian 01–06 · [Kalan 76 modelde 380 aşama incelendi, 64 model düzeltildi](denetim/GORSEL-76.md).
 - [x] **Beş aşamalı modeller · Bitti** · Vitruvian 01–06 · 71 yeni modelle 81 ana olgu ve toplam 405 aşama. [Doğrudan bağlantılar, görev dağılımı ve tıbbi kaynaklar](denetim/MEKANIZMA-81.md).
 - [x] **Hastalık mekanizmaları · Bitti** · Vitruvian 01–06 · Önceden konum gösteren on olguda 50 aşama, iki dil, geri sarma ve odağa yakınlaşma. [Modeller, görev dağılımı ve kaynaklar](denetim/MEKANIZMA-10.md).
 - [x] **Anatomik görünüm · Bitti** · Vitruvian 01–06 · 81 olgu ve üç ek görünüm. [Dağılım, kaynaklar ve doğrudan bağlantılar](denetim/REFERANS-81.md).

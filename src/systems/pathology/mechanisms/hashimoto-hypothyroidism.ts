@@ -339,7 +339,7 @@ export const mechanism:Mechanism = {
     {at:.558,title:['Epitel hasarı','Epithelial injury'],
       text:['Otoimmün iltihap bazı foliküllerin duvarını bozar. Sağdaki folikül küçülürken komşularının bir kısmı korunur.',
         'Autoimmune inflammation damages the lining of some follicles. The follicle on the right shrinks while some neighbours remain intact.'],
-      point:[1.66,-.031,.209]},
+      point:[1.501,.212,.081]},
     {at:.791,title:['İşlevsel doku azalıyor','Loss of functioning tissue'],
       text:['Ortadaki folikülün epitelinde boşluklar oluşur. Hasar gören hücrelerin yerinde lenfosit kümeleri belirginleşir.',
         'Gaps form in the central follicle’s lining. Lymphocyte clusters become prominent where follicular cells have been lost.'],

@@ -29,16 +29,23 @@ function build(root:T.Group){
   const granulosa=cells(root,'Granulosa cells',26*23,0xffd5a7,8);
   const antrum=cells(root,'Antral fluid',26,0x637d87,21);
   const egg=cells(root,'Oocytes retained within the follicles',26,0xf9c873,12);
-  return (t:number)=>{
-    for(let i=0;i<26;i++){
+  const sites=Array.from({length:26},(_,i)=>{
       const a=i<18?i*tau/18+.055*sin(7*i):.295+(i-18)*tau/8;
       const q=i<18?.777+.03*cos(11*i):.489+.031*cos(i*11);
       const [x,y]=face(a,q,.013);
+      return {x,y,a};
+  });
+  // Retain a film of stroma between neighbouring follicular walls.
+  const limit=sites.map(({x,y},i)=>.489*Math.min(...sites.map(
+    (other,j)=>i===j?Infinity:Math.hypot(x-other.x,y-other.y))));
+  return (t:number)=>{
+    for(let i=0;i<26;i++){
+      const {x,y,a}=sites[i];
       const start=rand(i)*.213;
       const grow=E(t,start,.47+start);
       const other=E(t,.432+.034*(i%4),.777);
       const shrink=E(t,.74,.998)*(i%4===0?.74:.093);
-      const r=(.112+.031*rand(77+i)+grow*(.096+.043*rand(i+4))+other*(i<18?.063:.012))*(1-shrink);
+      const r=Math.min(limit[i],(.112+.031*rand(77+i)+grow*(.096+.043*rand(i+4))+other*(i<18?.063:.012))*(1-shrink));
       const cavity=r*(.205+.56*E(t,start,.42));
       wall(i,[x,y,.036],r,r*.946,.58*r,a);
       antrum(i,[x,y,.042+.32*r],cavity,.937*cavity,.385*r,a);
@@ -71,7 +78,7 @@ export const mechanism:Mechanism={
       point:[1.3158,-1.2863,0.1555]},
     {at:1,title:["Yumurtlama olmaz","No ovulation"],
       text:["Bir kısmı gerilerken küçük foliküller kalır. Bu döngüde oosit salınmaz ve yeni sarı cisim oluşmaz.","Some follicles regress while small follicles persist. No oocyte is released and no new corpus luteum forms this cycle."],
-      point:[0.4207,-1.5708,0.222]},
+      point:[0.421,-1.571,0.221]},
   ],
   build,
 };

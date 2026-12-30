@@ -1,13 +1,33 @@
 import type {Mechanism} from './types.ts';
 import * as T from 'three';
-import {Tissue, curve, stream, E, bell, rand, cos, sin, PI, tau, urine} from './shared/g05.ts';
+import {type Line, type P, L, fract, cells, Tissue, curve, stream, E, bell, rand, cos, sin, PI, tau, urine} from './shared/g05.ts';
 
 function build(root:T.Group){
   const bed=new Tissue(),ducts=new Tissue();
   const path=curve([-1.87,1.83,.12],[-1.34,1.68,.12],[-.12,.84,.12],[.62,.42,.12],[.98,-.8,.12],[1.06,-1.77,.12],[1.43,-2.54,.12]);
-  const radius=(u:number,k:number)=>.193+.18*bell(u/.115)+.34*bell((u-.37)/.15)+
-    .136*(1-E(u,.49,.66))+k*(1-E(u,.55,.665))*(.18+.18*bell((u-.38)/.21));
-  ducts.duct(path,radius,.132,0xd18773);
+  // Three cups share ONE continuous renal pelvis. Their adjoining lips
+  // terminate at each crotch, never passing across the common lumen.
+  const level=(i:number,k:number)=>[-.652,.009,.814,1.552][i]+k*[-.271,-.034,.061,.342][i];
+  const border=(j:number,k:number):P=>[-.63,level(j,k),.12];
+  const dorsal=(v:number,k:number)=>.12-(.354+.218*k)*sin(PI*v);
+  function strip(lo:Line,hi:Line,from:number,to:number,joint:boolean){
+    ducts.surface(76,30,0xa15a50,(u,v,k)=>{
+      const a=lo(u,k),b=hi(u,k);
+      const z=dorsal(L(from,to,v),k);
+      const floor=.12-(.18+.126*k)*sin(PI*v);
+      return [L(a[0],b[0],v),L(a[1],b[1],v),joint?L(z,.12-(.19+.196*k*(1-E(u,.22,.526)))*sin(PI*v),E(u,0,.52)):L(floor,z,E(u,.53,1))];
+    });
+    for(const rim of [lo,hi]){
+      ducts.tube(0xc97d65,rim,.077,76,11);
+      ducts.tube(0xf3b995,(u,k)=>{
+        const [x,y,z]=rim(u,k);
+        return [x,y,z+.066];
+      },.026,76,8);
+    }
+  }
+  const inner=[0,1].map(k=>curve(border(0,k),[-.144,-.243-.27*k,.12],[.59-.115*k,-.376-.121*k,.12],[.78,-.80,.12],[.866,-1.77,.12],[1.255,-2.61,.12]));
+  const outer=[0,1].map(k=>curve(border(3,k),[.317+.231*k,1.354+.256*k,.12],[.981+.248*k,.657+.113*k,.12],[1.18,-.8,.12],[1.254,-1.77,.12],[1.605,-2.47,.12]));
+  strip((u,k)=>inner[k](u,k),(u,k)=>outer[k](u,k),0,1,true);
   const flows:ReturnType<typeof stream>[]=[];
   for(let i=0;i<3;i++){
     const y=1.79-1.27*i,x=i===1?-2.18:-1.95;
@@ -17,13 +37,18 @@ function build(root:T.Group){
       const h=(j-4.5)*.086;
       bed.tube(j%2?0xe39b80:0xc88169,u=>[x-.75+.85*u,y+h*(1-.77*u)+.04*sin(5*u),.005+.06*sin(PI*u)],.024,15,6);
     }
+    const cup=(upper:number):Line=>(u,k)=>{
+      const sign=upper?1:-1,j=2-i+upper;
+      const h=y+sign*(.282+.101*bell(u/.17)+.119*k);
+      return [L(x-.148,-.63,u),L(h,level(j,k),E(u,.12,1)),.12];
+    };
+    strip(cup(0),cup(1),(2-i)/3,(3-i)/3,false);
     if(i>0){
-      const branch=curve([x,y,.085],[-1.28,y+.13,.085],[-.64,.76-.48*i,.085],[-.09,.83,.085]);
-      ducts.duct(branch,(u,k)=>.194+.17*bell(u/.16)+k*.145,.106,0xd78975,0xf2ba98,39);
-      flows.push(stream(root,'Calyceal inflow',branch,7,.066,urine));
+      const branch=curve([x,y,.122],[-1.28,y+.073,.122],[-.63,i===1?.406:-.296,.122],[-.126,i===1?.584:.054,.122],[.306,.44,.122]);
+      flows.push(stream(root,'Calyceal inflow',branch,7,.062,urine));
     }
   }
-  bed.oval(0xb15a4d,[-1.45,.54,-.87],[1.52,2.14,.77]);
+  bed.oval(0xb15a4d,[-1.45,.54,-1.17],[1.52,2.14,.77]);
   bed.mount(root,'Papillae and medullary collecting ducts');
   const widen=ducts.mount(root,'Calyces, renal pelvis and proximal ureter');
   const mineral=new T.Group();
@@ -41,7 +66,7 @@ function build(root:T.Group){
     field.setColorAt(j,new T.Color().setHSL(.085+.023*rand(j),.47,.53+.34*rand(112+j)));
   }
   mineral.add(field);root.add(mineral);
-  const upstream=stream(root,'Upper urine flow',path,15,.072,urine);
+  const upstream=cells(root,'Upper urine flow',15,urine);
   const distal=stream(root,'Urine downstream',path,7,.073,urine);
   return (t:number)=>{
     const k=E(t,.727,1),block=E(t,.62,.75);
@@ -51,9 +76,15 @@ function build(root:T.Group){
     mineral.position.set(p[0],p[1],.19);
     mineral.rotation.z=-4*f;
     mineral.scale.setScalar(.026+.206*E(t,.025,.25));
-    upstream(t*1.65-.5*k,0,1-.61*k,0,.635);
+    const phase=t*1.65-2.28*Math.max(0,t-.66)**2;
+    for(let i=0;i<15;i++){
+      const u=fract(i/15+phase),q=path(.605*u,0);
+      const dist=Math.hypot(q[0]-p[0],q[1]-p[1]);
+      const r=.072*E(Math.min(u,1-u),0,.052)*E(dist,mineral.scale.x+.044,mineral.scale.x+.121);
+      upstream(i,q,r,1.24*r,r,.37*sin(9*u+i));
+    }
     distal(t*2.78,0,1-block,.683,1);
-    for(const flow of flows)flow(2*t-.52*k,0,1-.6*k);
+    for(const flow of flows)flow(2*t-2.63*Math.max(0,t-.66)**2,0,1-.6*k);
   };
 }
 
@@ -65,7 +96,7 @@ export const mechanism:Mechanism={
   steps:[
     {at:0,title:["Kalikslerde idrar","Urine in the calyces"],
       text:["Sağ böbreğin papillalarından gelen idrar kalikslerden böbrek pelvisine akar.","Urine from the right renal papillae drains through the calyces into the renal pelvis."],
-      point:[-1.6588,1.7308,0.1596]},
+      point:[-1.657,1.732,0.173]},
     {at:0.25,title:["Taşın büyümesi","Stone growth"],
       text:["Üst kaliksteki küçük kristaller bir araya gelerek taş oluşturabilir.","Small crystals in an upper calyx can aggregate into a stone."],
       point:[-1.32,1.7111,0.4008]},
@@ -77,7 +108,7 @@ export const mechanism:Mechanism={
       point:[0.9857,-0.7959,0.3717]},
     {at:1,title:["Geri basınç","Back pressure"],
       text:["Taşın üzerinde idrar birikir. Üreterin üst bölümü, pelvis ve kaliksler genişler.","Urine builds up above the stone. The proximal ureter, pelvis and calyces dilate."],
-      point:[0.1571,0.7562,0.1721]},
+      point:[0.155,0.755,0.157]},
   ],
   build,
 };

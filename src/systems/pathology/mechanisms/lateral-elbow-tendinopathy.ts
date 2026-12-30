@@ -14,13 +14,13 @@ export const mechanism:Mechanism = {
   steps:[
     {at:0, point:[-232,1152,-45], title:["Ortak başlangıç","Common origin"],
       text:["Kısa radiyal el bileği ekstansörü (ECRB), lateral epikondildeki ortak ekstansör tendona katılır.","Extensor carpi radialis brevis (ECRB) shares the common extensor origin at the lateral epicondyle."]},
-    {at:0.25, point:[-243,1108,-43], title:["Çekiş","Tension"],
+    {at:0.25, point:[-242.41,1114.36,-45.99], title:["Çekiş","Tension"],
       text:["El bileğini geriye kaldırırken oluşan çekiş dirsekteki bağlantıya kadar iletilir.","Wrist extension loads the tendon all the way to its elbow attachment."]},
     {at:0.5, point:[-238,1135,-47], title:["Düzensiz lifler","Disordered fibres"],
       text:["Tekrarlayan yüklerle ilişkili bu örnekte bazı kollajen demetleri paralel dizilimini kaybediyor.","In this example associated with repeated loading, some collagen bundles lose their parallel alignment."]},
     {at:0.75, point:[-239,1140,-48], title:["Yerel kalınlaşma","Local thickening"],
       text:["Demetler arasındaki matriks değişirken kemiğe yakın tendon kalınlaşabilir.","As the matrix between bundles changes, the tendon near the bone may thicken."]},
-    {at:1, point:[-237,1145,-47], title:["Küçük damarlar","Small vessels"],
+    {at:1, point:[-239.3,1138.59,-43.51], title:["Küçük damarlar","Small vessels"],
       text:["Değişmiş dokuya küçük damarlar uzanabilir. Liflerin bir bölümü hâlâ kemiğe bağlıdır.","Small vessels can extend into altered tissue. Some fibres remain attached to bone."]},
   ],
   build(root,parts) {
@@ -39,13 +39,15 @@ export const mechanism:Mechanism = {
       const a=-1.26+2.35*i/22;
       const path=curve([[-229.28,1156.59,-43.06],[-233.6,1149,-45.2],[-235.5,1138,-45.9],
         [-238,1123,-45],[-240,1108,-42.8],[-243.2,1094,-38],[-244.4,1081,-32]]);
-      const fiber=cable(root,i%4===1?0xd2b291:0xe7d0af,(u,t,p)=>{
+      const fiber=cable(root,i%4===1?0xd2b291:0xe7d0af,(s,t,p)=>{
+        // End within the muscle belly before the distal surface curves away.
+        const u=s*.64;
         path(u,t,p);
         const k=ramp(u,0,.36),w=ramp(t,.23,.63)*bell((u-.32)/.224)*ramp(u,0,.14);
         p.x-=cos(a)*3.58*k+w*1.22*sin(39*u+1.5*i);
         p.z+=sin(a)*4.3*k+w*1.67*cos(26*u+i);
         strain(p,t);
-      },u=>.085+.24*ramp(u,0,.28)*(1-.82*ramp(u,.7,1)),46,7);
+      },s=>(.085+.24*ramp(s*.64,0,.28))*(1-.99*ramp(s,.78,1)),34,7);
       poses.push(fiber.update);
     }
     for(let j=0;j<4;j++){

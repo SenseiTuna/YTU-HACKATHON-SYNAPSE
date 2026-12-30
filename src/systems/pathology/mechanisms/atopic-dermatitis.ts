@@ -13,9 +13,9 @@ export const mechanism:Mechanism = {
   steps:[
     {at:0, point:[-1.5,0.72,0], title:["Koruyucu örtü","Protective covering"],
       text:["Yassı korneositler ve aralarındaki lipit tabakaları su kaybını sınırlar.","Flattened corneocytes and intervening lipids limit water loss."]},
-    {at:0.25, point:[0.34,0.68,0], title:["Lipit düzeni","Lipid organisation"],
+    {at:0.25, point:[0.386,0.684,0.181], title:["Lipit düzeni","Lipid organisation"],
       text:["Lipit tabakaları bazı bölgelerde sürekliliğini kaybediyor.","The lipid layers become discontinuous in patches."]},
-    {at:0.5, point:[0.7,1.25,0.17], title:["Artan su kaybı","Increased water loss"],
+    {at:0.5, point:[1.422,1.306,0.23], title:["Artan su kaybı","Increased water loss"],
       text:["Bariyer zayıflayınca daha çok su yüzeyden dışarı geçebilir.","With a weakened barrier, more water can escape through the surface."]},
     {at:0.75, point:[1.24,1.14,0.05], title:["Kuruluk ve pullanma","Dryness and scaling"],
       text:["Su tutma azalınca en dıştaki hücrelerin kenarları kalkabilir.","As moisture retention falls, the outermost cells can lift at the edges."]},
@@ -41,8 +41,9 @@ export const mechanism:Mechanism = {
     const vessels:((t:number)=>void)[]=[];
     for(let i=0;i<5;i++){
       const x=i*.94-1.88;
-      const loop=cable(root,0x9e3e38,curve([[x-.31,-1.44,0],[x-.16,-1.06,0],[x-.1,base(x)-.22,0],
-        [x+.1,base(x)-.17,0],[x+.16,-1.14,0],[x+.32,-1.5,0]]),(_v,t)=>.024+.022*ramp(t,.72,1),36,8);
+      const edge=(u:number)=>-1.46+.05*sin(6*u);
+      const loop=cable(root,0x9e3e38,curve([[x-.31,edge(x-.31),0],[x-.16,-1.06,0],[x-.1,base(x)-.22,0],
+        [x+.1,base(x)-.17,0],[x+.16,-1.14,0],[x+.32,edge(x+.32),0]]),(_v,t)=>.024+.022*ramp(t,.72,1),36,8);
       vessels.push(loop.update);
     }
     const oxygen=cloud(root,21,0x63b9ce),hydrogen=cloud(root,42,0xd8f5ed,8),immune=cloud(root,21,0x964e56);

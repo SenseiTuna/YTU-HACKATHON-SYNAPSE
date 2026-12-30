@@ -18,7 +18,7 @@ export const mechanism:Mechanism = {
       text:["Birbirine yapışan hücreler üst kanalda birikir ve sebum çıkışı azalır.","Cohesive cells accumulate in the upper canal and less sebum escapes."]},
     {at:0.75, point:[0,0.93,0.15], title:["Kapalı komedon","Closed comedo"],
       text:["Ağız daralır. İçeride kalan keratin ve sebum folikülü genişletir.","The opening narrows. Retained keratin and sebum distend the follicle."]},
-    {at:1, point:[0.52,0.81,0.19], title:["İltihaplı papül","Inflammatory papule"],
+    {at:1, point:[0.597,0.734,0.154], title:["İltihaplı papül","Inflammatory papule"],
       text:["Bu örnekte folikül çevresindeki bağışıklık yanıtı yüzeyde kızarık bir kabarıklığa eşlik eder.","Here inflammation around the follicle accompanies a raised red papule."]},
   ],
   build(root) {
@@ -91,7 +91,8 @@ export const mechanism:Mechanism = {
       }
       for(let i=0;i<92;i++){
         const a=i*2.4,r=noise(i+44),w=.097*ramp(t,.28+i*.003,.48+i*.003);
-        flakes.put(i,.39*r*cos(a),.53+.58*r*sin(a)+bulge(t)*.68,.27-.08*r,w,.35*w,.59*w,.29*sin(i));
+        const ry=.17+.37*fill,rx=.16+.23*fill;
+        flakes.put(i,rx*r*cos(a),.53+ry*r*sin(a)+bulge(t)*.68,.27-.08*r,w,.35*w,.59*w,.29*sin(i));
       }
       for(let i=0;i<37;i++){
         const y=.17+noise(i+82)*1.02;

@@ -17,7 +17,7 @@ export const mechanism:Mechanism = {
       text:["Yük taşıyan yüzeyde kıkırdak inceliyor. Sağlam kenarla geçişi izleyin.","Cartilage thins over the weight-bearing surface. Follow its transition to the preserved rim."]},
     {at:0.5, point:[86,404,-87], title:["Menisküs taşması","Meniscal extrusion"],
       text:["İç menisküsün kenarı dışa kayıyor. Yükü paylaşan alan azalabilir.","The medial meniscus extends beyond the rim. Less of it may remain available to distribute load."]},
-    {at:0.75, point:[96,406,-85], title:["Yük altında daralma","Narrowing under load"],
+    {at:0.75, point:[95.74,408.89,-84.89], title:["Yük altında daralma","Narrowing under load"],
       text:["İç bölümde femur ve tibianın kemik yüzeyleri birbirine yaklaşıyor.","The bony surfaces of the femur and tibia approach each other in the medial compartment."]},
     {at:1, point:[84,401,-83], title:["Kemik kenarı","Bony rim"],
       text:["Eklem kenarında osteofit denen bir kemik çıkıntısı oluşabilir.","An outgrowth of bone called an osteophyte may form at the joint margin."]},
@@ -34,7 +34,7 @@ export const mechanism:Mechanism = {
       if(i===950)poses.push(t=>tint(m,0x85bfc9,0xab5340,ramp(t,.02,.36)));
     }
     const men=native(root,parts,'HRAF0936',0xb7856c);
-    const tibia=native(root,parts,'HRAF0954',0xe0ceb6,1,[386,420]);
+    const tibia=native(root,parts,'HRAF0954',0xe0ceb6,1,[386,420],true);
     for(const id of ['HRAF0934','HRAF0935'])native(root,parts,id,0xd8c7ac,.8);
     poses.push(t=>tint(men,0xbe9e8d,0x885241,ramp(t,.25,.54)));
     const load=(x:number,y:number,z:number,t:number)=>ramp(t,.48,.79)*ellipsoid((x-91)/55,(y-402)/64,(z+84)/62);

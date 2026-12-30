@@ -14,9 +14,9 @@ export const mechanism:Mechanism={
   sources:[['NHLBI','https://www.nhlbi.nih.gov/health/pulmonary-embolism']],
   steps:[
     stage(0,[13,8,6],'İki dala giden kan','Flow into both branches','Sağ karıncıktan çıkan kan pulmoner gövdeden iki akciğerin damarlarına dağılır.','Blood from the right ventricle passes through the pulmonary trunk into arteries supplying both lungs.'),
-    stage(.25,[21,-1,23],'Pıhtı gövdeye ulaşır','Clot enters the trunk','Genellikle derin bir toplardamardan kopan pıhtı, sağ kalbi geçerek pulmoner gövdeye ulaşabilir.','A clot, usually from a deep vein, can pass through the right heart and reach the pulmonary trunk.'),
+    stage(.25,[19.1,2.1,18.9],'Pıhtı gövdeye ulaşır','Clot enters the trunk','Genellikle derin bir toplardamardan kopan pıhtı, sağ kalbi geçerek pulmoner gövdeye ulaşabilir.','A clot, usually from a deep vein, can pass through the right heart and reach the pulmonary trunk.'),
     stage(.5,[3,4,.4],'Sağ dala sürüklenir','Entering the right branch','Kan akımı bu örnekte pıhtıyı sağ pulmoner artere taşır.','In this example, blood flow carries the clot into the right pulmonary artery.'),
-    stage(.75,[-19,-.5,-10],'Pıhtı takılır','The clot lodges','Pıhtı damar lümeninin büyük kısmını kaplar. Kanın geçebileceği alan daralır.','The embolus occupies much of the lumen, leaving less room for blood to pass.'),
+    stage(.75,[-20,-.6,-10.6],'Pıhtı takılır','The clot lodges','Pıhtı damar lümeninin büyük kısmını kaplar. Kanın geçebileceği alan daralır.','The embolus occupies much of the lumen, leaving less room for blood to pass.'),
     stage(1,[-32,-3,-12],'İleride kan akışı azalır','Reduced downstream flow','Sağdaki tıkanıklığın ötesine daha az kan ulaşır. Sol pulmoner arterde akım sürer.','Less blood reaches the region beyond the obstruction on the right. Flow continues through the left pulmonary artery.'),
   ],
   center:[7,3,1],eye:[-.17,.79,1],size:[112,86],
@@ -54,7 +54,7 @@ export const mechanism:Mechanism={
       const t=mix(.055,.148,rise(p,.04,.25))+.334*rise(p,.25,.51)+(target-.482)*rise(p,.5,.75);
       right.getPoint(t,pt);right.getTangent(t,dir);
       clot.position.copy(pt);clot.quaternion.setFromUnitVectors(axis,dir);
-      clot.scale.set(entry*(.76+.25*lodged),entry*(1.19-.18*lodged),entry*(.75+.23*lodged));
+      clot.scale.set(entry*(.697+.221*lodged),entry*(1.19-.18*lodged),entry*(.66+.199*lodged));
       for(let i=0;i<66;i++){
         const toRight=i%2===0,route=toRight?right:left;
         const u=(i/66+1.64*p+.027*rand(i+87))%1;
@@ -62,10 +62,10 @@ export const mechanism:Mechanism={
         dx.crossVectors(dir,axis).normalize();dz.crossVectors(dx,dir).normalize();
         const after=toRight?rise(u,.73,.87):0;
         const near=entry*(1-rise(pt.distanceTo(clot.position),6.8,13.5));
-        const a=i*2.39996,r=mix(1.4+3.24*rand(i+5),6.38,near);
+        const a=i*2.39996,r=mix(1.04+2.38*rand(i+5),5.32,near);
         pt.addScaledVector(dx,r*cos(a)).addScaledVector(dz,r*sin(a));
         // A residual stream remains around this partial obstruction.
-        const k=(1.17+.54*rand(i+9))*(1-(i%8===0?.39:.98)*after*deficit)*(1-.69*near);
+        const k=(1.111+.467*rand(i+9))*(1-(i%8===0?.39:.98)*after*deficit)*(1-.69*near);
         const d:P=[dir.x,dir.y,dir.z];
         red.place(i,[pt.x,pt.y,pt.z],[k,k*.56,k],d);
         light.place(i,[pt.x,pt.y,pt.z+.61*k],[k*.64,k*.32,k*.52],d);

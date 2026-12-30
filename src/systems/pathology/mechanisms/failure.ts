@@ -9,15 +9,15 @@ export const mechanism: Mechanism = {
   center:[0,0.02,-0.38], size:[7.64,5.23], eye:[0.03,0.08,1],
   steps:[
     {at:0, title:["Eşit başlangıç hacmi","Equal starting volume"],
-      text:["İki sol karıncık diyastol sonunda aynı miktarda kan içerir.","Both left ventricles contain the same blood volume at the end of diastole."], point:[1.9,-0.53,0.02]},
+      text:["İki sol karıncık diyastol sonunda aynı miktarda kan içerir.","Both left ventricles contain the same blood volume at the end of diastole."], point:[1.89,-0.555,-0.296]},
     {at:0.25, title:["Aort kapakları açılır","Aortic valves open"],
-      text:["Kasılma başlar. Karıncık basıncı aort basıncını aştığında her iki kapak açılır.","Contraction begins. Both valves open when ventricular pressure exceeds aortic pressure."], point:[-2.58,1.39,0.02]},
+      text:["Kasılma başlar. Karıncık basıncı aort basıncını aştığında her iki kapak açılır.","Contraction begins. Both valves open when ventricular pressure exceeds aortic pressure."], point:[-2.6699,1.3949,0.1825]},
     {at:0.5, title:["Farklı kasılma","Different contractions"],
-      text:["Solda duvar daha çok içe ilerler. Sağda boşluk sistolde daha az küçülür.","The wall moves further inwards on the left. The cavity on the right shrinks less during systole."], point:[2.97,-0.88,0.03]},
+      text:["Solda duvar daha çok içe ilerler. Sağda boşluk sistolde daha az küçülür.","The wall moves further inwards on the left. The cavity on the right shrinks less during systole."], point:[2.967,-0.886,-0.047]},
     {at:0.75, title:["Azalan atım hacmi","Lower stroke volume"],
-      text:["Sağdaki karıncık aynı doluştan aorta daha az kan atar.","From the same initial filling, the ventricle on the right ejects less blood into the aorta."], point:[1.18,1.86,0.03]},
+      text:["Sağdaki karıncık aynı doluştan aorta daha az kan atar.","From the same initial filling, the ventricle on the right ejects less blood into the aorta."], point:[1.0579,1.8682,0.1638]},
     {at:1, title:["Sistol sonu","End of systole"],
-      text:["Sağda daha fazla kan kalır. Başlangıç hacminin atılan oranı, yani ejeksiyon fraksiyonu, daha düşüktür.","More blood remains on the right. The proportion ejected from the initial volume, or ejection fraction, is lower."], point:[1.94,-1.37,0.03]},
+      text:["Sağda daha fazla kan kalır. Başlangıç hacminin atılan oranı, yani ejeksiyon fraksiyonu, daha düşüktür.","More blood remains on the right. The proportion ejected from the initial volume, or ejection fraction, is lower."], point:[1.934,-1.385,-0.157]},
   ],
   build(root) {
     const s=studio(root);
@@ -47,8 +47,9 @@ export const mechanism: Mechanism = {
         o.scale.set(k,.49*k,k);o.rotation.set(i+t*.84,i*.5,i);
       },true);
       const path=(u:number,t:number):[number,number,number]=>{
-        const v=(u-.55)/.45;
-        return [v<0?mix(x+.17,axis(0),ease(u,0,.54)):axis(v),mix(-1.16+.49*beat(t),2.46,u),.07];
+        const y=mix(-1.09+.49*beat(t),2.46,u);
+        // Turn into the outflow tract above the papillary muscle tip.
+        return [y<1.22?mix(x+.042,axis(0),ease(y,.14,1.131)):axis((y-1.22)/1.25),y,.137];
       };
       s.stream('Forward ejection','#ffbb8d',path,weak?9:15,weak?.077:.115,opening,t=>t*(weak?.78:1.38),.047);
     }

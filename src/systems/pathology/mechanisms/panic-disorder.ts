@@ -54,11 +54,15 @@ function bronchi(root:T.Group){
   }
   cartilage.mesh(root,pigment(0xe3cba8,.98));
   const paths:T.CatmullRomCurve3[]=[];
+  // Adjacent branch cuts are oblique. Blend their open ends at the
+  // bifurcations so the background cannot show through either hilum.
+  const junctions:[T.Vector3,number][]=[[fork,9.4]];
   for(const side of [-1,1]){
     const left=side>0,h=left?v(46,1296,-95):v(-32,1290,-96);
     const upper=left?v(54,1304,-96):v(-44,1302,-91);
     const lower=left?v(56,1263,-116):v(-46,1258,-109);
     const mid=left?v(21,1307,-96):v(-20,1303,-95);
+    junctions.push([h,5.74]);
     tree.add([fork,mid,h],7.65,5.7,16,14);
     tree.add([h,upper,v(side*58,1323,-96),v(side*67,1350,-87)],4.5,1.7);
     tree.add([h,h.clone().lerp(lower,.5).add(v(0,1,-3)),lower,v(side*66,1221,-137)],5.1,1.76);
@@ -76,11 +80,18 @@ function bronchi(root:T.Group){
   }
   const lungTree=tree.mesh(root,pigment(0xca9a70,.97));
   const breathe=respiratoryMotion(lungTree);
+  const moveJunctions=junctions.map(([p,r])=>{
+    const sphere=new T.SphereGeometry(r,22,14).translate(p.x,p.y,p.z);
+    const junction=new T.Mesh(sphere,lungTree.material);
+    root.add(junction);
+    return respiratoryMotion(junction);
+  });
   const air=grains(root,26,0xe2f6fa,10);
   air.material.transparent=true;air.material.opacity=.95;air.material.depthWrite=false;
   air.renderOrder=2;
   return ({inhale,breath}:ReturnType<typeof cycle>)=>{
     breathe(inhale);
+    for(const move of moveJunctions)move(inhale);
     const phase=ease(0,.42,breath)-ease(.42,1,breath);
     const speed=Math.abs(Math.sin(Math.PI*(breath<.42?breath/.42:(breath-.42)/.58)));
     paths.forEach((c,i)=>{
@@ -107,11 +118,11 @@ export const mechanism:Mechanism={
     'Motion and airways are illustrative. Exertion can cause similar changes. One attack is insufficient for diagnosis. Assessment considers recurrent unexpected attacks and at least a month of worry or changed behaviour.'],
   sources:[['National Institute of Mental Health · Panic disorder','https://www.nimh.nih.gov/health/publications/panic-disorder-when-fear-overwhelms']],
   steps:[
-    step(0,[42,1237,-56],'Dinlenme','At rest','Kalp atarken kulakçıklar karıncıklardan önce kasılır. Hava iki akciğere girip çıkar.','The atria contract before the ventricles during each heartbeat. Air flows in and out of both lungs.'),
-    step(.25,[61,1224,-37],'Ani çarpıntı','Sudden palpitations','Kişi dinlenirken beklenmedik bir çarpıntı hisseder. Sempatik uyarı kalbin daha hızlı ve güçlü atmasına katkıda bulunabilir.','At rest the person unexpectedly feels a pounding heartbeat. Sympathetic activation can make the heart beat faster and harder.'),
-    step(.5,[-77,1211,-86],'Solunum hızlanır','Breathing quickens','Bu atakta kişi daha hızlı solur ve nefesinin yetmediğini hisseder. Soluk alırken akciğer tabanları aşağı iner.','During this attack the person breathes faster and feels short of breath. The lung bases descend with inhalation.'),
-    step(.75,[22,1256,-43],'Yoğun korku','Intense fear','Kişi korkunun dakikalar içinde doruğa çıktığını anlatır. Bedensel belirtiler sürerken de kalp ve hava yolları yapısını korur.','The person reports fear peaking within minutes. The heart and airways remain structurally intact while symptoms continue.'),
-    step(1,[45,1230,-41],'Atak yatışır','The attack subsides','Kalp ve solunum yavaşlar. Kişinin yeni bir ataktan kaygılanıp yolculuklardan kaçınması ayrıca sorgulanır.','Heartbeat and breathing slow down. Worry about another attack and avoidance of travel are assessed separately.'),
+    step(0,[48.05,1238.32,-18.18],'Dinlenme','At rest','Kalp atarken kulakçıklar karıncıklardan önce kasılır. Hava iki akciğere girip çıkar.','The atria contract before the ventricles during each heartbeat. Air flows in and out of both lungs.'),
+    step(.25,[63.29,1224.5,-22.71],'Ani çarpıntı','Sudden palpitations','Kişi dinlenirken beklenmedik bir çarpıntı hisseder. Sempatik uyarı kalbin daha hızlı ve güçlü atmasına katkıda bulunabilir.','At rest the person unexpectedly feels a pounding heartbeat. Sympathetic activation can make the heart beat faster and harder.'),
+    step(.5,[-64.3,1213.78,-6.63],'Solunum hızlanır','Breathing quickens','Bu atakta kişi daha hızlı solur ve nefesinin yetmediğini hisseder. Soluk alırken akciğer tabanları aşağı iner.','During this attack the person breathes faster and feels short of breath. The lung bases descend with inhalation.'),
+    step(.75,[25.38,1256.74,-21.88],'Yoğun korku','Intense fear','Kişi korkunun dakikalar içinde doruğa çıktığını anlatır. Bedensel belirtiler sürerken de kalp ve hava yolları yapısını korur.','The person reports fear peaking within minutes. The heart and airways remain structurally intact while symptoms continue.'),
+    step(1,[49.21,1230.92,-14.71],'Atak yatışır','The attack subsides','Kalp ve solunum yavaşlar. Kişinin yeni bir ataktan kaygılanıp yolculuklardan kaçınması ayrıca sorgulanır.','Heartbeat and breathing slow down. Worry about another attack and avoidance of travel are assessed separately.'),
   ],
   build(root,parts){
     const lungs:((a:number)=>void)[]=[];

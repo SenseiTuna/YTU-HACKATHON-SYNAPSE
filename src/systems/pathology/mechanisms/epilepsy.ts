@@ -24,7 +24,7 @@ export const mechanism:Mechanism = {
     const fields:((a:number)=>void)[]=[];
     for(const [key,m] of parts){
       const id=+key.slice(4),k=[152,151,147].indexOf(id);
-      anatomy(root,key,m,id===118?0xf3dfc6:0xcea996,k>=0?.56:id===118?.16:id>=181&&id<=188?.95:1);
+      anatomy(root,key,m,id===118?0xf3dfc6:0xcea996,k>=0?.56:id===118?.16:1);
       if(k>=0)fields[k]=field(m,centres[k].toArray(),[18,18,21],[0xc84113,0xe18e1a,0x1a8574][k]);
     }
     // Separate parallel fascicles turn into the underlying white matter.

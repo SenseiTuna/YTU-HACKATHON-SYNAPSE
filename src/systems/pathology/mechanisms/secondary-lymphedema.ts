@@ -13,13 +13,13 @@ export const mechanism:Mechanism = {
   steps:[
     {at:0, point:[-198,1021,-21], title:["Yüzeyel lenf akışı","Superficial drainage"],
       text:["Doku sıvısı elden önkola ve koltuk altındaki lenf düğümlerine doğru taşınır.","Tissue fluid drains from the hand along the forearm towards axillary lymph nodes."]},
-    {at:0.25, point:[-157,1301,0], title:["Lenf yollarında kesinti","Interrupted collectors"],
+    {at:0.25, point:[-146.66,1315.74,14.22], title:["Lenf yollarında kesinti","Interrupted collectors"],
       text:["Koltuk altı cerrahisinde bazı düğümler çıkarılınca taşıma kapasitesi düşebilir.","Removing some axillary nodes during surgery can reduce transport capacity."]},
     {at:0.5, point:[-239,958,21], title:["Ödem","Oedema"],
       text:["Mavi toplardamar açık kalırken dokudaki sıvı yeterince uzaklaştırılamıyor. El sırtı ve önkol şişiyor.","Tissue fluid accumulates despite an open blue vein. The hand and forearm swell."]},
-    {at:0.75, point:[102,1189,31], title:["Deri altı aralıkları","Subcutaneous spaces"],
+    {at:0.75, point:[102.41,1186.46,16.29], title:["Deri altı aralıkları","Subcutaneous spaces"],
       text:["Kesitte sıvı yağ lobüllerinin arasını genişletiyor. Radius ve ulna aynı boyutta kalıyor.","Fluid widens the spaces between fat lobules. The radius and ulna retain their size."]},
-    {at:1, point:[211,1110,45], title:["Dokuda sertleşme","Tissue remodelling"],
+    {at:1, point:[199.19,1120.75,36.49], title:["Dokuda sertleşme","Tissue remodelling"],
       text:["Uzun süren lenfödemde bağ dokusu artabilir. Kesitte kalınlaşan lifler olası fibrozisi temsil eder.","Persistent lymphoedema can increase connective tissue. Thickening fibres illustrate possible fibrosis."]},
   ],
   build(root,parts) {

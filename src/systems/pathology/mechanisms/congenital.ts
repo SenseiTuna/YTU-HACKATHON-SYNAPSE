@@ -9,15 +9,15 @@ export const mechanism: Mechanism = {
   center:[0.08,0.09,-0.39], size:[7.38,6.32], eye:[0.145,0.07,1],
   steps:[
     {at:0, title:["Doğuştan açıklık","Congenital opening"],
-      text:["Kas dokusundaki açıklık iki karıncığı birleştirir. Doğumdan hemen sonra akciğer damar direnci hâlâ yüksektir.","A muscular opening connects the ventricles. Pulmonary vascular resistance is still high just after birth."], point:[0,-0.09,-0.29]},
+      text:["Kas dokusundaki açıklık iki karıncığı birleştirir. Doğumdan hemen sonra akciğer damar direnci hâlâ yüksektir.","A muscular opening connects the ventricles. Pulmonary vascular resistance is still high just after birth."], point:[-0.01,-0.095,-0.372]},
     {at:0.25, title:["Akciğer direnci düşer","Pulmonary resistance falls"],
-      text:["İlk haftalarda akciğer damar direnci azalır. Sağ karıncıktan akciğerlere kan geçişi kolaylaşır.","Pulmonary resistance falls over the first weeks. Blood passes more readily from the right ventricle to the lungs."], point:[-0.96,2.41,0.04]},
+      text:["İlk haftalarda akciğer damar direnci azalır. Sağ karıncıktan akciğerlere kan geçişi kolaylaşır.","Pulmonary resistance falls over the first weeks. Blood passes more readily from the right ventricle to the lungs."], point:[-1.15,2.377,0.095]},
     {at:0.5, title:["Soldan sağa şant","Left-to-right shunt"],
-      text:["Sistolde yüksek basınçlı sol karıncıktan sağ karıncığa kan geçer.","During systole blood crosses from the higher-pressure left ventricle to the right ventricle."], point:[0.06,-0.11,0.02]},
+      text:["Sistolde yüksek basınçlı sol karıncıktan sağ karıncığa kan geçer.","During systole blood crosses from the higher-pressure left ventricle to the right ventricle."], point:[0.066,-0.106,0.065]},
     {at:0.75, title:["Artan akciğer akımı","Increased pulmonary flow"],
-      text:["Şantla gelen kan da sağ karıncıktan akciğer atardamarına atılır.","The right ventricle ejects the additional shunted blood into the pulmonary artery."], point:[-1.07,1.46,0.07]},
+      text:["Şantla gelen kan da sağ karıncıktan akciğer atardamarına atılır.","The right ventricle ejects the additional shunted blood into the pulmonary artery."], point:[-1.0704,1.4436,0.1781]},
     {at:1, title:["Sol kalbe hacim yükü","Left heart volume load"],
-      text:["Akciğerlerden sol kalbe dönen kan artar. Büyük bir şant sol kalp boşluklarını genişletebilir.","More blood returns from the lungs to the left heart. A large shunt can enlarge the left chambers."], point:[2.39,-0.77,-0.04]},
+      text:["Akciğerlerden sol kalbe dönen kan artar. Büyük bir şant sol kalp boşluklarını genişletebilir.","More blood returns from the lungs to the left heart. A large shunt can enlarge the left chambers."], point:[2.308,-0.694,-0.065]},
   ],
   build(root) {
     const s=studio(root);
@@ -70,6 +70,12 @@ export const mechanism: Mechanism = {
       },18,[1,0,0]);
       const x=left?1.07:-.951;
       const axis=outlet(s,x,base,.525,1.6,eject,side*.136,left?'#a8463f':'#7d5365');
+      if(!left){
+        for(const node of root.children) {
+          if(node.name==='Aortic cusp')node.name='Pulmonary cusp';
+          if(node.name==='Aortic wall')node.name='Pulmonary trunk wall';
+        }
+      }
       // Close the base around the outflow and the atrioventricular inlet.
       s.sheet('Basal muscle','#ba5b4b',17,8,(u,v,t)=>{
         const x1=shift(base,t)+side*half(base,t);
@@ -81,12 +87,12 @@ export const mechanism: Mechanism = {
       });
       s.stream(left?'Systemic output':'Pulmonary output',left?'#ffbd8a':'#c6abcd',(u,t)=>{
         const y=mix(-.79,2.92,u);
-        return [axis(Math.max(0,(y-base)/1.6))+side*.48*(1-ease(u,.05,.55)),y,.038];
-      },16,.109,t=>(left?eject(t):ease(t,.19,.3)*(1-ease(t,.758,.872)))*(left?.87:.65+.28*resistanceFall(t)+.43*ease(t,.51,.739)),t=>1.68*t,.092);
+        return [axis(Math.max(0,(y-base)/1.6))+side*.46*(1-ease(u,.064,.59))-(left?0:.134),y,.069];
+      },16,.109,t=>(left?eject(t):ease(t,.19,.3)*(1-ease(t,.758,.872)))*(left?.87:.65+.28*resistanceFall(t)+.43*ease(t,.51,.739)),t=>1.68*t,.048);
     }
-    s.stream('Left to right through the defect','#ffd39b',[[2.21,-.75,-.067],[1.38,-.34,-.07],[.51,-.109,-.081],[-.41,-.109,-.081],
-      [-.96,.04,-.06],[-1.29,.66,.013],[-1.14,1.27,.065],[-1.06,2.75,.024]],23,.126,
-      t=>ease(t,.209,.48)*(1-ease(t,.576,.831)),t=>1.63*t,.047);
+    s.stream('Left to right through the defect','#ffd39b',[[1.17,-.73,-.067],[.962,-.329,-.07],[.51,-.109,-.081],[-.41,-.109,-.081],
+      [-.83,.04,-.06],[-.94,.66,.013],[-.807,1.37,.065],[-.941,2.75,.024]],23,.126,
+      t=>ease(t,.209,.48)*(1-ease(t,.576,.831)),t=>1.63*t,.023);
     s.stream('Increased LV filling','#f5b68e',[[2.33,1.37,0],[2.42,.51,0],[2.17,-.65,0],[1.69,-1.71,-.08]],
       12,.131,t=>ease(t,.849,.972),t=>2.19*t,.1);
     return s.pose;

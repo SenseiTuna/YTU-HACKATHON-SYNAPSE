@@ -11,7 +11,7 @@ export const mechanism: Mechanism = {
     {at:0, title:["Baldır pompası","Calf pump"],
       text:["Kaslar derin veni sıkıştırır. Kan açık kapaktan kalbe doğru ilerler.","Calf muscles compress the deep vein and drive blood towards the heart through the open valve."], point:[-2.72,0.41,0.04]},
     {at:0.25, title:["Süren basınç yükü","Persistent pressure"],
-      text:["Bu örnekte kapak tam kapanmaz. Geri kaçış, yürürken ayak bileğindeki venöz basıncın düşmesini sınırlar.","Here the valve fails to close. Reflux limits the normal fall in ankle venous pressure during walking."], point:[-2.72,-0.61,0.07]},
+      text:["Bu örnekte kapak tam kapanmaz. Geri kaçış, yürürken ayak bileğindeki venöz basıncın düşmesini sınırlar.","Here the valve fails to close. Reflux limits the normal fall in ankle venous pressure during walking."], point:[-2.72,-0.561,0.025]},
     {at:0.5, title:["İnterstisyel ödem","Interstitial oedema"],
       text:["Kılcal damarlardan dokuya geçen sıvı uzaklaştırılandan fazladır. Doku aralıkları genişler.","More fluid leaves capillaries than can be cleared. Spaces within the tissue expand."], point:[1.22,0.4,0.15]},
     {at:0.75, title:["Demir birikimi","Iron deposition"],
@@ -32,12 +32,17 @@ export const mechanism: Mechanism = {
     for(const [color,lo,hi] of [['#e4af7a',0,.32],['#c4816b',.32,.89],['#e4b089',.89,.961],['#a35644',.961,1]] as const){
       const layer=(u:number,v:number,t:number):P=>{
         const x=mix(-.7,4.08,u);
-        return [x,mix(bottom(t),top(x,t),mix(lo,hi,v)),-.47+.066*sin(u*27+v*3)];
+        return [x,mix(bottom(t),top(x,t),mix(lo,hi,v)),-.47+.066*sin(u*27+mix(lo,hi,v)*3)];
       };
       s.sheet('Dermis and subcutis',color,62,14,layer);
       for(const v of [0,1])s.sheet('Skin section',color,56,3,(u,w,t)=>{const p=layer(u,v,t);p[2]-=w*1.05;return p;});
       for(const u of [0,1])s.sheet('Skin margin',color,16,3,(v,w,t)=>{const p=layer(u,v,t);p[2]-=w*1.05;return p;});
     }
+    // The reverse face of the specimen follows the same swelling as the cut.
+    s.sheet('Deep tissue margin','#bb8068',55,15,(u,v,t)=>{
+      const x=mix(-.7,4.08,u);
+      return [x,mix(bottom(t),top(x,t),v),-1.52+.066*sin(u*27+v*3)];
+    });
     s.cells('Adipose lobules','#efc285',68,(o,i,t)=>{
       o.position.set(-.57+4.48*hash(i),bottom(t)+.16+.96*hash(i+69),-.188);
       const r=.14+.14*hash(i+61);o.scale.set(r,.91*r,r);

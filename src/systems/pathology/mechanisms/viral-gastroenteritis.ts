@@ -14,11 +14,11 @@ export const mechanism:Mechanism={
   sources:[['Gut · Human norovirus infection','https://pubmed.ncbi.nlm.nih.gov/19036950/'],
     ['Intestinal ion transport and diarrhea','https://pmc.ncbi.nlm.nih.gov/articles/PMC152597/']],
   steps:[
-    step(0,[-.02,1.405,.063],'Emici yüzey','Absorptive surface','Villusları örten enterositlerin fırçamsı kenarı lümene bakar. Su emilimi sıvıyı villus içindeki damarlara doğru taşır.','Enterocyte brush borders face the lumen. Absorption moves water toward the vessels inside each villus.'),
-    step(.25,[-.047,1.186,.155],'Epitel hasarı','Epithelial injury','Bu norovirüs örneğinde bazı enterositler hasar görür ve epitelin sızdırmazlığı azalır.','In this norovirus example some enterocytes are injured and the epithelial barrier becomes more permeable.'),
-    step(.5,[.012,.538,.082],'Yüzey küçülür','Loss of surface area','Villuslar kısaldıkça emilim yüzeyi azalır. Emilim tamamen durmaz.','Shorter villi offer less absorptive surface. Some absorption continues.'),
-    step(.75,[.439,-.927,.093],'Lümene salgı','Secretion into the lumen','Artan anyon salgısını su izler. Geçirgenliği artmış epitelden de lümene sıvı geçebilir.','Water follows increased anion secretion. Fluid can also leak into the lumen through the more permeable epithelium.'),
-    step(1,[.211,1.411,.019],'Sulu ishal','Watery diarrhea','Emilim kaybı ve salgı artışı lümende kalan sıvıyı artırır. Bu sıvı bağırsak boyunca ilerler.','Reduced absorption and increased secretion leave excess fluid in the lumen. This fluid moves downstream.'),
+    step(0,[-.0144,1.415,.1445],'Emici yüzey','Absorptive surface','Villusları örten enterositlerin fırçamsı kenarı lümene bakar. Su emilimi sıvıyı villus içindeki damarlara doğru taşır.','Enterocyte brush borders face the lumen. Absorption moves water toward the vessels inside each villus.'),
+    step(.25,[-.0151,1.3832,.157],'Epitel hasarı','Epithelial injury','Bu norovirüs örneğinde bazı enterositler hasar görür ve epitelin sızdırmazlığı azalır.','In this norovirus example some enterocytes are injured and the epithelial barrier becomes more permeable.'),
+    step(.5,[-.0151,.4769,.157],'Yüzey küçülür','Loss of surface area','Villuslar kısaldıkça emilim yüzeyi azalır. Emilim tamamen durmaz.','Shorter villi offer less absorptive surface. Some absorption continues.'),
+    step(.75,[.4536,-.8065,.186],'Lümene salgı','Secretion into the lumen','Artan anyon salgısını su izler. Geçirgenliği artmış epitelden de lümene sıvı geçebilir.','Water follows increased anion secretion. Fluid can also leak into the lumen through the more permeable epithelium.'),
+    step(1,[.1008,1.4061,.037],'Sulu ishal','Watery diarrhea','Emilim kaybı ve salgı artışı lümende kalan sıvıyı artırır. Bu sıvı bağırsak boyunca ilerler.','Reduced absorption and increased secretion leave excess fluid in the lumen. This fluid moves downstream.'),
   ],
   build(root){
     const {tube,grid,put,oval,run}=tissue(root,'Jejunal villi, capillary loops and crypt secretion',1900);

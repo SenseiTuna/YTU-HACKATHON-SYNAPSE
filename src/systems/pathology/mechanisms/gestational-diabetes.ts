@@ -54,7 +54,7 @@ function build(root:T.Group){
   const small=stream(root,'Secondary fetal loop',secondary,11,.074,0xdd7566,true);
   const sugar=cells(root,'Maternal glucose',53,0xffc653,11);
   const through=cells(root,'Glucose crossing the placental barrier',22,0xffcf68,13);
-  const transport=stream(root,'Fetal glucose transport',fetal,17,.066,0xffca54);
+
   return (t:number)=>{
     red(.604*t);child(.931*t);small(t*1.34);
     const load=E(t,.017,.31);
@@ -63,12 +63,18 @@ function build(root:T.Group){
       const r=.066*E(load+.291,rand(i),rand(i)+.137)*E(Math.min(u,1-u),0,.047);
       sugar(i,[p[0]+.254*cos(h),p[1]+.213*sin(h),.268],r);
     }
+    // Keep each tracer on the same route across the trophoblast and
+    // into the returning limb. Spacing follows the moving blood column.
     for(let i=0;i<22;i++){
-      const u=E(t,.264+.016*i,.657+.022*i),x=-1.02+2.02*rand(7+i);
-      const s=.071*E(u,0,.056)*(1-E(u,.937,1));
-      through(i,[x+.033*sin(7*u+i),-1.93+1.24*u,.273],s);
+      const age=t-.217-.026*i;
+      const enter=.354+.016*sin(i*3);
+      const u=E(age,0,enter),x=.5+.392*sin(i*2.399);
+      const v=.373+.19*x;
+      const travel=v+1.27*Math.max(0,age-enter);
+      const a=mater(.335+.305*x,0),b=fetal(Math.min(1,travel),0);
+      const s=.063*E(u,0,.048)*(1-E(travel,.974,1));
+      through(i,[L(a[0],b[0],u),L(a[1],b[1],u),.266],s);
     }
-    transport(.371*t,0,.106+.894*E(t,.545,.876),.485,.521+.479*E(t,.634,.979));
   };
 }
 
@@ -89,10 +95,10 @@ export const mechanism:Mechanism={
       point:[0.2625,-1.1468,0.1195]},
     {at:0.75,title:["Fetal kılcal damar","Fetal capillary"],
       text:["Glikoz farkı arttığında daha fazla glikoz fetal kılcal damara geçebilir. Kan hücreleri ayrı kalır.","A greater glucose gradient can increase transfer into the fetal capillary. Blood cells remain separate."],
-      point:[0.4225,-0.6792,0.147]},
+      point:[0.6143,-0.72504,0.3269]},
     {at:1,title:["Fetüse taşınma","Transport to the fetus"],
       text:["Glikoz umbilikal vene doğru taşınır. Fetüsün kendi pankreası daha fazla insülin salgılayabilir.","Glucose travels towards the umbilical vein. The fetal pancreas may respond by releasing more insulin."],
-      point:[1.1582,1.7358,0.1706]},
+      point:[1.10886,1.56047,0.32622]},
   ],
   build,
 };

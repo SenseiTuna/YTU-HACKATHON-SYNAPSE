@@ -39,7 +39,7 @@ export const mechanism:Mechanism = {
       if((i/4.23)**2+(j/3.44)**2>1)continue;
       for(let k=0;k<6;k++){
         const id=nodes.length,dx=noise(id+6)-.5;
-        nodes.push(new T.Vector3(1+i*4+2.45*dx,1092+4.62*k+2.38*(noise(id+114)-.5),-115+j*4+2.7*noise(id+61)-1.35));
+        nodes.push(new T.Vector3(2.5+i*3.67+1.88*dx,1094.4+4*k+1.51*(noise(id+114)-.5),-117.8+j*3.72+1.94*(noise(id+61)-.5)));
         if(k)edges.push([id-1,id,true]);
         for(const [a,b] of [[i-1,j],[i,j-1]]){
           const prev=cols.get([a,b,k].join());
@@ -61,7 +61,7 @@ export const mechanism:Mechanism = {
     const keep=edges.map(([a,b,vertical],i)=>column(a)&&column(b)&&(vertical||noise(i+10)>.67));
     return t=>{
       deform(t);
-      (l1.material as T.MeshStandardMaterial).opacity=.29-.17*ramp(t,0,.3)+.88*ramp(t,.69,1);
+      (l1.material as T.MeshStandardMaterial).opacity=.29-.17*ramp(t,0,.3)+.88*ramp(t,.54,.965);
       const thin=ramp(t,0,.32),loss=ramp(t,.26,.57);
       for(let i=0;i<nodes.length;i++){
         const p=live[i].copy(nodes[i]);crush(p,t);

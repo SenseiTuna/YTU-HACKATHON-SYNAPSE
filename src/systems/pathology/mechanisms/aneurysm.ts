@@ -10,15 +10,15 @@ export const mechanism: Mechanism = {
   center:[37,1067,-82], size:[216,224], eye:[-0.18,0.05,1],
   steps:[
     {at:0, title:["Böbrek arterleri","Renal arteries"],
-      text:["İki böbrek arterinin aorttan ayrıldığı düzey genişlemenin üstünde kalır.","Both renal arteries arise above the segment that will dilate."], point:[24,1062,-81]},
+      text:["İki böbrek arterinin aorttan ayrıldığı düzey genişlemenin üstünde kalır.","Both renal arteries arise above the segment that will dilate."], point:[26.1372,1062.2397,-77.2065]},
     {at:0.25, title:["Elastik destek","Elastic support"],
       text:["Kesitte duvarın elastik lif düzeni bozulur. Duvarın yük taşıma kapasitesi azalabilir.","The elastic network becomes disrupted in the section. The wall may lose some of its load-bearing capacity."], point:[102,1016,-76]},
     {at:0.5, title:["Çevresel genişleme","Circumferential expansion"],
-      text:["Böbrek arterlerinin altında duvar tüm çevresi boyunca dışarı doğru yer değiştirir.","The wall expands around the full circumference below the renal arteries."], point:[28,1005,-63]},
+      text:["Böbrek arterlerinin altında duvar tüm çevresi boyunca dışarı doğru yer değiştirir.","The wall expands around the full circumference below the renal arteries."], point:[26.76,1005.34,-56.14]},
     {at:0.75, title:["İğ biçimli kese","Fusiform sac"],
-      text:["Genişleme ortada en belirgindir. Kese iki uçta daha dar aort segmentlerine geçer.","The bulge is widest in the middle and tapers towards narrower aorta at both ends."], point:[33,994,-64]},
+      text:["Genişleme ortada en belirgindir. Kese iki uçta daha dar aort segmentlerine geçer.","The bulge is widest in the middle and tapers towards narrower aorta at both ends."], point:[29.9962,996.3622,-71.7565]},
     {at:1, title:["Kalıcı çap artışı","Persistent enlargement"],
-      text:["Nabız dalgası geçse de genişleme kalır. Kesitte açık lümen ile duvarın dış sınırı ayrı izlenir.","Enlargement persists between pulses. The section distinguishes the patent lumen from the outer wall."], point:[101,1031,-78]},
+      text:["Nabız dalgası geçse de genişleme kalır. Kesitte açık lümen ile duvarın dış sınırı ayrı izlenir.","Enlargement persists between pulses. The section distinguishes the patent lumen from the outer wall."], point:[100.54,1031.13,-75.45]},
   ],
   build(root, parts) {
     const s=studio(root), add=specimen(s,parts);

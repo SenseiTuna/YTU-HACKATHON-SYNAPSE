@@ -14,7 +14,7 @@ export const mechanism:Mechanism = {
   steps:[
     {at:0, point:[-2.36,0.58,0.12], title:["Terminal ileum","Terminal ileum"],
       text:["Mide kaynaklı intrinsik faktöre bağlanan B12, ince bağırsağın son bölümündeki hücrelerce alınır.","Cells in the last part of the small intestine take up B12 bound to gastric intrinsic factor."]},
-    {at:0.25, point:[-2.1,1.27,0.18], title:["Emilim azalması","Reduced uptake"],
+    {at:0.25, point:[-2.33,1.47,0.29], title:["Emilim azalması","Reduced uptake"],
       text:["Bu örnekte intrinsik faktör yetersiz. Bağlanamayan B12’nin çoğu bağırsak boşluğunda kalıyor.","Here intrinsic factor is deficient. Most unbound B12 stays in the bowel lumen."]},
     {at:0.5, point:[0.85,1.07,0.65], title:["DNA sentezi","DNA synthesis"],
       text:["Depolar zamanla tükenirse kemik iliğindeki öncül hücrelerin DNA sentezi aksayabilir.","As stores become depleted over time, DNA synthesis in marrow precursors can be impaired."]},
@@ -70,7 +70,7 @@ export const mechanism:Mechanism = {
       chromatin.end();
       normal(0,2.65,1.49,0,.462,1,.59,.32);
       normal(1,3.34,.66,0,.445,1,.16,-.27);
-      for(let i=0;i<3;i++)oval(i,-.074+.661*i,-.75-.75*(i%2),0,.44*film+.0001,1.43,-.65+i*.25,.21);
+      for(let i=0;i<3;i++)oval(i,-.078+.658*i,-.68-.97*(i%2),0,.44*film+.0001,1.43,-.65+i*.25,.21);
       leuk.scale.set(.85*film,.81*film,.64*film);
       bridges.obj.visible=film>.33;
       bridges.obj.scale.setScalar(film);bridges.obj.position.set(2.72*(1-film),-.94*(1-film),.32*(1-film));

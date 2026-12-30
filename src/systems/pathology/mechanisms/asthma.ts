@@ -20,11 +20,11 @@ export const mechanism:Mechanism={
     'Enlarged section of a left lower lobe bronchus. Contraction and swelling can overlap. Pale particles trace airflow.'],
   sources:[['NHLBI','https://www.nhlbi.nih.gov/health/asthma/causes']],
   steps:[
-    stage(0,[0,.3,-.42],'Açık bronş','Open bronchus','Soluk verirken hava bronşun açık lümeninden daha büyük hava yollarına geçer.','During expiration, air flows through the open lumen towards larger airways.'),
+    stage(0,[.07722,.34786,-.15043],'Açık bronş','Open bronchus','Soluk verirken hava bronşun açık lümeninden daha büyük hava yollarına geçer.','During expiration, air flows through the open lumen towards larger airways.'),
     stage(.25,[-1.87,.18,.03],'Düz kas kasılır','Smooth muscle contracts','Tetikleyiciye yanıt olarak bronşu çevreleyen düz kas kısalır. İç yüzey kıvrılır.','In response to a trigger, smooth muscle tightens around the bronchus and the lining folds inward.'),
     stage(.5,[.6,1.24,.04],'Mukoza şişer','Mucosal swelling','İltihaplı mukoza kalınlaşır. Kıvrımlar arasındaki hava geçidi küçülür.','Inflammation thickens the lining and narrows the passage between folds.'),
     stage(.75,[.15,-.64,.12],'Mukus birikir','Mucus accumulates','Koyu salgı kıvrımları örter ve açık lümenin bir bölümünü doldurur.','Thick mucus coats the folds and fills part of the remaining lumen.'),
-    stage(1,[-.08,.16,.17],'Soluk verme uzar','Slower expiration','Dar kesimde akıma karşı direnç artar. Uç hava yollarındaki hava daha yavaş boşalabilir.','Resistance rises through the narrowed segment. Air can take longer to leave distal airways.'),
+    stage(1,[-.01566,.02994,.18093],'Soluk verme uzar','Slower expiration','Dar kesimde akıma karşı direnç artar. Uç hava yollarındaki hava daha yavaş boşalabilir.','Resistance rises through the narrowed segment. Air can take longer to leave distal airways.'),
   ],
   eye:[.144,.119,1],center:[0,0,-1.24],size:[6.68,6.53],
   build(root){

@@ -49,9 +49,10 @@ function build(root:T.Group){
     for(let i=0;i<29;i++){
       const u=.47+.385*rand(i),s=i%2?1:-1;
       const f=E(t,.01+.4*rand(71+i),.817+.378*rand(39+i)),p=wall(s,u,0,k);
-      const x=p[0]*(1-E(f,0,.34))+.026*sin(11*f+i);
       const y=L(p[1],-2.59,E(f,.18,1));
-      const r=(.045+.037*rand(81+i))*(1-E(f,.964,1));
+      const canal=E(-y,.54,.91)*(1-E(-y,2.16,2.3));
+      const r=(.045+.037*rand(81+i))*(1-E(f,.964,1))*(1-.422*canal);
+      const x=(p[0]-s*.61*r)*(1-E(f,0,.34))+(.026-.018*canal)*sin(11*f+i);
       shedding(i,[x,y,.113],r,r*1.4,r*.73,i+f*4);
     }
   };
@@ -68,13 +69,13 @@ export const mechanism:Mechanism={
       point:[0.8948,1.417,0.085]},
     {at:0.25,title:["Yerel uyarı","Local signalling"],
       text:["Dökülen endometriyumdan salınan prostaglandinler kasılmayı güçlendirebilir.","Prostaglandins released by shedding endometrium can strengthen contractions."],
-      point:[-0.941,0.7336,0.1379]},
+      point:[-0.94,0.734,0.148]},
     {at:0.5,title:["Güçlü kasılma","Strong contraction"],
       text:["Miyometriyumun kasılması boşluğun şeklini değiştirir ve kramp şeklinde ağrıya katkıda bulunabilir.","Myometrial contraction changes the shape of the cavity and can contribute to cramping pain."],
       point:[1.3285,0.596,0.1361]},
     {at:0.75,title:["Servikse geçiş","Passage into the cervix"],
       text:["Kan ve dökülen doku rahim boşluğundan servikal kanala ilerler.","Blood and shed tissue pass from the uterine cavity into the cervical canal."],
-      point:[0.0033,-1.1379,0.17]},
+      point:[0.001,-1.14,0.146]},
     {at:1,title:["Gevşeme","Relaxation"],
       text:["Bu kasılma gevşer. Adet içeriğinin vajinaya doğru çıkışı sürer ve yeni kramplar olabilir.","This contraction subsides. Menstrual flow towards the vagina continues and cramps can recur."],
       point:[0.0859,-2.1398,0.086]},

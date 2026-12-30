@@ -6,17 +6,22 @@ function build(root:T.Group){
   const {centers,run}=corpuscle(root);
   const matrix=cells(root,'Extracellular matrix and obliterated loops',7*19,0xe9bf99,15);
   const fibers=new Tissue();
+  // Embed both ends of each collagen strand in the corresponding scar.
+  // The last loop is still partly patent at t=1.
+  const order=[.82,.67,.49,.32,.19,.043,.56];
   for(let j=0;j<7;j++){
-    const [x,y,z]=centers[j];
+    const [x,y,z]=centers[j],extent=E(1,order[j],order[j]+.32);
     for(let i=0;i<14;i++){
-      const h=(rand(i+j*11)-.5)*.62;
-      fibers.tube(i%3?0xe9c49d:0xb58573,(u,k)=>[x+k*(u-.5)*.71,y+k*(h+.044*sin(12*u+i)),z-.05+k*.506],
-        (u,k)=>.001+.017*k*sin(PI*u),15,5);
+      const h=(rand(i+j*11)-.5)*.49;
+      fibers.tube(i%3?0xe9c49d:0xb58573,(u,k)=>{
+        const r=k*extent;
+        return [x+r*(u-.5)*.628,y+r*(h+.044*sin(12*u+i)),z+.24+r*(.178*sin(PI*u)-.026)];
+      },(u,k)=>.016*k*sin(PI*u),15,5);
     }
   }
   const scar=fibers.mount(root,'Collagen around damaged glomerular loops');
   return (t:number)=>{
-    const f=E(t,.04,1),order=[.82,.67,.49,.32,.19,.043,.56];
+    const f=E(t,.04,1);
     const active=(j:number)=>1-E(t,order[j],order[j]+.32);
     for(let j=0;j<7;j++){
       const [x,y,z]=centers[j],s=1-active(j);
