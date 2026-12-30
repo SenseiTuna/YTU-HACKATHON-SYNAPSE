@@ -254,7 +254,7 @@ function Recording({ clip, title, guided, part, onError }: {
 }
 
 export function InlineModel({ id, page, title, showSpecimen = false, embolismView = false, organModel = false, guidance, frameRef }: {
-  id: string; page: string; title: string; showSpecimen?: boolean; embolismView?: boolean; organModel?: boolean; guidance?: SceneLink & { id: string }; frameRef?: Ref<HTMLIFrameElement>;
+  id: string; page?: string; title: string; showSpecimen?: boolean; embolismView?: boolean; organModel?: boolean; guidance?: SceneLink & { id: string }; frameRef?: Ref<HTMLIFrameElement>;
 }) {
   const recording = recordings[id];
   const available = hasWebGL2();
@@ -267,6 +267,14 @@ export function InlineModel({ id, page, title, showSpecimen = false, embolismVie
   const upper = guidance?.id === 'uti-kidney' || guidance?.id === 'vesicoureteral-reflux-upper';
   const reference = available ? (upper ? leftRenalPelvis : caseReferences[id]) : undefined;
   const [alternate, setAlternate] = useState(embolismView || guidance?.params?.mode === 'route' || guidance?.params?.scene === 'ulcer' || guidance?.params?.scene === 'upper');
+  if (!page) return <>
+    <div className="panel-strip case-tools"><h2><Box size={16} /> {title}</h2></div>
+    {available ? <Suspense fallback={<p role="status">{english?'Loading the 3D view…':'3B görünüm hazırlanıyor…'}</p>}>
+      <SpecimenView id={id} title={title} scene={guidance?.id} />
+    </Suspense> : <p className="case-video-error" role="status">{english
+      ? 'The 3D scene requires WebGL 2. You can still read the case details.'
+      : '3B sahne için WebGL 2 gerekiyor. Vaka açıklamalarını okumaya devam edebilirsin.'}</p>}
+  </>;
   const variant = recordingVariants[id];
   const clip=alternate && variant ? variant[2] : recording;
   const params = new URLSearchParams('inline=1' + (embolismView ? '&mode=route' : openingViews[id] ?? ''));

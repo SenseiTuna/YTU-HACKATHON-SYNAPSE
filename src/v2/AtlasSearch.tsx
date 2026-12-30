@@ -27,7 +27,7 @@ const caseEntries = [...organCases, ...remainingCases].flatMap(item => {
   if (!scene) return [];
   const title = caseGuides[item.id]?.title ?? item.name;
   return [{
-    id: item.id, title, label: modelPages[item.id] ? 'Hastalık modeli' : 'Klinik vaka', href: scene.href,
+    id: item.id, title, label: modelPages[item.id] || ('nativeModel' in item && item.nativeModel) ? 'Hastalık modeli' : 'Klinik vaka', href: scene.href,
     names: [title, item.name, ...('structures' in item ? item.structures : []),
       ...('aliases' in item ? item.aliases ?? [] : [])].map(normalize),
   }];

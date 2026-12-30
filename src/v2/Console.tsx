@@ -214,8 +214,8 @@ export default function Console() {
   const system = atlas ? atlasSystem : liveSystem;
   const modelId = pathology?.id ?? selection?.id;
   const caseName = modelId ? caseGuides[modelId]?.title ?? selection?.name ?? pathology?.name : undefined;
-  const modelPage = modelId && modelPages[modelId];
-  const reference=atlas && !modelPage ? atlasReference(atlasSystems.find(s=>s.name===system)?.id,organ?.id,modelId) : undefined;
+  const activeModel = modelId && (modelPages[modelId] || selection?.nativeModel) ? modelId : undefined;
+  const reference=atlas && !activeModel ? atlasReference(atlasSystems.find(s=>s.name===system)?.id,organ?.id,modelId) : undefined;
   const [referenceChoice,setReferenceChoice]=useState<{route:string;open:boolean}>();
   const pelvic=reference?.region==='pelvis-female'||reference?.region==='pelvis-male';
   const showReference=reference && (referenceChoice?.route===route ? referenceChoice.open : pelvic || Boolean(selection));
@@ -291,10 +291,10 @@ export default function Console() {
   const stage = useRef<HTMLDivElement>(null);
   const scanner = useRef<HTMLElement>(null);
   useEffect(() => {
-    if (selection && modelPage && window.matchMedia('(max-width: 600px)').matches) {
+    if (selection && activeModel && window.matchMedia('(max-width: 600px)').matches) {
       scanner.current?.scrollIntoView({ block: 'start' });
     }
-  }, [selection, modelPage]);
+  }, [selection, activeModel]);
   const drag = useRef<{ x: number; y: number; id: number; moved: boolean } | null>(null);
   const current = useRecord ? samples[cursor] : profiles[profile];
   const atlasHeart = organMap && organ?.id === 'heart';
@@ -313,11 +313,11 @@ export default function Console() {
 
   useEffect(() => {
     cycle.reset();
-    setFocus(Boolean(selection && !modelPage));
+    setFocus(Boolean(selection && !activeModel));
     setZoom(1);
     setVerticalPan(0);
     setHoveredOrgan(undefined);
-  }, [modelPage, selection, atlas, system, cycle.reset]);
+  }, [activeModel, selection, atlas, system, cycle.reset]);
 
   useEffect(() => {
     if (!telemetryFocus) return;
@@ -345,7 +345,7 @@ export default function Console() {
     const handle = (event: WheelEvent) => wheel(event);
     element?.addEventListener('wheel', handle, { passive: false });
     return () => element?.removeEventListener('wheel', handle);
-  }, [modelPage,showReference]);
+  }, [activeModel,showReference]);
 
   function resetCamera() { setAngle(0); setZoom(1); setFocus(false); setVerticalPan(0); setHoveredOrgan(undefined); }
   function toggleFocus() { setFocus(!focus); setZoom(1); setVerticalPan(0); setHoveredOrgan(undefined); }
@@ -444,7 +444,7 @@ export default function Console() {
           {summary && <TelemetryReview key={recordRevision} summary={summary} automatic={automaticReview}
             hidden={atlas || !useRecord} onFocus={focusTelemetry} />}
           {pathology && <AtlasIndex active={pathology} />}
-          {!modelPage && <><section className="hud-panel camera-panel">
+          {!activeModel && <><section className="hud-panel camera-panel">
             <div className="panel-strip"><h2><Crosshair size={16} /> Kamera yönü</h2><span className="mono">{String(compass).padStart(3, '0')}°</span></div>
             <div className="camera-preset">
               {angleSteps.map(({ label, name, angle, Icon }) => <button key={label} title={name} aria-label={name} aria-pressed={!focus && compass === angle}
@@ -489,9 +489,9 @@ export default function Console() {
             {caseName && modelId && <FavoriteButton item={{ kind: 'case', target_id: modelId }} title={caseName} favorites={favorites} />}
             {favorites.error && <p role="alert">{favorites.error} {!favorites.items && <button className="motion-button" onClick={favorites.retry}>Tekrar dene</button>}</p>}
           </div>}
-          {modelPage && organMap && organControls}
-          {modelPage && modelId
-            ? <><InlineModel showSpecimen={sceneQuery.get('atlas3d')==='1'} key={modelId + (sceneQuery.get('atlas3d')??'') + (embolismView ? '-route' : '') + (guidance?.id ?? '')} id={modelId} page={modelPage} embolismView={embolismView} organModel={organMap} guidance={guidance} frameRef={modelId==='aortic' ? bindValve : modelFrame}
+          {activeModel && organMap && organControls}
+          {activeModel && modelId
+            ? <><InlineModel showSpecimen={sceneQuery.get('atlas3d')==='1'} key={modelId + (sceneQuery.get('atlas3d')??'') + (embolismView ? '-route' : '') + (guidance?.id ?? '')} id={modelId} page={modelPages[modelId]} embolismView={embolismView} organModel={organMap} guidance={guidance} frameRef={modelId==='aortic' ? bindValve : modelFrame}
                 title={caseGuides[modelId]?.title ?? selection?.name ?? pathology!.name} />
                 {organ && <a className="organ-map-link" href={organRoute(organ.id, undefined, system)}>Organ görünümüne dön</a>}</>
             : <><div className="panel-strip">

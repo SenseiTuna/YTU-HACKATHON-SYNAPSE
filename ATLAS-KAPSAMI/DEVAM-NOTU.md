@@ -1,5 +1,9 @@
 # Vitruvian · Çalışmaya dönüş notu
 
+**Güncel durum** · [76 modelin kontrolü](denetim/GORSEL-76.md) ve [M47–M48](denetim/M47-M48.md) tamamlandı. 83 vaka ve 415 aşama var. Sıradaki üretim kimliği M49.
+
+## Önceki üretim turları
+
 [Görev panosu](GOREVLER.md) ile `npm run gorev` aynı kayıtları gösterir. Planlanan 46 vaka tamamlandı. [Önizlemede](https://senseituna.github.io/YTU-HACKATHON-SYNAPSE/anatomi-onizleme/?v=8e6d0f5#atlas) ilk 35 modelle birlikte 81 etkileşimli vaka var. [M42–M46 teknik raporu](denetim/M42-M46.md) son beş sahnenin bağlantılarını, sorumlu sohbetleri ve denetimlerini içeriyor. Tam çevrimdışı pakette 110 MB sınırı kaldırıldı. [Boyutlar ve kayıt bütünlüğü](denetim/MOBIL.md) izleniyor. Fiziksel mobil cihazlar, klinik değerlendirme ve ticari dağıtım başlıkları ayrı ele alınmalı. Aşağıdaki kayıt ilk planlama dönemini anlatır.
 
 **9 Aralık 2026.** Atlas genişletme planı ve üretim promptları hazır. Önceki oturumda kaydedilen 43 taslak kontrol edildi. Yaygınlık ve anatomik kapsam gözden geçirilirken primer hiperkolesterolemi, soğuk algınlığı ve primer dismenore eklendi. Toplam 46 vakanın her biri için yeni bir model sohbetine verilebilecek ayrı dosya var.

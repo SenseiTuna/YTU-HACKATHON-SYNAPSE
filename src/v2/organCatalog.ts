@@ -25,6 +25,8 @@ export interface OrganCase {
   organs: readonly OrganId[];
   structures: readonly string[];
   existing?: boolean;
+  /** Open the five-stage scene directly without a separate HTML model. */
+  nativeModel?: boolean;
   system?: OrganSystem;
   aliases?: readonly string[];
   anatomyNote?: string;

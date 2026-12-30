@@ -8,11 +8,11 @@ Node.js 24 ile proje kökünde `npm ci` çalıştır. Testlerde Chrome veya Play
 
 | Komut | Hedef | Boyut | İçerik |
 |---|---|---:|---|
-| `npm run build:site` | `dist/` | 177,38 MB | Türkçe ve İngilizce arayüzler aynı geometri, görsel, video ve yazı tipi dosyalarını paylaşır. |
-| `npm run build:portable` | `dist-app/` | 29,77 MB | Her iki vücudun genel görünümü, bölge çalışmaları, sınamalar ve etkileşimli vaka modelleri yereldir. Ayrıntılı sistemler ve sessiz kayıtlar gerektiğinde indirilir. |
-| `npm run build:portable:offline` | `dist-app/` | 151,85 MB | Tüm 3B katmanlar ve sessiz kayıtlar pakettedir. |
+| `npm run build:site` | `dist/` | 177,42 MB | Türkçe ve İngilizce arayüzler aynı geometri, görsel, video ve yazı tipi dosyalarını paylaşır. |
+| `npm run build:portable` | `dist-app/` | 29,82 MB | Her iki vücudun genel görünümü, bölge çalışmaları, sınamalar ve etkileşimli vaka modelleri yereldir. Ayrıntılı sistemler ve sessiz kayıtlar gerektiğinde indirilir. |
+| `npm run build:portable:offline` | `dist-app/` | 151,89 MB | Tüm 3B katmanlar ve sessiz kayıtlar pakettedir. |
 
-[Beş aşamalı 81 model](MEKANIZMA-81.md) ile web sürümü 177.377.216 bayt, hafif paket 29.773.499 bayt, çevrimdışı paket 151.846.585 bayt. Son 71 olgu hafif pakete 352.569 bayt ekledi. 81 ayrı model gerektiğinde yüklenir. İngilizce sürüm aynı modüllere yönlenir. Korunan 84 kayıt 93.731.291 bayt tutar. Web ve çevrimdışı sürümlerdeki kopyaların SHA-256 değerleri eşleşti.
+[İlk 81 modele](MEKANIZMA-81.md) [iki yeni vaka](M47-M48.md) eklenince web sürümü 177.419.554 bayt, hafif paket 29.815.832 bayt, çevrimdışı paket 151.888.923 bayt oldu. 76 vakanın denetimi ve iki yeni sahne sonrasında hafif paket önceki 29.773.499 baytlık ölçüme göre 42.333 bayt büyüdü. İki dil aynı modelleri kullanıyor. Web ve çevrimdışı paketlerdeki 84 kayıt 93.731.291 bayt tutuyor.
 
 Taşınabilir derlemeler aynı klasöre yazılır. Son çalıştırılan komut hangi sürümün orada kalacağını belirler. Her derlemeden sonra `npm run test:portable` çalıştır. Tam çevrimdışı pakette boyut sınırı yoktur. Derleyici kayıtların SHA-256 özetlerini `portable.json` içine yazar. Test paket boyutunu bildirir, her kaydın değişmeden kopyalandığını sınar ve eksik ya da fazladan kayıt bulursa durur. Hafif sürümde 32 MB kontrolü ve videoların gerektiğinde yüklenmesi korunur.
 

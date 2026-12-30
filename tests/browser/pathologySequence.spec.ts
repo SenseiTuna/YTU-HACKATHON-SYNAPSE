@@ -1,3 +1,4 @@
+import { organCases } from '../../src/v2/organCatalog.ts';
 import { expect, test } from '@playwright/test';
 import { findCaseScene, readSceneLink } from '../../src/v2/scenePresets.ts';
 import { pathologyCases } from '../../src/systems/pathology/cases.ts';
@@ -15,7 +16,7 @@ for(let start=0;start<cases.length;start+=9){
     page.on('pageerror',error=>errors.push(error.message));
     const view=page.locator('.vt-sequence');
     const slider=view.locator('.vt-transport input');
-    expect(cases).toHaveLength(81);
+    expect(cases).toHaveLength(83);
     for(const id of batch)await test.step(id,async()=>{
       const url=findCaseScene(id)!.href+'&atlas3d=1';
       await page.goto('./'+url,{waitUntil:'domcontentloaded'});
@@ -60,3 +61,21 @@ test('alternate sites retain the correct regional view',async({page})=>{
     await expect(page.locator('.vt-sequence')).toHaveCount(0);
   }
 });
+
+for (const item of organCases.filter(entry => entry.nativeModel)) {
+  test(item.id + ' opens directly from the organ without requesting an embedded model', async ({page}) => {
+    await page.goto('./#atlas/organ/' + item.organs[0]);
+    await page.locator('.organ-case-list a[href*="/' + item.id + '"]').first().click();
+    await expect(page.locator('.vt-sequence')).toHaveAttribute('data-state', 'ready', {timeout:15000});
+    await expect(page.locator('.vt-sequence')).toHaveAttribute('data-case', item.id);
+    await expect(page.locator('.case-model-frame, .case-recording')).toHaveCount(0);
+    await expect(page.locator('.selected-clinical dd')).toHaveCount(5);
+  });
+
+  test(item.id + ' retains clinical information without WebGL 2', async ({page}) => {
+    await page.addInitScript(() => Object.defineProperty(window,'WebGL2RenderingContext',{value:undefined}));
+    await page.goto('./' + findCaseScene(item.id)!.href);
+    await expect(page.locator('.case-video-error')).toContainText('WebGL 2');
+    await expect(page.locator('.selected-clinical dd')).toHaveCount(5);
+  });
+}

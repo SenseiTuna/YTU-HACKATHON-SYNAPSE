@@ -30,7 +30,7 @@ export function anatomyPreload(english:boolean,modelPages:Record<string,string>)
   }
   for(const item of organCases) {
     const ref=atlasReference(undefined,undefined,item.id);
-    if(ref && !modelPages[item.id]) for(const organ of item.organs) {
+    if(ref && !item.nativeModel && !modelPages[item.id]) for(const organ of item.organs) {
       inline['#atlas/organ/'+organ+'/'+item.id]=ref.region;
     }
   }

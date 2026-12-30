@@ -15,7 +15,7 @@ const kinds={
   function:['İşlevsel ilişki','Functional link'],
   location:['Anatomik konum','Anatomical location'],
 };
-type Props={id:string; scene?:string; title:string; back:()=>void};
+type Props={id:string; scene?:string; title:string; back?:()=>void};
 const models=import.meta.glob<{mechanism:Mechanism}>(['./mechanisms/*.ts','!./mechanisms/types.ts']);
 
 export default function SpecimenView(props:Props) {
@@ -28,7 +28,7 @@ export default function SpecimenView(props:Props) {
       <button aria-pressed={!region} onClick={()=>showRegion(false)}><Play/>{english?'How it works':'Nasıl gelişir?'}</button>
       <button aria-pressed={region} onClick={()=>showRegion(true)}><ScanLine/>{english?'Anatomical location':'Anatomik konum'}</button>
     </div>
-    {region?<Region {...props}/>:<SequenceView id={id} study={pathologyCases[id]} load={load} region={()=>showRegion(true)}/>}
+    {region?<Region {...props} back={props.back ?? (()=>showRegion(false))}/>:<SequenceView id={id} study={pathologyCases[id]} load={load} region={()=>showRegion(true)}/>}
   </>;
 }
 
@@ -89,7 +89,7 @@ function Region({id,scene,title,back}:Props) {
         {status==='loading'?<><span className="vt-indicator"/>{english?'Loading anatomical surfaces…':'Anatomik yüzeyler yükleniyor…'}</>:
         <>{english?'Could not load this 3D view.':'Bu 3B görünüm yüklenemedi.'}
           <button onClick={()=>retry(attempt+1)}>{english?'Retry':'Tekrar dene'}</button>
-          <button onClick={back}>{english?'Disease model':'Hastalık modeli'}</button></>}
+          {back && <button onClick={back}>{english?'Disease model':'Hastalık modeli'}</button>}</>}
       </div>:<>
         <div className="vt-focus" aria-live="polite">{label}</div>
         <div className="vt-controls">

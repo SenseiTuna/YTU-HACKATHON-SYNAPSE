@@ -55,6 +55,29 @@ const clearance:Vec[] = [
 ];
 
 export const cases: Record<string,Study> = {
+  'pulmonary-edema': {
+    body:'female', kind:'change', focus:0, eye:[.045,.073,-1],
+    groups:[
+      tissue([...upper,...middle,...lower],['Sağ akciğer','Right lung'],'lung',.69),
+      tissue([741,742,743,744,745,746,747,748,749,750],['Sol akciğer','Left lung'],'lung',.69),
+      tissue([703,704],['Sağ pulmoner venler','Right pulmonary veins'],'vein'),
+      tissue([702,705],['Sol pulmoner venler','Left pulmonary veins'],'vein'),
+      tissue([616],['Sol kulakçık','Left atrium'],'heart'),
+    ],
+    // Posterior view of the pulmonary venous return. Broad, overlapping
+    // fields indicate an example distribution, not fluid on the pleura.
+    effects:[
+      {group:0,center:mm(-52,1264,-115),radius:mm(91,88,104),color:'#7c4355',strength:.87},
+      {group:1,center:mm(68,1264,-115),radius:mm(91,88,104),color:'#7c4355',strength:.87},
+      {group:2,color:'#a14a57',strength:.72},
+      {group:3,color:'#a14a57',strength:.72},
+    ],
+    note:[
+      'Arkadan görünümde dört pulmoner ven sol kulakçığa açılır. İki akciğerdeki koyu alanlar doku ve alveollerdeki ödemin örnek dağılımını gösterir. Kılcal damarlar bu ölçekte görünmez.',
+      'From behind, four pulmonary veins enter the left atrium. Shading on both lungs indicates one possible distribution of interstitial and alveolar edema. Capillaries are below this scale.',
+    ],
+    source:'https://pmc.ncbi.nlm.nih.gov/articles/PMC7607415/',
+  },
   pneumonia: {
     body:'female', kind:'change', focus:0, eye:[-.52,-.15,-1],
     groups:[

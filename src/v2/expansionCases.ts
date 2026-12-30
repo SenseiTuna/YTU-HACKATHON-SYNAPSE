@@ -285,4 +285,18 @@ export const expansionCases: OrganCase[] = [
     structures: ["İnce bağırsak epiteli", "Villuslar ve emilim yüzeyi", "Bağırsak kriptleri ve villus kılcalları"],
     aliases: ["Acute viral gastroenteritis", "viral gastroenterit", "norovirüs", "norovirus", "viral gastroenteritis"],
   },
+  {
+    id: "pulmonary-edema", name: "Kardiyojenik akciğer ödemi", nativeModel: true, system: "Solunum",
+    organs: ["lungs", "heart"],
+    structures: ["Atrium sinistrum (sol kulakçık)", "Venae pulmonales (akciğer toplardamarları)", "Alveol çevresindeki kılcal damarlar", "İnterstisyum (akciğer dokusundaki hücreler arası alan)", "Alveoli pulmonis (hava kesecikleri)"],
+    aliases: ["Cardiogenic pulmonary edema", "kalp kaynaklı akciğer ödemi", "kardiyojenik pulmoner ödem", "akciğer ödemi", "pulmoner ödem", "cardiogenic pulmonary oedema", "pulmonary edema", "pulmonary oedema"],
+    anatomyNote: "Bu vaka akciğer ödeminin kalp kaynaklı bir örneğini gösterir. Sıvı akciğer dokusunda ve alveollerde birikir. Plevral efüzyonda ise sıvı akciğeri çevreleyen zarların arasındadır.",
+  },
+  {
+    id: "acute-urticaria", name: "Akut ürtiker", nativeModel: true, system: "Deri",
+    organs: ["skin"],
+    structures: ["Yüzeyel dermis", "Dermisteki mast hücreleri", "Derinin küçük kan damarları", "Derideki duyu siniri uçları"],
+    aliases: ["Acute urticaria", "akut kurdeşen", "ürtiker", "kurdeşen", "acute hives", "hives", "urticaria"],
+    anatomyNote: "Bu vaka yüzeyel dermiste oluşan ürtiker kabarıklığını gösterir. Anjiyoödem daha derin dokuları veya mukozaları tutabilir ve ürtiker olmadan da gelişebilir.",
+  },
 ];

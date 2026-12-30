@@ -1,6 +1,6 @@
 # Vitruvian’da hangi modeller var?
 
-[Anatomi önizlemesinde](https://senseituna.github.io/YTU-HACKATHON-SYNAPSE/anatomi-onizleme/#atlas) 81 vakanın tamamında etkileşimli model bulunuyor. Aşağıdaki 35 modele eklenen 46 sahneyi [M01–M06](denetim/ILK-ALTI.md), [M07–M12](denetim/IKINCI-GRUP.md), [M13–M18](denetim/UCUNCU-GRUP.md) ve [M19–M24](denetim/DORDUNCU-GRUP.md) grup raporlarından ve [M25](denetim/M25.md), [M26](denetim/M26.md), [M27](denetim/M27.md), [M28–M35](denetim/M28-M35.md), [M36–M41](denetim/M36-M41.md) ve [M42–M46](denetim/M42-M46.md) raporlarından açabilirsin. [Görev panosu](GOREVLER.md)
+[Anatomi önizlemesinde](https://senseituna.github.io/YTU-HACKATHON-SYNAPSE/anatomi-onizleme/#atlas) 83 vakanın tamamında etkileşimli model bulunuyor. [M47 ve M48](denetim/M47-M48.md) akciğer ödemi ve akut ürtikerin beş aşamasını doğrudan açar. Aşağıdaki 35 modele eklenen 46 sahneyi [M01–M06](denetim/ILK-ALTI.md), [M07–M12](denetim/IKINCI-GRUP.md), [M13–M18](denetim/UCUNCU-GRUP.md) ve [M19–M24](denetim/DORDUNCU-GRUP.md) grup raporlarından ve [M25](denetim/M25.md), [M26](denetim/M26.md), [M27](denetim/M27.md), [M28–M35](denetim/M28-M35.md), [M36–M41](denetim/M36-M41.md) ve [M42–M46](denetim/M42-M46.md) raporlarından açabilirsin. [Görev panosu](GOREVLER.md)
 
 ## Ana sürümde başlangıç envanteri
 

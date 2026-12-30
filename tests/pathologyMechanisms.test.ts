@@ -28,8 +28,8 @@ test('the original ten location studies retain their mechanism modules', () => {
   for (const id of originalIds) assert.ok(files.has(id + '.ts'), id);
 });
 
-test('all 81 primary atlas cases have dedicated mechanism modules', () => {
-  assert.equal(ids.length, 81);
+test('all primary atlas cases have dedicated mechanism modules', () => {
+  assert.equal(ids.length, 83);
   assert.deepEqual(Object.keys(pathologyCases).sort(), ids);
   const modules = readdirSync(directory).filter(f => f.endsWith('.ts') && Object.hasOwn(pathologyCases, f.slice(0, -3)));
   assert.deepEqual(modules.sort(), ids.map(id => id + '.ts'));

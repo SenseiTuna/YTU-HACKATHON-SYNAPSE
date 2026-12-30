@@ -240,6 +240,26 @@ export const cases: Record<string,Study> = {
     source:'https://dermnetnz.org/topics/acne-vulgaris',
   },
 
+  'acute-urticaria': {
+    body:'male', kind:'change', focus:0,
+    eye:[-.28,.19,1], target:mm(-236,1006,23), zoom:5.6,
+    groups:[
+      {...part(['FJ2810'],'skin','Sağ önkol derisi','Skin of the right forearm'),skinRegion:'arm'},
+      part(['FJ3349','FJ3391'],'bone','Sağ radius ve ulna','Right radius and ulna',.38),
+    ],
+    // The centre is an anterior FJ2810 skin vertex, not a separate surface.
+    // A broad flare surrounds the shallower, pale raised centre.
+    effects:[
+      {group:0,center:mm(-237.2,1003.8,23.9),radius:mm(37,40,16),color:'#ad3833',strength:.94},
+      {group:0,center:mm(-237.2,1003.8,23.9),radius:mm(23,21,11),shift:mm(-.16,.34,2.55),color:'#ffe9c6',strength:.98},
+    ],
+    note:[
+      'Sağ önkoldaki tek örnekte yüzeyel ödem deriyi kabartır. Bu kabarıklık genellikle 24 saat içinde iz bırakmadan söner.',
+      'Superficial oedema raises a single wheal on the right forearm. It usually fades within 24 hours without leaving a mark.',
+    ],
+    source:'https://dermnetnz.org/topics/acute-urticaria',
+  },
+
   'atopic-dermatitis': {
     // HRAF0003 and the transferred elbow bones have different arm poses.
     // Use one matched specimen for the skin fold and its underlying joint.
