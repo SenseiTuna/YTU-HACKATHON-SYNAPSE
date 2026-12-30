@@ -14,11 +14,11 @@ export const mechanism:Mechanism={
   sources:[['MSD Manual · Appendicitis','https://www.msdmanuals.com/professional/gastrointestinal-disorders/acute-abdomen-and-surgical-gastroenterology/appendicitis'],
     ['NCBI Bookshelf · Appendix anatomy','https://www.ncbi.nlm.nih.gov/books/NBK580514/']],
   steps:[
-    step(0,[-1.54,-.412,.012],'Çekuma açılan apendiks','Opening into the cecum','Kör uçlu apendiks, terminal ileumun çekuma açıldığı yerin altında boşalır.','The blind-ended appendix drains into the cecum below the terminal ileal opening.'),
+    step(0,[-1.305,-.415,-.006],'Çekuma açılan apendiks','Opening into the cecum','Kör uçlu apendiks, terminal ileumun çekuma açıldığı yerin altında boşalır.','The blind-ended appendix drains into the cecum below the terminal ileal opening.'),
     step(.25,[-1.464,-.788,.104],'Fekalit','Appendicolith','Sertleşmiş dışkı parçası apendiksin tabanına yakın yerleşerek çıkışı kapatır.','A hardened fecal concretion lodges near the appendiceal base and blocks the outlet.'),
     step(.5,[.41,-1.72,.052],'Salgı birikimi','Retained secretions','Salgılar çekuma boşalamaz. Kör uca doğru lümen genişler.','Secretions cannot drain into the cecum. The lumen distends toward the blind end.'),
     step(.75,[-.285,-1.259,.041],'Duvar ödemi','Wall edema','Artan basınç venöz dönüşü zorlaştırabilir. Damarlar dolgunlaşır ve duvar şişer.','Increasing pressure can impede venous drainage. Vessels become engorged and the wall swells.'),
-    step(1,[1.167,-1.354,.101],'Yerel iltihap','Local inflammation','Apendiks duvarı kalınlaşır ve kızarır. Bu örnekte ileoçekal geçiş açıktır ve perforasyon yoktur.','The appendix wall thickens and reddens. The ileocecal passage remains open and no perforation is shown.'),
+    step(1,[1.16,-1.295,0],'Yerel iltihap','Local inflammation','Apendiks duvarı kalınlaşır ve kızarır. Bu örnekte ileoçekal geçiş açıktır ve perforasyon yoktur.','The appendix wall thickens and reddens. The ileocecal passage remains open and no perforation is shown.'),
   ],
   build(root){
     const {lumen,tube,grid,put,oval,run}=tissue(root,'Cecum, terminal ileum and pelvic appendix');

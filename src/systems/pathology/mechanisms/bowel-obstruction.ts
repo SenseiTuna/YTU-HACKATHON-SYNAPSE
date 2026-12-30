@@ -17,7 +17,7 @@ export const mechanism:Mechanism={
     step(.25,[.818,.211,.062],'Dıştan bası','External compression','Lifli bir yapışıklık bandı bağırsağı dıştan sıkıştırır ve lümeni daraltır.','A fibrous adhesion compresses the bowel from outside and narrows the lumen.'),
     step(.5,[.782,-.324,.035],'Geçiş durur','Transit stops','Kasılma sürse de içerik dar geçişi aşamaz.','Contractions continue, but contents cannot pass the narrowing.'),
     step(.75,[-1.28,-.681,.012],'Gaz ve sıvı birikir','Gas and fluid accumulate','Engelin gerisinde sıvı ve gaz tutuldukça proksimal ans genişler.','Retained fluid and gas expand the bowel loop upstream of the obstruction.'),
-    step(1,[1.95,-.286,.021],'Çap değişir','A change in caliber','Genişlemiş proksimal bağırsak, geçiş noktasında sönük distal bağırsakla birleşir.','At the transition point the dilated proximal bowel meets the decompressed distal bowel.'),
+    step(1,[1.949,.017,0],'Çap değişir','A change in caliber','Genişlemiş proksimal bağırsak, geçiş noktasında sönük distal bağırsakla birleşir.','At the transition point the dilated proximal bowel meets the decompressed distal bowel.'),
   ],
   build(root){
     const {lumen,tube,oval,grid,put,run}=tissue(root,'Adhesive transition in ileum');

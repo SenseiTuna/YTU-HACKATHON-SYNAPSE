@@ -1,8 +1,19 @@
 import type {Mechanism} from './types.ts';
-import {ease,gauss,mix,seed,step,tau,tissue} from './shared/g04.ts';
+import {type P,ease,gauss,mix,seed,step,tau,tissue} from './shared/g04.ts';
 const {abs,sin,cos,PI}=Math;
 
-const center=-.498;
+const center=-.498,depth=.17;
+// Leave a clear route to the pore for the larger LDL particle.
+const circulatingX=[-2.73,-1.92,-1.61,-.05,.51,1.32,2.13];
+function circulatingLDL(j:number,t:number):P {
+  return [circulatingX[j]+.132*t,1.39+.081*sin(t*6+j),.084];
+}
+function approachingLDL(t:number):P {
+  // Align above the opening before crossing the endothelium.
+  const x=mix(-1.278,center,ease(0,.127,t));
+  const y=mix(1.455,.91,ease(.127,.26,t));
+  return [x,mix(y,.543,ease(.24,.448,t)),depth];
+}
 export const mechanism:Mechanism={
   title:['Karaciğerde LDL temizlenmesi','Hepatic LDL clearance'],
   kind:'function',eye:[-.092,.155,1],center:[0,.036,-.24],size:[6.73,4.63],
@@ -11,11 +22,11 @@ export const mechanism:Mechanism={
   sources:[['MedlinePlus Genetics · LDLR','https://medlineplus.gov/genetics/gene/ldlr/'],
     ['Genetic determinants of familial hypercholesterolaemia','https://pmc.ncbi.nlm.nih.gov/articles/pmid/40171628/']],
   steps:[
-    step(0,[-1.278,1.451,.13],'Sinüzoidde LDL','LDL in a sinusoid','LDL parçacıkları karaciğer sinüzoidindeki kanla taşınır. Yüzeylerindeki apoB, reseptörün tanıdığı proteindir.','LDL particles circulate through the liver sinusoids. Surface apoB is the protein recognized by the receptor.'),
-    step(.25,[-.498,.94,.124],'Hepatosite yaklaşım','Approach to the hepatocyte','LDL, gözenekli endoteli aşarak hepatositin kana bakan yüzüne yaklaşır.','LDL passes through the fenestrated endothelium toward the blood-facing hepatocyte surface.'),
+    step(0,approachingLDL(0),'Sinüzoidde LDL','LDL in a sinusoid','LDL parçacıkları karaciğer sinüzoidindeki kanla taşınır. Yüzeylerindeki apoB, reseptörün tanıdığı proteindir.','LDL particles circulate through the liver sinusoids. Surface apoB is the protein recognized by the receptor.'),
+    step(.25,approachingLDL(.25),'Hepatosite yaklaşım','Approach to the hepatocyte','LDL, gözenekli endoteli aşarak hepatositin kana bakan yüzüne yaklaşır.','LDL passes through the fenestrated endothelium toward the blood-facing hepatocyte surface.'),
     step(.5,[-.498,.258,.146],'Reseptöre bağlanma','Receptor binding','İşlevsel bir LDL reseptörü parçacığı bağlar. Zar bu kompleksin çevresinde içeri çöker.','A functional LDL receptor binds the particle. The membrane begins to invaginate around the complex.'),
     step(.75,[-.498,-.881,.166],'Hücre içine alım','Internalization','Kesecik zardan ayrılır. Asidik endozomda LDL ile reseptör birbirinden ayrılır.','The vesicle separates from the surface. LDL dissociates from its receptor in the acidic endosome.'),
-    step(1,[1.452,1.439,.061],'Dolaşımda kalan LDL','Residual circulating LDL','Reseptör yüzeye döner. Az sayıda reseptörle daha az LDL temizlenir ve kandaki LDL düzeyi yükselir.','The receptor returns to the surface. Fewer receptors clear less LDL, raising blood LDL levels.'),
+    step(1,circulatingLDL(5,1),'Dolaşımda kalan LDL','Residual circulating LDL','Reseptör yüzeye döner. Az sayıda reseptörle daha az LDL temizlenir ve kandaki LDL düzeyi yükselir.','The receptor returns to the surface. Fewer receptors clear less LDL, raising blood LDL levels.'),
   ],
   build(root){
     const {tube,grid,put,oval,run}=tissue(root,'Hepatocyte at the sinusoidal interface');
@@ -30,9 +41,9 @@ export const mechanism:Mechanism={
       put(i,x,face(x)+.017*sin(27*v+4*x),.032-1.33*v,0xdb9576,.95+.044*cos(86*u-12*v));
     });
     for(let j=-3;j<4;j++){
-      const x=center+j*.91;
-      if(x< -3.1)continue;
-      tube(u=>[x+.598*(u-.5),1.116+.024*cos(PI*u+j),-.074],u=>.059*sin(PI*u),0xad6460,16,8,true);
+      const x=center+(j+.5)*.91;
+      if(x< -3.1||x>3.1)continue;
+      tube(u=>[x+.479*(u-.5),1.116+.024*cos(PI*u+j),depth],u=>.059*sin(PI*u),0xad6460,16,8,true);
     }
     tube(u=>[mix(-3.1,3.1,u),2+.037*sin(u*12),-.336],.057,0xbe7c6a,56,8,true);
     const rootX=()=>center+.266*internal;
@@ -61,12 +72,13 @@ export const mechanism:Mechanism={
       for(let j=0;j<7;j++){
         const x=-2.76+.88*j+.18*t;
         oval(x,1.757+.043*sin(j+t*8),-.12,.312,.131,.19,0x9c3331,.13*cos(j));
-        ldl(-2.73+.81*j+.132*t,1.39+.081*sin(t*6+j),.084,.124);
+        ldl(...circulatingLDL(j,t),.124);
       }
-      const uptake=ease(.561,.734,t),a=ease(0,.269,t);
-      const x=mix(-1.278,center,a)+.054*pit-.451*recycle;
-      const y=mix(mix(1.455,.91,a),.543,ease(.233,.448,t))-.714*pit*(1-uptake);
-      ldl(x,mix(y,-.926,uptake),.17,.184-.056*recycle);
+      const uptake=ease(.561,.734,t);
+      const [px,py,pz]=approachingLDL(t);
+      const x=px+.054*pit-.451*recycle;
+      const y=py-.714*pit*(1-uptake);
+      ldl(x,mix(y,-.926,uptake),pz,.184-.056*recycle);
       for(let k=0;k<25;k++){
         const ang=k*tau/25,v=ease(.589,.726,t);
         oval(center+.424*v*cos(ang)-.433*recycle,-.931+.398*v*sin(ang),.077,.064*v,.052*v,.049*v,0xe5b891,ang);

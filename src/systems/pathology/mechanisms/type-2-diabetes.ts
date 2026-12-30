@@ -1,9 +1,12 @@
 import type {Mechanism} from './types.ts';
-import {ease,gauss,mix,seed,shade,step,tau,tissue} from './shared/g04.ts';
+import {type P,ease,gauss,mix,seed,shade,step,tau,tissue} from './shared/g04.ts';
 const {abs,sin,cos,PI}=Math;
 
 const membrane=(x:number)=>.216+.046*cos(3*x)+.043*sin(5*x);
 const sites=[-2.39,-1.55,-.72,.28,1.24,2.32];
+function trackedGlucose(t:number):P {
+  return [sites[2]+.05*sin(7*t),mix(.953,-.542,ease(.719,.98,t)),.2];
+}
 export const mechanism:Mechanism={
   title:['Kas hücresinde insülin direnci','Insulin resistance in muscle'],
   kind:'function',eye:[.095,.122,1],center:[0,-.026,-.313],size:[6.94,4.36],
@@ -12,11 +15,11 @@ export const mechanism:Mechanism={
   sources:[['Physiological Reviews · Insulin action and resistance','https://pmc.ncbi.nlm.nih.gov/articles/PMC6170977/'],
     ['NIDDK · Symptoms and causes of diabetes','https://www.niddk.nih.gov/health-information/diabetes/overview/symptoms-causes']],
   steps:[
-    step(0,[-.34,.927,-.062],'Glukoz hücre dışında','Extracellular glucose','Yemekten sonra glukoz kas lifinin çevresine ulaşır. GLUT4 taşıyıcılarının çoğu hücre içindeki keseciklerdedir.','After a meal glucose reaches the muscle fiber. Most GLUT4 transporters are in intracellular vesicles.'),
+    step(0,trackedGlucose(0),'Glukoz hücre dışında','Extracellular glucose','Yemekten sonra glukoz kas lifinin çevresine ulaşır. GLUT4 taşıyıcılarının çoğu hücre içindeki keseciklerdedir.','After a meal glucose reaches the muscle fiber. Most GLUT4 transporters are in intracellular vesicles.'),
     step(.25,[-2.4,.735,.048],'İnsülin bağlanır','Insulin binds','Pankreastan gelen insülin, kas hücresi yüzeyindeki reseptöre bağlanır.','Insulin released by the pancreas binds to receptors on the muscle cell surface.'),
     step(.5,[-.72,-.51,.077],'Zayıf hücre içi yanıt','Impaired signaling','Bu örnekte insülin sinyali yalnızca bazı GLUT4 keseciklerini zara yöneltir.','In this example insulin signaling recruits only some GLUT4 vesicles to the membrane.'),
     step(.75,[-.72,.244,.056],'Sınırlı taşıyıcı yerleşimi','Limited transporter insertion','Bir kesecik zarla kaynaşır. Diğerleri hücre içinde kaldığından yüzeye daha az GLUT4 yerleşir.','A vesicle fuses with the membrane. Others stay inside the cell, so fewer GLUT4 transporters reach the surface.'),
-    step(1,[-.71,-.511,.19],'Glukoz alımı azalır','Reduced glucose uptake','Bir miktar glukoz kasa girer. Yetersiz alım kan glukozunun yüksek kalmasına katkıda bulunur.','Some glucose enters the muscle. Reduced uptake contributes to elevated blood glucose.'),
+    step(1,trackedGlucose(1),'Glukoz alımı azalır','Reduced glucose uptake','Bir miktar glukoz kasa girer. Yetersiz alım kan glukozunun yüksek kalmasına katkıda bulunur.','Some glucose enters the muscle. Reduced uptake contributes to elevated blood glucose.'),
   ],
   build(root){
     const {grid,put,tube,oval,run}=tissue(root,'Skeletal myocyte · sarcolemma and GLUT4 vesicles');
@@ -68,10 +71,10 @@ export const mechanism:Mechanism={
           oval(mix(x+.283*cos(a),x+(k-1.5)*.091,v),mix(y+.283*sin(a),membrane(x),v),.169,.056,.137,.066,0x397c78,(1-v)*(a+PI/2));
         }
       }
-      for(let k=0;k<25;k++){
-        const move=k===0?ease(.719,.98,t):0;
-        const x=k===0?-.72:-2.93+5.87*seed(k+61);
-        const y=k===0?mix(.953,-.542,move):.801+.992*seed(8+k)+.062*cos(7*t+k);
+      oval(...trackedGlucose(t),.072,.082,.081,0xf2b952);
+      for(let k=1;k<25;k++){
+        const x=-2.93+5.87*seed(k+61);
+        const y=.801+.992*seed(8+k)+.062*cos(7*t+k);
         oval(x+.05*sin(7*t+k),y,.2,.072,.082,.081,0xf2b952,k);
       }
     });

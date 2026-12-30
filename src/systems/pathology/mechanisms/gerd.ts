@@ -8,7 +8,7 @@ const junction=.391;
 
 export const mechanism:Mechanism={
   title:['Mide ile özofagus arasındaki bariyer','The gastroesophageal barrier'],
-  kind:'function',eye:[.12,.15,1],center:[.02,.14,-.68],size:[5.05,5.46],
+  kind:'function',eye:[.12,.15,1],center:[.02,.14,-.68],size:[5.92,5.46],
   note:['Kardiya ve distal özofagusun boyuna kesiti. Tek bir reflü atağı tanı koydurmaz. Son kare temizlenmeyi gösterir.',
     'Longitudinal section of the cardia and distal esophagus. One reflux episode alone does not establish a diagnosis. The final view shows clearance.'],
   sources:[['NIDDK · GER and GERD','https://www.niddk.nih.gov/health-information/digestive-diseases/acid-reflux-ger-gerd-adults/symptoms-causes']],
@@ -17,7 +17,7 @@ export const mechanism:Mechanism={
     step(.25,[-.82,.67,0],'Yutma','Swallowing','Sfinkter gevşer. Lokma özofagustan mideye doğru iner.','The sphincter relaxes. The bolus descends from the esophagus toward the stomach.'),
     step(.5,[-.8,.65,0],'Yeniden kapanma','Closure after transit','Lokma mideye ulaşınca kas tonusu geri döner.','After the bolus enters the stomach, sphincter tone returns.'),
     step(.75,[-.73,1.53,.02],'Geri kaçış','Reflux','Yutma dışında gelişen gevşeme, mide içeriğinin distal özofagusa yükselmesine izin verir.','Relaxation between swallows allows gastric contents to rise into the distal esophagus.'),
-    step(1,[-.73,1.12,-.09],'Özofagusun temizlenmesi','Esophageal clearance','İtici kasılma sıvıyı aşağı taşır. Tekrarlayan temas yanmaya yol açabilir.','A propulsive contraction moves fluid back down. Repeated exposure can cause heartburn.'),
+    step(1,[-.515,1.107,-.125],'Özofagusun temizlenmesi','Esophageal clearance','İtici kasılma sıvıyı aşağı taşır. Tekrarlayan temas yanmaya yol açabilir.','A propulsive contraction moves fluid back down. Repeated exposure can cause heartburn.'),
   ],
   build(root){
     const {lumen,tube,grid,put,oval,run}=tissue(root,'Cardia and gastroesophageal junction');
