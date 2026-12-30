@@ -12,7 +12,7 @@ export type Mechanism = {
   kind:'change'|'function';
   note:TextPair; // clarify scale, simplifications or clinical limits
   sources:[string,string][]; // [publisher, HTTPS url][]
-  steps:Step[]; // 4 or 5 stages
+  steps:Step[]; // Five ordered checkpoints, from 0 to 1.
   eye:XYZ; // direction FROM target TO orthographic camera. +Y up, default view [0,0,1]
   center:XYZ; // world target fixed for the entire cycle
   size:[number,number]; // required visible width/height in world units incl. all motion; renderer adds 10% margin

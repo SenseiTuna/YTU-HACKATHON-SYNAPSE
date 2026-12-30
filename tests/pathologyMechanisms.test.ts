@@ -3,23 +3,34 @@ import { createHash } from 'node:crypto';
 import { readFileSync, readdirSync, statSync } from 'node:fs';
 import test, { type TestContext } from 'node:test';
 import {
-  Group, InstancedMesh, Line, Mesh, MeshStandardMaterial, Points, Vector3,
-  type BufferGeometry, type Material,
+  Group, InstancedMesh, Line, Mesh, Points, Vector3,
+  type BufferGeometry, type Material, type MeshStandardMaterial,
 } from 'three';
+import { organCases } from '../src/v2/organCatalog.ts';
 import { pathologyCases } from '../src/systems/pathology/cases.ts';
 import { loadSurfaces } from '../src/systems/pathology/load.ts';
+import { skinRegion } from '../src/systems/pathology/skinRegion.ts';
+import { surfaceMaterial } from '../src/systems/pathology/surface.ts';
 import type { Mechanism } from '../src/systems/pathology/mechanisms/types.ts';
 import type { TextPair } from '../src/systems/pathology/types.ts';
 
 const directory = new URL('../src/systems/pathology/mechanisms/', import.meta.url);
-const ids = [
+const ids = organCases.map(c => c.id).sort();
+const originalIds = [
   'acute-otitis-media', 'allergic-rhinitis', 'bicuspid-aortic-valve', 'colorectal-adenocarcinoma',
   'gastritis-ulcer', 'hashimoto-hypothyroidism', 'nonspecific-low-back-pain', 'posterior-canal-bppv',
   'tension-type-headache', 'uti',
 ];
 
-test('the ten location studies each have a dedicated mechanism module', () => {
-  assert.deepEqual(Object.keys(pathologyCases).filter(id => pathologyCases[id].kind === 'location').sort(), ids);
+test('the original ten location studies retain their mechanism modules', () => {
+  assert.deepEqual(Object.keys(pathologyCases).filter(id => pathologyCases[id].kind === 'location').sort(), originalIds);
+  const files = new Set(readdirSync(directory));
+  for (const id of originalIds) assert.ok(files.has(id + '.ts'), id);
+});
+
+test('all 81 primary atlas cases have dedicated mechanism modules', () => {
+  assert.equal(ids.length, 81);
+  assert.deepEqual(Object.keys(pathologyCases).sort(), ids);
   const modules = readdirSync(directory).filter(f => f.endsWith('.ts') && Object.hasOwn(pathologyCases, f.slice(0, -3)));
   assert.deepEqual(modules.sort(), ids.map(id => id + '.ts'));
 });
@@ -33,7 +44,7 @@ function vector(value: number[], label: string) {
   assert.ok(Array.isArray(value) && value.length === 3 && value.every(Number.isFinite), label);
 }
 
-function checkContract(m: Mechanism) {
+function checkContract(id: string, m: Mechanism) {
   assert.ok(m && typeof m.build === 'function', 'expected export const mechanism');
   assert.ok(m.kind === 'change' || m.kind === 'function');
   assert.ok(m.atlas === undefined || typeof m.atlas === 'boolean');
@@ -50,9 +61,12 @@ function checkContract(m: Mechanism) {
   assert.ok(Math.hypot(...m.eye) > 0, 'zero camera direction');
   assert.ok(m.size.length === 2 && m.size.every(s => Number.isFinite(s) && s > 0), 'invalid field of view');
   const eye = new Vector3(...m.eye).normalize();
-  const right = new Vector3(0, 1, 0).cross(eye).normalize();
+  // Match the orthographic camera (including views from above or below).
+  const vertical = Math.abs(eye.y) > .98 ? new Vector3(0, 0, eye.y > 0 ? -1 : 1) : new Vector3(0, 1, 0);
+  const right = vertical.cross(eye).normalize();
   const up = eye.clone().cross(right);
-  assert.ok(m.steps.length === 4 || m.steps.length === 5);
+  const span = Math.hypot(...m.size);
+  assert.equal(m.steps.length, 5, 'expected five inspectable stages');
   assert.equal(m.steps[0].at, 0);
   assert.equal(m.steps.at(-1)!.at, 1);
   m.steps.forEach((step, i) => {
@@ -60,9 +74,19 @@ function checkContract(m: Mechanism) {
     pair(step.title, 'stage title ' + i);
     pair(step.text, 'stage explanation ' + i);
     assert.notEqual(step.text[0].trim(), step.text[1].trim(), 'untranslated explanation ' + i);
+    if (i) {
+      const previous = m.steps[i-1];
+      for (const lang of [0, 1]) {
+        assert.ok(step.title[lang].trim() !== previous.title[lang].trim() ||
+          step.text[lang].trim() !== previous.text[lang].trim(), 'repeated stage description ' + i);
+      }
+    }
+    if (!originalIds.includes(id)) assert.ok(step.point, 'missing pinpoint at stage ' + i);
     if (step.point !== undefined) {
       vector(step.point, 'pinpoint ' + i);
       const point = new Vector3(...step.point).sub(new Vector3(...m.center));
+      const depth = 3 * span - point.dot(eye);
+      assert.ok(depth > .0005 * span && depth < 16 * span, 'pinpoint clipped at stage ' + i);
       assert.ok(Math.abs(point.dot(right)) <= m.size[0] * .55 && Math.abs(point.dot(up)) <= m.size[1] * .55,
         'pinpoint outside initial frame at stage ' + i);
     }
@@ -84,9 +108,14 @@ async function atlasMeshes(t: TestContext, id: string) {
   const data = await loadSurfaces(study, new AbortController().signal, {root: root.href, layers, packed: false, studies: {}});
   const parts = new Map<string, Mesh>();
   for (const {id, geometry, group} of data) {
-    const mesh = new Mesh(geometry, new MeshStandardMaterial());
+    const tissue = study.groups[group];
+    if (tissue.skinRegion) skinRegion(geometry, tissue.skinRegion);
+    geometry.setAttribute('restPosition', geometry.getAttribute('position'));
+    const material = surfaceMaterial(tissue.tissue);
+    material.vertexColors = false;
+    t.after(() => material.dispose());
+    const mesh = new Mesh(geometry, material);
     mesh.name = id;
-    mesh.userData.group = group;
     parts.set(id, mesh);
   }
   assert.deepEqual([...parts.keys()], study.groups.flatMap(group => group.ids));
@@ -156,9 +185,9 @@ function snapshot(root: Group, at: number) {
 }
 
 for (const id of ids) {
-  test(id + ' has bilingual stages and reproducible animation after backward seeks', async t => {
+  test(id + ' has five distinct bilingual stages and reproducible animation after backward seeks', async t => {
     const {mechanism}: {mechanism: Mechanism} = await import(new URL(id + '.ts', directory).href);
-    checkContract(mechanism);
+    checkContract(id, mechanism);
     const root = new Group();
     const parts = mechanism.atlas ? await atlasMeshes(t, id) : new Map<string, Mesh>();
     const pose = mechanism.build(root, parts);
@@ -167,9 +196,10 @@ for (const id of ids) {
     const expected = new Map<number, string>();
     mechanism.steps.forEach(({at}, i, steps) => {
       if (i) frame((steps[i-1].at + at) / 2);
-      expected.set(at, frame(at));
+      const current = frame(at);
+      if (i) assert.notEqual(current, expected.get(steps[i-1].at), 'unchanged scene at stage ' + (i + 1));
+      expected.set(at, current);
     });
-    assert.ok(new Set(expected.values()).size > 1, 'all stages show the same scene');
     for (const {at} of [...mechanism.steps].reverse()) {
       assert.equal(frame(at), expected.get(at), 'stale pose after seeking back to ' + at);
     }

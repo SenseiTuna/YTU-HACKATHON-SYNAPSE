@@ -91,7 +91,7 @@ export function createSequence(canvas:HTMLCanvasElement, model:Mechanism, study:
     if(!width||!height||(width===w&&height===h))return;
     w=width;h=height;
     const aspect=w/h;
-    const half=Math.max(model.size[1],model.size[0]/aspect)*(w<450?.594:.55);
+    const half=Math.max(model.size[1],model.size[0]/aspect)*(w<=450?.594:.55);
     camera.left=-half*aspect;camera.right=half*aspect;
     camera.top=half;camera.bottom=-half;
     camera.updateProjectionMatrix();

@@ -62,6 +62,17 @@ export default function SequenceView({id,study,load,region}:Props) {
     if(focused)reset();
     play(false);engine.current?.seek(t);
   }
+  // Keep a deliberately selected close-up centred on the next landmark.
+  // Continuous playback and free scrubbing still return to the whole scene.
+  function selectStage(i:number){
+    const next=steps[i];
+    if(!next)return;
+    if(!focused||!next.point){seek(next.at);return}
+    play(false);
+    engine.current?.seek(next.at);
+    engine.current?.center(next.point);
+    engine.current?.point(next.point);
+  }
   function toggle(){
     if(focused)reset();
     if(!playing)reveal();
@@ -98,11 +109,11 @@ export default function SequenceView({id,study,load,region}:Props) {
     </div>
     {active&&model&&<>
       <div className="vt-transport">
-        <button aria-label={english?'Previous stage':'Önceki aşama'} disabled={time===0} onClick={()=>seek([...steps].reverse().find(s=>s.at<time-.0001)?.at??0)}><SkipBack/></button>
+        <button aria-label={english?'Previous stage':'Önceki aşama'} disabled={time===0} onClick={()=>selectStage(Math.max(0,steps.findIndex(s=>s.at>=time-.0001)-1))}><SkipBack/></button>
         <button className="vt-play" aria-label={playLabel} title={playLabel} onClick={toggle}>
           {playing?<Pause/>:time===1?<RotateCcw/>:<Play/>}
         </button>
-        <button aria-label={english?'Next stage':'Sonraki aşama'} disabled={time===1} onClick={()=>seek(steps.find(s=>s.at>time+.0001)?.at??1)}><SkipForward/></button>
+        <button aria-label={english?'Next stage':'Sonraki aşama'} disabled={time===1} onClick={()=>selectStage(steps.findIndex(s=>s.at>time))}><SkipForward/></button>
         <input type="range" min="0" max="1000" step="1" value={time===1?1000:Math.min(999,Math.round(time*1000))}
           aria-label={english?'Sequence position':'Süreç konumu'} aria-valuetext={label}
           onChange={e=>seek(e.currentTarget.valueAsNumber/1000)}/>
@@ -110,7 +121,7 @@ export default function SequenceView({id,study,load,region}:Props) {
           onClick={()=>{engine.current?.speed(slow?1:.5);slowDown(!slow)}}>{slow?(english?'0.5×':'0,5×'):'1×'}</button>
       </div>
       <div className="vt-stages" role="group" aria-label={english?'Stages':'Aşamalar'}>
-        {steps.map(({at,title},i)=><button key={i} aria-pressed={index===i} onClick={()=>seek(at)}>
+        {steps.map(({title},i)=><button key={i} aria-pressed={index===i} onClick={()=>selectStage(i)}>
           <span>{pad(i+1)}</span>{title[lang]}
         </button>)}
       </div>

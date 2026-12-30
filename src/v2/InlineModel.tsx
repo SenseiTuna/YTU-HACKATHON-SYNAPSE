@@ -281,6 +281,7 @@ export function InlineModel({ id, page, title, showSpecimen = false, embolismVie
       {available && <button className="motion-button vt-open" aria-pressed={specimen}
         onClick={()=>{setAnatomy(false);setCompare(false);setVideo(false);setSpecimen(!specimen);}}>
         <Box size={15}/>{specimen ? (english?'Disease model':'Hastalık modeli') : (english?'3D anatomy':'Anatomik model')}
+        {!specimen && !upper && guidance?.id !== 'radiculopathy-cervical' && <span className="vt-stage-count">{english?'5 stages':'5 aşama'}</span>}
       </button>}
       {reference && <button className="motion-button case-reference-toggle" aria-pressed={anatomy}
         onClick={()=>{setSpecimen(false);setCompare(false);setVideo(false);setAnatomy(!anatomy);}}>
