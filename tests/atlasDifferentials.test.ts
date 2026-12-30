@@ -32,8 +32,29 @@ test('case qualifiers identify a different mechanism without masking other cases
   assert.deepEqual(diagnoses('Non-infective endocarditis and bronchiectasis'), ['bronchiectasis']);
 });
 
+test('M67–M72 distinguish the illustrated mechanism from other subtypes', () => {
+  for (const term of [
+    'non-obstructive hypertrophic cardiomyopathy', 'obstrüktif olmayan hipertrofik kardiyomiyopati',
+    'geniz eti iltihabı', 'geniz akıntısı', 'kulak zarı iltihabı',
+    'direct inguinal hernia', 'direkt kasık fıtığı', 'femoral hernia',
+    'kronik glomerülonefrit', 'chronic glomerulonephritis', 'rapidly progressive glomerulonephritis',
+    'guttate psoriasis', 'püstüler psoriasis', 'sedef romatizması', 'psoriatic arthritis',
+  ]) {
+    assert.equal(findNamedCase(term), undefined, term);
+    assert.equal(findContextCase(term + ' modelini aç'), undefined, term);
+    assert.deepEqual(diagnoses(term + ' nedir?'), [], term);
+  }
+  assert.deepEqual(diagnoses('Direct inguinal hernia vs indirect inguinal hernia'), ['inguinal-hernia']);
+  assert.deepEqual(diagnoses('Kronik glomerülonefrit ve nefrotik sendrom'), ['nephrotic-syndrome']);
+  assert.deepEqual(diagnoses('Sedef romatizması ve plak tipi sedef farkı'), ['plaque-psoriasis']);
+  assert.deepEqual(diagnoses('PSGN ve nefrotik sendrom').sort(), ['acute-glomerulonephritis', 'nephrotic-syndrome']);
+});
+
 test('true spelling errors still open the model and comparisons keep the correct mentions', () => {
   for (const [name, id] of [
+    ['HOCM', 'hypertrophic-cardiomyopathy'], ['geniz eti büyümes', 'adenoid-hypertrophy'],
+    ['perforated eardum', 'tympanic-membrane-perforation'], ['kasık fıtığ', 'inguinal-hernia'],
+    ['glomerulonephrits', 'acute-glomerulonephritis'], ['psorasis', 'plaque-psoriasis'],
     ['Bronşiektazi', 'bronchiectasis'], ['infective endocardtis', 'infective-endocarditis'],
     ['Dış gebeliği', 'ectopic-pregnancy'], ['intussuscepton', 'intussusception'],
     ['Nefrotik sendrm', 'nephrotic-syndrome'], ['ACL taer', 'acl-tear'],

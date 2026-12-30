@@ -7,6 +7,19 @@ import { variants } from '../../src/systems/pathology/variants.ts';
 test.use({reducedMotion:'reduce'});
 const cases=Object.keys(pathologyCases);
 
+test('atlas search distinguishes direct and indirect hernias', async ({page}) => {
+  await page.goto('./#atlas');
+  await page.locator('.atlas-search-trigger').first().click();
+  const input = page.locator('.atlas-search input');
+  const model = page.locator('.atlas-search li a[href*="/inguinal-hernia?"]');
+  for (const term of ['direkt kasık fıtığı', 'direct inguinal hernia']) {
+    await input.fill('in' + term);
+    await expect(model).toHaveCount(1);
+    await input.fill(term);
+    await expect(model).toHaveCount(0);
+  }
+});
+
 // Split the suite so a regression in one organ does not hide failures in later groups.
 for(let start=0;start<cases.length;start+=9){
   const batch=cases.slice(start,start+9);
@@ -16,7 +29,7 @@ for(let start=0;start<cases.length;start+=9){
     page.on('pageerror',error=>errors.push(error.message));
     const view=page.locator('.vt-sequence');
     const slider=view.locator('.vt-transport input');
-    expect(cases).toHaveLength(101);
+    expect(cases).toHaveLength(107);
     for(const id of batch)await test.step(id,async()=>{
       const url=findCaseScene(id)!.href+'&atlas3d=1';
       await page.goto('./'+url,{waitUntil:'domcontentloaded'});

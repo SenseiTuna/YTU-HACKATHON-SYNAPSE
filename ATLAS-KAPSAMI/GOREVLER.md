@@ -4,6 +4,13 @@
 
 ## Şu anda
 
+- [x] **M67 · Bitti** · [Hipertrofik kardiyomiyopati](denetim/M67-M72.md) · Vitruvian 01 · [Atlasta aç](https://senseituna.github.io/YTU-HACKATHON-SYNAPSE/anatomi-onizleme/#atlas/organ/heart/hypertrophic-cardiomyopathy)
+- [x] **M68 · Bitti** · [Adenoid hipertrofi](denetim/M67-M72.md) · Vitruvian 02 · [Atlasta aç](https://senseituna.github.io/YTU-HACKATHON-SYNAPSE/anatomi-onizleme/#atlas/organ/pharynx/adenoid-hypertrophy)
+- [x] **M69 · Bitti** · [Kulak zarı perforasyonu](denetim/M67-M72.md) · Vitruvian 03 · [Atlasta aç](https://senseituna.github.io/YTU-HACKATHON-SYNAPSE/anatomi-onizleme/#atlas/organ/ears/tympanic-membrane-perforation)
+- [x] **M70 · Bitti** · [Kasık fıtığı](denetim/M67-M72.md) · Vitruvian 04 · [Atlasta aç](https://senseituna.github.io/YTU-HACKATHON-SYNAPSE/anatomi-onizleme/#atlas/organ/intestines/inguinal-hernia)
+- [x] **M71 · Bitti** · [Akut glomerülonefrit](denetim/M67-M72.md) · Vitruvian 05 · [Atlasta aç](https://senseituna.github.io/YTU-HACKATHON-SYNAPSE/anatomi-onizleme/#atlas/organ/kidneys/acute-glomerulonephritis)
+- [x] **M72 · Bitti** · [Plak tipi psoriasis](denetim/M67-M72.md) · Vitruvian 06 · [Atlasta aç](https://senseituna.github.io/YTU-HACKATHON-SYNAPSE/anatomi-onizleme/#atlas/organ/skin/plaque-psoriasis)
+
 - [x] **M61 · Bitti** · [Enfektif endokardit](denetim/M61-M66.md) · Vitruvian 01 · [Atlasta aç](https://senseituna.github.io/YTU-HACKATHON-SYNAPSE/anatomi-onizleme/#atlas/organ/heart/infective-endocarditis)
 - [x] **M62 · Bitti** · [Bronşektazi](denetim/M61-M66.md) · Vitruvian 02 · [Atlasta aç](https://senseituna.github.io/YTU-HACKATHON-SYNAPSE/anatomi-onizleme/#atlas/organ/airways/bronchiectasis)
 - [x] **M63 · Bitti** · [Akut subdural hematom](denetim/M61-M66.md) · Vitruvian 03 · [Atlasta aç](https://senseituna.github.io/YTU-HACKATHON-SYNAPSE/anatomi-onizleme/#atlas/organ/brain/subdural-hematoma)

@@ -102,8 +102,19 @@ function fuzzyForms(text: string) {
 // A qualifier can change the diagnosis. Exclude only that phrase before
 // both exact and typo-tolerant searches, keeping other mentions intact.
 const eyeQualifier = /\b(?:goz(?: ?ici(?:nde(?:ki)?)?|(?:um|un)?de(?:ki)?)?|(?:intra)?okuler|(?:intra)?ocular|eye) (high blood pressure|yuksek tansiyon[a-z]*|[a-z]+)\b/g;
+// Exclude only conflicting subtypes so comparisons keep other mentions.
+const otherSubtypes = [
+  /\b(?:non ?obstructive|non ?obstruktif|obstruktif olmayan) (?:hypertrophic cardiomyopathy|hipertrofik kardiyomi?yopati[a-z]*|hcm|hkm)\b/g,
+  /\bgeniz eti(?:nin)? (?:iltihab|enfeksiyon)[a-z]*\b/g,
+  /\b(?:direct|direkt|dogrudan) (?:inguinal|kasik) (?:herni[a-z]*|fiti[kg][a-z]*)\b/g,
+  /\b(?:chronic|rapidly progressive|kronik|hizli ilerleyen|hizli progresif) (?:glomerulonephritis|glomerulonefri[td][a-z]*)\b/g,
+  /\b(?:guttate?|damla(?: tipi)?|pustular|pustuler|inverse?|ters|eritrodermik|erythrodermic) (?:psoriasis|psoriazis|psoriyazis|sedef)[a-z]*\b/g,
+  /\bsedef (?:romatizma|artrit)[a-z]*\b/g,
+];
+
 function caseQuery(question: string) {
-  return normalize(question)
+  const text = otherSubtypes.reduce((query, pattern) => query.replace(pattern, ' '), normalize(question));
+  return text
     .replace(eyeQualifier, (phrase, term: string) => {
       if (term === 'high blood pressure' || term.startsWith('yuksek tansiyon')) return '';
       const pressure = fuzzyForms(term).some(form =>

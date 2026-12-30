@@ -72,6 +72,28 @@ const colon:Point[] = [
 ];
 
 export const cases: Record<string,Study> = {
+  'inguinal-hernia': {
+    body:'male',kind:'change',focus:0,eye:[-.2,-.093,1],zoom:1.04,
+    groups:[
+      {ids:['FJ3604'],name:['Sağ alt epigastrik arter','Right inferior epigastric artery'],tissue:'artery'},
+      {ids:['FJ3605'],name:['Sağ alt epigastrik ven','Right inferior epigastric vein'],tissue:'vein'},
+      {ids:['FJ3567'],name:['Sağ dış iliak arter','Right external iliac artery'],tissue:'artery',opacity:.79},
+      {ids:['FJ3568'],name:['Sağ dış iliak ven','Right external iliac vein'],tissue:'vein',opacity:.69},
+      {ids:['FJ3152'],name:['Sağ kalça kemiği','Right hip bone'],tissue:'bone',opacity:.49},
+    ],
+    // Approximate anteromedial course alongside the inguinal segment
+    // of FJ3617/3618. The atlas has no discrete deep-ring surface.
+    paths:[route([
+      [-67,921,25],[-65,919,34],[-61,917,41],[-56,915,44],[-52,913,45],
+      [-48,911,46],[-43,907,47],[-38,902,49],[-33,896,51],[-29,890,52],
+    ],2.18,'#ca813a','case')],
+    effects:[],
+    note:[
+      'Sağ indirekt fıtık alt epigastrik damarların lateralinden girer ve önlerinden içe, aşağıya ilerler. Çizgi yaklaşık kanal yönünü gösterir. Derin halka atlas yüzeylerinde ayrı seçilemez.',
+      'A right indirect hernia enters lateral to the inferior epigastric vessels and passes in front of them toward the midline and downward. The line approximates the canal. The atlas does not resolve the deep ring.',
+    ],
+    source:'https://pmc.ncbi.nlm.nih.gov/articles/PMC3932585/',
+  },
   gerd: {
     body:'male', kind:'function', focus:0, eye:[-.64,1.22,1], zoom:1.05,
     groups:[

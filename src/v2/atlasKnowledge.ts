@@ -20,7 +20,7 @@ const sections: Partial<Record<OrganId, readonly string[]>> & Record<OriginalOrg
 };
 
 const aliases: Record<OrganId, string[]> = {
-  heart: ['heart', 'heart valve', 'heart valves', 'aortic valve', 'valva aortae', 'aort kapağı', 'atrium', 'ventricle', 'karıncık', 'kulakçık', 'mitral valve', 'tricuspid valve', 'pulmonary valve'],
+  heart: ['heart', 'heart valve', 'heart valves', 'aortic valve', 'valva aortae', 'aort kapağı', 'atrium', 'ventricle', 'karıncık', 'kulakçık', 'mitral valve', 'tricuspid valve', 'pulmonary valve', 'interventricular septum', 'septum interventriculare', 'sol ventrikül çıkış yolu', 'left ventricular outflow tract'],
   lungs: ['akciğer', 'lung', 'lungs', 'alveol', 'alveoller', 'alveolus', 'alveoli'],
   airways: ['trachea', 'windpipe', 'bronchus', 'bronchi', 'bronchiole', 'bronş', 'bronşçuk', 'airway'],
   pleura: ['pleura', 'plevra', 'pleural cavity'],
@@ -29,7 +29,7 @@ const aliases: Record<OrganId, string[]> = {
   liver: ['liver', 'hepatocyte', 'hepatosit'],
   gallbladder: ['gallbladder', 'bile duct', 'cystic duct', 'common bile duct'],
   intestines: ['bağırsak', 'intestine', 'intestines', 'small intestine', 'large intestine', 'colon', 'ileum', 'duodenum'],
-  kidneys: ['böbrek', 'kidney', 'kidneys', 'nephron', 'glomerulus', 'glomerül', 'renal cortex', 'renal medulla', 'renal pelvis'],
+  kidneys: ['böbrek', 'kidney', 'kidneys', 'nephron', 'glomerulus', 'glomerül', 'renal cortex', 'renal medulla', 'renal pelvis', 'Bowman boşluğu', 'Bowman’s space', 'podosit', 'podocyte'],
   ureters: ['üreter', 'ureter', 'ureters'],
   bladder: ['bladder', 'detrusor', 'urethra', 'üretra'],
   brain: ['brain', 'brainstem', 'cerebral cortex', 'beyin sapı', 'serebral korteks', 'striatum', 'substantia nigra'],
@@ -41,15 +41,15 @@ const aliases: Record<OrganId, string[]> = {
   'bone-marrow': ['kemik iliği', 'bone marrow', 'red marrow'],
   eyes: ['göz', 'eye', 'eyes', 'eyeball', 'retina'],
   vessels: ['kan damarları', 'blood vessels', 'atardamar', 'toplardamar', 'arteries', 'veins'],
-  nose: ['burun', 'nose', 'nasal cavity'], pharynx: ['yutak', 'farenks', 'pharynx'],
+  nose: ['burun', 'nose', 'nasal cavity'], pharynx: ['yutak', 'farenks', 'pharynx', 'nazofarenks', 'nasopharynx', 'tonsilla pharyngealis', 'geniz eti', 'adenoid'],
   'pelvic-floor': ['pelvik taban', 'pelvic floor'], wrist: ['el bileği', 'wrist', 'carpal tunnel'],
   'lumbar-spine': ['bel omuru', 'bel omurları', 'lumbar spine', 'lumbar vertebra'],
   shoulder: ['omuz', 'shoulder', 'rotator cuff', 'glenoid', 'labrum glenoidale', 'glenoid labrum'], elbow: ['dirsek', 'elbow'],
-  skin: ['deri', 'cilt', 'skin', 'hair follicles'], adipose: ['yağ dokusu', 'adipose tissue', 'fat cells'],
+  skin: ['deri', 'cilt', 'skin', 'hair follicles', 'keratinosit', 'keratinocyte', 'rete çıkıntıları', 'rete ridges'], adipose: ['yağ dokusu', 'adipose tissue', 'fat cells'],
   thyroid: ['tiroid', 'thyroid gland', 'thyroid'], lymphatics: ['lenf', 'lenf düğümü', 'lymph nodes', 'lymphatic vessels'],
   uterus: ['uterus', 'rahim', 'womb', 'fallopian tube', 'uterine tube', 'rahim tüpü'], ovaries: ['yumurtalık', 'ovary', 'ovaries'],
   prostate: ['prostat', 'prostate'], testes: ['testis', 'testes', 'testicle'],
-  ears: ['kulak', 'ear', 'inner ear', 'middle ear'], placenta: ['plasenta', 'placenta'],
+  ears: ['kulak', 'ear', 'inner ear', 'middle ear', 'eardrum', 'tympanic membrane', 'pars tensa'], placenta: ['plasenta', 'placenta'],
   breast: ['meme', 'meme dokusu', 'breast'], 'skeletal-muscle': ['iskelet kası', 'skeletal muscle'],
 };
 

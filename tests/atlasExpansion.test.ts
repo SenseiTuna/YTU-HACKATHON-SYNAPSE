@@ -15,7 +15,7 @@ const queue = readFileSync(new URL('ATLAS-KAPSAMI/URETIM-SIRASI.txt', root), 'ut
 
 test('each production prompt has a unique atlas route, anatomical target and bilingual clinical reading', () => {
   assert.equal(new Set(queue).size, queue.length);
-  assert.equal(queue.length, 66);
+  assert.equal(queue.length, 72);
   assert.deepEqual(expansionCases.map(entry => entry.name), queue);
   assert.equal(new Set(organCases.map(entry => entry.id)).size, organCases.length);
   assert.equal(new Set(organs.map(organ => organ.id)).size, organs.length);
@@ -55,6 +55,12 @@ test('clinical fields reuse the right anatomy and alternative tissue layers appe
     assert.equal(findAtlasKnowledge(query).organs[0]?.id, 'uterus', query);
   }
   assert.equal(findAtlasKnowledge('glenoid labrum').organs[0]?.id, 'shoulder');
+  for (const [query, target] of [
+    ['left ventricular outflow tract', 'heart'], ['geniz eti', 'pharynx'], ['eardrum', 'ears'],
+    ['ince bağırsak', 'intestines'], ['Bowman boşluğu', 'kidneys'], ['rete ridges', 'skin'],
+  ]) {
+    assert.equal(findAtlasKnowledge(query).organs[0]?.id, target, query);
+  }
   assert(findAtlasKnowledge('What does bone marrow do?').organs.some(organ => organ.id === 'bone-marrow' && organ.source.url.includes('openstax')));
 });
 
@@ -80,6 +86,12 @@ test('native models are discoverable from Turkish and English disease names', ()
     'intussusception': ['Bağırsakların iç içe geçmesi', 'Intussusception'],
     'ectopic-pregnancy': ['Dış gebelik', 'Ectopic pregnancy'],
     'anterior-shoulder-dislocation': ['Ön omuz çıkığı', 'Anterior shoulder dislocation'],
+    'hypertrophic-cardiomyopathy': ['Hipertrofik kardiyomiyopati', 'Hypertrophic cardiomyopathy'],
+    'adenoid-hypertrophy': ['Geniz eti büyümesi', 'Adenoid hypertrophy'],
+    'tympanic-membrane-perforation': ['Kulak zarı delinmesi', 'Tympanic membrane perforation'],
+    'inguinal-hernia': ['Kasık fıtığı', 'Inguinal hernia'],
+    'acute-glomerulonephritis': ['Akut glomerülonefrit', 'Acute glomerulonephritis'],
+    'plaque-psoriasis': ['Sedef hastalığı', 'Plaque psoriasis'],
   };
   assert.deepEqual(organCases.filter(entry => entry.nativeModel).map(entry => entry.id).sort(), Object.keys(expected).sort());
   for (const [id, questions] of Object.entries(expected)) {

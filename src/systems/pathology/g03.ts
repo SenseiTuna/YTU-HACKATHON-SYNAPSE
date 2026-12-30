@@ -455,4 +455,19 @@ export const cases: Record<string,Study> = {
     ],
     source:'https://pmc.ncbi.nlm.nih.gov/articles/PMC3026928/',
   },
+
+  'tympanic-membrane-perforation': {
+    body:'male',kind:'location',focus:0,eye:[-1,.025,-.05],
+    groups:[
+      part(['FJ3386'],'bone','Sağ temporal kemik ve dış kulak yolu','Right temporal bone and external acoustic meatus'),
+    ],
+    // Lateral wall of FJ3386, at the deep end of the meatal depression.
+    // The atlas does not segment the eardrum or the auditory ossicles.
+    effects:[area(0,[-45.087,1582.831,-15.367],[7.3,5.6,5.2],'#ab6152',.92)],
+    note:[
+      'Renk, sağ dış kulak yolunun derin ucundaki kemik komşuluğunu işaretler. Zar ve kemikçikler bu atlasta ayrı yüzeyler değildir. Yırtık ayrıntı modelinde gösterilir.',
+      'Colour marks the bony region at the deep end of the right ear canal. The atlas lacks separate surfaces for the eardrum and ossicles. The detail model shows the tear.',
+    ],
+    source:'https://www.msdmanuals.com/professional/ear%2C-nose%2C-and-throat-disorders/middle-ear-and-tympanic-membrane-disorders/traumatic-perforation-of-the-tympanic-membrane',
+  },
 };

@@ -118,6 +118,18 @@ export const cases: Record<string,Study> = {
       'In cystitis, bacteria entering through the urethra can multiply in the bladder. The trail starts at the bladder neck. Colour marks inflammation of the lining.'],
     source:'https://www.niddk.nih.gov/health-information/urologic-diseases/bladder-infection-uti-in-adults/definition-facts',
   },
+  'acute-glomerulonephritis': {
+    body:'female',kind:'function',focus:0,eye:[.46,.22,1],target:mm(-66,1040,-106),
+    groups:[
+      tissue([556],'Sağ böbrek korteksi','Right renal cortex','kidney',.69),
+      tissue([557],'Sağ böbrek sütunları','Right renal columns','kidney',.5),
+      tissue(range(568,577),'Sağ böbrek piramitleri','Right renal pyramids','organ',.83),
+    ],
+    effects:[{group:0,color:'#bb6254',strength:.61}],
+    note:['Glomerüllerin bulunduğu korteks sağ böbrekte vurgulanır. Bu örnekte iltihap mikroskobik ölçektedir. Tek böbrek gösterimi hastalığın tek taraflı olduğu anlamına gelmez.',
+      'The highlighted cortex of the right kidney contains the glomeruli. The inflammation is microscopic. Showing one kidney does not imply one-sided disease.'],
+    source:'https://www.merckmanuals.com/professional/nephrology/glomerular-disorders/postinfectious-glomerulonephritis-pign',
+  },
   'nephrotic-syndrome': {
     body:'female',kind:'function',focus:0,eye:[-.48,.16,1],target:mm(83,1030,-107),
     groups:[

@@ -55,6 +55,25 @@ const clearance:Vec[] = [
 ];
 
 export const cases: Record<string,Study> = {
+  'adenoid-hypertrophy': {
+    body:'male', kind:'location', focus:0, eye:[-.56,.12,-1],
+    groups:[
+      tissue([2747,2759],['Üst yutak büzücü kasları','Superior pharyngeal constrictors'],'muscle'),
+      tissue([3394],['Sfenoid kemik','Sphenoid bone'],'bone',.27),
+      tissue([3273,3379],['Damak kemikleri','Palatine bones'],'bone',.46),
+      vomer(),
+      tissue([2745,2757],['Salpingofaringeal kaslar','Salpingopharyngeus muscles'],'muscle',.79),
+      tissue([2741,2753],['Yumuşak damağı kaldıran kaslar','Levator veli palatini muscles'],'muscle',.62),
+    ],
+    // BodyParts3D resolves the posterior muscular wall but not the adenoid.
+    // Highlight its deep landmark without expanding the constrictors.
+    effects:[{group:0,center:mm(0,1572,-2),radius:mm(17,13,12),color:'#b04543',strength:.93}],
+    note:[
+      'Erişkin atlasında renkli alan, geniz etinin komşuluğundaki üst yutak duvarını gösterir. Faringeal tonsil ayrı bir atlas yüzeyi değildir. Büyüme çocuğun yan kesitinde gösterilir.',
+      'The adult atlas highlights the upper pharyngeal wall near the adenoid. The pharyngeal tonsil has no separate atlas surface. The sagittal section illustrates enlargement in a child.',
+    ],
+    source:'https://link.springer.com/article/10.1007/s00106-023-01299-6',
+  },
   bronchiectasis: {
     body:'male', kind:'location', focus:0, eye:[-.49,-.12,1],
     groups:[

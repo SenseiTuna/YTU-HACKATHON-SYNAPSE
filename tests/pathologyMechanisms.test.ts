@@ -20,10 +20,10 @@ const ids = organCases.map(c => c.id).sort();
 const regionalIds = [
   'acl-tear',
   'acute-bronchiolitis',
-  'acute-otitis-media', 'allergic-rhinitis', 'anterior-shoulder-dislocation',
+  'acute-otitis-media', 'adenoid-hypertrophy', 'allergic-rhinitis', 'anterior-shoulder-dislocation',
   'bicuspid-aortic-valve', 'bronchiectasis', 'colorectal-adenocarcinoma',
   'gastritis-ulcer', 'hashimoto-hypothyroidism', 'nonspecific-low-back-pain', 'posterior-canal-bppv',
-  'tension-type-headache', 'uti',
+  'tension-type-headache', 'tympanic-membrane-perforation', 'uti',
 ];
 
 test('regional studies have separate mechanisms at the relevant scale', () => {
@@ -33,7 +33,7 @@ test('regional studies have separate mechanisms at the relevant scale', () => {
 });
 
 test('all primary atlas cases have dedicated mechanism modules', () => {
-  assert.equal(ids.length, 101);
+  assert.equal(ids.length, 107);
   assert.deepEqual(Object.keys(pathologyCases).sort(), ids);
   const modules = readdirSync(directory).filter(f => f.endsWith('.ts') && Object.hasOwn(pathologyCases, f.slice(0, -3)));
   assert.deepEqual(modules.sort(), ids.map(id => id + '.ts').sort());

@@ -40,8 +40,9 @@ function search(text: string) {
   const related = new Set<string>(relatedAtlasOrgans(text).map(organ => organ.id));
   return [...organEntries, ...caseEntries].flatMap(item => {
     const names = item.names;
+    // A partial term can start at any word, but "direct" must not match "indirect".
     const rank = item.id === named || names[0] === query ? 0
-      : names[0].startsWith(query) ? 1 : names.some(name => name.includes(query)) ? 2 : related.has(item.id) ? 3 : undefined;
+      : names[0].startsWith(query) ? 1 : names.some(name => name.startsWith(query) || name.includes(' ' + query)) ? 2 : related.has(item.id) ? 3 : undefined;
     return rank === undefined ? [] : [{ item, rank }];
   }).sort((a, b) => a.rank - b.rank || a.item.title.localeCompare(b.item.title, 'tr')).map(({ item }) => {
     const focus = findFocusedScene(item.id, text);

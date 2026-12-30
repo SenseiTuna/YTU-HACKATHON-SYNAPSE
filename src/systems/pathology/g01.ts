@@ -463,4 +463,23 @@ export const cases: Record<string,Study> = {
     ],
     source:'https://pmc.ncbi.nlm.nih.gov/articles/PMC4659949/',
   },
+  'hypertrophic-cardiomyopathy': {
+    body:'female',kind:'change',focus:0,
+    groups:[
+      part(['HRAF0615'],'heart','Karıncıklar arası bölme','Interventricular septum'),
+      mitral(),aortic(.88),lv(.095),la(.085),papillary(.41),
+    ],
+    eye:[.54,.79,-.65],target:mm(41,1242,-65),zoom:1.76,
+    note:[
+      'Bu obstrüktif örnekte kalın bazal septum ile ön mitral yaprakçık arasındaki çıkış yolu sistolde daralır. Atlas iki yapıyı yakınlaşmış konumda gösterir. Daralma aort kapağının altındadır.',
+      'In this obstructive example the outflow tract narrows in systole between the thickened basal septum and anterior mitral leaflet. The atlas shows these structures closer together below the aortic valve.',
+    ],
+    // HRAF0615 vertex 1115 on the ventricular side and HRAF0627 vertex
+    // 16 across the subaortic tract. Leave the aortic cusps unchanged.
+    effects:[
+      {...region(0,[40.49,1244.94,-61.28],[18,13.4,9.3],'#bb5043',.91),shift:mm(-.95,-1.14,-4.51)},
+      {...region(1,[36.70,1245.53,-75.30],[10.6,10.1,8.3],'#e4ac74',.9),shift:mm(.94,-.23,3.98)},
+    ],
+    source:'https://www.msdmanuals.com/professional/cardiovascular-disorders/cardiomyopathies/hypertrophic-cardiomyopathy',
+  },
 };

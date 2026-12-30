@@ -324,6 +324,31 @@ export const cases: Record<string,Study> = {
     source:'https://dermnetnz.org/topics/acute-urticaria',
   },
 
+  'plaque-psoriasis': {
+    body:'male',kind:'change',focus:0,
+    eye:[-.19,.09,-1],target:mm(-214,1118,-81),zoom:4.8,
+    groups:[
+      {...part(['FJ2810'],'skin','Sağ dirseğin ekstansör yüzündeki deri','Skin over the extensor surface of the right elbow'),skinRegion:'arm'},
+      part(['FJ3391'],'bone','Sağ ulna ve olekranon','Right ulna and olecranon',.48),
+      part(['FJ3368'],'bone','Sağ humerus','Right humerus',.37),
+    ],
+    // FJ2810 vertex over the olecranon of FJ3391. Outward is posterior
+    // here, away from the antecubital fold on the opposite surface.
+    effects:[
+      {group:0,center:mm(-215.9,1117.1,-82.2),radius:mm(37,43,21),shift:mm(-.12,0,-2.05),color:'#ac4138',strength:1},
+      {group:0,center:mm(-208.6,1134.6,-84.2),radius:mm(22,27,16),shift:mm(0,0,-1.04),color:'#ae413c',strength:.87},
+      {group:0,center:mm(-214.9,1093.1,-82.2),radius:mm(20,23,14),shift:mm(-.08,0,-.83),color:'#b84640',strength:.83},
+      {group:0,center:mm(-217.2,1129.2,-83),radius:mm(12,21,9),color:'#e8ded5',strength:.93},
+      {group:0,center:mm(-211.3,1113.5,-81.9),radius:mm(15,17,10),color:'#dfd9cd',strength:.93},
+      {group:0,center:mm(-214.9,1093.1,-82.2),radius:mm(12,13,9),color:'#dfd4c8',strength:.84},
+    ],
+    note:[
+      'Sağ dirseğin arka yüzündeki kabarık, keskin sınırlı plak üzerinde gümüşî pullar görülüyor. Plak rengi cilt tonuna göre değişebilir.',
+      'A raised, sharply demarcated plaque with silvery scale lies over the back of the right elbow. Plaque colour can vary with skin tone.',
+    ],
+    source:'https://dermnetnz.org/topics/chronic-plaque-psoriasis',
+  },
+
   'atopic-dermatitis': {
     // HRAF0003 and the transferred elbow bones have different arm poses.
     // Use one matched specimen for the skin fold and its underlying joint.

@@ -8,9 +8,11 @@ Node.js 24 ile proje kökünde `npm ci` çalıştır. Testlerde Chrome veya Play
 
 | Komut | Hedef | Boyut | İçerik |
 |---|---|---:|---|
-| `npm run build:site` | `dist/` | 177,80 MB | Türkçe ve İngilizce arayüzler aynı geometri, görsel, video ve yazı tipi dosyalarını paylaşır. |
-| `npm run build:portable` | `dist-app/` | 30,20 MB | Her iki vücudun genel görünümü, bölge çalışmaları, sınamalar ve etkileşimli vaka modelleri yereldir. Ayrıntılı sistemler ve sessiz kayıtlar gerektiğinde indirilir. |
-| `npm run build:portable:offline` | `dist-app/` | 152,27 MB | Tüm 3B katmanlar ve sessiz kayıtlar pakettedir. |
+| `npm run build:site` | `dist/` | 177,94 MB | Türkçe ve İngilizce arayüzler aynı geometri, görsel, video ve yazı tipi dosyalarını paylaşır. |
+| `npm run build:portable` | `dist-app/` | 30,33 MB | Her iki vücudun genel görünümü, bölge çalışmaları, sınamalar ve etkileşimli vaka modelleri yereldir. Ayrıntılı sistemler ve sessiz kayıtlar gerektiğinde indirilir. |
+| `npm run build:portable:offline` | `dist-app/` | 152,41 MB | Tüm 3B katmanlar ve sessiz kayıtlar pakettedir. |
+
+[M67–M72](M67-M72.md) ile toplam 107 vaka ve 535 aşama var. Web paketi 177.936.110 bayt, hafif paket 30.332.382 bayt, çevrimdışı paket 152.405.473 bayt oldu. Üç paketin her biri önceki sürüme göre 137.121 bayt büyüdü. Altı yeni model kodla üretiliyor. Web ve çevrimdışı paketlerdeki 84 video toplam 93.731.291 bayt. Hafif paket video içermiyor. Bu değerler kurulum boyutudur. İlk sayfa açılışında aktarılan veri, seçilen modele ve önbelleğe göre değişir.
 
 [M61–M66](M61-M66.md) eklendiğinde 101 vakalık web önizlemesi 177.798.989 bayta, hafif paket 30.195.261 bayta ve çevrimdışı paket 152.268.352 bayta ulaştı. Web paketinde artış 125.611 bayt, iki uygulama paketinde 125.605 bayt oldu. Altı yeni mekanizma mevcut anatomik veriler ve kodla çalışıyor. Web ve çevrimdışı pakette 84 kayıt toplam 93.731.291 bayt yer kaplıyor. Hafif pakete video eklenmedi.
 
