@@ -48,6 +48,12 @@ export function OrganControls({ organ, system, onSystemChange, onOrganChange }: 
   </div>;
 }
 
+// The original picker has category-based routes. New circulation cases
+// live in the organ catalog and open on their own atlas routes.
+const circulatorySystem = atlasSystems.find(system => system.id === 'circulatory')!.name;
+const additionalCirculation = organCases.filter(entry =>
+  caseSystem(entry) === circulatorySystem && !pathologies.some(item => item.id === entry.id));
+
 export function OrganDetails({ organ, selection, system, telemetry, onAsk }: {
   organ?: Organ; selection?: OrganCase; system: string; telemetry?: ReactNode; onAsk: () => void;
 }) {
@@ -92,12 +98,19 @@ export function OrganDetails({ organ, selection, system, telemetry, onAsk }: {
       <ClinicalReading caseId={selection.id} onAsk={onAsk} />
     </article>}
     {telemetry ? organ && telemetry : <section className="hud-panel">
-      <div className="panel-strip"><h2><Layers3 size={15} /> Dolaşım modelleri</h2><span>{pathologies.length} vaka</span></div>
+      <div className="panel-strip"><h2><Layers3 size={15} /> Dolaşım modelleri</h2><span>{pathologies.length + additionalCirculation.length} vaka</span></div>
       <label className="circulation-picker">Dolaşım vakası
-        <select value="" onChange={event => { if (event.target.value) window.location.hash = '#atlas/' + event.target.value; }}>
+        <select value="" onChange={event => {
+          const id = event.target.value;
+          if (!id) return;
+          const entry = additionalCirculation.find(item => item.id === id);
+          window.location.hash = entry ? organRoute(entry.organs[0], entry.id) : '#atlas/' + id;
+        }}>
           <option value="">Vaka seç</option>
           {categories.map((name, index) => <optgroup label={name} key={name}>{pathologies.filter(p => p.category === index).map(p =>
             <option key={p.id} value={p.id}>{p.name}</option>)}</optgroup>)}
+          <optgroup label="Diğer dolaşım vakaları">{additionalCirculation.map(item =>
+            <option key={item.id} value={item.id}>{item.name}</option>)}</optgroup>
         </select>
       </label>
     </section>}

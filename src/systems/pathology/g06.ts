@@ -69,6 +69,29 @@ export const cases: Record<string,Study> = {
     source:'https://pmc.ncbi.nlm.nih.gov/articles/PMC5685963/',
   },
 
+  'acl-tear': {
+    body:'female', kind:'location', focus:0,
+    eye:[.91,.24,.38], target:mm(-133,420,-80), zoom:9.5,
+    groups:[
+      part(['HRAF0905'],'tendon','Sağ ön çapraz bağ (ÖÇB)','Right anterior cruciate ligament (ACL)'),
+      part(['HRAF0906'],'tendon','Arka çapraz bağ','Posterior cruciate ligament',.73),
+      part(['HRAF0910'],'cartilage','İç ve dış menisküs','Medial and lateral menisci',.78),
+      part(['HRAF0911','HRAF0913','HRAF0921','HRAF0922','HRAF0923','HRAF0924','HRAF0925','HRAF0926'],
+        'bone','Sağ femur','Right femur',.21),
+      part(['HRAF0914','HRAF0912','HRAF0915','HRAF0916','HRAF0917','HRAF0918','HRAF0919','HRAF0920'],
+        'cartilage','Femurun eklem kıkırdağı','Femoral articular cartilage',.24),
+      part(['HRAF0927'],'bone','Sağ tibia','Right tibia',.64),
+    ],
+    effects:[
+      {group:0,center:mm(-134.3,418.9,-81.5),radius:mm(8,7,9),color:'#b34835',strength:.98},
+    ],
+    note:[
+      'Sağ dizde ön çapraz bağ tibianın ön interkondiler alanından femurun dış kondilinin iç yüzüne uzanır. Renk, kesitte yırtılan orta bölümü gösterir.',
+      'In the right knee the ACL runs from the anterior intercondylar area of the tibia to the medial face of the lateral femoral condyle. Colour marks the midsubstance tear site shown in section.',
+    ],
+    source:'https://pmc.ncbi.nlm.nih.gov/articles/PMC3302044/',
+  },
+
   'knee-osteoarthritis': {
     body:'female', kind:'change', focus:0,
     eye:[-1,-.29,.37], target:mm(111,414,-82), zoom:6.18,

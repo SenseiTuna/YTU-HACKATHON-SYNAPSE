@@ -16,8 +16,9 @@ import type { TextPair } from '../src/systems/pathology/types.ts';
 
 const directory = new URL('../src/systems/pathology/mechanisms/', import.meta.url);
 const ids = organCases.map(c => c.id).sort();
-// The adult lung only locates the region. The separate mechanism shows an infant bronchiole.
+// These cases pair regional reference anatomy with a separate animated mechanism.
 const regionalIds = [
+  'acl-tear',
   'acute-bronchiolitis',
   'acute-otitis-media', 'allergic-rhinitis', 'bicuspid-aortic-valve', 'colorectal-adenocarcinoma',
   'gastritis-ulcer', 'hashimoto-hypothyroidism', 'nonspecific-low-back-pain', 'posterior-canal-bppv',
@@ -31,10 +32,10 @@ test('regional studies have separate mechanisms at the relevant scale', () => {
 });
 
 test('all primary atlas cases have dedicated mechanism modules', () => {
-  assert.equal(ids.length, 89);
+  assert.equal(ids.length, 95);
   assert.deepEqual(Object.keys(pathologyCases).sort(), ids);
   const modules = readdirSync(directory).filter(f => f.endsWith('.ts') && Object.hasOwn(pathologyCases, f.slice(0, -3)));
-  assert.deepEqual(modules.sort(), ids.map(id => id + '.ts'));
+  assert.deepEqual(modules.sort(), ids.map(id => id + '.ts').sort());
 });
 
 function pair(value: TextPair, label: string) {

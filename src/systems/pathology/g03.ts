@@ -399,4 +399,29 @@ export const cases: Record<string,Study> = {
     ],
     source:'https://eyewiki.org/Primary_Open-Angle_Glaucoma',
   },
+
+  'hydrocephalus': {
+    body:'male',kind:'change',focus:0,eye:[.76,.1,1],
+    groups:[
+      part(['FJ1738'],'duct','Serebral akuadukt','Cerebral aqueduct'),
+      part(['FJ1767','FJ1814'],'duct','Sol ve sağ lateral ventriküller','Left and right lateral ventricles',.92),
+      part(['FJ1752','FJ1730'],'duct','Monro delikleri ve üçüncü ventrikül','Interventricular foramina and third ventricle'),
+      part(['FJ1731'],'duct','Dördüncü ventrikül','Fourth ventricle'),
+      part(['FJ1758','FJ1806','FJ1742'],'brain','Beyaz cevher ve korpus kallozum','Cerebral white matter and corpus callosum',.095),
+      part(['FJ1817','FJ1822'],'brain','Sağ mezensefalon ve pons','Right midbrain and pons',.42),
+    ],
+    // FJ1738 runs between y=1606.85 and 1624.47 mm. Leave both junctions
+    // and the entire fourth ventricle untouched. The upper mask spares Monro.
+    effects:[
+      {...area(0,[-.66,1615.5,-25.45],[3.6,6.6,3.9],'#ce633b',1),scale:[-.76,0,-.76]},
+      {...area(1,[-.66,1645,-11],[34,32,52],'#6daabc'),scale:[.28,.32,0]},
+      {...area(2,[-.66,1626,-12],[12,9,20],'#69b4c5'),scale:[.64,.12,0]},
+      {...area(4,[-.66,1658,-9],[29,15,39],'#adcec9'),shift:mm([0,3.9,0])},
+    ],
+    note:[
+      'Darlık, üçüncü ve dördüncü ventriküller arasındaki akuadukttadır. İki lateral ventrikül ve üçüncü ventrikül genişlerken dördüncü ventrikül aynı boyutta kalır. Renkler basınç ölçümü değildir.',
+      'The aqueduct narrows between the third and fourth ventricles. Both lateral ventricles and the third ventricle enlarge, while the fourth stays the same size. Colours do not measure pressure.',
+    ],
+    source:'https://pmc.ncbi.nlm.nih.gov/articles/PMC6352391/',
+  },
 };

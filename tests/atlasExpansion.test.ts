@@ -15,7 +15,7 @@ const queue = readFileSync(new URL('ATLAS-KAPSAMI/URETIM-SIRASI.txt', root), 'ut
 
 test('each production prompt has a unique atlas route, anatomical target and bilingual clinical reading', () => {
   assert.equal(new Set(queue).size, queue.length);
-  assert.equal(queue.length, 54);
+  assert.equal(queue.length, 60);
   assert.deepEqual(expansionCases.map(entry => entry.name), queue);
   assert.equal(new Set(organCases.map(entry => entry.id)).size, organCases.length);
   assert.equal(new Set(organs.map(organ => organ.id)).size, organs.length);
@@ -42,6 +42,8 @@ test('clinical fields reuse the right anatomy and alternative tissue layers appe
     assert(organCases.some(entry => caseSystem(entry) === system.name), system.name);
     assert(visibleOrganIds(system.name).length > 0, system.name);
   }
+  assert(visibleOrganIds('Sindirim').includes('pancreas'));
+  assert(visibleOrganIds('Endokrin ve metabolizma').includes('pancreas'));
   assert(visibleOrganIds('Onkoloji').includes('breast'));
   assert(visibleOrganIds('Gebelik ve yenidoğan').includes('placenta'));
   assert(visibleOrganIds('').includes('heart'));
@@ -60,6 +62,12 @@ test('native models are discoverable from Turkish and English disease names', ()
     'liver-cirrhosis': ['Siroz', 'Liver cirrhosis'],
     'testicular-torsion': ['Testis torsiyonu', 'Testicular torsion'],
     'rheumatoid-arthritis': ['Romatoid artrit', 'Rheumatoid arthritis'],
+    'aortic-dissection': ['Aort diseksiyonu nedir?', 'Aortic dissection'],
+    'pleural-effusion': ['Plevral efüzyon nasıl gelişir?', 'Pleural effusion'],
+    'hydrocephalus': ['Hidrosefali', 'Hydrocephalus'],
+    'acute-pancreatitis': ['Akut pankreatit', 'Acute pancreatitis'],
+    'nephrotic-syndrome': ['Nefrotik sendrom', 'Nephrotic syndrome'],
+    'acl-tear': ['Ön çapraz bağ yırtığı', 'ACL tear'],
   };
   assert.deepEqual(organCases.filter(entry => entry.nativeModel).map(entry => entry.id).sort(), Object.keys(expected).sort());
   for (const [id, questions] of Object.entries(expected)) {

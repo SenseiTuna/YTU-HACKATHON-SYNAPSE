@@ -144,6 +144,31 @@ export const cases: Record<string,Study> = {
     ],
     source:'https://www.msdmanuals.com/professional/hepatic-and-biliary-disorders/fibrosis-and-cirrhosis/cirrhosis',
   },
+  'acute-pancreatitis': {
+    body:'female', kind:'change', focus:0, eye:[.09,-.19,1],
+    groups:[
+      hra([493,494,495,496,497], 'Pankreas', 'Pancreas', 'gland', .46),
+      duodenum(.23),
+      hra([503], 'Koledok', 'Common bile duct', 'duct', .67),
+      hra([504], 'Ana pankreatik kanal', 'Main pancreatic duct', 'duct', .57),
+      hra([501,509], 'Hepatopankreatik ampulla ve sfinkteri', 'Hepatopancreatic ampulla and sphincter', 'duct', .32),
+    ],
+    // Measured duct cross sections, tail to head. The stone is downstream
+    // of the junction, entirely within the HRAF0501 ampullary envelope.
+    paths:[route([
+      [110,1073.81,-107.84],[90,1066.25,-96.12],[80,1062.55,-90.19],[75,1061.49,-86.64],
+      [70,1061.98,-82.23],[55,1064.54,-68.19],[50,1065.46,-64.76],[30,1069.39,-54.06],
+      [20,1072,-51.12],[15,1073.16,-50.41],[10,1073.55,-51.91],[5,1073.46,-54.11],
+      [0,1071.88,-55.85],[-6,1068.66,-57.44],[-9,1066,-58.66],[-15,1056.61,-62.58],
+    ],.34,'#548a89','normal')],
+    nodules:[{center:mm(-38,1040.57,-68.8),radius:mm(1.26,1.19,1.25),color:'#92612c'}],
+    effects:[{group:0,center:mm(-29,1046,-68),scale:[.037,.105,.16],color:'#cc6351',strength:.71}],
+    note:[
+      'Pankreas başı duodenum kavsi içindedir. Bu örnekte koledoktan gelen taş, kanalların birleşiminden sonra ampullada geçici olarak takılır. Pankreas ödemle şişer.',
+      'The pancreatic head lies in the duodenal loop. Here a stone from the common bile duct temporarily lodges in the ampulla beyond the duct junction. Edema enlarges the pancreas.',
+    ],
+    source:'https://www.msdmanuals.com/professional/gastrointestinal-disorders/pancreatitis/acute-pancreatitis',
+  },
   'fatty-liver': {
     body:'female', kind:'change', focus:0, eye:[-.3,-.52,1],
     groups:[

@@ -118,6 +118,16 @@ export const cases: Record<string,Study> = {
       'In cystitis, bacteria entering through the urethra can multiply in the bladder. The trail starts at the bladder neck. Colour marks inflammation of the lining.'],
     source:'https://www.niddk.nih.gov/health-information/urologic-diseases/bladder-infection-uti-in-adults/definition-facts',
   },
+  'nephrotic-syndrome': {
+    body:'female',kind:'function',focus:0,eye:[-.48,.16,1],target:mm(83,1030,-107),
+    groups:[
+      leftCortex(.67),tissue([552],'Sol böbrek sütunları','Left renal columns','kidney',.53),pyramids(.84),
+    ],
+    effects:[{group:0,color:'#de9c62',strength:.59}],
+    note:['Renk, glomerüllerin bulunduğu böbrek korteksini işaretler. Minimal değişiklik hastalığında podosit uzantılarındaki silinme elektron mikroskobunda görülür.',
+      'The highlight marks the renal cortex, where the glomeruli lie. In minimal change disease, podocyte foot process effacement is visible on electron microscopy.'],
+    source:'https://www.merckmanuals.com/professional/nephrology/glomerular-disorders/minimal-change-disease',
+  },
   'chronic-kidney-disease': {
     body:'female',kind:'change',focus:0,eye:[-.63,.21,1],
     groups:[leftCortex(.76),pyramids(.83),tissue([552],'Böbrek sütunları','Renal columns','kidney',.47),collecting()],

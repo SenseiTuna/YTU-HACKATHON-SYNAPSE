@@ -3,7 +3,7 @@ import { caseGuides } from './caseGuides.ts';
 import { pathologies } from './pathologies.ts';
 
 const aliases: Partial<Record<string, string[]>> = {
-  aortic: ['aort darlığı', 'aortic stenosis'],
+  aortic: ['aort darlığı', 'aortic stenosis', 'aortic valve stenosis'],
   mitral: ['mitral yetersizliği', 'mitral regurgitation'],
   coronary: ['koroner damar hastalığı', 'koroner kalp hastalığı', 'coronary artery disease'],
   infarction: ['miyokard enfarktüsü', 'miyokart enfarktüsü', 'myocardial infarction', 'heart attack'],
@@ -67,6 +67,8 @@ const catalog = [...caseIds].map(id => {
   const names = new Set([title, organCase?.name ?? '', pathology?.name ?? '', id.replaceAll('-', ' ')]
     .flatMap(name => organCase?.aliases ? [name, name.split('·')[0]] : [name, ...name.split(/[·()/]/)])
     .map(normalize).filter(name => name.length >= 4));
+  // "Aortic" alone also describes dissections and other non-valvular conditions.
+  if (id === 'aortic') names.delete('aortic');
   for (const alias of [...(aliases[id] ?? []), ...(organCase?.aliases ?? [])]) names.add(normalize(alias));
   const queries = [...new Set([...names, ...(anatomyTerms[id] ?? []).map(normalize)])]
     .map(name => ({ length: name.length, pattern: new RegExp('(?:^| )' + name + caseSuffix + '(?: |$)') }));
@@ -126,13 +128,24 @@ function differsAcrossTwoWords(alias: string, form: string) {
   return changes === 2;
 }
 
+// A single letter can identify a different syndrome or ligament. Restrict
+// only approximate matching for that candidate, even in mixed questions.
+const distinctTerms = new Map([
+  ['nephrotic-syndrome', /\b(?:nefritik|nephritic)\b/],
+  ['acl-tear', /\b(?:pcl|mcl|lcl|acb|arka|posterior|collateral)\b/],
+]);
+
 function findNearCases(forms: string[], minimumLength: number, excluded: typeof catalog = []) {
   const entries = catalog.filter(entry => !excluded.includes(entry));
-  const near = entries.filter(entry => [...entry.names].some(name => name.length >= minimumLength &&
-    forms.some(form => name === form || differsByOneEdit(name, form))));
-  if (near.length) return near;
-  return entries.filter(entry => [...entry.names].some(name => name.length >= 11 &&
-    forms.some(form => differsAcrossTwoWords(name, form))));
+  function matches(minimum: number, similar: (a: string, b: string) => boolean) {
+    return entries.filter(entry => {
+      const otherDiagnosis = distinctTerms.get(entry.id);
+      const candidates = otherDiagnosis ? forms.filter(form => !otherDiagnosis.test(form)) : forms;
+      return [...entry.names].some(name => name.length >= minimum && candidates.some(form => similar(name, form)));
+    });
+  }
+  const near = matches(minimumLength, (name, form) => name === form || differsByOneEdit(name, form));
+  return near.length ? near : matches(11, differsAcrossTwoWords);
 }
 
 export function findNamedCase(question: string) {

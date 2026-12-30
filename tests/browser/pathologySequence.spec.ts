@@ -16,7 +16,7 @@ for(let start=0;start<cases.length;start+=9){
     page.on('pageerror',error=>errors.push(error.message));
     const view=page.locator('.vt-sequence');
     const slider=view.locator('.vt-transport input');
-    expect(cases).toHaveLength(89);
+    expect(cases).toHaveLength(95);
     for(const id of batch)await test.step(id,async()=>{
       const url=findCaseScene(id)!.href+'&atlas3d=1';
       await page.goto('./'+url,{waitUntil:'domcontentloaded'});
@@ -60,6 +60,16 @@ test('alternate sites retain the correct regional view',async({page})=>{
     await expect(page.locator('.vt-tissues')).toContainText(study.groups[study.focus].name[0],{timeout:20000});
     await expect(page.locator('.vt-sequence')).toHaveCount(0);
   }
+});
+
+test('the circulation picker includes organ-based cases and preserves the original routes', async ({page}) => {
+  await page.goto('./#atlas');
+  const picker = page.locator('.circulation-picker select');
+  await picker.selectOption('aortic-dissection');
+  await expect(page.locator('.vt-sequence')).toHaveAttribute('data-case', 'aortic-dissection');
+  await expect(page).toHaveURL(/#atlas\/organ\/vessels\/aortic-dissection$/);
+  await picker.selectOption('aortic');
+  await expect(page).toHaveURL(/#atlas\/aortic$/);
 });
 
 for (const item of organCases.filter(entry => entry.nativeModel)) {

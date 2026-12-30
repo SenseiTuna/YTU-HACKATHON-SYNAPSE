@@ -418,4 +418,29 @@ export const cases: Record<string,Study> = {
     ],
     source:'https://pmc.ncbi.nlm.nih.gov/articles/PMC5401877/',
   },
+  'aortic-dissection': {
+    body:'female',kind:'change',focus:0,
+    groups:[
+      part(['HRAF0731'],'artery','İnen torasik aorta','Descending thoracic aorta'),
+      part(['HRAF0735','HRAF0736'],'artery','Sol subklavyen arter','Left subclavian artery'),
+      part(['HRAF0729'],'artery','Aort kavsi','Aortic arch'),
+      ascending(.82),
+      part(['HRAF0733','HRAF0734'],'artery','Sol ana karotis arteri','Left common carotid artery',.88),
+      part(['HRAF0738','HRAF0737'],'artery','Brakiyosefalik gövde','Brachiocephalic trunk',.82),
+    ],
+    eye:[1,.12,.37],target:mm(18,1283,-95),
+    note:[
+      'Stanford B örneğinde giriş yırtığı sol subklavyen arterden sonra yer alır. Çıkan aorta korunur. Renk, duvar içindeki ayrışmanın dış yüzeye izdüşümüdür.',
+      'In this Stanford B example the entry tear lies beyond the left subclavian artery. The ascending aorta is spared. Colour projects the intramural dissection onto the outer surface.',
+    ],
+    // Exposed HRAF0731 surface vertices distal to the HRAF0735 origin.
+    effects:[
+      region(0,[37.38,1304.06,-113.10],[11,10,11],'#f1bc74',.97),
+      region(0,[38.41,1296.42,-119.58],[14,17,14],'#853342',.9),
+      region(0,[41.20,1273.85,-124.62],[15,27,17],'#743645',.91),
+      region(0,[43.07,1251.47,-122.19],[13,23,16],'#743645',.87),
+      region(0,[42.70,1233.38,-121.41],[11,14,13],'#743645',.8),
+    ],
+    source:'https://www.msdmanuals.com/professional/cardiovascular-disorders/diseases-of-the-aorta-and-its-branches/aortic-dissection',
+  },
 };

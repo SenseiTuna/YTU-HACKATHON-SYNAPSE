@@ -4,6 +4,13 @@
 
 ## Şu anda
 
+- [x] **M55 · Bitti** · [Aort diseksiyonu](denetim/M55-M60.md) · Vitruvian 01 · [Atlasta aç](https://senseituna.github.io/YTU-HACKATHON-SYNAPSE/anatomi-onizleme/#atlas/organ/vessels/aortic-dissection)
+- [x] **M56 · Bitti** · [Plevral efüzyon](denetim/M55-M60.md) · Vitruvian 02 · [Atlasta aç](https://senseituna.github.io/YTU-HACKATHON-SYNAPSE/anatomi-onizleme/#atlas/organ/pleura/pleural-effusion)
+- [x] **M57 · Bitti** · [Hidrosefali](denetim/M55-M60.md) · Vitruvian 03 · [Atlasta aç](https://senseituna.github.io/YTU-HACKATHON-SYNAPSE/anatomi-onizleme/#atlas/organ/brain/hydrocephalus)
+- [x] **M58 · Bitti** · [Akut pankreatit](denetim/M55-M60.md) · Vitruvian 04 · [Atlasta aç](https://senseituna.github.io/YTU-HACKATHON-SYNAPSE/anatomi-onizleme/#atlas/organ/pancreas/acute-pancreatitis)
+- [x] **M59 · Bitti** · [Nefrotik sendrom](denetim/M55-M60.md) · Vitruvian 05 · [Atlasta aç](https://senseituna.github.io/YTU-HACKATHON-SYNAPSE/anatomi-onizleme/#atlas/organ/kidneys/nephrotic-syndrome)
+- [x] **M60 · Bitti** · [Ön çapraz bağ yırtığı](denetim/M55-M60.md) · Vitruvian 06 · [Atlasta aç](https://senseituna.github.io/YTU-HACKATHON-SYNAPSE/anatomi-onizleme/#atlas/organ/knee/acl-tear)
+
 - [x] **M49 · Bitti** · [Kardiyak tamponad](denetim/M49-M54.md) · Vitruvian 01 · [Atlasta aç](https://senseituna.github.io/YTU-HACKATHON-SYNAPSE/anatomi-onizleme/#atlas/organ/heart/cardiac-tamponade)
 - [x] **M50 · Bitti** · [Akut bronşiyolit](denetim/M49-M54.md) · Vitruvian 02 · [Atlasta aç](https://senseituna.github.io/YTU-HACKATHON-SYNAPSE/anatomi-onizleme/#atlas/organ/airways/acute-bronchiolitis)
 - [x] **M51 · Bitti** · [Primer açık açılı glokom](denetim/M49-M54.md) · Vitruvian 03 · [Atlasta aç](https://senseituna.github.io/YTU-HACKATHON-SYNAPSE/anatomi-onizleme/#atlas/organ/eyes/open-angle-glaucoma)

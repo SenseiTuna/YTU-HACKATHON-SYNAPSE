@@ -8,9 +8,11 @@ Node.js 24 ile proje kökünde `npm ci` çalıştır. Testlerde Chrome veya Play
 
 | Komut | Hedef | Boyut | İçerik |
 |---|---|---:|---|
-| `npm run build:site` | `dist/` | 177,55 MB | Türkçe ve İngilizce arayüzler aynı geometri, görsel, video ve yazı tipi dosyalarını paylaşır. |
-| `npm run build:portable` | `dist-app/` | 29,94 MB | Her iki vücudun genel görünümü, bölge çalışmaları, sınamalar ve etkileşimli vaka modelleri yereldir. Ayrıntılı sistemler ve sessiz kayıtlar gerektiğinde indirilir. |
-| `npm run build:portable:offline` | `dist-app/` | 152,01 MB | Tüm 3B katmanlar ve sessiz kayıtlar pakettedir. |
+| `npm run build:site` | `dist/` | 177,67 MB | Türkçe ve İngilizce arayüzler aynı geometri, görsel, video ve yazı tipi dosyalarını paylaşır. |
+| `npm run build:portable` | `dist-app/` | 30,07 MB | Her iki vücudun genel görünümü, bölge çalışmaları, sınamalar ve etkileşimli vaka modelleri yereldir. Ayrıntılı sistemler ve sessiz kayıtlar gerektiğinde indirilir. |
+| `npm run build:portable:offline` | `dist-app/` | 152,14 MB | Tüm 3B katmanlar ve sessiz kayıtlar pakettedir. |
+
+[M55–M60](M55-M60.md) ile 95 vakalık web önizlemesi 177.673.378 bayt, hafif paket 30.069.656 bayt ve çevrimdışı paket 152.142.747 bayt oldu. Her pakette artış 127.835 bayt. Yeni video eklenmedi. Altı sahne iki dilde aynı 3B verileri kullanıyor. Bu ölçüler paketlerin diskteki boyutunu gösterir.
 
 [M49–M54](M49-M54.md) ile 89 vakalık web önizlemesi 177.545.543 bayt, hafif paket 29.941.821 bayt, çevrimdışı paket 152.014.912 bayt oldu. Her pakette artış 125.989 bayt. Altı yeni model aynı anatomi dosyalarını kullanıyor ve gerektiğinde yükleniyor. Yeni video eklenmedi. Bu ölçüler diskteki toplam boyutu gösterir. İlk açılışta indirilen veri bağlantı ve önbelleğe göre değişir.
 

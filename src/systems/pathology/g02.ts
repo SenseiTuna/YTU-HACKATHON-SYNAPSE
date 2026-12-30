@@ -55,6 +55,24 @@ const clearance:Vec[] = [
 ];
 
 export const cases: Record<string,Study> = {
+  'pleural-effusion': {
+    body:'female', kind:'change', focus:0, eye:[-.74,.023,-1],
+    groups:[
+      rightLower(),rightMiddle(.83),rightUpper(.83),rightRoot(),
+      tissue([752],['Sağ akciğer hilusu','Right lung hilum'],'lung',.6),
+    ],
+    // Same field on either side of the fissures. Only the basal response
+    // is represented here. The atlas does not resolve the pleural layers.
+    effects:[0,1].map(group=>({
+      group,center:mm(-89,1178,-144),radius:mm(114,99,128),
+      shift:mm(12,27,6),color:'#924960',strength:.78,
+    })),
+    note:[
+      'Sağ akciğerin alt kısmı dıştan basıyla yukarı ve içe itilir. Atlas plevra yapraklarını ayırmaz. Aralarındaki sıvı kesitte gösterilir.',
+      'External pressure displaces the base of the right lung upwards and inwards. The atlas does not resolve the pleural layers. The section shows the fluid between them.',
+    ],
+    source:'https://pmc.ncbi.nlm.nih.gov/articles/PMC4715558/',
+  },
   'acute-bronchiolitis': {
     body:'female', kind:'location', focus:0, eye:[.49,.47,.92],
     groups:[
