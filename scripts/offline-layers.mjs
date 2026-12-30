@@ -9,7 +9,7 @@ import { compactMesh } from './mesh-streams.mjs';
 // specimens with their own part lists, never references to a remote layer.
 export async function portableLayers(mode,root='public/anatomy') {
   if(mode!=='hybrid' && mode!=='offline')throw Error('Invalid portable mode: '+mode);
-  const output=mode==='offline'?await offlineLayers(root):new Map();
+  const output=mode==='offline'?await offlineLayers(root):compactStudies(root,false).output;
   const previews=['male/preview.bin','female/preview.bin','overview/male.bin','overview/female.bin'];
   for(const file of readdirSync(join(root,'quick')).filter(f=>f.endsWith('.bin')).sort())
     previews.push('quick/'+file);
@@ -24,15 +24,18 @@ export async function portableLayers(mode,root='public/anatomy') {
   return output;
 }
 
-// An offline build can read local studies without network requests. Keep the web
-// and on-demand files independent, including their original URLs and checksums.
-export async function offlineLayers(root='public/anatomy') {
+// Both installed modes carry the same lossless local studies. Only an offline
+// build needs the uncompressed parts retained to deduplicate full body layers.
+function compactStudies(root,indexParts) {
   const slices=new Map(), studies=new Map(), output=new Map();
   for(const file of readdirSync(join(root,'study')).filter(f=>f.endsWith('.bin')).sort()){
     const id=file.slice(0,-4);
     const source=readFileSync(join(root,'study',file)), data=gunzipSync(source);
     let at=4+data.readUInt32LE(0);
     const parts=JSON.parse(data.subarray(4,at));
+    const compact=compactMesh(data,at,parts,source);
+    if(compact!==source)output.set('anatomy/study/'+file,compact);
+    if(!indexParts)continue;
     studies.set(id,data);
     for(const part of parts){
       const end=at+layerSize(part);
@@ -42,9 +45,13 @@ export async function offlineLayers(root='public/anatomy') {
       at=end;
     }
     if(at!==data.length)throw Error('Invalid local study: '+file);
-    const compact=compactMesh(data,4+data.readUInt32LE(0),parts,source);
-    if(compact!==source)output.set('anatomy/study/'+file,compact);
   }
+  return {slices,studies,output};
+}
+
+// Keep web and on-demand files independent, including their URLs and checksums.
+export async function offlineLayers(root='public/anatomy') {
+  const {slices,studies,output}=compactStudies(root,true);
   for(const body of ['male','female']){
     const {parts}=JSON.parse(readFileSync(join(root,body,'index.json')));
     for(const [system,group] of Object.entries(Object.groupBy(parts,p=>p.system))){

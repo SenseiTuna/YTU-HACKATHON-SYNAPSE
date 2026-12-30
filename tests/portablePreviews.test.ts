@@ -12,6 +12,7 @@ test('local previews load losslessly in streaming and embedded viewers without a
   const paths=[
     'male/preview.bin','female/preview.bin','overview/male.bin','overview/female.bin',
     ...readdirSync('public/anatomy/quick').filter(name=>name.endsWith('.bin')).map(name=>'quick/'+name),
+    ...readdirSync('public/anatomy/study').filter(name=>name.endsWith('.bin')).map(name=>'study/'+name),
   ].map(file=>'anatomy/'+file);
   for(const path of packed.keys())assert.ok(paths.includes(path),'Unexpected hybrid override: '+path);
   const {signal}=new AbortController();
@@ -21,7 +22,7 @@ test('local previews load losslessly in streaming and embedded viewers without a
     const local=packed.get(path)??source;
     // Startup previews intentionally skip the new shading prediction pass.
     const magic=gunzipSync(local).readUInt32LE();
-    assert.ok(magic!==predictedMagic && magic!==predictedTriangleMagic,path);
+    if(!path.startsWith('anatomy/study/'))assert.ok(magic!==predictedMagic && magic!==predictedTriangleMagic,path);
     if(packed.has(path))assert.ok(local.length<source.length,path);
     saved+=source.length-local.length;
     const data=Uint8Array.from(local);

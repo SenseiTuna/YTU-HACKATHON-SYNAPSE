@@ -5,6 +5,8 @@ import { variants } from './variants.ts';
 import { pathologyCases } from './cases.ts';
 import { createSpecimen, type Specimen } from './engine.ts';
 import { loadSurfaces } from './load.ts';
+import type { Mechanism } from './mechanisms/types.ts';
+import SequenceView from './SequenceView.tsx';
 import './specimen.css';
 
 const lang=english?1:0;
@@ -13,7 +15,24 @@ const kinds={
   function:['İşlevsel ilişki','Functional link'],
   location:['Anatomik konum','Anatomical location'],
 };
-export default function SpecimenView({id,scene,title,back}:{id:string; scene?:string; title:string; back:()=>void}) {
+type Props={id:string; scene?:string; title:string; back:()=>void};
+const models=import.meta.glob<{mechanism:Mechanism}>(['./mechanisms/*.ts','!./mechanisms/types.ts']);
+
+export default function SpecimenView(props:Props) {
+  const {id,scene}=props;
+  const load=variants[scene??'']?undefined:models['./mechanisms/'+id+'.ts'];
+  const [region,showRegion]=useState(false);
+  if(!load)return <Region {...props}/>;
+  return <>
+    <div className="vt-switch" role="group" aria-label={english?'3D view':'3B görünüm'}>
+      <button aria-pressed={!region} onClick={()=>showRegion(false)}><Play/>{english?'How it works':'Nasıl gelişir?'}</button>
+      <button aria-pressed={region} onClick={()=>showRegion(true)}><ScanLine/>{english?'Anatomical location':'Anatomik konum'}</button>
+    </div>
+    {region?<Region {...props}/>:<SequenceView id={id} study={pathologyCases[id]} load={load} region={()=>showRegion(true)}/>}
+  </>;
+}
+
+function Region({id,scene,title,back}:Props) {
   const study=variants[scene??'']??pathologyCases[id];
   const host=useRef<HTMLCanvasElement>(null);
   const engine=useRef<Specimen|null>(null);

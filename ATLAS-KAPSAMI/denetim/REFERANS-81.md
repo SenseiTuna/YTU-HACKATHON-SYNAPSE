@@ -1,5 +1,7 @@
 # Hastalık Atlası · 81 anatomik model
 
+**Konum** olarak işaretlenen [on olgu](MEKANIZMA-10.md) artık **Nasıl gelişir?** görünümünde beşer aşamalı hareketli bir modelle açılıyor. Aşağıdaki dağılım korunan bölge katmanını tanımlar. Bu on olguda eski görünüm için **Anatomik konum** düğmesini seçin.
+
 Her vaka bağlantısı doğrudan döndürülebilen üç boyutlu görünümü açar. **Referans** ile **Olgu** veya **Vurgu** arasında geçiş yapın. Bir yapıyı seçerek yakınlaşın, komşularını gizleyin veya kesit derinliğini değiştirin. **Hastalık modeli** düğmesi asıl mekanizma animasyonuna döner.
 
 ## Görüntüler neyi anlatıyor?

@@ -22,6 +22,8 @@ Yeni hareketli model üç yaprakçıklı kapaktaki kalsifik darlığı temsil ed
 
 ## Anatomi üzerinde 81 hastalık
 
+[On olguyu beşer aşamada inceleyin](ATLAS-KAPSAMI/denetim/MEKANIZMA-10.md). Bu olgularda **Nasıl gelişir?** görünümünde hareketi yavaşlatabilir, zaman çubuğunu geri alabilir ve değişen yapıya odaklanabilirsiniz. **Anatomik konum** ile bölge görünümüne dönebilirsiniz.
+
 [İnmeyi aç](https://senseituna.github.io/YTU-HACKATHON-SYNAPSE/anatomi-onizleme/#atlas/stroke?sahne=stroke&atlas3d=1) · [81 model ve tıbbi kaynaklar](ATLAS-KAPSAMI/denetim/REFERANS-81.md)
 
 Hastalık Atlası’nda **Anatomik model** düğmesiyle bölgeyi döndürün, kesit alın veya dokunarak tek bir yapıyı inceleyin. Karşılaştırmayı oynatıp duraklatabilir ya da kaydırıcıyla doğrudan bir aşamaya geçebilirsiniz. **Hastalık modeli** düğmesi mekanizma animasyonuna döner.
@@ -46,7 +48,7 @@ Geometriler [kaynakları ve atıfları](public/anatomy/credits.txt) ile depoda b
 
 Genel görünüm iki küçük model dosyasıyla açılır. Tek sistem seçildiğinde o sistemin özgün geometrisi yüklenir. **Tam ayrıntı** düğmesi açık katmanların boyutunu gösterir. Anatomi pratiği tam çözünürlükte başlar.
 
-`npm run build:portable` gelecekteki iOS ve Android uygulamaları için `dist-app/` dizininde iki dilli, 31,86 MB boyutunda bir web paketi hazırlar. Ayrıntılı vücut katmanları ve sessiz kayıtlar istek üzerine indirilir. `npm run build:portable:offline` tüm modelleri ve kayıtları aynı dizinde paketler (151,35 MB). Tam çevrimdışı pakette boyut sınırı yoktur. [İlk 76 vakanın denetiminde](ATLAS-KAPSAMI/denetim/KAYIT-76.md) 27 kayıt özgün modellerden yeniden üretildi. [81 vakalık anatomik incelemede](ATLAS-KAPSAMI/denetim/ANATOMI-81.md) 29 sahne düzeltildi ve 28 kayıt yenilendi. [Şematik kalan 25 modelde](ATLAS-KAPSAMI/denetim/GERCEKLIK-25.md) doku, anatomik bağlantılar ve hareket yeniden işlendi. 84 video toplam 93,73 MB tutuyor. [M42–M46 kalite raporu](ATLAS-KAPSAMI/denetim/M42-M46.md) anatomik düzeltmelerden önceki kayıtları ve kayıpsız kaynakları belgeler. İstediğin sürümü derledikten sonra `npm run test:portable` ile sınayabilirsin. [Boyutlar, önbellek, ağ gereksinimleri ve cihaz testleri](ATLAS-KAPSAMI/denetim/MOBIL.md).
+`npm run build:portable` gelecekteki iOS ve Android uygulamaları için `dist-app/` dizininde iki dilli, 29,42 MB boyutunda bir web paketi hazırlar. Ayrıntılı vücut katmanları ve sessiz kayıtlar istek üzerine indirilir. `npm run build:portable:offline` tüm modelleri ve kayıtları aynı dizinde paketler (151,49 MB). Tam çevrimdışı pakette boyut sınırı yoktur. [İlk 76 vakanın denetiminde](ATLAS-KAPSAMI/denetim/KAYIT-76.md) 27 kayıt özgün modellerden yeniden üretildi. [81 vakalık anatomik incelemede](ATLAS-KAPSAMI/denetim/ANATOMI-81.md) 29 sahne düzeltildi ve 28 kayıt yenilendi. [Şematik kalan 25 modelde](ATLAS-KAPSAMI/denetim/GERCEKLIK-25.md) doku, anatomik bağlantılar ve hareket yeniden işlendi. 84 video toplam 93,73 MB tutuyor. [M42–M46 kalite raporu](ATLAS-KAPSAMI/denetim/M42-M46.md) anatomik düzeltmelerden önceki kayıtları ve kayıpsız kaynakları belgeler. İstediğin sürümü derledikten sonra `npm run test:portable` ile sınayabilirsin. [Boyutlar, önbellek, ağ gereksinimleri ve cihaz testleri](ATLAS-KAPSAMI/denetim/MOBIL.md).
 
 ### Anatomi pratiği
 
